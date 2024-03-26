@@ -1,0 +1,11 @@
+name: RPGTest
+version: 1.0.0
+author: King
+main: king.rpgtest.Main
+
+commands:
+  skills:
+    description: Mở GUI kỹ năng
+    usage: /skills
+    permission: rpgtest.skills
+    aliases: [kynang, ky_nang]

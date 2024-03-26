@@ -1,0 +1,176 @@
+package king.rpgtest;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitRunnable;
+
+import java.util.*;
+
+public class SkillManager {
+    private final JavaPlugin plugin;
+    private static final List<Skill> skillsList = new ArrayList<>();
+    private static final Map<Player, Map<String, Long>> cooldowns = new HashMap<>(); // Lưu trữ cooldown của mỗi kỹ năng cho mỗi người chơi
+
+    public SkillManager(JavaPlugin plugin){
+        this.plugin = plugin;
+        initializeSkills();
+    }
+
+    private static void initializeSkills(){
+        skillsList.add(new WarriorSkills("Nhảy tới", 10, 30));
+        skillsList.add(new WarriorSkills("Nhảy lên", 0, 10));
+        // Thêm các kỹ năng khác nếu cần
+    }
+
+    public static List<Skill> getSkillsList(){
+        return skillsList;
+    }
+
+    public long useSkill(Player player, int skillIndex, int hotbarSlot) {
+        if (skillIndex < 0 || skillIndex >= skillsList.size() || hotbarSlot < 0 || hotbarSlot >= 9) {
+            return -1; // Trả về -1 nếu index không hợp lệ
+        }
+
+        Skill skill = skillsList.get(skillIndex);
+        if (!hasCooldown(player, skill.getName())) {
+            // Sử dụng kỹ năng và đặt cooldown
+            skill.use(player);
+            long cooldown = skill.getCooldown();
+            setCooldown(player, skill.getName(), cooldown);
+
+            // Cập nhật số lượng item stack trên hotbar với số cooldown
+            updateItemStack(player, skill, cooldown, hotbarSlot);
+
+            // Tạo một BukkitRunnable để cập nhật lại lore sau mỗi khoảng thời gian nhất định
+            BukkitRunnable updateLoreTask = new BukkitRunnable() {
+                @Override
+                public void run() {
+                    long remainingCooldown = getRemainingCooldown(player, skill.getName());
+                    if (remainingCooldown > 0) {
+                        updateItemStack(player, skill, remainingCooldown, hotbarSlot);
+                    } else {
+                        cancel(); // Dừng cập nhật nếu cooldown đã kết thúc
+                    }
+                }
+            };
+            updateLoreTask.runTaskTimer(plugin, 20L, 20L); // Cập nhật sau mỗi giây
+        } else {
+            return getRemainingCooldown(player, skill.getName()); // Trả về thời gian cooldown còn lại
+        }
+
+        return skill.getCooldown(); // Trả về thời gian cooldown của kỹ năng
+    }
+
+
+    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
+        ItemStack[] contents = player.getInventory().getContents();
+        ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
+
+        ItemMeta meta = skillItem.getItemMeta();
+        meta.setDisplayName(skill.getName());
+
+        // Hiển thị lore dựa trên thời gian cooldown
+        String loreText;
+        if (cooldown == 1) {
+            loreText = "Cooldown: Sẵn sàng";
+        } else {
+            loreText = "Cooldown: " + cooldown + " giây";
+        }
+        meta.setLore(Collections.singletonList(loreText));
+
+        skillItem.setItemMeta(meta);
+
+        player.getInventory().setItem(hotbarSlot, skillItem); // Cập nhật item trong slot hotbar
+
+        // Gán số lượng item trên hotbar bằng thời gian cooldown (đơn vị giây)
+        player.getInventory().getItem(hotbarSlot).setAmount((int) cooldown);
+    }
+
+
+
+
+    // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
+    public boolean hasCooldown(Player player, String skillName) {
+        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(skillName)) {
+            return false;
+        }
+        long cooldownTime = cooldowns.get(player).get(skillName);
+        long currentTime = System.currentTimeMillis();
+        return cooldownTime > currentTime;
+    }
+
+    public void setCooldown(Player player, String skillName, long cooldown) {
+        Map<String, Long> playerCooldowns = cooldowns.computeIfAbsent(player, k -> new HashMap<>());
+        long currentTime = System.currentTimeMillis();
+        long cooldownTime = currentTime + (cooldown * 1000);
+        playerCooldowns.put(skillName, cooldownTime);
+    }
+
+    public void removeCooldown(Player player) {
+        cooldowns.remove(player);
+    }
+
+    public long getRemainingCooldown(Player player, String skillName) {
+        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(skillName)) {
+            return 0; // Trả về 0 nếu không có cooldown hoặc không có cooldown cho kỹ năng này
+        }
+        long cooldownTime = cooldowns.get(player).get(skillName);
+        long currentTime = System.currentTimeMillis();
+        long remainingTime = cooldownTime - currentTime;
+        return remainingTime > 0 ? remainingTime / 1000 : 0; // Chia cho 1000 để chuyển từ milliseconds thành giây
+    }
+
+    public static boolean isSkillItem(ItemStack itemStack) {
+        if (itemStack == null || !itemStack.hasItemMeta()) {
+            return false;
+        }
+
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null || !meta.hasDisplayName()) {
+            return false;
+        }
+
+        // Kiểm tra xem display name của ItemStack có trùng với tên của bất kỳ skill nào hay không
+        for (Skill skill : getSkillsList()) {
+            if (meta.getDisplayName().equals(skill.getName())) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Phương thức để lấy ra skill từ một ItemStack
+    public static Skill getSkillFromItem(ItemStack itemStack) {
+        if (!isSkillItem(itemStack)) {
+            return null;
+        }
+
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null || !meta.hasDisplayName()) {
+            return null;
+        }
+
+        // Tìm skill tương ứng với display name của ItemStack
+        for (Skill skill : getSkillsList()) {
+            if (meta.getDisplayName().equals(skill.getName())) {
+                return skill;
+            }
+        }
+
+        return null;
+    }
+
+    public static Skill getSkillByName(String name) {
+        for (Skill skill : skillsList) {
+            if (skill.getName().equals(name)) {
+                return skill;
+            }
+        }
+        return null; // Trả về null nếu không tìm thấy kỹ năng nào có tên tương ứng
+    }
+}

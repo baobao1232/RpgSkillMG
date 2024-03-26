@@ -1,0 +1,139 @@
+package king.rpgtest;
+
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class SkillListener implements Listener {
+
+    private final SkillManager skillManager;
+    private final Map<Player, Integer> previousHotbarSlots; // Lưu trữ slot hotbar trước đó của mỗi người chơi
+
+    public SkillListener(SkillManager skillManager) {
+        this.skillManager = skillManager;
+        this.previousHotbarSlots = new HashMap<>();
+    }
+
+    @EventHandler
+    public void onClickInventory(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+        ItemStack clickedItem = event.getCurrentItem();
+
+
+        if (clickedInventory != null && event.getView().getTitle().equals("Kỹ năng")) {
+            Inventory clickedInv = event.getClickedInventory();
+            if (clickedInv != null && clickedInv.equals(event.getView().getBottomInventory())) {
+                // Kiểm tra nếu clickedInventory là bottom inventory
+                if(event.getSlot() > 2 && event.getSlot() < 9){
+                    if(clickedItem != null && !SkillManager.isSkillItem(clickedItem)){
+                        event.setCancelled(true);
+                    }
+                }else{
+                    event.setCancelled(true);
+                }
+            }
+        }else{
+            Inventory clickedInv = event.getClickedInventory();
+            if(clickedInv != null && clickedInv.equals(event.getView().getBottomInventory())){
+                if(event.getSlot() > 2 && event.getSlot() < 9){
+                    event.setCancelled(true);
+                }
+            }
+        }
+
+
+    }
+
+    @EventHandler
+    public void onPlayerItemHeld(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        int newHotbarSlot = event.getNewSlot();
+
+        // Lưu trạng thái slot hotbar trước đó của người chơi
+        previousHotbarSlots.put(player, event.getPreviousSlot());
+
+        ItemStack item = player.getInventory().getItem(newHotbarSlot);
+
+        // Kiểm tra xem slot hotbar mới không nằm trong khoảng từ 2 đến 8 và không có kỹ năng
+        if (newHotbarSlot > 2 && newHotbarSlot <= 7 && (item == null || !item.hasItemMeta())) {
+            player.sendMessage("Slot này không chứa kỹ năng.");
+            player.getInventory().setHeldItemSlot(0); // Chuyển slot hotbar về slot đầu tiên
+            return;
+        }
+
+        if (item != null && item.hasItemMeta()) {
+            ItemMeta meta = item.getItemMeta();
+            if (meta != null && meta.hasDisplayName()) {
+                String skillName = meta.getDisplayName();
+                Skill skill = skillManager.getSkillByName(skillName);
+                if (skill != null) {
+                    int skillIndex = skillManager.getSkillsList().indexOf(skill); // Lấy index của kỹ năng trong danh sách
+                    if (skillIndex != -1) { // Kiểm tra nếu index hợp lệ
+                        if (skillManager.hasCooldown(player, skill.getName())) {
+                            long cooldown = skillManager.getRemainingCooldown(player, skill.getName());
+                            player.sendMessage("Kỹ năng của bạn đang trong thời gian cooldown. Thời gian còn lại: " + cooldown + " giây");
+                            player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+                        } else {
+                            long cooldown = skillManager.useSkill(player, skillIndex, newHotbarSlot); // Sử dụng useSkill từ SkillManager
+                            if (cooldown == -1) {
+                                // Nếu có lỗi khi sử dụng kỹ năng (ví dụ: index không hợp lệ), bạn có thể xử lý ở đây
+                                player.sendMessage("Có lỗi xảy ra khi sử dụng kỹ năng.");
+                                player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+                                return;
+                            }
+                            if (cooldown > 0) {
+                                player.sendMessage("Bạn đã kích hoạt kỹ năng " + skillName);
+                                player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+                            }
+                        }
+                    } else {
+                        player.sendMessage("Không tìm thấy kỹ năng trong danh sách.");
+                    }
+                }
+            }
+        }
+    }
+
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event){
+        Player player = event.getPlayer();
+        skillManager.removeCooldown(player);
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+        ItemStack clickedItem = event.getCurrentItem();
+
+        if (clickedItem != null && clickedItem.getItemMeta() != null) {
+            String displayName = clickedItem.getItemMeta().getDisplayName();
+            if (displayName != null && displayName.equals("Clear Hotbar")) {
+                event.setCancelled(true);
+                // Clear hotbar từ slot 3 đến slot 8
+                for (int i = 3; i <= 8; i++) {
+                    player.getInventory().setItem(i, null);
+                }
+
+                // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
+                Inventory newSkillGui = SkillGui.createSkillGui(player, SkillManager.getSkillsList(), "Kỹ năng");
+                player.openInventory(newSkillGui);
+            }
+        }
+    }
+
+
+}
