@@ -10,10 +10,16 @@ public class Main extends JavaPlugin {
 
         getLogger().info("RPGTEST đã được kích hoạt");
         getCommand("skills").setExecutor(new Commands(skillManager));
+        getCommand("class").setExecutor(new Commands(skillManager));
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
+        getServer().getPluginManager().registerEvents(new MageListener(), this);
     }
 
     public void onDisable(){
         getLogger().info("RPGTEST đã được tắt");
+    }
+
+    public static Main getPlugin(){
+        return JavaPlugin.getPlugin(Main.class);
     }
 }

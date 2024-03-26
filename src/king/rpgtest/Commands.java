@@ -25,6 +25,11 @@ public class Commands implements CommandExecutor {
             return true;
         }
 
+        if(cmd.getName().equalsIgnoreCase("class")) {
+            player.openInventory(SkillGui.createClassSelectionGui());
+            return true;
+        }
+
         return false;
     }
 }

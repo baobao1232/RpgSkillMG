@@ -2,6 +2,7 @@ name: RPGTest
 version: 1.0.0
 author: King
 main: king.rpgtest.Main
+api-version: 1.20
 
 commands:
   skills:
@@ -9,3 +10,8 @@ commands:
     usage: /skills
     permission: rpgtest.skills
     aliases: [kynang, ky_nang]
+  class:
+    description: Mở gui chọn class
+    usage: /class
+    permission: rpgtest.classchoice
+    aliases: [nghe]

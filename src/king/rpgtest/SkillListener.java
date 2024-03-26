@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -118,22 +119,54 @@ public class SkillListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
         ItemStack clickedItem = event.getCurrentItem();
+        if(clickedInventory != null && event.getView().getTitle().equals("Kỹ năng")){
+            if (clickedItem != null && clickedItem.getItemMeta() != null) {
+                String displayName = clickedItem.getItemMeta().getDisplayName();
+                if (displayName != null && displayName.equals("Clear Hotbar")) {
+                    event.setCancelled(true);
+                    // Clear hotbar từ slot 3 đến slot 8
+                    for (int i = 3; i <= 8; i++) {
+                        player.getInventory().setItem(i, null);
+                    }
 
-        if (clickedItem != null && clickedItem.getItemMeta() != null) {
-            String displayName = clickedItem.getItemMeta().getDisplayName();
-            if (displayName != null && displayName.equals("Clear Hotbar")) {
-                event.setCancelled(true);
-                // Clear hotbar từ slot 3 đến slot 8
-                for (int i = 3; i <= 8; i++) {
-                    player.getInventory().setItem(i, null);
+                    // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
+                    Inventory newSkillGui = SkillGui.createSkillGui(player, SkillManager.getSkillsList(), "Kỹ năng");
+                    player.openInventory(newSkillGui);
                 }
-
-                // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
-                Inventory newSkillGui = SkillGui.createSkillGui(player, SkillManager.getSkillsList(), "Kỹ năng");
-                player.openInventory(newSkillGui);
             }
         }
     }
 
+    @EventHandler
+    public void onClassItemClick(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        ItemStack clickedItem = event.getCurrentItem();
+        Inventory clickedInventory = event.getClickedInventory();
 
+        if (clickedItem == null || clickedInventory == null) return;
+
+        if (event.getView().getTitle().equals("Chọn Class")) {
+            event.setCancelled(true);
+
+            String className = clickedItem.getItemMeta().getDisplayName();
+            if (className.equals("Warrior") || className.equals("Mage")) {
+                assignClassPermission(player, className);
+                removePreviousClassPermissions(player);
+                player.sendMessage("Bạn đã chọn class " + className + " thành công!");
+                player.closeInventory();
+            }
+        }
+    }
+
+    private void assignClassPermission(Player player, String className) {
+        String command = "lp user " + player.getName() + " permission set rpg.class." + className.toLowerCase() + " true";
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+    }
+
+    private void removePreviousClassPermissions(Player player) {
+        String command = "lp user " + player.getName() + " meta removeprefix 1 rpg.class.";
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+        command = "lp user " + player.getName() + " meta removesuffix 1 rpg.class.";
+        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
+    }
 }

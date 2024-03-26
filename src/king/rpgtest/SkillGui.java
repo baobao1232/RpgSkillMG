@@ -10,6 +10,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SkillGui {
@@ -49,8 +50,36 @@ public class SkillGui {
         return item;
     }
 
-    public static void updateSkillGui(Player player, List<Skill> skillsList, String title) {
-        Inventory gui = createSkillGui(player, skillsList, title);
-        player.openInventory(gui);
+    public static Inventory createClassSelectionGui() {
+        Inventory gui = Bukkit.createInventory(null, 9, "Chọn Class");
+
+        ItemStack warriorItem = createClassItem("Warrior");
+        ItemStack mageItem = createClassItem("Mage");
+
+        gui.setItem(3, warriorItem);
+        gui.setItem(5, mageItem);
+
+        return gui;
+    }
+
+    private static ItemStack createClassItem(String className) {
+        ItemStack item;
+        if (className.equals("Warrior")) {
+            item = new ItemStack(Material.DIAMOND_SWORD);
+        } else if (className.equals("Mage")) {
+            item = new ItemStack(Material.BLAZE_ROD);
+        } else {
+            item = new ItemStack(Material.STONE);
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(className);
+        List<String> lore = new ArrayList<>();
+        // Thêm thông tin về class vào đây nếu cần
+        lore.add("Thông tin về " + className);
+        meta.setLore(lore);
+
+        item.setItemMeta(meta);
+        return item;
     }
 }
