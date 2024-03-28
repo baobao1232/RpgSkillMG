@@ -1,6 +1,7 @@
 package king.rpgtest;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -27,11 +28,15 @@ public class SkillListener implements Listener {
     }
 
     @EventHandler
-    public void onClickInventory(InventoryClickEvent event) {
+    public void onDatSkill(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
         ItemStack clickedItem = event.getCurrentItem();
 
+        System.out.println("Clicked inventory: " + clickedInventory);
+        System.out.println("Event view title: " + event.getView().getTitle());
+        System.out.println("Slot: " + event.getSlot());
+        System.out.println("Clicked item: " + clickedItem);
 
         if (clickedInventory != null && event.getView().getTitle().equals("Kỹ năng")) {
             Inventory clickedInv = event.getClickedInventory();
@@ -40,9 +45,11 @@ public class SkillListener implements Listener {
                 if(event.getSlot() > 2 && event.getSlot() < 9){
                     if(clickedItem != null && !SkillManager.isSkillItem(clickedItem)){
                         event.setCancelled(true);
+                        return;
                     }
                 }else{
                     event.setCancelled(true);
+                    return;
                 }
             }
         }else{
@@ -50,11 +57,10 @@ public class SkillListener implements Listener {
             if(clickedInv != null && clickedInv.equals(event.getView().getBottomInventory())){
                 if(event.getSlot() > 2 && event.getSlot() < 9){
                     event.setCancelled(true);
+                    return;
                 }
             }
         }
-
-
     }
 
     @EventHandler
@@ -67,10 +73,12 @@ public class SkillListener implements Listener {
 
         ItemStack item = player.getInventory().getItem(newHotbarSlot);
 
+        boolean vukhiPhuHop = laVuKhiPhuHopChoClass(player, getPlayerClass(player));
+
         // Kiểm tra xem slot hotbar mới không nằm trong khoảng từ 2 đến 8 và không có kỹ năng
-        if (newHotbarSlot > 2 && newHotbarSlot <= 7 && (item == null || !item.hasItemMeta())) {
+        if (newHotbarSlot > 2 && newHotbarSlot < 9 && (item == null || !item.hasItemMeta())) {
             player.sendMessage("Slot này không chứa kỹ năng.");
-            player.getInventory().setHeldItemSlot(0); // Chuyển slot hotbar về slot đầu tiên
+            player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
             return;
         }
 
@@ -80,6 +88,13 @@ public class SkillListener implements Listener {
                 String skillName = meta.getDisplayName();
                 Skill skill = skillManager.getSkillByName(skillName);
                 if (skill != null) {
+                    if (!vukhiPhuHop) {
+                        player.sendMessage("Bạn không đang cầm loại vũ khí phù hợp cho class của mình.");
+                        player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+                        return;
+                        // Thực hiện các hành động khác ở đây nếu cần thiết
+                    }
+
                     int skillIndex = skillManager.getSkillsList().indexOf(skill); // Lấy index của kỹ năng trong danh sách
                     if (skillIndex != -1) { // Kiểm tra nếu index hợp lệ
                         if (skillManager.hasCooldown(player, skill.getName())) {
@@ -95,7 +110,7 @@ public class SkillListener implements Listener {
                                 return;
                             }
                             if (cooldown > 0) {
-                                player.sendMessage("Bạn đã kích hoạt kỹ năng " + skillName);
+                                //player.sendMessage("Bạn đã kích hoạt kỹ năng " + skillName);
                                 player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                             }
                         }
@@ -115,7 +130,7 @@ public class SkillListener implements Listener {
     }
 
     @EventHandler
-    public void onInventoryClick(InventoryClickEvent event) {
+    public void onClaerSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
         ItemStack clickedItem = event.getCurrentItem();
@@ -169,4 +184,27 @@ public class SkillListener implements Listener {
         command = "lp user " + player.getName() + " meta removesuffix 1 rpg.class.";
         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command);
     }
+
+    private String getPlayerClass(Player player) {
+        if (player.hasPermission("rpg.class.warrior")) {
+            return "warrior";
+        } else if (player.hasPermission("rpg.class.mage")) {
+            return "mage";
+        }
+        // Nếu không có class nào được tìm thấy, trả về null hoặc một giá trị mặc định khác
+        return null;
+    }
+
+    private boolean laVuKhiPhuHopChoClass(Player player, String tenClass) {
+        ItemStack heldItem = player.getInventory().getItemInMainHand();
+        if (tenClass.equalsIgnoreCase("warrior")) {
+            // Nếu class là warrior, vũ khí phù hợp là iron sword
+            return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
+        } else if (tenClass.equalsIgnoreCase("mage")) {
+            // Nếu class là mage, vũ khí phù hợp là wooden sword
+            return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
+        }
+        return false;
+    }
+
 }

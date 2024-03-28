@@ -22,8 +22,8 @@ public class SkillManager {
 
     private static void initializeSkills(){
         // Chiến binh
-        skillsList.add(new WarriorSkills("Nhảy tới", 10, 30));
-        skillsList.add(new WarriorSkills("Nhảy lên", 0, 10));
+        skillsList.add(new WarriorSkills("Xiên Liên", 10, 5));
+        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 0, 10));
 
         // Mage
         skillsList.add(new MageSkills("FireBall", 10, 5));
