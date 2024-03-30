@@ -21,7 +21,7 @@ public class SkillGui {
         int slot = 0;
 
         for (Skill skill : skillsList) {
-            player.sendMessage("Class cua ban la " + skill.getClassPermission());
+            //player.sendMessage("Class cua ban la " + skill.getClassPermission());
             if(player.hasPermission(skill.getClassPermission())){
                 ItemStack skillItem = createSkillItem(skill.getName());
                 gui.setItem(slot, skillItem);

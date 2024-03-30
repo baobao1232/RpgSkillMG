@@ -144,7 +144,6 @@ public class WarriorSkills extends Skill {
             for (Entity entity : nearbyEntities) {
                 if (entity instanceof LivingEntity && entity != player) {
                     ((LivingEntity) entity).damage(damage, player);
-                    player.sendMessage(ChatColor.GREEN + "Bạn đã sử dụng kỹ năng Ngân Quang Lạc Nhẫn và gây sát thương cho các mục tiêu xung quanh!");
                 }
             }
 

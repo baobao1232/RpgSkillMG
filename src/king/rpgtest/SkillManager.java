@@ -23,12 +23,14 @@ public class SkillManager {
         String warrior = "rpg.class.warrior";
         String mage = "rpg.class.mage";
         // Chiến binh
-        skillsList.add(new WarriorSkills("Xiên Liên", 10, 5, warrior));
-        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 0, 10, warrior));
-        skillsList.add(new WarriorSkills("Ngân Quang Lạc Nhẫn", 10, 10, warrior));
+        skillsList.add(new WarriorSkills("Xiên Liên", 1, 5, warrior));
+        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 1, 10, warrior));
+        skillsList.add(new WarriorSkills("Ngân Quang Lạc Nhẫn", 1, 10, warrior));
         // Mage
-        skillsList.add(new MageSkills("FireBall", 10, 5, mage));
-        skillsList.add(new MageSkills("Hoả Diễm Bạo Đạn", 10, 5, mage));
+        skillsList.add(new MageSkills("Vòng Quang Điện", 1, 1, mage));
+        skillsList.add(new MageSkills("Hoả Diễm Bạo Đạn", 1, 5, mage));
+        skillsList.add(new MageSkills("Băng Sương Tuyết Cầu", 1, 5, mage));
+        skillsList.add(new MageSkills("Ám Dạ Phi Ảnh", 1, 1, mage));
         // Thêm các kỹ năng khác nếu cần
     }
 
