@@ -19,10 +19,15 @@ public class SkillGui {
         Inventory gui = Bukkit.createInventory(player, 54, title);
 
         int slot = 0;
+
         for (Skill skill : skillsList) {
-            ItemStack skillItem = createSkillItem(skill.getName());
-            gui.setItem(slot, skillItem);
-            slot++;
+            player.sendMessage("Class cua ban la " + skill.getClassPermission());
+            if(player.hasPermission(skill.getClassPermission())){
+                ItemStack skillItem = createSkillItem(skill.getName());
+                gui.setItem(slot, skillItem);
+                slot++;
+            }
+
         }
 
         // Thêm một item vào slot cuối cùng

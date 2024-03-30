@@ -1,25 +1,23 @@
 package king.rpgtest;
 
+import king.rpgtest.effect.CircleEffect;
+import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
-import org.bukkit.block.Block;
+
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.RayTraceResult;
+
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 public class WarriorSkills extends Skill {
-
-    public WarriorSkills(String name, int damage, int cooldown) {
-        super(name, damage, cooldown);
+    public WarriorSkills(String name, int damage, int cooldown, String getClassPermission) {
+        super(name, damage, cooldown, getClassPermission);
     }
-
+    private final int damage = getDamage();
     @Override
     public void use(Player player) {
         // Thực hiện logic cụ thể cho kỹ năng chiến binh ở đây
@@ -31,8 +29,8 @@ public class WarriorSkills extends Skill {
             case "Đâm Liên Chớp":
                 damLienChop(player);
                 break;
-            case "Nhảy hai lần":
-                nhayHaiLan(player);
+            case "Ngân Quang Lạc Nhẫn":
+                nganQuangLacNhan(player);
                 break;
             default:
                 // Xử lý nếu tên kỹ năng không khớp với bất kỳ phương thức nào
@@ -73,8 +71,7 @@ public class WarriorSkills extends Skill {
 
             // Gây sát thương cho entity
             if (nearestEntity instanceof Damageable) {
-                double damageAmount = 5.0; // Số lượng sát thương bạn muốn gây
-                ((Damageable) nearestEntity).damage(damageAmount, player);
+                ((Damageable) nearestEntity).damage(damage, player);
             }
 
             // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
@@ -122,9 +119,8 @@ public class WarriorSkills extends Skill {
                     // Kiểm tra nếu chưa đạt đến số lần chọt tối đa
                     if (hits < maxHits) {
                         // Gây sát thương cho entity tương ứng
-                        double damageAmount = 5.0; // Lượng sát thương bạn muốn gây
-                        ((LivingEntity) entity).damage(damageAmount, player);
-                        player.sendMessage("Damage applied: " + damageAmount);
+                        ((LivingEntity) entity).damage(damage, player);
+                        player.sendMessage("Damage applied: " + damage);
                         hits++; // Tăng số lần chọt lên sau mỗi lần chọt
                     }
                 }
@@ -135,15 +131,35 @@ public class WarriorSkills extends Skill {
         player.sendMessage("Bạn đã sử dụng kỹ năng Đâm Liên Chớp và tấn công đối thủ " + hits + " lần!");
     }
 
+    private void nganQuangLacNhan(Player player) {
+        if (!player.isOnGround() && player.getVelocity().getY() > 0) {
+            double range = 5.0;
+            List<Entity> nearbyEntities = player.getNearbyEntities(range, range, range);
+            double radius = 5.0;
+            int particleCount = 100;
+            Particle particleType = Particle.CRIT;
 
+            SwordSlashEffect.createSwordSlashEffect(player, radius, particleCount, particleType);
 
-    private void nhayHaiLan(Player player) {
-        Location location = player.getLocation();
-        location.add(0, 1, 0);
-        player.teleport(location);
-        location.add(0, 1, 0);
-        player.teleport(location);
+            for (Entity entity : nearbyEntities) {
+                if (entity instanceof LivingEntity && entity != player) {
+                    ((LivingEntity) entity).damage(damage, player);
+                    player.sendMessage(ChatColor.GREEN + "Bạn đã sử dụng kỹ năng Ngân Quang Lạc Nhẫn và gây sát thương cho các mục tiêu xung quanh!");
+                }
+            }
+
+            if (nearbyEntities.isEmpty()) {
+                player.sendMessage(ChatColor.YELLOW + "Không có mục tiêu nào trong phạm vi của kỹ năng này.");
+            }
+        } else {
+            player.sendMessage(ChatColor.RED + "Bạn cần phải nhảy lên trước khi sử dụng kỹ năng này.");
+            return;
+        }
     }
+
+
+
+
 
 
 

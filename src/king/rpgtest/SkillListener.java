@@ -5,16 +5,19 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class SkillListener implements Listener {
@@ -33,10 +36,10 @@ public class SkillListener implements Listener {
         Inventory clickedInventory = event.getClickedInventory();
         ItemStack clickedItem = event.getCurrentItem();
 
-        System.out.println("Clicked inventory: " + clickedInventory);
-        System.out.println("Event view title: " + event.getView().getTitle());
-        System.out.println("Slot: " + event.getSlot());
-        System.out.println("Clicked item: " + clickedItem);
+        //System.out.println("Clicked inventory: " + clickedInventory);
+        //System.out.println("Event view title: " + event.getView().getTitle());
+        //System.out.println("Slot: " + event.getSlot());
+        //System.out.println("Clicked item: " + clickedItem);
 
         if (clickedInventory != null && event.getView().getTitle().equals("Kỹ năng")) {
             Inventory clickedInv = event.getClickedInventory();
@@ -121,7 +124,6 @@ public class SkillListener implements Listener {
             }
         }
     }
-
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event){

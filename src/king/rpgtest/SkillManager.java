@@ -1,8 +1,7 @@
 package king.rpgtest;
 
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -19,14 +18,17 @@ public class SkillManager {
         this.plugin = plugin;
         initializeSkills();
     }
-
+    
     private static void initializeSkills(){
+        String warrior = "rpg.class.warrior";
+        String mage = "rpg.class.mage";
         // Chiến binh
-        skillsList.add(new WarriorSkills("Xiên Liên", 10, 5));
-        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 0, 10));
-
+        skillsList.add(new WarriorSkills("Xiên Liên", 10, 5, warrior));
+        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 0, 10, warrior));
+        skillsList.add(new WarriorSkills("Ngân Quang Lạc Nhẫn", 10, 10, warrior));
         // Mage
-        skillsList.add(new MageSkills("FireBall", 10, 5));
+        skillsList.add(new MageSkills("FireBall", 10, 5, mage));
+        skillsList.add(new MageSkills("Hoả Diễm Bạo Đạn", 10, 5, mage));
         // Thêm các kỹ năng khác nếu cần
     }
 
@@ -177,4 +179,5 @@ public class SkillManager {
         }
         return null; // Trả về null nếu không tìm thấy kỹ năng nào có tên tương ứng
     }
+
 }

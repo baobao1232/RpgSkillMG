@@ -5,7 +5,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class Main extends JavaPlugin {
     @Override
     public void onEnable() {
-
         SkillManager skillManager = new SkillManager(this);
 
         getLogger().info("RPGTEST đã được kích hoạt");
