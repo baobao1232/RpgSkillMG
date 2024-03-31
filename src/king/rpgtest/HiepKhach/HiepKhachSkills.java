@@ -1,6 +1,6 @@
-package king.rpgtest;
+package king.rpgtest.HiepKhach;
 
-import king.rpgtest.effect.CircleEffect;
+import king.rpgtest.Skill;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
 
@@ -13,8 +13,8 @@ import org.bukkit.util.Vector;
 
 import java.util.List;
 
-public class WarriorSkills extends Skill {
-    public WarriorSkills(String name, int damage, int cooldown, String getClassPermission) {
+public class HiepKhachSkills extends Skill {
+    public HiepKhachSkills(String name, int damage, int cooldown, String getClassPermission) {
         super(name, damage, cooldown, getClassPermission);
     }
     private final int damage = getDamage();

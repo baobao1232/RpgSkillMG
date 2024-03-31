@@ -166,7 +166,7 @@ public class SkillListener implements Listener {
             event.setCancelled(true);
 
             String className = clickedItem.getItemMeta().getDisplayName();
-            if (className.equals("Warrior") || className.equals("Mage")) {
+            if (className.equals("Hiepkhach") || className.equals("PhapSuNguyenTo")) {
                 assignClassPermission(player, className);
                 removePreviousClassPermissions(player);
                 player.sendMessage("Bạn đã chọn class " + className + " thành công!");
@@ -188,10 +188,10 @@ public class SkillListener implements Listener {
     }
 
     private String getPlayerClass(Player player) {
-        if (player.hasPermission("rpg.class.warrior")) {
-            return "warrior";
-        } else if (player.hasPermission("rpg.class.mage")) {
-            return "mage";
+        if (player.hasPermission("rpg.class.hiepkhach")) {
+            return "hiepkhach";
+        } else if (player.hasPermission("rpg.class.phapsunguyento")) {
+            return "phapsunguyento";
         }
         // Nếu không có class nào được tìm thấy, trả về null hoặc một giá trị mặc định khác
         return null;
@@ -199,11 +199,11 @@ public class SkillListener implements Listener {
 
     private boolean laVuKhiPhuHopChoClass(Player player, String tenClass) {
         ItemStack heldItem = player.getInventory().getItemInMainHand();
-        if (tenClass.equalsIgnoreCase("warrior")) {
-            // Nếu class là warrior, vũ khí phù hợp là iron sword
+        if (tenClass.equalsIgnoreCase("hiepkhach")) {
+            // Nếu class là hiepkhach, vũ khí phù hợp là iron sword
             return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
-        } else if (tenClass.equalsIgnoreCase("mage")) {
-            // Nếu class là mage, vũ khí phù hợp là wooden sword
+        } else if (tenClass.equalsIgnoreCase("phapsunguyento")) {
+            // Nếu class là phapsunguyento, vũ khí phù hợp là wooden sword
             return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
         }
         return false;

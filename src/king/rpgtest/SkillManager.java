@@ -1,7 +1,8 @@
 package king.rpgtest;
 
+import king.rpgtest.HiepKhach.HiepKhachSkills;
+import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,17 +21,17 @@ public class SkillManager {
     }
     
     private static void initializeSkills(){
-        String warrior = "rpg.class.warrior";
-        String mage = "rpg.class.mage";
+        String hiepkhach = "rpg.class.hiepkhach";
+        String phapsunguyento = "rpg.class.phapsunguyento";
         // Chiến binh
-        skillsList.add(new WarriorSkills("Xiên Liên", 1, 5, warrior));
-        skillsList.add(new WarriorSkills("Đâm Liên Chớp", 1, 10, warrior));
-        skillsList.add(new WarriorSkills("Ngân Quang Lạc Nhẫn", 1, 10, warrior));
+        skillsList.add(new HiepKhachSkills("Xiên Liên", 1, 5, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 1, 10, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 1, 10, hiepkhach));
         // Mage
-        skillsList.add(new MageSkills("Vòng Quang Điện", 1, 1, mage));
-        skillsList.add(new MageSkills("Hoả Diễm Bạo Đạn", 1, 5, mage));
-        skillsList.add(new MageSkills("Băng Sương Tuyết Cầu", 1, 5, mage));
-        skillsList.add(new MageSkills("Ám Dạ Phi Ảnh", 1, 1, mage));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 1, 1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 1, 5, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 1, 5, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 1, 1, phapsunguyento));
         // Thêm các kỹ năng khác nếu cần
     }
 
