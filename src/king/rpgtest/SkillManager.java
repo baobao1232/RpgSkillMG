@@ -2,6 +2,7 @@ package king.rpgtest;
 
 import king.rpgtest.HiepKhach.HiepKhachSkills;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.PlayerData.PlayerData;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -45,6 +46,7 @@ public class SkillManager {
         }
 
         Skill skill = skillsList.get(skillIndex);
+
         if (!hasCooldown(player, skill.getName())) {
             // Sử dụng kỹ năng và đặt cooldown
             skill.use(player);

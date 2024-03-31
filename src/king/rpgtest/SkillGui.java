@@ -58,20 +58,20 @@ public class SkillGui {
     public static Inventory createClassSelectionGui() {
         Inventory gui = Bukkit.createInventory(null, 9, "Chọn Class");
 
-        ItemStack warriorItem = createClassItem("Warrior");
-        ItemStack mageItem = createClassItem("Mage");
+        ItemStack hiepkhachItem = createClassItem("Hiệp Khách");
+        ItemStack PhapsunguyentoItem = createClassItem("Pháp Sư Nguyên Tố");
 
-        gui.setItem(3, warriorItem);
-        gui.setItem(5, mageItem);
+        gui.setItem(3, hiepkhachItem);
+        gui.setItem(5, PhapsunguyentoItem);
 
         return gui;
     }
 
     private static ItemStack createClassItem(String className) {
         ItemStack item;
-        if (className.equals("Warrior")) {
+        if (className.equals("Hiệp Khách")) {
             item = new ItemStack(Material.DIAMOND_SWORD);
-        } else if (className.equals("Mage")) {
+        } else if (className.equals("Pháp Sư Nguyên Tố")) {
             item = new ItemStack(Material.BLAZE_ROD);
         } else {
             item = new ItemStack(Material.STONE);
