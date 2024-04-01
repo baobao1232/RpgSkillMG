@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerData;
 
 public class Stats {
+
     private int HP;
     private int MP;
     private int STR;

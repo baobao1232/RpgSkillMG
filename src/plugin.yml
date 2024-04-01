@@ -15,3 +15,9 @@ commands:
     usage: /class
     permission: rpgtest.classchoice
     aliases: [nghe]
+  saveallplayerdata:
+    description: Save cache player
+    usage: /saveallplayerdata
+  removeallcache:
+    description: remove all cache online player
+    usage: /removeallcache

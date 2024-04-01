@@ -2,15 +2,18 @@ package king.rpgtest.PhapSuNguyenTo;
 
 import king.rpgtest.Main;
 import king.rpgtest.Skill;
+import king.rpgtest.effect.LamCham;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PhapSuNguyenToSkills extends Skill {
+    private final LamCham lamCham = new LamCham();
     private static final Material WEAPON_TYPE = Material.WOODEN_SWORD;
     private static final int BASE_DAMAGE = 5;
     private final int damage = getDamage();
@@ -88,7 +91,8 @@ public class PhapSuNguyenToSkills extends Skill {
 
     private void hoaDiemBaoDan(Player player) {
         Location eyeLocation = player.getEyeLocation();
-        Location standLocation = eyeLocation.clone().add(0, 2, 0); // Đặt ArmorStand trên đầu người chơi
+        Location standLocation = eyeLocation.clone().add(0,0,2);
+        lamCham.SlowEffect(player, 20, 3);
 
         // Tạo ArmorStand sau 1 giây
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
@@ -96,8 +100,13 @@ public class PhapSuNguyenToSkills extends Skill {
             armorStand.setArms(false);
             armorStand.setBasePlate(false);
             armorStand.setGravity(false);
-            armorStand.setHelmet(new ItemStack(Material.DIAMOND_HELMET));
-            player.setPassenger(armorStand);
+            armorStand.setInvisible(true);
+
+            ItemStack paper = new ItemStack(Material.PAPER);
+            ItemMeta meta = paper.getItemMeta();
+            meta.setCustomModelData(1);
+            paper.setItemMeta(meta);
+            armorStand.setHelmet(new ItemStack(paper));
 
             // Bắn cục Flame
             Vector direction = eyeLocation.getDirection();
@@ -140,7 +149,7 @@ public class PhapSuNguyenToSkills extends Skill {
 
                 // Kiểm tra khoảng cách di chuyển của Flame
                 double distance = projectileLocation.distance(eyeLocation);
-                if (distance >= 10) {
+                if (distance >= 15) {
                     armorStand.remove(); // Xóa ArmorStand nếu Flame đã bay quá 10m
                     flameStopped.set(true); // Đặt trạng thái Flame dừng
                     return;

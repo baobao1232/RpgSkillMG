@@ -1,5 +1,7 @@
 package king.rpgtest;
 
+import king.rpgtest.PlayerData.PlayerDataListener;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -129,6 +131,7 @@ public class SkillListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event){
         Player player = event.getPlayer();
         skillManager.removeCooldown(player);
+        PlayerDataManager.savePlayerDataonCache(player);
     }
 
     @EventHandler

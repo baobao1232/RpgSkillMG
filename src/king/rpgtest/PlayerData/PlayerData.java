@@ -31,7 +31,7 @@ public class PlayerData {
         return STATS;
     }
 
-    public int getBaseDamage() {
+    public int getSTR() {
         return STATS.getSTR(); // Đây là một ví dụ, bạn có thể tính toán dựa trên các thuộc tính khác nếu cần thiết
     }
 
@@ -44,5 +44,19 @@ public class PlayerData {
     // Phương thức để chuyển đổi thành chuỗi JSON
     public String toJSON() {
         return "{\"UUID\":\"" + UUID.toString() + "\",\"NAME\":\"" + NAME + "\",\"CLASS\":\"" + CLASS + "\",\"LEVEL\":" + LEVEL + ",\"EXP\":" + EXP + ",\"STATS\":" + STATS.toJSON() + "}";
+    }
+
+    // Phương thức setter để đặt giá trị cho EXP
+    public void setEXP(int exp) {
+        this.EXP = exp;
+    }
+
+    // Phương thức getter để lấy giá trị của EXP
+    public int getEXP() {
+        return EXP;
+    }
+
+    public String getName(){
+        return NAME;
     }
 }

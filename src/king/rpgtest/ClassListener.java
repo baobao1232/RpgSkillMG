@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,8 +36,8 @@ public class ClassListener implements Listener {
         Player player = event.getPlayer();
         int expReceived = event.getAmount();
 
-        // Gọi phương thức debugExp từ class PlayerUntil để gửi tin nhắn cho người chơi
-        PlayerUntil.debugExp(player, expReceived);
+        // Gọi phương thức addExpToPlayer để cập nhật cache của người chơi với EXP mới nhận được
+        PlayerDataManager.addExpToPlayer(player.getUniqueId(), expReceived);
     }
 
     @EventHandler

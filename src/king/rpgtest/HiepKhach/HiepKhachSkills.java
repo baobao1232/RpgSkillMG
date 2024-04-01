@@ -1,6 +1,7 @@
 package king.rpgtest.HiepKhach;
 
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.Skill;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
@@ -13,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.UUID;
 
 public class HiepKhachSkills extends Skill {
     public HiepKhachSkills(String name, int damage, int cooldown, String getClassPermission) {
@@ -40,6 +42,16 @@ public class HiepKhachSkills extends Skill {
     }
 
     private void xienLen(Player player) {
+        UUID playerID = player.getUniqueId();
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
+
+        if(playerData == null){
+            player.sendMessage("Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
+            return;
+        }
+
+        int playerSTR = playerData.getSTR();
+        int totalDamage = playerSTR * damage;
 
         // Lấy tất cả entity trong phạm vi tầm nhìn của người chơi
         List<Entity> nearbyEntities = player.getNearbyEntities(5, 5, 5);
@@ -72,11 +84,12 @@ public class HiepKhachSkills extends Skill {
 
             // Gây sát thương cho entity
             if (nearestEntity instanceof Damageable) {
-                ((Damageable) nearestEntity).damage(damage, player);
+                ((Damageable) nearestEntity).damage(totalDamage, player);
             }
 
             // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
             player.sendMessage("Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 2 mét!");
+            player.sendMessage("Và gây " + totalDamage + " sát thương cho đối phương ");
         } else {
             // Nếu không tìm thấy entity gần nhất, gửi một tin nhắn cảnh báo
             player.sendMessage("Không tìm thấy đối tượng để hất tung hoặc đối tượng không ở đủ gần!");

@@ -1,13 +1,22 @@
 package king.rpgtest.PlayerData;
 
+import king.rpgtest.Main;
 import org.bukkit.entity.Player;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 public class PlayerDataManager {
     private static final Map<UUID, PlayerData> playerDataCache = new HashMap<>();
+    public static Map<UUID, PlayerData> getPlayerDataCache() {
+        return playerDataCache;
+    }
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -17,13 +26,46 @@ public class PlayerDataManager {
             PlayerData playerData = playerDataCache.get(playerUUID);
             sendPlayerStats(player, playerData);
         } else {
-            // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc cơ sở dữ liệu
-            // Ví dụ: Đọc từ tệp JSON
-            PlayerData playerData = readPlayerDataFromFile(playerUUID); // Thay bằng phương thức thích hợp để đọc dữ liệu
-            if (playerData != null) {
+            // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc tạo mới
+            File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
+
+            if (playerFile.exists()) {
+                // Nếu có tệp JSON, đọc dữ liệu từ tệp
+                try {
+                    String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
+                    PlayerData playerData = PlayerData.fromJson(jsonData);
+                    playerDataCache.put(playerUUID, playerData);
+                    sendPlayerStats(player, playerData);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            } else {
+                // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, new Stats(1, 1, 1, 1, 1, 1));
                 playerDataCache.put(playerUUID, playerData);
+                savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
             }
+        }
+    }
+
+    private static void sendPlayerStats(Player player, PlayerData playerData) {
+        // Gửi thông tin về stats của người chơi cho họ
+        player.sendMessage("Stats của bạn: " + playerData.getStats().toJSON());
+    }
+
+    private static void savePlayerData(PlayerData playerData) {
+        UUID playerUUID = playerData.getUUID();
+        File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
+
+        try {
+            if (!playerFile.exists()) {
+                playerFile.createNewFile();
+            }
+
+            Files.write(Paths.get(playerFile.getPath()), playerData.toJSON().getBytes());
+        } catch (IOException e) {
+            e.printStackTrace();
         }
     }
 
@@ -33,8 +75,60 @@ public class PlayerDataManager {
         return null; // Hoặc trả về dữ liệu từ tệp hoặc cơ sở dữ liệu
     }
 
-    private static void sendPlayerStats(Player player, PlayerData playerData) {
-        // Gửi thông tin về stats của người chơi cho họ
-        player.sendMessage("Stats của bạn: " + playerData.getStats().toJSON());
+    public static void addExpToPlayer(UUID playerUUID, int expToAdd) {
+        if (playerDataCache.containsKey(playerUUID)) {
+            PlayerData playerData = playerDataCache.get(playerUUID);
+            // Cập nhật giá trị EXP trong PlayerData bằng cách sử dụng phương thức setter
+            playerData.setEXP(playerData.getEXP() + expToAdd);
+            playerDataCache.put(playerUUID, playerData);
+            // Sử dụng phương thức getName() để lấy tên của người chơi
+            System.out.println("Đã thêm " + expToAdd + " EXP vào cache của người chơi " + playerData.getName());
+        } else {
+            System.out.println("Người chơi không tồn tại trong cache.");
+        }
     }
+
+    public static void saveAllPlayerDataToJson() {
+        Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
+
+        for (Map.Entry<UUID, PlayerData> entry : playerDataCache.entrySet()) {
+            UUID playerUUID = entry.getKey();
+            PlayerData playerData = entry.getValue();
+
+            // Tạo tên tệp dựa trên UUID của người chơi
+            String fileName = playerUUID.toString() + ".json";
+            File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+
+            // Ghi dữ liệu người chơi vào tệp JSON
+            try (FileWriter writer = new FileWriter(playerFile)) {
+                writer.write(playerData.toJSON());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+    }
+
+    public static void savePlayerDataonCache(Player player) {
+        Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
+        UUID playerUUID = player.getUniqueId();
+        if(playerDataCache.containsKey(playerUUID)){
+            PlayerData playerData = playerDataCache.get(playerUUID);
+
+            // Tạo tên tệp dựa trên UUID của người chơi
+            String fileName = playerUUID.toString() + ".json";
+            File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+
+            // Ghi dữ liệu người chơi vào tệp JSON
+            try (FileWriter writer = new FileWriter(playerFile)) {
+                writer.write(playerData.toJSON());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            // Xoá cache sau khi lưu vào tệp JSON
+            playerDataCache.remove(playerUUID);
+        }
+    }
+
 }
