@@ -3,9 +3,7 @@ package king.rpgtest.PlayerData;
 import king.rpgtest.Main;
 import org.bukkit.entity.Player;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
+import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
@@ -41,7 +39,10 @@ public class PlayerDataManager {
                 }
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, new Stats(1, 1, 1, 1, 1, 1));
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1); // Stats mặc định
+                int defaultMAXHP = defaultStats.getHP() * 10;
+                int defaultMAXMP = defaultStats.getMP() * 10;
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, defaultStats, 20, 10, defaultMAXHP, defaultMAXMP);
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
@@ -131,4 +132,60 @@ public class PlayerDataManager {
         }
     }
 
+    public static void savePlayerDatainCache(Player player) {
+        Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
+        UUID playerUUID = player.getUniqueId();
+
+        // Tạo tên tệp dựa trên UUID của người chơi
+        String fileName = playerUUID.toString() + ".json";
+        File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+
+        // Kiểm tra xem tệp JSON có tồn tại không
+        if (playerFile.exists()) {
+            try (BufferedReader reader = new BufferedReader(new FileReader(playerFile))) {
+                StringBuilder jsonData = new StringBuilder();
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    jsonData.append(line);
+                }
+
+                // Chuyển dữ liệu JSON thành đối tượng PlayerData và lưu vào cache
+                PlayerData playerData = PlayerData.fromJson(jsonData.toString());
+                playerDataCache.put(playerUUID, playerData);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    public static void addSTR(String playerName, int valueToAdd) {
+        for (PlayerData playerData : playerDataCache.values()) {
+            if (playerData.getName().equalsIgnoreCase(playerName)) {
+                Stats stats = playerData.getStats();
+                stats.setSTR(stats.getSTR() + valueToAdd);
+                playerData.setStats(stats);
+                System.out.println("Đã thêm " + valueToAdd + " STR cho người chơi " + playerName);
+                return;
+            }
+        }
+        System.out.println("Không tìm thấy người chơi có tên là " + playerName);
+    }
+
+    // Hàm để cập nhật CURRENT HP
+    public static void updateCurrentHP(UUID playerUUID, int currentHP) {
+        if (playerDataCache.containsKey(playerUUID)) {
+            PlayerData playerData = playerDataCache.get(playerUUID);
+            playerData.setCURRENTHP(currentHP);
+            playerDataCache.put(playerUUID, playerData);
+        }
+    }
+
+    // Hàm để cập nhật CURRENT MP
+    public static void updateCurrentMP(UUID playerUUID, int currentMP) {
+        if (playerDataCache.containsKey(playerUUID)) {
+            PlayerData playerData = playerDataCache.get(playerUUID);
+            playerData.setCURRENTMP(currentMP);
+            playerDataCache.put(playerUUID, playerData);
+        }
+    }
 }

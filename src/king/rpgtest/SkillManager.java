@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.HiepKhach.HiepKhachSkills;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.PlayerData.PlayerData;
@@ -24,6 +25,7 @@ public class SkillManager {
     private static void initializeSkills(){
         String hiepkhach = "rpg.class.hiepkhach";
         String phapsunguyento = "rpg.class.phapsunguyento";
+        String bacthayphaosung = "rpg.class.bacthayphaosung";
         // Chiến binh
         skillsList.add(new HiepKhachSkills("Xiên Liên", 1, 5, hiepkhach));
         skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 1, 10, hiepkhach));
@@ -33,6 +35,9 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 1, 5, phapsunguyento));
         skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 1, 5, phapsunguyento));
         skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 1, 1, phapsunguyento));
+
+        //bacthayphaosung
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 1, 3, bacthayphaosung));
         // Thêm các kỹ năng khác nếu cần
     }
 

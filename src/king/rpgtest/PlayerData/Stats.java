@@ -18,9 +18,24 @@ public class Stats {
         this.AP = AP;
         this.SPD = SPD;
     }
+    //get
     public int getSTR(){
         return STR;
     }
+
+    public int getHP(){
+        return HP;
+    }
+
+    public int getMP(){
+        return MP;
+    }
+    //set
+    public void setSTR(int STR) {
+        this.STR = STR;
+    }
+
+
     // Phương thức để chuyển đổi thành chuỗi JSON
     public String toJSON() {
         return "{\"HP\":" + HP + ",\"MP\":" + MP + ",\"STR\":" + STR + ",\"DEX\":" + DEX + ",\"AP\":" + AP + ",\"SPD\":" + SPD + "}";

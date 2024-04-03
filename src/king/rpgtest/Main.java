@@ -2,12 +2,8 @@ package king.rpgtest;
 
 import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToListener;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import org.bukkit.Bukkit;
-import org.bukkit.NamespacedKey;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Main extends JavaPlugin {
@@ -20,6 +16,7 @@ public class Main extends JavaPlugin {
         registerEvents(skillManager);
 
         PlayerDataListener.startAutoSaveTask();
+        PlayerDataListener.startActionBarUpdateTask();
     }
 
     public void onDisable(){
@@ -32,10 +29,7 @@ public class Main extends JavaPlugin {
     }
 
     private void registerCommands(SkillManager skillManager) {
-        getCommand("skills").setExecutor(new Commands(skillManager));
-        getCommand("class").setExecutor(new Commands(skillManager));
-        getCommand("saveallplayerdata").setExecutor(new Commands(skillManager));
-        getCommand("removeallcache").setExecutor(new Commands(skillManager));
+        getCommand("rpg").setExecutor(new Commands(skillManager));
     }
 
     private void registerEvents(SkillManager skillManager) {

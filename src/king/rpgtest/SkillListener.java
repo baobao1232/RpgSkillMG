@@ -203,11 +203,11 @@ public class SkillListener implements Listener {
     private boolean laVuKhiPhuHopChoClass(Player player, String tenClass) {
         ItemStack heldItem = player.getInventory().getItemInMainHand();
         if (tenClass.equalsIgnoreCase("hiepkhach")) {
-            // Nếu class là hiepkhach, vũ khí phù hợp là iron sword
             return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
         } else if (tenClass.equalsIgnoreCase("phapsunguyento")) {
-            // Nếu class là phapsunguyento, vũ khí phù hợp là wooden sword
             return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
+        } else if (tenClass.equalsIgnoreCase("bacthayphaosung")){
+            return heldItem != null && heldItem.getType() == Material.BOW;
         }
         return false;
     }
