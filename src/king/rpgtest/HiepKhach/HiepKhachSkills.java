@@ -20,14 +20,18 @@ public class HiepKhachSkills extends Skill {
     public HiepKhachSkills(String name, int damage, int cooldown, String getClassPermission) {
         super(name, damage, cooldown, getClassPermission);
     }
+
     private final int damage = getDamage();
+    private final int cooldown = getCooldown();
+    private final String getclass = getClassPermission();
+    private final String name = getName();
+
     @Override
     public void use(Player player) {
         // Thực hiện logic cụ thể cho kỹ năng chiến binh ở đây
-        String name = getName();
         switch (name) {
             case "Xiên Liên":
-                xienLen(player);
+                new XienLien(name, damage, cooldown, getclass).use(player);
                 break;
             case "Đâm Liên Chớp":
                 damLienChop(player);
@@ -38,61 +42,6 @@ public class HiepKhachSkills extends Skill {
             default:
                 // Xử lý nếu tên kỹ năng không khớp với bất kỳ phương thức nào
                 break;
-        }
-    }
-
-    private void xienLen(Player player) {
-        UUID playerID = player.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
-
-        if(playerData == null){
-            player.sendMessage("Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
-            return;
-        }
-
-        int playerSTR = playerData.getSTR();
-        int totalDamage = playerSTR * damage;
-
-        // Lấy tất cả entity trong phạm vi tầm nhìn của người chơi
-        List<Entity> nearbyEntities = player.getNearbyEntities(5, 5, 5);
-
-        // Tạo một RayTraceResult để lưu trữ thông tin về entity gần nhất
-        Entity nearestEntity = null;
-        double nearestDistanceSquared = Double.MAX_VALUE;
-
-        // Duyệt qua danh sách các entity và tìm entity gần nhất mà người chơi đang nhìn thấy
-        for (Entity entity : nearbyEntities) {
-            // Kiểm tra xem entity có phải là LivingEntity không
-            if (entity instanceof LivingEntity) {
-                // Tính khoảng cách giữa người chơi và entity
-                double distanceSquared = entity.getLocation().distanceSquared(player.getLocation());
-
-                // Nếu khoảng cách nhỏ hơn khoảng cách gần nhất hiện tại, cập nhật entity gần nhất
-                if (distanceSquared < nearestDistanceSquared) {
-                    nearestDistanceSquared = distanceSquared;
-                    nearestEntity = entity;
-                }
-            }
-        }
-
-        // Kiểm tra xem có entity gần nhất nào không
-        if (nearestEntity != null) {
-            // Hất tung entity lên
-            Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 2 mét
-            nearestEntity.teleport(liftedLocation);
-            player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, liftedLocation, 5, 0, 0, 0, 0); // Giảm số lượng particles xuống còn 5
-
-            // Gây sát thương cho entity
-            if (nearestEntity instanceof Damageable) {
-                ((Damageable) nearestEntity).damage(totalDamage, player);
-            }
-
-            // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
-            player.sendMessage("Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 2 mét!");
-            player.sendMessage("Và gây " + totalDamage + " sát thương cho đối phương ");
-        } else {
-            // Nếu không tìm thấy entity gần nhất, gửi một tin nhắn cảnh báo
-            player.sendMessage("Không tìm thấy đối tượng để hất tung hoặc đối tượng không ở đủ gần!");
         }
     }
 

@@ -4,9 +4,10 @@ import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-public class Main extends JavaPlugin {
+public class Main extends JavaPlugin  {
     @Override
     public void onEnable() {
         SkillManager skillManager = new SkillManager(this);
@@ -33,10 +34,13 @@ public class Main extends JavaPlugin {
     }
 
     private void registerEvents(SkillManager skillManager) {
+
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(), this);
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
+        getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
     }
+
 }

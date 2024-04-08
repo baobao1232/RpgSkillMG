@@ -8,36 +8,87 @@ public class Stats {
     private int DEX;
     private int AP;
     private int SPD;
+    private int DEF;
+    private int totalPoints;
 
-    // Constructor
-    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD) {
+    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int totalPoints) {
         this.HP = HP;
         this.MP = MP;
         this.STR = STR;
         this.DEX = DEX;
         this.AP = AP;
         this.SPD = SPD;
+        this.DEF = DEF;
+        this.totalPoints = totalPoints;
+
     }
-    //get
-    public int getSTR(){
+
+    // Getters và setters
+    public int getSTR() {
         return STR;
     }
 
-    public int getHP(){
-        return HP;
-    }
-
-    public int getMP(){
-        return MP;
-    }
-    //set
     public void setSTR(int STR) {
         this.STR = STR;
     }
 
+    public int getHP() {
+        return HP;
+    }
 
-    // Phương thức để chuyển đổi thành chuỗi JSON
+    public void setHP(int HP) {
+        this.HP = HP;
+    }
+
+    public int getMP() {
+        return MP;
+    }
+
+    public void setMP(int MP) {
+        this.MP = MP;
+    }
+
+    public int getDEX() {
+        return DEX;
+    }
+
+    public void setDEX(int DEX) {
+        this.DEX = DEX;
+    }
+
+    public int getAP() {
+        return AP;
+    }
+
+    public void setAP(int AP) {
+        this.AP = AP;
+    }
+
+    public int getSPD() {
+        return SPD;
+    }
+
+    public void setSPD(int SPD) {
+        this.SPD = SPD;
+    }
+
+    public int getDEF() {
+        return DEF;
+    }
+
+    public void setDEF(int DEF) {
+        this.DEF = DEF;
+    }
+
+    public int gettotalPoints() {
+        return totalPoints;
+    }
+
+    public void settotalPoints(int totalPoints){
+        this.totalPoints = totalPoints;
+    }
+
     public String toJSON() {
-        return "{\"HP\":" + HP + ",\"MP\":" + MP + ",\"STR\":" + STR + ",\"DEX\":" + DEX + ",\"AP\":" + AP + ",\"SPD\":" + SPD + "}";
+        return "{\"HP\":" + HP + ",\"MP\":" + MP + ",\"STR\":" + STR + ",\"DEX\":" + DEX + ",\"AP\":" + AP + ",\"SPD\":" + SPD + ",\"DEF\":" + DEF + ",\"totalPoints\":" + totalPoints + "}";
     }
 }

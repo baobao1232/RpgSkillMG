@@ -39,7 +39,7 @@ public class PlayerDataManager {
                 }
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1); // Stats mặc định
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
                 int defaultMAXHP = defaultStats.getHP() * 10;
                 int defaultMAXMP = defaultStats.getMP() * 10;
                 PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, defaultStats, 20, 10, defaultMAXHP, defaultMAXMP);
@@ -50,7 +50,7 @@ public class PlayerDataManager {
         }
     }
 
-    private static void sendPlayerStats(Player player, PlayerData playerData) {
+    public static void sendPlayerStats(Player player, PlayerData playerData) {
         // Gửi thông tin về stats của người chơi cho họ
         player.sendMessage("Stats của bạn: " + playerData.getStats().toJSON());
     }
@@ -158,18 +158,47 @@ public class PlayerDataManager {
         }
     }
 
-    public static void addSTR(String playerName, int valueToAdd) {
+    public static void addStat(String playerName, String statType, int valueToAdd) {
         for (PlayerData playerData : playerDataCache.values()) {
             if (playerData.getName().equalsIgnoreCase(playerName)) {
                 Stats stats = playerData.getStats();
-                stats.setSTR(stats.getSTR() + valueToAdd);
+                switch (statType.toLowerCase()) {
+                    case "hp":
+                        stats.setHP(stats.getHP() + valueToAdd);
+                        break;
+                    case "mp":
+                        stats.setMP(stats.getMP() + valueToAdd);
+                        break;
+                    case "str":
+                        stats.setSTR(stats.getSTR() + valueToAdd);
+                        break;
+                    case "dex":
+                        stats.setDEX(stats.getDEX() + valueToAdd);
+                        break;
+                    case "ap":
+                        stats.setAP(stats.getAP() + valueToAdd);
+                        break;
+                    case "spd":
+                        stats.setSPD(stats.getSPD() + valueToAdd);
+                        break;
+                    case "def":
+                        stats.setDEF(stats.getDEF() + valueToAdd);
+                        break;
+                    case "totalpoints":
+                        stats.settotalPoints(stats.gettotalPoints() - valueToAdd);
+                        return; // Kết thúc hàm sau khi giảm totalPoints
+                    default:
+                        System.out.println("Loại chỉ số không hợp lệ.");
+                        return;
+                }
                 playerData.setStats(stats);
-                System.out.println("Đã thêm " + valueToAdd + " STR cho người chơi " + playerName);
+                System.out.println("Đã thêm " + valueToAdd + " vào " + statType.toUpperCase() + " cho người chơi " + playerName);
                 return;
             }
         }
         System.out.println("Không tìm thấy người chơi có tên là " + playerName);
     }
+
 
     // Hàm để cập nhật CURRENT HP
     public static void updateCurrentHP(UUID playerUUID, int currentHP) {

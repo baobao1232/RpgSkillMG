@@ -43,7 +43,7 @@ public class PlayerData {
     }
     //get
     public int getSTR() {
-        return STATS.getSTR(); // Đây là một ví dụ, bạn có thể tính toán dựa trên các thuộc tính khác nếu cần thiết
+        return STATS.getSTR();
     }
 
     // Other getters and setters for NAME, CLASS, LEVEL, EXP, STATS
@@ -112,6 +112,14 @@ public class PlayerData {
 
     public int calculateMaxMP() {
         return STATS.getMP() * 10;
+    }
+
+    public int getDEF(){
+        return STATS.getDEF();
+    }
+
+    public int getDEX(){
+        return STATS.getDEX();
     }
 
 }

@@ -2,6 +2,7 @@ package king.rpgtest;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -52,15 +53,43 @@ public class Commands implements CommandExecutor {
                 player.sendMessage("Đã xoá all player cache đang online");
                 return true;
             }
-            if(args[0].equalsIgnoreCase("add")){
-                if(args.length < 4){
+
+            if(args[0].equalsIgnoreCase("showstats")){
+
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("stats")) {
+                if (args.length == 1) {
+                    // Nếu không có đối số thứ hai, mở GUI stats của chính người chơi gửi lệnh
+                    PlayerGuiStats.openStatsGUI(player, player);
+                    return true;
+                } else if (args.length == 2) {
+                    // Nếu có một đối số thứ hai, mở GUI stats của người chơi có tên được chỉ định
+                    Player targetPlayer = Bukkit.getPlayer(args[1]);
+                    if (targetPlayer != null) {
+                        PlayerGuiStats.openStatsGUI(player, targetPlayer);
+                    } else {
+                        player.sendMessage("Người chơi không tồn tại hoặc không trực tuyến!");
+                    }
+                    return true;
+                } else {
+                    player.sendMessage("Sử dụng: /rpg stats [tên_người_chơi]");
+                    return true;
+                }
+            }
+
+
+            if(args[0].equalsIgnoreCase("add")) {
+                if(args.length < 4) {
                     player.sendMessage("Sử dụng: /rpg add <tên_người_chơi> <loại chỉ số> <giá_trị>");
                     return true;
                 }
+
                 String playerName = args[1];
                 String statType = args[2];
-
                 int valueToAdd;
+
                 try {
                     valueToAdd = Integer.parseInt(args[3]); // Giá trị để thêm vào chỉ số
                 } catch (NumberFormatException e) {
@@ -68,37 +97,40 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
 
-                if (!statType.equals("str")) {
-                    player.sendMessage("Loại chỉ số không hợp lệ. Chỉ hỗ trợ 'str' (sức mạnh) vào lúc này.");
-                    return true;
-                }
+                // Xác định loại chỉ số và thêm vào tương ứng
+                PlayerDataManager.addStat(playerName, statType, valueToAdd);
 
-                PlayerDataManager.addSTR(playerName, valueToAdd);
-
-                // Hiển thị tổng STR sau khi thêm vào
-                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                int totalSTR = playerData.getStats().getSTR();
-                player.sendMessage("Tổng STR của bạn hiện tại là: " + totalSTR);
-
-                player.sendMessage("Đã thêm " + valueToAdd + " STR cho người chơi " + playerName);
+                player.sendMessage("Đã thêm " + valueToAdd + " điểm " + statType.toUpperCase() + " cho người chơi " + playerName);
                 return true;
             }
+
+
+
 
             if (args[0].equalsIgnoreCase("updatecache")) {
                 if (args.length < 2) {
                     player.sendMessage("Sử dụng: /rpg updatecache <tên_người_chơi>");
                     return true;
                 }
-                String cacheplayerName = args[1];
-                Player cacheTargetPlayer = Bukkit.getPlayer(cacheplayerName);
+                String cachePlayerName = args[1];
+                Player cacheTargetPlayer = Bukkit.getPlayer(cachePlayerName);
                 if (cacheTargetPlayer == null) {
-                    player.sendMessage("Người chơi " + cacheplayerName + " không tồn tại hoặc không đang online.");
+                    player.sendMessage("Người chơi " + cachePlayerName + " không tồn tại hoặc không đang online.");
                     return true;
                 }
                 PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
-                player.sendMessage("Đã cập nhật dữ liệu của người chơi " + cacheplayerName + " lên cache.");
+                // Lấy dữ liệu cache của người chơi đã cập nhật
+                PlayerData cachedPlayerData = PlayerDataManager.getPlayerDataCache().get(cacheTargetPlayer.getUniqueId());
+                if (cachedPlayerData != null) {
+                    // Gửi tin nhắn chứa dữ liệu cache của người chơi
+                    player.sendMessage("Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());
+                } else {
+                    player.sendMessage("Không thể lấy dữ liệu cache của người chơi " + cachePlayerName);
+                }
                 return true;
             }
+
+
         }
         player.sendMessage("Lệnh không hợp lệ. Sử dụng /rpg help để xem danh sách các lệnh.");
         return true;
