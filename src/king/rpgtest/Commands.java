@@ -9,6 +9,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class Commands implements CommandExecutor {
@@ -17,6 +18,7 @@ public class Commands implements CommandExecutor {
     public Commands(SkillManager skillManager) {
         this.skillManager = skillManager;
     }
+
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
@@ -30,6 +32,19 @@ public class Commands implements CommandExecutor {
         if (cmd.getName().equalsIgnoreCase("rpg")) {
             if (args.length == 0) {
                 player.sendMessage("Vui lòng nhập một lệnh. Sử dụng /rpg help để xem danh sách các lệnh.");
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("help")) {
+                player.sendMessage("Danh sách các lệnh:");
+                player.sendMessage("/rpg skills: Mở GUI hiển thị kỹ năng.");
+                player.sendMessage("/rpg class: Mở GUI để chọn lớp nhân vật.");
+                player.sendMessage("/rpg saveallplayerdata: Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
+                player.sendMessage("/rpg removeallcache: Xoá toàn bộ cache người chơi đang online.");
+                player.sendMessage("/rpg showstats: Hiển thị thống kê thông tin.");
+                player.sendMessage("/rpg stats [tên_người_chơi]: Hiển thị thông tin chỉ số của người chơi. Nếu không có tên người chơi được chỉ định, sẽ hiển thị thông tin của chính bạn.");
+                player.sendMessage("/rpg add <tên_người_chơi> <loại_chỉ_số> <giá_trị>: Thêm giá trị chỉ số cho người chơi.");
+                player.sendMessage("/rpg updatecache <tên_người_chơi>: Cập nhật cache cho người chơi cụ thể.");
                 return true;
             }
 
@@ -78,6 +93,7 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
             }
+
 
 
             if(args[0].equalsIgnoreCase("add")) {

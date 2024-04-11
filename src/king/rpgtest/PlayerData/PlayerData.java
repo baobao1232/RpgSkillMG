@@ -122,4 +122,8 @@ public class PlayerData {
         return STATS.getDEX();
     }
 
+    public int getLEVEL(){
+        return LEVEL;
+    }
+
 }

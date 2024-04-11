@@ -185,8 +185,8 @@ public class PlayerDataManager {
                         stats.setDEF(stats.getDEF() + valueToAdd);
                         break;
                     case "totalpoints":
-                        stats.settotalPoints(stats.gettotalPoints() - valueToAdd);
-                        return; // Kết thúc hàm sau khi giảm totalPoints
+                        stats.settotalPoints(stats.gettotalPoints() + valueToAdd);
+                        break;
                     default:
                         System.out.println("Loại chỉ số không hợp lệ.");
                         return;

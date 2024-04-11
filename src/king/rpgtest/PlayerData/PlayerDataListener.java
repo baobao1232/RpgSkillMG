@@ -115,14 +115,19 @@ public class PlayerDataListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
+                // Thông báo đang bắt đầu lưu
+                Bukkit.broadcastMessage("Đang sao lưu dữ liệu của người chơi...");
+
+                // Lưu dữ liệu của tất cả người chơi
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     PlayerDataManager.saveAllPlayerDataToJson();
                 }
 
-                Bukkit.broadcastMessage("Đang sao lưu dữ liêu của người chơi.");
+                // Thông báo lưu xong
+                Bukkit.broadcastMessage("Sao lưu dữ liệu của người chơi đã hoàn thành.");
             }
-        //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
+            //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
         }.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 10, 20 * 60 * 10); // Chạy mỗi 10 phút
-
     }
+
 }

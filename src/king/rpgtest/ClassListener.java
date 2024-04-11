@@ -51,28 +51,4 @@ public class ClassListener implements Listener {
         }
     }
 
-    /*@EventHandler
-    public void onPlayerPickupItem(PlayerPickupItemEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = event.getItem().getItemStack();
-
-        int inventorySlots = player.getInventory().getSize();
-
-        // Kiểm tra xem slot mà người chơi đang cầm có nằm trong hotbar không (0-8)
-        if (inventorySlots >= 9 && player.getInventory().getHeldItemSlot() < 9) {
-            // Hủy sự kiện lụm item
-            event.setCancelled(true);
-
-            // Kiểm tra xem inventory đã đầy chưa
-            Inventory playerInventory = player.getInventory();
-            if (playerInventory.firstEmpty() != -1) {
-                // Nếu chưa đầy, thêm item vào inventory
-                playerInventory.addItem(item);
-                event.getItem().remove(); // Loại bỏ item từ thế giới
-            } else {
-                // Nếu inventory đã đầy, gửi thông báo cho người chơi
-                player.sendMessage("Inventory của bạn đã đầy. Không thể nhận thêm item.");
-            }
-        }
-    }*/
 }

@@ -7,6 +7,8 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashMap;
+
 public class Main extends JavaPlugin  {
     @Override
     public void onEnable() {
