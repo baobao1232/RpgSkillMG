@@ -47,7 +47,14 @@ public class PlayerDataListener implements Listener {
             int maxHP = playerData.getMAXHP();
             int currentMP = playerData.getCURRENTMP();
             int maxMP = playerData.getMAXMP();
+            int level = playerData.getLEVEL();
+            int exp = playerData.getEXP();
+            int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
+            float expPercent = (float) exp / expRequiredForNextLevel;
 
+            // Cập nhật cấp độ và thanh EXP của người chơi
+            player.setLevel(level);
+            player.setExp(expPercent);
             player.setMaxHealth(maxHP);
             player.setHealthScale(20.0); // Giới hạn hiển thị của thanh HP là 20
             player.setHealth(currentHP);
@@ -57,6 +64,7 @@ public class PlayerDataListener implements Listener {
         // Cập nhật action bar cho người chơi
         updateActionBar(player);
     }
+
 
     // Phương thức cập nhật action bar với thông tin về máu và mana
     private void updateActionBar(Player player) {
@@ -87,7 +95,7 @@ public class PlayerDataListener implements Listener {
                     UUID playerUUID = player.getUniqueId();
                     if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
                         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                        int currentHP = playerData.getCURRENTHP();
+                        int currentHP = (int) player.getHealth();
                         int maxHP = playerData.getMAXHP();
                         int currentMP = playerData.getCURRENTMP();
                         int maxMP = playerData.getMAXMP();

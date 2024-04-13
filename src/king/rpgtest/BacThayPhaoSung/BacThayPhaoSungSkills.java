@@ -55,7 +55,7 @@ public class BacThayPhaoSungSkills extends Skill {
     public static void handleBatkichEvent(Player shooter, Entity targetEntity, int damage) {
         UUID playerID = shooter.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
-        int playerSTR = playerData.getSTR();
+        int playerSTR = playerData.getStats().getSTR();
         int totalDamage = playerSTR * damage;
 
         // Gây sát thương cho thực thể

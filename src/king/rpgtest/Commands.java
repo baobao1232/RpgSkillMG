@@ -4,12 +4,12 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-import java.util.Map;
 import java.util.UUID;
 
 public class Commands implements CommandExecutor {
@@ -39,7 +39,7 @@ public class Commands implements CommandExecutor {
                 player.sendMessage("Danh sách các lệnh:");
                 player.sendMessage("/rpg skills: Mở GUI hiển thị kỹ năng.");
                 player.sendMessage("/rpg class: Mở GUI để chọn lớp nhân vật.");
-                player.sendMessage("/rpg saveallplayerdata: Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
+                player.sendMessage("/rpg saveallcache: Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
                 player.sendMessage("/rpg removeallcache: Xoá toàn bộ cache người chơi đang online.");
                 player.sendMessage("/rpg showstats: Hiển thị thống kê thông tin.");
                 player.sendMessage("/rpg stats [tên_người_chơi]: Hiển thị thông tin chỉ số của người chơi. Nếu không có tên người chơi được chỉ định, sẽ hiển thị thông tin của chính bạn.");
@@ -58,7 +58,7 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
-            if (args[0].equalsIgnoreCase("saveallplayerdata")) {
+            if (args[0].equalsIgnoreCase("saveallcache")) {
                 PlayerDataManager.saveAllPlayerDataToJson();
                 return true;
             }
@@ -103,6 +103,7 @@ public class Commands implements CommandExecutor {
                 }
 
                 String playerName = args[1];
+                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
                 String statType = args[2];
                 int valueToAdd;
 
@@ -112,9 +113,9 @@ public class Commands implements CommandExecutor {
                     player.sendMessage("Giá trị chỉ số không hợp lệ.");
                     return true;
                 }
-
+                UUID playerUUID = offlinePlayer.getUniqueId();
                 // Xác định loại chỉ số và thêm vào tương ứng
-                PlayerDataManager.addStat(playerName, statType, valueToAdd);
+                PlayerDataManager.addStat(playerUUID, statType, valueToAdd);
 
                 player.sendMessage("Đã thêm " + valueToAdd + " điểm " + statType.toUpperCase() + " cho người chơi " + playerName);
                 return true;
@@ -137,6 +138,15 @@ public class Commands implements CommandExecutor {
                 PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
                 // Lấy dữ liệu cache của người chơi đã cập nhật
                 PlayerData cachedPlayerData = PlayerDataManager.getPlayerDataCache().get(cacheTargetPlayer.getUniqueId());
+                int exp = cachedPlayerData.getEXP();
+                int expRequiredForNextLevel = cachedPlayerData.getEXPRequiredForNextLevel();
+                float expPercent = (float) exp / expRequiredForNextLevel;
+                cacheTargetPlayer.setLevel(cachedPlayerData.getLEVEL());
+                cacheTargetPlayer.setExp(expPercent);
+
+                cacheTargetPlayer.setHealth(cachedPlayerData.getCURRENTMP());
+                cacheTargetPlayer.setMaxHealth(cachedPlayerData.getMAXHP());
+
                 if (cachedPlayerData != null) {
                     // Gửi tin nhắn chứa dữ liệu cache của người chơi
                     player.sendMessage("Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());

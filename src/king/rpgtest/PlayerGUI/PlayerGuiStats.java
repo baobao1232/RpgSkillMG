@@ -3,6 +3,7 @@ package king.rpgtest.PlayerGUI;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -24,7 +25,7 @@ public class PlayerGuiStats {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(targetUUID);
 
             // Tạo tiêu đề GUI với thông tin về tổng điểm
-            String title = "Stats: " + targetPlayer.getName() + "(Lv: " + playerData.getLEVEL() + ")";
+            String title = "Stats: " + targetPlayer.getName() + " (Lv: " + playerData.getLEVEL() + " " + playerData.getEXP() +"/"+ playerData.getEXPRequiredForNextLevel() + ")";
 
             // Tạo GUI
             Inventory gui = Bukkit.createInventory(player, 54, title);
@@ -32,31 +33,31 @@ public class PlayerGuiStats {
             // Thêm item cho GUI
             List<String> strengthLore = new ArrayList<>();
             strengthLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Sức Mạnh", playerData.getStats().getSTR(), playerData.getStats().gettotalPoints(), 13, strengthLore);
+            addStatItem(gui, Material.PAPER, "§cSức Mạnh", playerData.getStats().getSTR(), playerData.getStats().gettotalPoints(), 13, strengthLore, ChatColor.RED);
 
             List<String> defenseLore = new ArrayList<>();
             defenseLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getStats().getDEF(), playerData.getStats().gettotalPoints(), 22, defenseLore);
+            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getStats().getDEF(), playerData.getStats().gettotalPoints(), 22, defenseLore, ChatColor.DARK_AQUA);
 
             List<String> dexLore = new ArrayList<>();
             dexLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getStats().getDEX(), playerData.getStats().gettotalPoints(), 15, dexLore);
+            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getStats().getDEX(), playerData.getStats().gettotalPoints(), 15, dexLore, ChatColor.GOLD);
 
             List<String> magicLore = new ArrayList<>();
             magicLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getStats().getAP(), playerData.getStats().gettotalPoints(), 14, magicLore);
+            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getStats().getAP(), playerData.getStats().gettotalPoints(), 14, magicLore, ChatColor.BOLD);
 
             List<String> hpLore = new ArrayList<>();
             hpLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Máu", playerData.getStats().getHP(), playerData.getStats().gettotalPoints(), 23, hpLore);
+            addStatItem(gui, Material.PAPER, "Máu", playerData.getStats().getHP(), playerData.getStats().gettotalPoints(), 23, hpLore, ChatColor.RED);
 
             List<String> manaLore = new ArrayList<>();
             manaLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Mana", playerData.getStats().getMP(), playerData.getStats().gettotalPoints(), 24, manaLore);
+            addStatItem(gui, Material.PAPER, "Mana", playerData.getStats().getMP(), playerData.getStats().gettotalPoints(), 24, manaLore, ChatColor.BLUE);
 
             List<String> speedLore = new ArrayList<>();
             speedLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getStats().getSPD(), playerData.getStats().gettotalPoints(), 32, speedLore);
+            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getStats().getSPD(), playerData.getStats().gettotalPoints(), 32, speedLore, ChatColor.DARK_PURPLE);
 
             //
             addEquippedItems(gui, targetPlayer);
@@ -79,18 +80,19 @@ public class PlayerGuiStats {
     }
 
     // Thêm một tham số slot vào phương thức addStatItem
-    private static void addStatItem(Inventory gui, Material material, String name, int value, int totalPoints, int slot, List<String> customLore) {
+    private static void addStatItem(Inventory gui, Material material, String name, int value, int totalPoints, int slot, List<String> customLore, ChatColor color) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(name);
+            meta.setDisplayName(color + name);
             List<String> lore = new ArrayList<>();
             lore.add(" ");
-            lore.add(name + ": " + value);
+            lore.add(color  + name + ": " + value);
             lore.addAll(customLore); // Thêm lore tùy chỉnh
-            lore.add("Chuột trái để +1");
-            lore.add("Chuột phải để -1");
-            lore.add("Total Points: " + totalPoints); // Thêm dòng này để hiển thị totalPoints
+            lore.add(" ");
+            lore.add("§9Chuột trái để §a+1");
+            lore.add("§9Chuột phải để §c-1");
+            lore.add("§eĐiểm tiềm năng: §a" + totalPoints); // Thêm dòng này để hiển thị totalPoints
             meta.setLore(lore);
             item.setItemMeta(meta);
         }

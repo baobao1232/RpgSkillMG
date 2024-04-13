@@ -9,3 +9,7 @@ commands:
     description: Lệnh admin
     usage: /rpg
     permission: rpgtest.admin
+  party:
+    description: Lenh party
+    usage: /party
+    permission: rpgtest.party

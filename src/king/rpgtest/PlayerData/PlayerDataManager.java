@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerData;
 
 import king.rpgtest.Main;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.*;
@@ -41,8 +42,8 @@ public class PlayerDataManager {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
                 Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
                 int defaultMAXHP = defaultStats.getHP() * 10;
-                int defaultMAXMP = defaultStats.getMP() * 10;
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, defaultStats, 20, 10, defaultMAXHP, defaultMAXMP);
+                int defaultMAXMP = defaultStats.getMP() * 5;
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, 10, 5, defaultMAXHP, defaultMAXMP);
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
@@ -76,18 +77,41 @@ public class PlayerDataManager {
         return null; // Hoặc trả về dữ liệu từ tệp hoặc cơ sở dữ liệu
     }
 
-    public static void addExpToPlayer(UUID playerUUID, int expToAdd) {
+    public static void updatePlayerExpAndLevel(UUID playerUUID, int expToAdd) {
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
-            // Cập nhật giá trị EXP trong PlayerData bằng cách sử dụng phương thức setter
-            playerData.setEXP(playerData.getEXP() + expToAdd);
-            playerDataCache.put(playerUUID, playerData);
-            // Sử dụng phương thức getName() để lấy tên của người chơi
-            System.out.println("Đã thêm " + expToAdd + " EXP vào cache của người chơi " + playerData.getName());
+            int currentExp = playerData.getEXP();
+            int newExp = currentExp + expToAdd;
+
+            playerData.setEXP(newExp);
+
+            while (newExp >= playerData.getEXPRequiredForNextLevel()) {
+                playerData.setLEVEL(playerData.getLEVEL() + 1);
+                newExp -= playerData.getEXPRequiredForNextLevel();
+                playerData.calculateExpRequiredForNextLevel();
+            }
+
+            Player player = Bukkit.getPlayer(playerUUID);
+            if (player != null) {
+                player.sendMessage("Bạn đã lên cấp " + playerData.getLEVEL());
+                player.setLevel(playerData.getLEVEL());
+
+                // Tính lại expPercent sau khi cập nhật EXPRequiredForNextLevel
+                float expPercent = (float) newExp / playerData.getEXPRequiredForNextLevel();
+                // Đảm bảo expPercent không vượt quá 1
+                expPercent = Math.min(expPercent, 1.0f);
+                player.setExp(expPercent);
+                player.sendMessage("Exp con lai: " + expPercent);
+            }
+
+            playerDataCache.put(playerUUID, playerData); // Cập nhật cache
         } else {
             System.out.println("Người chơi không tồn tại trong cache.");
         }
     }
+
+
+
 
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
@@ -158,46 +182,46 @@ public class PlayerDataManager {
         }
     }
 
-    public static void addStat(String playerName, String statType, int valueToAdd) {
-        for (PlayerData playerData : playerDataCache.values()) {
-            if (playerData.getName().equalsIgnoreCase(playerName)) {
-                Stats stats = playerData.getStats();
-                switch (statType.toLowerCase()) {
-                    case "hp":
-                        stats.setHP(stats.getHP() + valueToAdd);
-                        break;
-                    case "mp":
-                        stats.setMP(stats.getMP() + valueToAdd);
-                        break;
-                    case "str":
-                        stats.setSTR(stats.getSTR() + valueToAdd);
-                        break;
-                    case "dex":
-                        stats.setDEX(stats.getDEX() + valueToAdd);
-                        break;
-                    case "ap":
-                        stats.setAP(stats.getAP() + valueToAdd);
-                        break;
-                    case "spd":
-                        stats.setSPD(stats.getSPD() + valueToAdd);
-                        break;
-                    case "def":
-                        stats.setDEF(stats.getDEF() + valueToAdd);
-                        break;
-                    case "totalpoints":
-                        stats.settotalPoints(stats.gettotalPoints() + valueToAdd);
-                        break;
-                    default:
-                        System.out.println("Loại chỉ số không hợp lệ.");
-                        return;
-                }
-                playerData.setStats(stats);
-                System.out.println("Đã thêm " + valueToAdd + " vào " + statType.toUpperCase() + " cho người chơi " + playerName);
-                return;
+    public static void addStat(UUID playerUUID, String statType, int valueToAdd) {
+        PlayerData playerData = playerDataCache.get(playerUUID);
+        if (playerData != null) {
+            Stats stats = playerData.getStats();
+            switch (statType.toLowerCase()) {
+                case "hp":
+                    stats.setHP(stats.getHP() + valueToAdd);
+                    break;
+                case "mp":
+                    stats.setMP(stats.getMP() + valueToAdd);
+                    break;
+                case "str":
+                    stats.setSTR(stats.getSTR() + valueToAdd);
+                    break;
+                case "dex":
+                    stats.setDEX(stats.getDEX() + valueToAdd);
+                    break;
+                case "ap":
+                    stats.setAP(stats.getAP() + valueToAdd);
+                    break;
+                case "spd":
+                    stats.setSPD(stats.getSPD() + valueToAdd);
+                    break;
+                case "def":
+                    stats.setDEF(stats.getDEF() + valueToAdd);
+                    break;
+                case "totalpoints":
+                    stats.settotalPoints(stats.gettotalPoints() + valueToAdd);
+                    break;
+                default:
+                    System.out.println("Loại chỉ số không hợp lệ.");
+                    return;
             }
+            playerData.setStats(stats);
+            System.out.println("Đã thêm " + valueToAdd + " vào " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
+        } else {
+            System.out.println("Không tìm thấy người chơi có UUID " + playerUUID);
         }
-        System.out.println("Không tìm thấy người chơi có tên là " + playerName);
     }
+
 
 
     // Hàm để cập nhật CURRENT HP

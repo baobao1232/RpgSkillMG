@@ -117,7 +117,7 @@ public class BacThayPhaoSungListener implements Listener {
                 // Lấy dữ liệu của người chơi từ PlayerDataManager
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooterUUID);
                 if (playerData != null) {
-                    int playerSTR = playerData.getSTR();
+                    int playerSTR = playerData.getStats().getSTR();
                     int totalDamage = playerSTR * 2;
 
                     // Thêm sát thương cho mũi tên khi đánh trúng mục tiêu

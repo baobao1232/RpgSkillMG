@@ -29,8 +29,8 @@ public class XienLien extends Skill {
             return;
         }
 
-        int playerSTR = playerData.getSTR();
-        int playerDEX = playerData.getDEX();
+        int playerSTR = playerData.getStats().getSTR();
+        int playerDEX = playerData.getStats().getDEX();
 
         // Lấy tất cả entity trong phạm vi tầm nhìn của người chơi
         List<Entity> nearbyEntities = player.getNearbyEntities(5, 5, 5);
@@ -59,7 +59,7 @@ public class XienLien extends Skill {
             if(nearestEntity instanceof Player){
                 UUID enittyID = nearestEntity.getUniqueId();
                 PlayerData entityData = PlayerDataManager.getPlayerDataCache().get(enittyID);
-                int entityDEF = entityData.getDEF();
+                int entityDEF = entityData.getStats().getDEF();
                 int totalDamage = PlayerUntil.critPlayer(playerSTR, playerDEX, damage, entityDEF);
                 // Hất tung entity lên
                 Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 2 mét

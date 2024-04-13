@@ -195,6 +195,8 @@ public class SkillListener implements Listener {
             return "hiepkhach";
         } else if (player.hasPermission("rpg.class.phapsunguyento")) {
             return "phapsunguyento";
+        }else if(player.hasPermission("rpg.class.bacthayphaosung")) {
+            return "bacthayphaosung";
         }
         // Nếu không có class nào được tìm thấy, trả về null hoặc một giá trị mặc định khác
         return null;

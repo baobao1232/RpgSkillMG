@@ -10,6 +10,7 @@ public class PlayerData {
     private String CLASS;
     private int LEVEL;
     private int EXP;
+    private int EXP_REQUIRED_FOR_NEXT_LEVEL;
     private Stats STATS;
     private int CURRENTHP;
     private int CURRENTMP;
@@ -17,68 +18,79 @@ public class PlayerData {
     private int MAXMP;
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, Stats STATS, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP) {
+    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.CLASS = CLASS;
         this.LEVEL = LEVEL;
         this.EXP = EXP;
+        this.EXP_REQUIRED_FOR_NEXT_LEVEL = EXP_REQUIRED_FOR_NEXT_LEVEL;
         this.STATS = STATS;
         this.CURRENTHP = CURRENTHP;
         this.CURRENTMP = CURRENTMP;
         this.MAXHP = MAXHP;
         this.MAXMP = MAXMP;
+        calculateExpRequiredForNextLevel();
+
     }
 
-    // Getters
+    // Getters and setters
     public UUID getUUID() {
         return UUID;
-    }
-
-    public Stats getStats() {
-        return STATS;
-    }
-    public void setStats(Stats stats) {
-        this.STATS = stats;
-    }
-    //get
-    public int getSTR() {
-        return STATS.getSTR();
-    }
-
-    // Other getters and setters for NAME, CLASS, LEVEL, EXP, STATS
-    public static PlayerData fromJson(String json) {
-        Gson gson = new Gson();
-        return gson.fromJson(json, PlayerData.class);
-    }
-
-    // Phương thức để chuyển đổi thành chuỗi JSON
-    public String toJSON() {
-        return "{\"UUID\":\"" + UUID.toString() + "\",\"NAME\":\"" + NAME + "\",\"CLASS\":\"" + CLASS + "\",\"LEVEL\":" + LEVEL + ",\"EXP\":" + EXP + ",\"STATS\":" + STATS.toJSON() + ",\"CURRENTHP\":" + CURRENTHP + ",\"CURRENTMP\":" + CURRENTMP + ",\"MAXHP\":" + calculateMaxHP() + ",\"MAXMP\":" + calculateMaxMP() + "}";
-    }
-
-
-    // Phương thức setter để đặt giá trị cho EXP
-    public void setEXP(int exp) {
-        this.EXP = exp;
-    }
-
-    // Phương thức getter để lấy giá trị của EXP
-    public int getEXP() {
-        return EXP;
     }
 
     public String getName(){
         return NAME;
     }
 
-    //HP
-    public int getMAXHP() {
-        return MAXHP;
+    public String getPlayerClass(){
+        return CLASS;
     }
 
-    public void setMAXHP(int MAXHP) {
-        this.MAXHP = MAXHP;
+    public int getLEVEL(){
+        return LEVEL;
+    }
+
+    public void setLEVEL(int LEVEL){
+        this.LEVEL = LEVEL;
+    }
+
+    public int getEXP() {
+        return EXP;
+    }
+
+    public void setEXP(int EXP) {
+        this.EXP = EXP;
+        checkLevelUp();
+    }
+
+    public int getEXPRequiredForNextLevel() {
+        return EXP_REQUIRED_FOR_NEXT_LEVEL;
+    }
+
+    public void setEXPRequiredForNextLevel(int expRequired) {
+        this.EXP_REQUIRED_FOR_NEXT_LEVEL = expRequired;
+    }
+
+    public void checkLevelUp() {
+        while (EXP >= EXP_REQUIRED_FOR_NEXT_LEVEL) {
+            LEVEL++;
+            EXP -= EXP_REQUIRED_FOR_NEXT_LEVEL;
+            calculateExpRequiredForNextLevel();
+        }
+    }
+
+    public void calculateExpRequiredForNextLevel() {
+        // Đặt quy tắc tính EXP cần cho cấp độ tiếp theo tại đây
+        EXP_REQUIRED_FOR_NEXT_LEVEL = (int) (EXP_REQUIRED_FOR_NEXT_LEVEL * 1.5);
+    }
+
+    public Stats getStats() {
+        return STATS;
+    }
+
+    public void setStats(Stats stats) {
+        this.STATS = stats;
     }
 
     public int getCURRENTHP() {
@@ -89,17 +101,12 @@ public class PlayerData {
         this.CURRENTHP = CURRENTHP;
     }
 
-    public int calculateMaxHP() {
+    public int getMAXHP() {
         return STATS.getHP() * 10;
     }
 
-    //MP
-    public int getMAXMP() {
-        return MAXMP;
-    }
-
-    public void setMAXMP(int MAXMP) {
-        this.MAXMP = MAXMP;
+    public void setMAXHP(int MAXHP) {
+        this.MAXHP = MAXHP;
     }
 
     public int getCURRENTMP() {
@@ -110,20 +117,30 @@ public class PlayerData {
         this.CURRENTMP = CURRENTMP;
     }
 
+    public int getMAXMP() {
+        return STATS.getMP() * 2;
+    }
+
+    public void setMAXMP(int MAXMP) {
+        this.MAXMP = MAXMP;
+    }
+
+    // Other methods
+    public int calculateMaxHP() {
+        return STATS.getHP() * 10;
+    }
+
     public int calculateMaxMP() {
         return STATS.getMP() * 10;
     }
 
-    public int getDEF(){
-        return STATS.getDEF();
+    public static PlayerData fromJson(String json) {
+        Gson gson = new Gson();
+        return gson.fromJson(json, PlayerData.class);
     }
 
-    public int getDEX(){
-        return STATS.getDEX();
-    }
-
-    public int getLEVEL(){
-        return LEVEL;
+    public String toJSON() {
+        return "{\"UUID\":\"" + UUID.toString() + "\",\"NAME\":\"" + NAME + "\",\"CLASS\":\"" + CLASS + "\",\"LEVEL\":" + LEVEL + ",\"EXP\":" + EXP + ",\"EXP_REQUIRED_FOR_NEXT_LEVEL\":" + EXP_REQUIRED_FOR_NEXT_LEVEL + ",\"STATS\":" + STATS.toJSON() + ",\"CURRENTHP\":" + CURRENTHP + ",\"CURRENTMP\":" + CURRENTMP + ",\"MAXHP\":" + calculateMaxHP() + ",\"MAXMP\":" + calculateMaxMP() + "}";
     }
 
 }
