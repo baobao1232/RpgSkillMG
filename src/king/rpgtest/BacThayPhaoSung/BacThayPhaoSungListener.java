@@ -3,6 +3,7 @@ package king.rpgtest.BacThayPhaoSung;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerUntil;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Arrow;
@@ -118,17 +119,31 @@ public class BacThayPhaoSungListener implements Listener {
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooterUUID);
                 if (playerData != null) {
                     int playerSTR = playerData.getStats().getSTR();
-                    int totalDamage = playerSTR * 2;
+                    int playerDEX = playerData.getStats().getDEX();
+                    int damage = playerSTR * 2;
+                    int entityDEF = 0; // Giả sử DEF của mục tiêu là 0 ban đầu
 
-                    // Thêm sát thương cho mũi tên khi đánh trúng mục tiêu
-                    if (targetEntity instanceof LivingEntity) {
-                        shooter.sendMessage("Ban da gay " + totalDamage + " sat thuong len doi phuong");
+                    // Kiểm tra nếu đối tượng bị bắn là một người chơi
+                    if (targetEntity instanceof Player) {
+                        Player targetPlayer = (Player) targetEntity;
+                        PlayerData targetPlayerData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
+                        if (targetPlayerData != null) {
+                            entityDEF = targetPlayerData.getStats().getDEF();
+                        }
+                        int totalDamage = PlayerUntil.critPlayer(playerSTR, playerDEX, damage, entityDEF);
+                        shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối phương");
+                        ((LivingEntity) targetEntity).damage(totalDamage); // Thay đổi giá trị này thành sát thương mong muốn
+                    } else if (targetEntity instanceof LivingEntity) {
+                        // Đối tượng không phải là người chơi, sử dụng hàm critMob
+                        int totalDamage = PlayerUntil.critMob(playerSTR, playerDEX, damage);
+                        shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối thủ");
                         ((LivingEntity) targetEntity).damage(totalDamage); // Thay đổi giá trị này thành sát thương mong muốn
                     }
                 }
             }
         }
     }
+
 
     @EventHandler
     public void onBatKich(EntityDamageByEntityEvent event) {

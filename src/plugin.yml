@@ -10,6 +10,7 @@ commands:
     usage: /rpg
     permission: rpgtest.admin
   party:
-    description: Lenh party
+    description: Lệnh party
     usage: /party
     permission: rpgtest.party
+    aliases: [pt]

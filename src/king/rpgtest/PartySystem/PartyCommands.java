@@ -56,8 +56,7 @@ public class PartyCommands implements CommandExecutor {
                     return true;
                 }
 
-                PartyTitle partyTitle = partyManager.getPartyTitle(player);
-                partyManager.disbandParty(player, partyTitle);
+                partyManager.disbandParty(player);
                 return true;
             }
 
@@ -126,6 +125,7 @@ public class PartyCommands implements CommandExecutor {
 
                 // Mời người chơi vào nhóm
                 partyManager.invitePlayer(player, target);
+                player.sendMessage("Bạn đã mời " + target + " vào nhóm, vui lòng đợi họ đồng ý");
                 return true;
             }
 
@@ -146,19 +146,12 @@ public class PartyCommands implements CommandExecutor {
                     return true;
                 }
 
-                StringBuilder infoMessage = new StringBuilder();
-                infoMessage.append(ChatColor.GREEN).append("Party Info:\n");
-                infoMessage.append(ChatColor.YELLOW).append("Leader: ").append(partyMembers.get(0).getName()).append("\n");
-                infoMessage.append(ChatColor.YELLOW).append("Members: ");
-                for (int i = 1; i < partyMembers.size(); i++) {
-                    infoMessage.append(partyMembers.get(i).getName());
-                    if (i < partyMembers.size() - 1) {
-                        infoMessage.append(", ");
-                    }
-                }
-                player.sendMessage(infoMessage.toString());
+                // Mở GUI party để hiển thị thông tin nhóm
+                PartyGui.openPartyGui(player, partyMembers);
                 return true;
             }
+
+
 
         }
 

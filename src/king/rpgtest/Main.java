@@ -4,14 +4,11 @@ import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
-import king.rpgtest.PartySystem.PartyTitle;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import org.bukkit.plugin.java.JavaPlugin;
-
-import java.util.HashMap;
 
 public class Main extends JavaPlugin  {
     @Override
@@ -21,10 +18,11 @@ public class Main extends JavaPlugin  {
 
         getLogger().info("RPGTEST đã được kích hoạt");
         registerCommands(skillManager, partyManager);
-        registerEvents(skillManager);
+        registerEvents(skillManager, partyManager);
 
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
+
     }
 
     public void onDisable(){
@@ -41,13 +39,14 @@ public class Main extends JavaPlugin  {
         getCommand("party").setExecutor(new PartyCommands(partyManager));
     }
 
-    private void registerEvents(SkillManager skillManager) {
+    private void registerEvents(SkillManager skillManager, PartyManager partyManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(), this);
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
+        getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
 
     }
 

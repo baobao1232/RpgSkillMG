@@ -8,7 +8,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 public class PartyManager {
     private final JavaPlugin plugin;
@@ -25,22 +24,18 @@ public class PartyManager {
         List<Player> members = new ArrayList<>();
         members.add(leader);
         parties.put(leader.getName(), members);
-        PartyTitle partyTitle = new PartyTitle(leader, leader.getName());
-        partyTitle.createMedal(leader, leader.getName());
     }
 
 
-    public void disbandParty(Player leader, PartyTitle partyTitle) {
+    public void disbandParty(Player leader) {
         List<Player> members = parties.remove(leader.getName());
         if (members != null) {
             for (Player member : members) {
-                member.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
                 member.sendMessage(ChatColor.YELLOW + "Nhóm của bạn đã bị giải tán!");
             }
         }
         leader.sendMessage("Leader UUID: " + leader.getUniqueId());
         leader.sendMessage("Leader Name: " + leader.getName());
-        PartyTitle.removeMedal(leader);
     }
 
 
@@ -48,9 +43,16 @@ public class PartyManager {
         return parties.containsKey(player.getName());
     }
 
+    public boolean arePlayersInSameParty(Player attacker, Player victim) {
+        List<Player> attackerParty = parties.get(attacker.getName());
+        List<Player> victimParty = parties.get(victim.getName());
+        // Kiểm tra nếu cả hai người chơi đều có trong một nhóm và nhóm của họ giống nhau
+        return attackerParty != null && victimParty != null && attackerParty.equals(victimParty);
+    }
+
     public void addPlayerToParty(Player leader, Player member) {
         List<Player> members = parties.get(leader.getName());
-        if (members.size() < 4) {
+        if (members.size() < 6) {
             members.add(member);
             parties.put(leader.getName(), members);
         } else {
@@ -84,8 +86,6 @@ public class PartyManager {
                 addPlayerToParty(leader, player);
                 player.sendMessage(ChatColor.GREEN + "Bạn đã gia nhập nhóm của " + leaderName);
                 leader.sendMessage(ChatColor.GREEN + player.getName() + " đã gia nhập nhóm của bạn.");
-                PartyTitle partyTitle = new PartyTitle(leader, leader.getName());
-                partyTitle.createMedal(leader, leader.getName());
             } else {
                 player.sendMessage(ChatColor.RED + "Lỗi: Người tạo nhóm không còn trực tuyến.");
             }
@@ -98,21 +98,9 @@ public class PartyManager {
         List<Player> members = parties.get(leader.getName());
         if (members != null && members.contains(member)) {
             members.remove(member);
-            parties.put(leader.getName(), members);
             member.sendMessage(ChatColor.YELLOW + "Bạn đã bị kick khỏi nhóm!");
-            PartyTitle.removeMedal(leader);
         }
     }
 
-    public PartyTitle getPartyTitle(Player player) {
-        String playerName = player.getName();
-        if (parties.containsKey(playerName)) {
-            List<Player> members = parties.get(playerName);
-            if (members != null && !members.isEmpty()) {
-                Player leader = members.get(0);
-                return new PartyTitle(leader, playerName); // Tạo hoặc trả về PartyTitle của nhóm
-            }
-        }
-        return null;
-    }
+
 }

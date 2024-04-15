@@ -222,17 +222,6 @@ public class PlayerDataManager {
         }
     }
 
-
-
-    // Hàm để cập nhật CURRENT HP
-    public static void updateCurrentHP(UUID playerUUID, int currentHP) {
-        if (playerDataCache.containsKey(playerUUID)) {
-            PlayerData playerData = playerDataCache.get(playerUUID);
-            playerData.setCURRENTHP(currentHP);
-            playerDataCache.put(playerUUID, playerData);
-        }
-    }
-
     // Hàm để cập nhật CURRENT MP
     public static void updateCurrentMP(UUID playerUUID, int currentMP) {
         if (playerDataCache.containsKey(playerUUID)) {
@@ -241,4 +230,37 @@ public class PlayerDataManager {
             playerDataCache.put(playerUUID, playerData);
         }
     }
+
+    public static void resetPlayerStats(UUID playerUUID, Player player) {
+        if (playerDataCache.containsKey(playerUUID)) {
+            // Lấy dữ liệu của người chơi từ cache
+            PlayerData playerData = playerDataCache.get(playerUUID);
+
+            // Thiết lập lại stats về giá trị mặc định
+            Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
+            int defaultMAXHP = defaultStats.getHP() * 10;
+            int defaultMAXMP = defaultStats.getMP() * 5;
+            playerData.setStats(defaultStats);
+            playerData.setLEVEL(1);
+            playerData.setEXP(0);
+            playerData.setEXPRequiredForNextLevel(100);
+            playerData.setCURRENTHP(defaultMAXHP);
+            playerData.setCURRENTMP(defaultMAXMP);
+
+            // Cập nhật dữ liệu trong cache
+            playerDataCache.put(playerUUID, playerData);
+
+            // Lưu dữ liệu mới vào tệp
+            savePlayerData(playerData);
+
+            // Gửi thông điệp cho người chơi
+            Player playerReset = Bukkit.getPlayer(playerUUID);
+            if (playerReset != null) {
+                playerReset.sendMessage("Stats của bạn đã được reset về giá trị mặc định.");
+            }
+        } else {
+            player.sendMessage("Người chơi không tồn tại trong cache.");
+        }
+    }
+
 }
