@@ -1,7 +1,7 @@
 package king.rpgtest.PhapSuNguyenTo;
 
 import king.rpgtest.Main;
-import king.rpgtest.Skill;
+import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.LamCham;
 import org.bukkit.*;
 import org.bukkit.entity.*;

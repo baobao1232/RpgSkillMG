@@ -3,7 +3,7 @@ package king.rpgtest.HiepKhach;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
-import king.rpgtest.Skill;
+import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Damageable;

@@ -2,13 +2,12 @@ package king.rpgtest.BacThayPhaoSung;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.Skill;
+import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.Location;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.util.Vector;
 
 import java.util.HashSet;
 import java.util.Set;

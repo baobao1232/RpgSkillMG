@@ -3,6 +3,8 @@ package king.rpgtest;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
+import king.rpgtest.SkillSystem.SkillGui;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -53,9 +55,16 @@ public class Commands implements CommandExecutor {
 
 
             if (args[0].equalsIgnoreCase("skills")) {
-                player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
-                return true;
+                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                if (playerData == null) {
+                    player.sendMessage("Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
+                    return true;
+                } else {
+                    player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
+                    return true;
+                }
             }
+
 
             if (args[0].equalsIgnoreCase("class")) {
                 player.openInventory(SkillGui.createClassSelectionGui());
@@ -137,6 +146,22 @@ public class Commands implements CommandExecutor {
                 // Reset stats của người chơi
                 PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
                 player.sendMessage(titleMessage + "Đã reset stats của người chơi " + resetPlayerName + " về mặc định.");
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("load")) {
+                if (args.length < 2) {
+                    player.sendMessage(titleMessage + "Sử dụng: /rpg load <tên_người_chơi>");
+                    return true;
+                }
+                String playerName = args[1];
+                Player targetPlayer = Bukkit.getPlayer(playerName); // Lấy Player từ tên người chơi
+                if (targetPlayer == null) {
+                    player.sendMessage(titleMessage + "Người chơi " + playerName + " không tồn tại hoặc không đang trực tuyến.");
+                    return true;
+                }
+                PlayerDataManager.loadPlayerData(targetPlayer); // Load dữ liệu người chơi vào cache
+                player.sendMessage(titleMessage + "Đã load dữ liệu của người chơi " + playerName + " vào cache.");
                 return true;
             }
 

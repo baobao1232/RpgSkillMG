@@ -1,8 +1,16 @@
 package king.rpgtest.PlayerData;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.SkillListener;
+import king.rpgtest.SkillSystem.SkillLore;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -16,6 +24,7 @@ public class PlayerDataManager {
     public static Map<UUID, PlayerData> getPlayerDataCache() {
         return playerDataCache;
     }
+    private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -24,6 +33,7 @@ public class PlayerDataManager {
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
             sendPlayerStats(player, playerData);
+            displaySkills(player);
         } else {
             // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc tạo mới
             File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
@@ -35,6 +45,7 @@ public class PlayerDataManager {
                     PlayerData playerData = PlayerData.fromJson(jsonData);
                     playerDataCache.put(playerUUID, playerData);
                     sendPlayerStats(player, playerData);
+                    displaySkills(player);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -43,11 +54,23 @@ public class PlayerDataManager {
                 Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
                 int defaultMAXHP = defaultStats.getHP() * 10;
                 int defaultMAXMP = defaultStats.getMP() * 5;
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, 10, 5, defaultMAXHP, defaultMAXMP);
+
+                // Tạo một đối tượng Map để lưu trữ thông tin về kỹ năng
+                Map<Integer, String> defaultSlotSkills = new HashMap<>();
+                defaultSlotSkills.put(45, "");
+                defaultSlotSkills.put(46, "");
+                defaultSlotSkills.put(47, "");
+                defaultSlotSkills.put(48, "");
+                defaultSlotSkills.put(49, "");
+                defaultSlotSkills.put(50, "");
+
+                // Tạo đối tượng PlayerData với thông tin mới
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills, 10, 5, defaultMAXHP, defaultMAXMP);
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
             }
+
         }
     }
 
@@ -56,7 +79,7 @@ public class PlayerDataManager {
         player.sendMessage("Stats của bạn: " + playerData.getStats().toJSON());
     }
 
-    private static void savePlayerData(PlayerData playerData) {
+    public static void savePlayerData(PlayerData playerData) {
         UUID playerUUID = playerData.getUUID();
         File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
 
@@ -65,7 +88,11 @@ public class PlayerDataManager {
                 playerFile.createNewFile();
             }
 
-            Files.write(Paths.get(playerFile.getPath()), playerData.toJSON().getBytes());
+            // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
+            String jsonData = gson.toJson(playerData);
+            FileWriter writer = new FileWriter(playerFile);
+            writer.write(jsonData); // Viết chuỗi JSON vào tệp
+            writer.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -110,9 +137,6 @@ public class PlayerDataManager {
         }
     }
 
-
-
-
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
 
@@ -126,27 +150,32 @@ public class PlayerDataManager {
 
             // Ghi dữ liệu người chơi vào tệp JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
-                writer.write(playerData.toJSON());
+                // Sử dụng Gson để chuyển đối PlayerData thành JSON và ghi vào tệp
+                String jsonData = gson.toJson(playerData);
+                writer.write(jsonData);
             } catch (IOException e) {
                 e.printStackTrace();
             }
         }
-
     }
 
     public static void savePlayerDataonCache(Player player) {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
         UUID playerUUID = player.getUniqueId();
-        if(playerDataCache.containsKey(playerUUID)){
+        if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
 
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
 
+            // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
+            Gson gson = new Gson();
+            String jsonData = gson.toJson(playerData);
+
             // Ghi dữ liệu người chơi vào tệp JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
-                writer.write(playerData.toJSON());
+                writer.write(jsonData);
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -263,4 +292,58 @@ public class PlayerDataManager {
         }
     }
 
+    public static void displaySkills(Player player) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData != null) {
+            Inventory hotbar = player.getInventory();
+
+            // Lấy danh sách kỹ năng từ cache của người chơi
+            Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
+
+            // Duyệt qua các slot trong hotbar (từ 0 đến 8)
+            for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
+                // Kiểm tra xem cache có chứa kỹ năng ở slot tương ứng không
+                if (slotSkills.containsKey(cacheSlot)) {
+                    String skillName = slotSkills.get(cacheSlot);
+                    // Kiểm tra xem tên kỹ năng có rỗng không
+                    if (!skillName.isEmpty()) {
+                        // Tạo ItemStack để đặt vào hotbar
+                        ItemStack skillItem = new ItemStack(Material.PAPER);
+                        ItemMeta meta = skillItem.getItemMeta();
+                        meta.setDisplayName(skillName);
+
+                        // Thêm lore cho item kỹ năng (giả sử SkillLore.addLore hoạt động chính xác)
+                        skillItem = SkillLore.addLore(skillItem, skillName);
+
+                        // Set the modified meta back to the item
+                        skillItem.setItemMeta(meta);
+
+                        // Chuyển đổi slot cache thành slot hotbar và đặt ItemStack vào hotbar
+                        hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
+                    }
+                }
+            }
+        }
+    }
+
+
+    public static int convertCacheslot(int cacheSlot){
+        switch (cacheSlot) {
+            case 45:
+                return 3;
+            case 46:
+                return 4;
+            case 47:
+                return 5;
+            case 48:
+                return 6;
+            case 49:
+                return 7;
+            case 50:
+                return 8;
+            default:
+                // Trả về giá trị ban đầu nếu không phải là các cacheSlot được chỉ định
+                return cacheSlot;
+        }
+    }
 }

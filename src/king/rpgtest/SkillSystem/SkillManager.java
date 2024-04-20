@@ -1,9 +1,8 @@
-package king.rpgtest;
+package king.rpgtest.SkillSystem;
 
 import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.HiepKhach.HiepKhachSkills;
 import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToSkills;
-import king.rpgtest.PlayerData.PlayerData;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -23,9 +22,9 @@ public class SkillManager {
     }
     
     private static void initializeSkills(){
-        String hiepkhach = "rpg.class.hiepkhach";
-        String phapsunguyento = "rpg.class.phapsunguyento";
-        String bacthayphaosung = "rpg.class.bacthayphaosung";
+        String hiepkhach = "HIEPKHACH";
+        String phapsunguyento = "PHAPSUNGUYENTO";
+        String bacthayphaosung = "BACTHAYPHAOSUNG";
         // Chiến binh
         skillsList.add(new HiepKhachSkills("Xiên Liên", 1, 5, hiepkhach));
         skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 1, 10, hiepkhach));

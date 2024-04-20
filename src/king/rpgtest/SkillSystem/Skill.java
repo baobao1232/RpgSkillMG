@@ -1,4 +1,4 @@
-package king.rpgtest;
+package king.rpgtest.SkillSystem;
 
 import org.bukkit.entity.Player;
 
@@ -7,18 +7,19 @@ public abstract class Skill {
     private final String name;
     private final int damage;
     private final int cooldown;
-    private final String classpermission;
+    private final String getclassNAME;
 
-    public Skill(String name, int damage, int cooldown, String classpermission) {
+    public Skill(String name, int damage, int cooldown, String getclassNAME) {
         this.name = name;
         this.damage = damage;
         this.cooldown = cooldown;
-        this.classpermission = classpermission;
+        this.getclassNAME = getclassNAME;
     }
 
-    public String getClassPermission(){
-        return classpermission;
+    public String getclassNAME(){
+        return getclassNAME;
     }
+
     public String getName() {
         return name;
     }

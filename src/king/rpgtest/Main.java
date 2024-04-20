@@ -8,6 +8,8 @@ import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
+import king.rpgtest.SkillSystem.SkillListener;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Main extends JavaPlugin  {

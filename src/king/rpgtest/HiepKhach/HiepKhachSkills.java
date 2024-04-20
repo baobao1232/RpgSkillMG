@@ -1,12 +1,9 @@
 package king.rpgtest.HiepKhach;
 
-import king.rpgtest.PlayerData.PlayerData;
-import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.Skill;
+import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
 
-import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -14,7 +11,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import java.util.List;
-import java.util.UUID;
 
 public class HiepKhachSkills extends Skill {
     public HiepKhachSkills(String name, int damage, int cooldown, String getClassPermission) {
@@ -23,7 +19,7 @@ public class HiepKhachSkills extends Skill {
 
     private final int damage = getDamage();
     private final int cooldown = getCooldown();
-    private final String getclass = getClassPermission();
+    private final String getclass = getclassNAME();
     private final String name = getName();
 
     @Override

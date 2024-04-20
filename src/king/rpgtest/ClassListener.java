@@ -16,22 +16,39 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 public class ClassListener implements Listener {
-    private static final ItemStack WARRIOR_WEAP = new ItemStack(Material.IRON_SWORD);
+
     @EventHandler
-    public void onWarriorWeap(PlayerInteractEvent event){
+    public void onUseWeap(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
-        if(itemInHand.isSimilar(WARRIOR_WEAP) && event.getAction().equals(Action.LEFT_CLICK_AIR)){
+        if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            if (itemInHand != null && itemInHand.hasItemMeta()) {
+                ItemMeta itemMeta = itemInHand.getItemMeta();
+                if (itemMeta != null && itemMeta.hasDisplayName()) {
+                    String weaponName = itemMeta.getDisplayName();
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    String className = playerData.getCLASS();
 
-            if(!player.hasPermission("rpg.class.warrior")){
-                player.sendMessage("Ban deo phai chien binh nha");
-                return;
+                    if (className.equalsIgnoreCase("HIEPKHACH") && !weaponName.equalsIgnoreCase("IRON_SWORD")) {
+                        // Nếu là hiệp khách mà không sử dụng IRON_SWORD, hủy bỏ sự kiện
+                        player.sendMessage("Bạn không thể sử dụng vũ khí này với lớp của mình!");
+                        event.setCancelled(true);
+                    } else if (className.equalsIgnoreCase("BACTHAYPHAOSUNG") && !weaponName.equalsIgnoreCase("BOW")) {
+                        // Nếu là bạch thái pháp sư mà không sử dụng BOW, hủy bỏ sự kiện
+                        player.sendMessage("Bạn không thể sử dụng vũ khí này với lớp của mình!");
+                        event.setCancelled(true);
+                    } else if (className.equalsIgnoreCase("PHAPSUNGUYENTO") && !weaponName.equalsIgnoreCase("STICK")) {
+                        // Nếu là pháp sư nguyên tố mà không sử dụng STICK, hủy bỏ sự kiện
+                        player.sendMessage("Bạn không thể sử dụng vũ khí này với lớp của mình!");
+                        event.setCancelled(true);
+                    }
+                }
             }
-
         }
-
     }
+
+
     @EventHandler
     public void onExpChange(PlayerExpChangeEvent event) {
         Player player = event.getPlayer();
