@@ -1,4 +1,4 @@
-package king.rpgtest.PhapSuNguyenTo;
+package king.rpgtest.Class.PhapSuNguyenTo;
 
 import king.rpgtest.Main;
 import org.bukkit.*;

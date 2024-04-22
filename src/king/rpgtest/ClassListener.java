@@ -48,15 +48,5 @@ public class ClassListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onPlayerDeath(PlayerDeathEvent event) {
-        // Lấy danh sách item mà người chơi sẽ mất khi chết
-        for (ItemStack item : event.getDrops()) {
-            // Kiểm tra xem item rơi có nằm trong khoảng từ slot 3 đến 8 của hotbar không
-            if (event.getEntity().getInventory().getHeldItemSlot() > 2 && event.getEntity().getInventory().getHeldItemSlot() < 9) {
-                event.getDrops().remove(item); // Xóa item khỏi danh sách rơi
-            }
-        }
-    }
 
 }

@@ -1,10 +1,9 @@
-package king.rpgtest.BacThayPhaoSung;
+package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;

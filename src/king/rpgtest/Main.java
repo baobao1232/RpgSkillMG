@@ -1,10 +1,10 @@
 package king.rpgtest;
 
-import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
-import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;

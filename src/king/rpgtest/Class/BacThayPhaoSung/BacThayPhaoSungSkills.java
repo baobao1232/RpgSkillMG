@@ -1,4 +1,4 @@
-package king.rpgtest.BacThayPhaoSung;
+package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;

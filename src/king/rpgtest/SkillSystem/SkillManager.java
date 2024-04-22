@@ -1,8 +1,8 @@
 package king.rpgtest.SkillSystem;
 
-import king.rpgtest.BacThayPhaoSung.BacThayPhaoSungSkills;
-import king.rpgtest.HiepKhach.HiepKhachSkills;
-import king.rpgtest.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
+import king.rpgtest.Class.HiepKhach.HiepKhachSkills;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;

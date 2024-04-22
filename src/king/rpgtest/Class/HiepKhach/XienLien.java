@@ -1,4 +1,4 @@
-package king.rpgtest.HiepKhach;
+package king.rpgtest.Class.HiepKhach;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;

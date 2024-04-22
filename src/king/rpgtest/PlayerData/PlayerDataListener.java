@@ -4,9 +4,11 @@ import king.rpgtest.Main;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -19,6 +21,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class PlayerDataListener implements Listener {
 
@@ -64,6 +68,62 @@ public class PlayerDataListener implements Listener {
 
         // Cập nhật action bar cho người chơi
         updateActionBar(player);
+    }
+
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        UUID playerUUID = player.getUniqueId();
+
+        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+            // Sử dụng ExecutorService để thực hiện lưu trữ dữ liệu bất đồng bộ
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            executor.submit(() -> {
+                PlayerDataManager.savePlayerData(player);
+                executor.shutdown();
+            });
+        }
+    }
+
+
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent event) {
+        Player player = event.getEntity();
+        UUID playerUUID = player.getUniqueId();
+
+        // Kiểm tra xem cache của người chơi có tồn tại không
+        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
+            int currentExp = playerData.getEXP();
+
+            // Trừ 10% exp
+            int expToSubtract = (int) (currentExp * 0.1);
+            int newExp = currentExp - expToSubtract;
+
+            // Đảm bảo exp không âm
+            if (newExp < 0) {
+                newExp = 0;
+            }
+
+            // Cập nhật exp mới cho người chơi
+            playerData.setEXP(newExp);
+
+            // Cập nhật lại cache
+            PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
+
+            // Xóa danh sách item rơi
+            event.getDrops().clear();
+
+            // Đặt số lượng exp rơi về 0
+            event.setDroppedExp(0);
+
+            // Thông báo cho người chơi về việc mất exp
+            player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
+        } else {
+            // Người chơi không có trong cache
+            System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
+        }
     }
 
 
