@@ -192,14 +192,12 @@ public class SkillListener implements Listener {
                     // Kiểm tra xem tên kỹ năng có rỗng không
                     if (!skillName.isEmpty()) {
                         // Tạo ItemStack để đặt vào hotbar
-                        ItemStack skillItem = new ItemStack(Material.PAPER);
-                        ItemMeta meta = skillItem.getItemMeta();
-                        meta.setDisplayName(skillName);
+                        ItemStack skillItem = createSkillItem(skillName);
                         // Thêm lore cho item skill
                         skillItem = SkillLore.addLore(skillItem, skillName);
-                        skillItem.setItemMeta(meta);
                         // Chuyển đổi slot cache thành slot hotbar và đặt ItemStack vào hotbar
                         hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
+                        player.sendMessage(skillName);
                     } else {
                         // Nếu slot có kỹ năng nhưng tên kỹ năng rỗng, đặt AIR vào slot đó
                         hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.AIR));
@@ -210,6 +208,15 @@ public class SkillListener implements Listener {
                 }
             }
         }
+    }
+
+    private static ItemStack createSkillItem(String name) {
+        ItemStack item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp
+        ItemMeta meta = item.getItemMeta();
+
+        meta.setDisplayName(name);
+        item.setItemMeta(meta);
+        return item;
     }
 
     public int convertCacheslot(int cacheSlot){

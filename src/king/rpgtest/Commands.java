@@ -129,6 +129,7 @@ public class Commands implements CommandExecutor {
                 UUID playerUUID = offlinePlayer.getUniqueId();
                 // Xác định loại chỉ số và thêm vào tương ứng
                 PlayerDataManager.addStat(playerUUID, statType, valueToAdd);
+                player.setTotalExperience(0);
 
                 player.sendMessage(titleMessage+ "Đã thêm " + valueToAdd + " điểm " + statType.toUpperCase() + " cho người chơi " + playerName);
                 return true;
@@ -145,6 +146,10 @@ public class Commands implements CommandExecutor {
 
                 // Reset stats của người chơi
                 PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
+                Player playerLvE = Bukkit.getPlayer(resetPlayerUUID);
+                playerLvE.setLevel(1);
+                playerLvE.setExp(0);
+
                 player.sendMessage(titleMessage + "Đã reset stats của người chơi " + resetPlayerName + " về mặc định.");
                 return true;
             }

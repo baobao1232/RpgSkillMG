@@ -25,6 +25,8 @@ public class SkillGui {
             // Kiểm tra xem kỹ năng có phù hợp với lớp của người chơi không
             if (player.hasPermission(skill.getclassNAME()) && skill.getclassNAME().equals(className)) {
                 ItemStack skillItem = createSkillItem(skill.getName());
+                // Thêm lore cho item
+                skillItem = SkillLore.addLore(skillItem, skill.getName());
                 gui.setItem(slot, skillItem);
                 slot++;
             }
@@ -37,6 +39,8 @@ public class SkillGui {
 
             if(!skillName.isEmpty() && cacheSlot >= 45 && cacheSlot <= 50){
                 ItemStack skillItem = createSkillItem(skillName);
+                // Thêm lore cho item
+                skillItem = SkillLore.addLore(skillItem, skillName);
                 gui.setItem(cacheSlot, skillItem);
             }
         }
@@ -49,6 +53,7 @@ public class SkillGui {
     }
 
 
+
     private static ItemStack createSkillItem(String name) {
         ItemStack item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp
         ItemMeta meta = item.getItemMeta();
@@ -57,6 +62,7 @@ public class SkillGui {
         item.setItemMeta(meta);
         return item;
     }
+
     private static ItemStack acceptSkillHotBar(){
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();

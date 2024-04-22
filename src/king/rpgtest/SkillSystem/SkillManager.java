@@ -88,25 +88,41 @@ public class SkillManager {
         ItemMeta meta = skillItem.getItemMeta();
         meta.setDisplayName(skill.getName());
 
-        // Hiển thị lore dựa trên thời gian cooldown
-        String loreText;
-        if (cooldown == 1) {
-            loreText = "Cooldown: Sẵn sàng";
-        } else {
-            loreText = "Cooldown: " + cooldown + " giây";
+        // Lấy lore cũ
+        List<String> lore = meta.getLore();
+        if (lore == null) {
+            lore = new ArrayList<>();
         }
-        meta.setLore(Collections.singletonList(loreText));
 
+        // Loại bỏ lore cũ liên quan đến cooldown
+        List<String> newLore = new ArrayList<>();
+        for (String line : lore) {
+            if (!line.startsWith("Cooldown:")) {
+                newLore.add(line);
+            }
+        }
+
+        // Hiển thị lore dựa trên thời gian cooldown
+        String cooldownLore;
+        if (cooldown == 1) {
+            cooldownLore = "Cooldown: Sẵn sàng";
+        } else {
+            cooldownLore = "Cooldown: " + cooldown + " giây";
+        }
+
+        // Thêm lore mới vào cuối danh sách lore
+        newLore.add(cooldownLore);
+
+        // Thiết lập lại lore cho item
+        meta.setLore(newLore);
         skillItem.setItemMeta(meta);
 
-        player.getInventory().setItem(hotbarSlot, skillItem); // Cập nhật item trong slot hotbar
+        // Cập nhật item trong slot hotbar
+        player.getInventory().setItem(hotbarSlot, skillItem);
 
         // Gán số lượng item trên hotbar bằng thời gian cooldown (đơn vị giây)
         player.getInventory().getItem(hotbarSlot).setAmount((int) cooldown);
     }
-
-
-
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {

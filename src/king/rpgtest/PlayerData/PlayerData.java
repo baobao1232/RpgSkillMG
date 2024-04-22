@@ -76,12 +76,11 @@ public class PlayerData {
         while (EXP >= EXP_REQUIRED_FOR_NEXT_LEVEL) {
             LEVEL++;
             EXP -= EXP_REQUIRED_FOR_NEXT_LEVEL;
-            calculateExpRequiredForNextLevel();
+            //calculateExpRequiredForNextLevel();
         }
     }
 
     public void calculateExpRequiredForNextLevel() {
-        // Đặt quy tắc tính EXP cần cho cấp độ tiếp theo tại đây
         EXP_REQUIRED_FOR_NEXT_LEVEL = (int) (EXP_REQUIRED_FOR_NEXT_LEVEL * 1.5);
     }
 

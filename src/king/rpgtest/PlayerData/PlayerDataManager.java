@@ -104,7 +104,8 @@ public class PlayerDataManager {
         return null; // Hoặc trả về dữ liệu từ tệp hoặc cơ sở dữ liệu
     }
 
-    public static void updatePlayerExpAndLevel(UUID playerUUID, int expToAdd) {
+    public static void updatePlayerExpAndLevel(Player player, int expToAdd) {
+        UUID playerUUID = player.getUniqueId();
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
             int currentExp = playerData.getEXP();
@@ -112,26 +113,43 @@ public class PlayerDataManager {
 
             playerData.setEXP(newExp);
 
+            boolean levelUp = false; // Biến để kiểm tra xem có cần cập nhật cấp độ không
+
             while (newExp >= playerData.getEXPRequiredForNextLevel()) {
                 playerData.setLEVEL(playerData.getLEVEL() + 1);
                 newExp -= playerData.getEXPRequiredForNextLevel();
                 playerData.calculateExpRequiredForNextLevel();
+                levelUp = true; // Đánh dấu rằng đã có cấp độ mới được tăng lên
             }
 
-            Player player = Bukkit.getPlayer(playerUUID);
-            if (player != null) {
-                player.sendMessage("Bạn đã lên cấp " + playerData.getLEVEL());
-                player.setLevel(playerData.getLEVEL());
+            // Cập nhật totalExperience
+            int totalExp = 0;
+            for (int level = 1; level < playerData.getLEVEL(); level++) {
+                totalExp += playerData.getEXPRequiredForNextLevel();
+            }
+            totalExp += newExp;
 
-                // Tính lại expPercent sau khi cập nhật EXPRequiredForNextLevel
+            // Cập nhật totalExperience cho người chơi
+            player.setTotalExperience(totalExp);
+
+            // Kiểm tra xem có cập nhật cấp độ mới không, sau đó cập nhật cache
+            if (levelUp) {
+                // Cập nhật cấp độ của người chơi
+                //player.sendMessage("Bạn đã lên cấp " + playerData.getLEVEL());
+
+                // Nếu người chơi đã lên cấp độ, đặt exp về 0
+                player.setExp(0);
+
+                // Tính toán phần trăm exp còn lại sau khi lên cấp độ mới
                 float expPercent = (float) newExp / playerData.getEXPRequiredForNextLevel();
-                // Đảm bảo expPercent không vượt quá 1
-                expPercent = Math.min(expPercent, 1.0f);
-                player.setExp(expPercent);
-                player.sendMessage("Exp con lai: " + expPercent);
-            }
 
-            playerDataCache.put(playerUUID, playerData); // Cập nhật cache
+                // Đặt phần trăm exp mới cho người chơi
+                player.setExp(expPercent);
+
+                //player.sendMessage("Exp còn lại: " + expPercent);
+                playerDataCache.put(playerUUID, playerData);
+                player.setLevel(playerData.getLEVEL());
+            }
         } else {
             System.out.println("Người chơi không tồn tại trong cache.");
         }

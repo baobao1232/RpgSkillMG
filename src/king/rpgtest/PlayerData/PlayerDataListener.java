@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -76,14 +77,22 @@ public class PlayerDataListener implements Listener {
             int maxHP = playerData.getMAXHP();
             int currentMP = playerData.getCURRENTMP();
             int maxMP = playerData.getMAXMP();
+            int currentLevel = playerData.getLEVEL();
+            int currentExp = playerData.getEXP();
+            int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
 
-            // Tạo chuỗi action bar
-            String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP + " §9| §b❈ MP: §f" + currentMP + "/" + maxMP;
+            // Tạo chuỗi action bar với dòng mới
+            String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
+                    " §9❈ MP: §f" + currentMP + "/" + maxMP +
+                    " §6Level: §f" + currentLevel +
+                    " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;
 
             // Gửi action bar cho người chơi
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
         }
     }
+
+
 
 
     public static void startActionBarUpdateTask() {
@@ -95,13 +104,19 @@ public class PlayerDataListener implements Listener {
                     UUID playerUUID = player.getUniqueId();
                     if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
                         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                        int currentHP = (int) player.getHealth();
+                        int currentHP = playerData.getCURRENTHP();
                         int maxHP = playerData.getMAXHP();
                         int currentMP = playerData.getCURRENTMP();
                         int maxMP = playerData.getMAXMP();
+                        int currentLevel = playerData.getLEVEL();
+                        int currentExp = playerData.getEXP();
+                        int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
 
-                        // Tạo chuỗi action bar
-                        String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP + " §9| §b❈ MP: §f" + currentMP + "/" + maxMP;
+                        /// Tạo chuỗi action bar với dòng mới
+                        String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
+                                " §9❈ MP: §f" + currentMP + "/" + maxMP +
+                                " §6Level: §f" + currentLevel +
+                                " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;
 
                         // Gửi action bar cho người chơi
                         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
@@ -137,5 +152,25 @@ public class PlayerDataListener implements Listener {
             //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
         }.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 10, 20 * 60 * 10); // Chạy mỗi 10 phút
     }
+
+    @EventHandler
+    public void onExpChange(PlayerExpChangeEvent event) {
+        Player player = event.getPlayer();
+        int expReceived = event.getAmount();
+
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData == null) {
+            player.sendMessage("Không tìm thấy dữ liệu của bạn, vui lòng liên hệ admin");
+            return;
+        }
+        player.setLevel(playerData.getLEVEL());
+        PlayerDataManager.updatePlayerExpAndLevel(player, expReceived);
+        player.setTotalExperience(playerData.getEXP());
+        //player.sendMessage("A du: " + player.getTotalExperience());
+        //player.setLevel(playerData.getLEVEL());
+        //float expPercent = (float) playerData.getEXP() / playerData.getEXPRequiredForNextLevel();
+        //player.setExp(expPercent);
+    }
+
 
 }
