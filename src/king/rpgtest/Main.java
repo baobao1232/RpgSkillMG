@@ -10,7 +10,11 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.UUID;
 
 public class Main extends JavaPlugin  {
     @Override
@@ -21,6 +25,14 @@ public class Main extends JavaPlugin  {
         getLogger().info("RPGTEST đã được kích hoạt");
         registerCommands(skillManager, partyManager);
         registerEvents(skillManager, partyManager);
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID playerUUID = player.getUniqueId();
+            if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+                // Nếu không có trong cache, tạo cache cho người chơi
+                PlayerDataManager.loadPlayerData(player);
+            }
+        }
 
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
@@ -42,7 +54,7 @@ public class Main extends JavaPlugin  {
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager) {
-        getServer().getPluginManager().registerEvents(new PlayerDataListener(this), this);
+        getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(), this);

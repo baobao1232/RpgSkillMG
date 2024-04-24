@@ -106,54 +106,36 @@ public class PlayerDataManager {
 
     public static void updatePlayerExpAndLevel(Player player, int expToAdd) {
         UUID playerUUID = player.getUniqueId();
-        if (playerDataCache.containsKey(playerUUID)) {
-            PlayerData playerData = playerDataCache.get(playerUUID);
-            int currentExp = playerData.getEXP();
-            int newExp = currentExp + expToAdd;
+        PlayerData playerData = playerDataCache.get(playerUUID);
 
-            playerData.setEXP(newExp);
+        // Cập nhật kinh nghiệm của người chơi
+        playerData.setEXP(playerData.getEXP() + expToAdd);
 
-            boolean levelUp = false; // Biến để kiểm tra xem có cần cập nhật cấp độ không
+        // Kiểm tra nếu người chơi đạt đủ điều kiện để lên cấp
+        if (playerData.getEXP() >= playerData.getEXPRequiredForNextLevel()) {
+            // Tăng cấp độ của người chơi lên 1
+            playerData.setLEVEL(playerData.getLEVEL() + 1);
 
-            while (newExp >= playerData.getEXPRequiredForNextLevel()) {
-                playerData.setLEVEL(playerData.getLEVEL() + 1);
-                newExp -= playerData.getEXPRequiredForNextLevel();
-                playerData.calculateExpRequiredForNextLevel();
-                levelUp = true; // Đánh dấu rằng đã có cấp độ mới được tăng lên
-            }
+            // Đặt lại giá trị kinh nghiệm của người chơi về 0
+            playerData.setEXP(0);
+            player.setTotalExperience(0);
+            // Thiết lập lại kinh nghiệm cần để lên cấp tiếp theo
+            playerData.setEXPRequiredForNextLevel(playerData.getEXPRequiredForNextLevel() * 2);
+            Stats stats = playerData.getStats();
+            stats.settotalPoints(stats.gettotalPoints() + 3);
 
-            // Cập nhật totalExperience
-            int totalExp = 0;
-            for (int level = 1; level < playerData.getLEVEL(); level++) {
-                totalExp += playerData.getEXPRequiredForNextLevel();
-            }
-            totalExp += newExp;
-
-            // Cập nhật totalExperience cho người chơi
-            player.setTotalExperience(totalExp);
-
-            // Kiểm tra xem có cập nhật cấp độ mới không, sau đó cập nhật cache
-            if (levelUp) {
-                // Cập nhật cấp độ của người chơi
-                //player.sendMessage("Bạn đã lên cấp " + playerData.getLEVEL());
-
-                // Nếu người chơi đã lên cấp độ, đặt exp về 0
-                player.setExp(0);
-
-                // Tính toán phần trăm exp còn lại sau khi lên cấp độ mới
-                float expPercent = (float) newExp / playerData.getEXPRequiredForNextLevel();
-
-                // Đặt phần trăm exp mới cho người chơi
-                player.setExp(expPercent);
-
-                //player.sendMessage("Exp còn lại: " + expPercent);
-                playerDataCache.put(playerUUID, playerData);
-                player.setLevel(playerData.getLEVEL());
-            }
-        } else {
-            System.out.println("Người chơi không tồn tại trong cache.");
+            player.sendMessage("Chúc mừng bạn đã lên cấp độ mới! Cấp độ hiện tại: " + playerData.getLEVEL());
+            player.sendMessage("Exp: " + playerData.getEXP());
+            player.sendMessage("Need Exp: " + playerData.getEXPRequiredForNextLevel());
+            player.sendMessage("TotalExp: " + player.getTotalExperience());
         }
+
+        // Cập nhật dữ liệu trong cache
+        playerDataCache.put(playerUUID, playerData);
+        player.setLevel(playerData.getLEVEL());
     }
+
+
 
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
@@ -231,11 +213,16 @@ public class PlayerDataManager {
 
     public static void addStat(UUID playerUUID, String statType, int valueToAdd) {
         PlayerData playerData = playerDataCache.get(playerUUID);
+        Player player = Bukkit.getPlayer(playerUUID);
         if (playerData != null) {
             Stats stats = playerData.getStats();
             switch (statType.toLowerCase()) {
                 case "hp":
                     stats.setHP(stats.getHP() + valueToAdd);
+                    int maxHP = playerData.getMAXHP();
+                    playerData.setMAXHP(maxHP);
+                    player.setMaxHealth(maxHP);
+                    player.setHealth(maxHP);
                     break;
                 case "mp":
                     stats.setMP(stats.getMP() + valueToAdd);

@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerData;
 
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -27,9 +28,10 @@ import java.util.concurrent.Executors;
 public class PlayerDataListener implements Listener {
 
     private final JavaPlugin plugin;
-
-    public PlayerDataListener(JavaPlugin plugin) {
+    private final PartyManager partyManager;
+    public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager) {
         this.plugin = plugin;
+        this.partyManager = partyManager;
         if (!plugin.getDataFolder().exists()) {
             plugin.getDataFolder().mkdirs(); // Tạo thư mục và các thư mục con nếu cần
         }
@@ -56,6 +58,7 @@ public class PlayerDataListener implements Listener {
             int exp = playerData.getEXP();
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
             float expPercent = (float) exp / expRequiredForNextLevel;
+            int speed = playerData.getStats().getSPD();
 
             // Cập nhật cấp độ và thanh EXP của người chơi
             player.setLevel(level);
@@ -63,6 +66,7 @@ public class PlayerDataListener implements Listener {
             player.setMaxHealth(maxHP);
             player.setHealthScale(20.0); // Giới hạn hiển thị của thanh HP là 20
             player.setHealth(currentHP);
+            player.setWalkSpeed((float) speed / 10);
             updateMP(player, currentMP, maxMP);
         }
 
@@ -75,19 +79,27 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
+        // Kiểm tra xem PlayerData của người chơi đã được tải lên hay không
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+            // Truy xuất PlayerData từ cache
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
             // Sử dụng ExecutorService để thực hiện lưu trữ dữ liệu bất đồng bộ
             ExecutorService executor = Executors.newSingleThreadExecutor();
             executor.submit(() -> {
-                PlayerDataManager.savePlayerData(player);
+                PlayerDataManager.savePlayerData(playerData); // Sử dụng PlayerData thay vì Player
                 executor.shutdown();
             });
         }
     }
 
 
+
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
+        // Đặt số lượng item rơi về 0
+        //event.setKeepInventory(true);
+
         Player player = event.getEntity();
         UUID playerUUID = player.getUniqueId();
 
@@ -112,14 +124,13 @@ public class PlayerDataListener implements Listener {
             // Cập nhật lại cache
             PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
 
-            // Xóa danh sách item rơi
-            event.getDrops().clear();
-
-            // Đặt số lượng exp rơi về 0
-            event.setDroppedExp(0);
-
             // Thông báo cho người chơi về việc mất exp
+
             player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
+
+            event.setKeepInventory(true);
+            event.getDrops().clear();
+            event.setDroppedExp(0);
         } else {
             // Người chơi không có trong cache
             System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
@@ -133,7 +144,7 @@ public class PlayerDataListener implements Listener {
         UUID playerUUID = player.getUniqueId();
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-            int currentHP = playerData.getCURRENTHP();
+            int currentHP = (int) player.getHealth();
             int maxHP = playerData.getMAXHP();
             int currentMP = playerData.getCURRENTMP();
             int maxMP = playerData.getMAXMP();
@@ -152,9 +163,6 @@ public class PlayerDataListener implements Listener {
         }
     }
 
-
-
-
     public static void startActionBarUpdateTask() {
         new BukkitRunnable() {
             @Override
@@ -164,7 +172,7 @@ public class PlayerDataListener implements Listener {
                     UUID playerUUID = player.getUniqueId();
                     if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
                         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                        int currentHP = playerData.getCURRENTHP();
+                        int currentHP = (int) player.getHealth();
                         int maxHP = playerData.getMAXHP();
                         int currentMP = playerData.getCURRENTMP();
                         int maxMP = playerData.getMAXMP();
@@ -216,21 +224,34 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onExpChange(PlayerExpChangeEvent event) {
         Player player = event.getPlayer();
-        int expReceived = event.getAmount();
+        int totalExpChange = event.getAmount();
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData == null) {
-            player.sendMessage("Không tìm thấy dữ liệu của bạn, vui lòng liên hệ admin");
-            return;
+        // Tính toán tỷ lệ exp cần chia cho mỗi thành viên trong nhóm
+        double expPercentage = 0.10; // 2% exp
+        int expToShare = (int) (totalExpChange * expPercentage); // Tính exp cần chia sẻ
+
+        for (Player member : partyManager.getPartyMembers(player)) {
+            // Loại bỏ việc chia sẻ exp cho chính người gửi
+            if (member.equals(player)) {
+                continue;
+            }
+            // Kiểm tra khoảng cách giữa người chơi gửi và thành viên trong nhóm
+            double distance = player.getLocation().distance(member.getLocation());
+            if (distance <= 30) { // Nếu khoảng cách nhỏ hơn hoặc bằng 30m
+                // Gọi phương thức cập nhật kinh nghiệm và cấp độ của thành viên trong nhóm
+                PlayerDataManager.updatePlayerExpAndLevel(member, expToShare);
+                // Gửi tin nhắn thông báo về số exp mà họ nhận được
+                //member.sendMessage(ChatColor.GREEN + "Bạn đã nhận được " + expToShare + " exp.");
+            } else {
+                // Không chia sẻ exp nếu khoảng cách lớn hơn 30m
+                //member.sendMessage(ChatColor.RED + "Bạn đang ở quá xa để nhận được exp từ thành viên " + player.getName());
+            }
         }
-        player.setLevel(playerData.getLEVEL());
-        PlayerDataManager.updatePlayerExpAndLevel(player, expReceived);
-        player.setTotalExperience(playerData.getEXP());
-        //player.sendMessage("A du: " + player.getTotalExperience());
-        //player.setLevel(playerData.getLEVEL());
-        //float expPercent = (float) playerData.getEXP() / playerData.getEXPRequiredForNextLevel();
-        //player.setExp(expPercent);
+        PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
     }
+
+
+
 
 
 }

@@ -11,6 +11,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.UUID;
 
@@ -20,6 +21,7 @@ public class Commands implements CommandExecutor {
     public Commands(SkillManager skillManager) {
         this.skillManager = skillManager;
     }
+
     String titleMessage = "§6RPG > §r";
 
     @Override
@@ -64,6 +66,35 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
             }
+            if (args[0].equalsIgnoreCase("level")) {
+                if (args.length < 3) {
+                    player.sendMessage("Vui lòng sử dụng đúng lệnh /rpg level <tên player> <level>");
+                    return true;
+                }
+
+                String playerName = args[1];
+                int level;
+                try {
+                    level = Integer.parseInt(args[2]);
+                } catch (NumberFormatException e) {
+                    player.sendMessage("Vui lòng nhập một số nguyên cho cấp độ.");
+                    return true;
+                }
+
+                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
+                if (offlinePlayer != null && offlinePlayer.hasPlayedBefore() && offlinePlayer.isOnline()) {
+                    if (level >= 0) {
+                        offlinePlayer.getPlayer().setLevel(level);
+                        player.sendMessage("Đã cập nhật cấp độ cho " + playerName + " thành " + level);
+                    } else {
+                        player.sendMessage("Cấp độ phải lớn hơn hoặc bằng 0.");
+                    }
+                } else {
+                    player.sendMessage("Không tìm thấy người chơi có tên là " + playerName + " hoặc họ không đang trực tuyến.");
+                }
+                return true;
+            }
+
 
 
             if (args[0].equalsIgnoreCase("class")) {
@@ -149,7 +180,8 @@ public class Commands implements CommandExecutor {
                 Player playerLvE = Bukkit.getPlayer(resetPlayerUUID);
                 playerLvE.setLevel(1);
                 playerLvE.setExp(0);
-
+                playerLvE.setHealth(10);
+                playerLvE.setMaxHealth(10);
                 player.sendMessage(titleMessage + "Đã reset stats của người chơi " + resetPlayerName + " về mặc định.");
                 return true;
             }
@@ -208,4 +240,5 @@ public class Commands implements CommandExecutor {
         player.sendMessage(titleMessage + "Lệnh không hợp lệ. Sử dụng /rpg help để xem danh sách các lệnh.");
         return true;
     }
+
 }

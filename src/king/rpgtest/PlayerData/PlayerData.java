@@ -33,7 +33,6 @@ public class PlayerData {
         this.CURRENTMP = CURRENTMP;
         this.MAXHP = MAXHP;
         this.MAXMP = MAXMP;
-        calculateExpRequiredForNextLevel();
     }
 
 
@@ -61,7 +60,6 @@ public class PlayerData {
 
     public void setEXP(int EXP) {
         this.EXP = EXP;
-        checkLevelUp();
     }
 
     public int getEXPRequiredForNextLevel() {
@@ -72,17 +70,6 @@ public class PlayerData {
         this.EXP_REQUIRED_FOR_NEXT_LEVEL = expRequired;
     }
 
-    public void checkLevelUp() {
-        while (EXP >= EXP_REQUIRED_FOR_NEXT_LEVEL) {
-            LEVEL++;
-            EXP -= EXP_REQUIRED_FOR_NEXT_LEVEL;
-            //calculateExpRequiredForNextLevel();
-        }
-    }
-
-    public void calculateExpRequiredForNextLevel() {
-        EXP_REQUIRED_FOR_NEXT_LEVEL = (int) (EXP_REQUIRED_FOR_NEXT_LEVEL * 1.5);
-    }
 
     public Stats getStats() {
         return STATS;
@@ -117,7 +104,7 @@ public class PlayerData {
     }
 
     public int getMAXMP() {
-        return STATS.getMP() * 2;
+        return STATS.getMP() * 5;
     }
 
     public void setMAXMP(int MAXMP) {

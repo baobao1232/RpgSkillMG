@@ -78,8 +78,6 @@ public class PlayerGuiStatsListener implements Listener {
         }
     }
 
-
-
     @EventHandler
     public void onCloseGuiStats(InventoryCloseEvent event) {
         Inventory inventory = event.getInventory();
@@ -188,8 +186,6 @@ public class PlayerGuiStatsListener implements Listener {
             }
         }
     }
-
-
 
 
     private boolean checkTotalClicks(Player player) {

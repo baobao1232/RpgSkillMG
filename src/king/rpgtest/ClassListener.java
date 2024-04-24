@@ -8,6 +8,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerPickupItemEvent;
@@ -47,6 +48,50 @@ public class ClassListener implements Listener {
             }
         }
     }
+
+    @EventHandler
+    public void onPlayerChat(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int level = playerData.getLEVEL();
+        String className = playerData.getCLASS();
+        String playerName = player.getName();
+
+        // Tạo chuỗi thông tin để hiển thị trong chat
+        String chatInfo = "§7[" + level + "]§7 [" + displayClass(className) + "§7] ";
+
+        // Nếu người chơi có quyền OP, áp dụng màu sắc khác cho tên
+        if (player.isOp()) {
+            playerName = "§9" + playerName; // Màu đỏ cho tên người chơi nếu có quyền OP
+        } else {
+            playerName = "§7" + playerName; // Màu trắng cho tên người chơi nếu không có quyền OP
+        }
+
+        // Thêm tên người chơi vào chuỗi thông tin
+        chatInfo += "[" + playerName + "§7]";
+
+        // Lấy nội dung thực sự của tin nhắn
+        String message = event.getMessage();
+
+        // Tạo chuỗi hoàn chỉnh cho tin nhắn
+        String formattedMessage = chatInfo + " > §f" + message;
+
+        // Đặt định dạng tin nhắn để hiển thị thông tin và nội dung
+        event.setFormat(formattedMessage);
+    }
+
+    public String displayClass(String className) {
+        switch (className) {
+            case "PHAPSUNGUYENTO":
+                return "§cPS";
+            case "HIEPKHACH":
+                return "§eHK";
+            default:
+                return "§7DefaultClass"; // Màu xám cho lớp mặc định
+        }
+    }
+
+
 
 
 }

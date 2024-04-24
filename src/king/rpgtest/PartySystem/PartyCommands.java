@@ -8,6 +8,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 import java.util.List;
+import java.util.UUID;
 
 public class PartyCommands implements CommandExecutor {
     private PartyManager partyManager;
@@ -35,7 +36,7 @@ public class PartyCommands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("create")) {
-                if (partyManager.isPlayerInParty(player)) {
+                if (partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage("Bạn đã ở trong một nhóm rồi!");
                     return true;
                 }
@@ -46,7 +47,7 @@ public class PartyCommands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("disband")) {
-                if (!partyManager.isPlayerInParty(player)) {
+                if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage("Bạn không ở trong một nhóm!");
                     return true;
                 }
@@ -61,7 +62,7 @@ public class PartyCommands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("kick")) {
-                if (!partyManager.isPlayerInParty(player)) {
+                if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage("Bạn không ở trong một nhóm!");
                     return true;
                 }
@@ -97,7 +98,7 @@ public class PartyCommands implements CommandExecutor {
 
 
             if (args[0].equalsIgnoreCase("invite")) {
-                if (!partyManager.isPlayerInParty(player)) {
+                if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage("Bạn không ở trong một nhóm!");
                     return true;
                 }
@@ -118,7 +119,7 @@ public class PartyCommands implements CommandExecutor {
                     return true;
                 }
 
-                if (partyManager.isPlayerInParty(target)) {
+                if (partyManager.isPlayerInAnyParty(target)) {
                     player.sendMessage("Người chơi " + args[1] + " đã ở trong một nhóm rồi!");
                     return true;
                 }
@@ -135,23 +136,48 @@ public class PartyCommands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("info")) {
-                if (!partyManager.isPlayerInParty(player)) {
+                if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage("Bạn không ở trong một nhóm!");
                     return true;
                 }
 
-                List<Player> partyMembers = partyManager.getPartyLeader(player);
-                if (partyMembers == null || partyMembers.isEmpty()) {
+                UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
+                if (leaderUUID != null) {
+                    List<Player> partyMembers = partyManager.getPartyLeader(Bukkit.getPlayer(leaderUUID));
+                    // Mở GUI party để hiển thị thông tin nhóm
+                    PartyGui.openPartyGui(player, partyMembers);
+                } else {
                     player.sendMessage("Không tìm thấy thông tin về nhóm của bạn.");
-                    return true;
                 }
-
-                // Mở GUI party để hiển thị thông tin nhóm
-                PartyGui.openPartyGui(player, partyMembers);
                 return true;
             }
 
 
+            if(args[0].equalsIgnoreCase("chat")){
+                if (args.length < 2) {
+                    player.sendMessage("Sử dụng: /party chat <nội dung>");
+                    return true;
+                }
+
+                if(!partyManager.isPlayerInAnyParty(player)){
+                    player.sendMessage("Bạn không ở trong party");
+                    return true;
+                }
+
+                if(sender instanceof Player){
+                    StringBuilder messageBuilder  = new StringBuilder();
+                    for(int i = 1; i < args.length; i++){
+                        messageBuilder .append(args[i]).append(" ");
+                    }
+
+                    String message = messageBuilder.toString().trim();
+                    partyManager.sendPartyChat(player, message);
+                    return  true;
+                }else{
+                    sender.sendMessage("Bạn không thể sử dụng command ở đây");
+                    return true;
+                }
+            }
 
         }
 
