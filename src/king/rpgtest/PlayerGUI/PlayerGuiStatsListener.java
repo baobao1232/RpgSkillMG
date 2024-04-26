@@ -45,21 +45,31 @@ public class PlayerGuiStatsListener implements Listener {
                     if (!checkTotalClicks(player)) {
                         // Nếu chưa hết điểm cấp độ, tiếp tục count click
                         Map<String, Integer> playerClickMap = clickCountMap.getOrDefault(playerUUID, new HashMap<>());
-                        int clickCount = playerClickMap.getOrDefault(statsType, 0);
-                        if (event.getClick() == ClickType.LEFT) {
-                            // Kiểm tra xem còn điểm cấp độ không trước khi tăng
-                            if (playerData.getStats().gettotalPoints() - clickCount > 0) {
-                                playerClickMap.put(statsType, clickCount + 1);
-                            } else {
-                                player.sendMessage(ChatColor.RED + "Không thể tăng thêm điểm ở " + itemName + " vì đã hết điểm cấp độ!");
-                                return;
-                            }
-                        } else if (event.getClick() == ClickType.RIGHT && clickCount > 0) {
-                            playerClickMap.put(statsType, clickCount - 1);
-                        } else if (event.getClick() == ClickType.RIGHT && clickCount == 0) {
-                            player.sendMessage(ChatColor.RED + "Không thể giảm thêm điểm ở " + itemName + " vì chưa tăng điểm ở mục này!");
+
+                        // Kiểm tra xem có key cho statsType trong playerClickMap không
+                        if (!playerClickMap.containsKey(statsType)) {
+                            playerClickMap.put(statsType, 0);
+                        }
+
+                        // Lấy số lần click hiện tại cho loại stats
+                        int clickCount = playerClickMap.get(statsType);
+
+                        // Tính tổng số lần click cho tất cả các loại stats
+                        int totalClicks = 0;
+                        for (int count : playerClickMap.values()) {
+                            totalClicks += count;
+                        }
+
+                        // Kiểm tra xem còn điểm cấp độ không trước khi tăng
+                        if (playerData.getStats().gettotalPoints() - totalClicks > 0) {
+                            // Tăng số lần click cho loại stats
+                            playerClickMap.put(statsType, clickCount + 1);
+                        } else {
+                            player.sendMessage(ChatColor.RED + "Không thể tăng thêm điểm ở " + itemName + " vì đã hết điểm cấp độ!");
                             return;
                         }
+
+                        // Cập nhật lại Map với số lần click mới
                         clickCountMap.put(playerUUID, playerClickMap);
 
                         // Cập nhật lore của item với số lần click mới
@@ -68,14 +78,45 @@ public class PlayerGuiStatsListener implements Listener {
 
                         // Kiểm tra tổng số lần click sau khi tăng giá trị
                         if (checkTotalClicks(player)) {
-                            event.getWhoClicked().sendMessage(ChatColor.RED + "Bạn đã sử dụng hết điểm cấp độ! 1 ");
+                            event.getWhoClicked().sendMessage(ChatColor.RED + "Bạn đã sử dụng hết điểm cấp độ!");
                         }
                     } else {
-                        event.getWhoClicked().sendMessage(ChatColor.RED + "Bạn đã sử dụng hết điểm cấp độ! 2 ");
+                        event.getWhoClicked().sendMessage(ChatColor.RED + "Bạn đã sử dụng hết điểm cấp độ!");
                     }
                 }
             }
         }
+    }
+
+
+    private boolean checkTotalClicks(Player player) {
+        // Lấy PlayerData từ cache
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData != null) {
+            int totalPoints = playerData.getStats().gettotalPoints();
+
+            // Đếm số lượng item stats mà người chơi đã click
+            int totalClicks = 0;
+            if (clickCountMap.containsKey(player.getUniqueId())) {
+                Map<String, Integer> playerClickMap = clickCountMap.get(player.getUniqueId());
+                for (int clickCount : playerClickMap.values()) {
+                    totalClicks += clickCount;
+                }
+            }
+
+            // Lấy số lượng click đã được giảm ra khỏi stats hiện tại
+            if (clickCountMap.containsKey(player.getUniqueId())) {
+                Map<String, Integer> playerClickMap = clickCountMap.get(player.getUniqueId());
+                for (String statsType : playerClickMap.keySet()) {
+                    int clickCount = playerClickMap.get(statsType);
+                    totalClicks -= Math.max(clickCount, 0); // Đảm bảo không tính số lần giảm âm
+                }
+            }
+
+            // Kiểm tra xem người chơi đã sử dụng hết điểm tiềm năng hay chưa
+            return totalClicks >= totalPoints;
+        }
+        return false;
     }
 
     @EventHandler
@@ -150,12 +191,12 @@ public class PlayerGuiStatsListener implements Listener {
         }
     }
 
-
     private void updateItemLore(ItemStack item, String baseName, int clickCount, int totalPoints) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             List<String> lore = meta.getLore();
             if (lore != null) {
+                boolean updatedTotalPoints = false; // Flag to track if total points line is updated
                 // Tìm và cập nhật dòng lore chứa thông tin về số lần click
                 for (int i = 0; i < lore.size(); i++) {
                     String line = lore.get(i);
@@ -169,15 +210,6 @@ public class PlayerGuiStatsListener implements Listener {
                         lore.set(i, color + baseName + ": " + originalValue + " " + ChatColor.RESET + "§f(§a+" + clickCount + ChatColor.RESET + "§f)");
 
                         // Cập nhật điểm tiềm năng
-                        int newTotalPoints = totalPoints - clickCount;
-                        String lastLine = lore.get(lore.size() - 1); // Lấy dòng cuối cùng của lore
-                        // Kiểm tra nếu dòng cuối cùng không chứa màu sắc
-                        if (!lastLine.contains("" + ChatColor.COLOR_CHAR)) {
-                            // Thêm màu sắc vào dòng cuối cùng
-                            lore.set(lore.size() - 1, color + lastLine);
-                        }
-                        lore.set(lore.size() - 1, color + "§eĐiểm tiềm năng: §a" + newTotalPoints); // Cập nhật dòng cuối cùng với điểm tiềm năng mới
-
                         break;
                     }
                 }
@@ -186,37 +218,6 @@ public class PlayerGuiStatsListener implements Listener {
             }
         }
     }
-
-
-    private boolean checkTotalClicks(Player player) {
-        // Lấy PlayerData từ cache
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData != null) {
-            int totalPoints = playerData.getStats().gettotalPoints();
-
-            // Tính tổng số lượng click từ clickCountMap
-            int totalClicks = 0;
-            for (Map<String, Integer> statsMap : clickCountMap.values()) {
-                for (int clickCount : statsMap.values()) {
-                    totalClicks += clickCount;
-                }
-            }
-
-            // Lấy số lượng click đã được giảm ra khỏi stats hiện tại
-            if (clickCountMap.containsKey(player.getUniqueId())) {
-                Map<String, Integer> playerClickMap = clickCountMap.get(player.getUniqueId());
-                for (String statsType : playerClickMap.keySet()) {
-                    int clickCount = playerClickMap.get(statsType);
-                    totalClicks -= Math.max(clickCount, 0); // Đảm bảo không tính số lần giảm âm
-                }
-            }
-
-            // Kiểm tra xem người chơi đã hết điểm tiềm năng hay chưa
-            return totalClicks >= totalPoints && totalPoints > 0;
-        }
-        return false;
-    }
-
 
     private String convertItemToStatsType(String itemName) {
         switch (itemName) {

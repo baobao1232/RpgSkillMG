@@ -182,6 +182,7 @@ public class Commands implements CommandExecutor {
                 playerLvE.setExp(0);
                 playerLvE.setHealth(10);
                 playerLvE.setMaxHealth(10);
+                playerLvE.setWalkSpeed(0.2f);
                 player.sendMessage(titleMessage + "Đã reset stats của người chơi " + resetPlayerName + " về mặc định.");
                 return true;
             }

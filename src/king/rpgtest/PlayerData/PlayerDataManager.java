@@ -25,6 +25,7 @@ public class PlayerDataManager {
         return playerDataCache;
     }
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private static final float BASE_SPEED = 0.2f;
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -238,6 +239,9 @@ public class PlayerDataManager {
                     break;
                 case "spd":
                     stats.setSPD(stats.getSPD() + valueToAdd);
+                    int speed = playerData.getStats().getSPD();
+                    // Tính toán tốc độ chạy từ tốc độ cơ bản và điểm SPD
+                    setPlayerSpeed(player, speed);
                     break;
                 case "def":
                     stats.setDEF(stats.getDEF() + valueToAdd);
@@ -351,4 +355,16 @@ public class PlayerDataManager {
                 return cacheSlot;
         }
     }
+
+    public static void setPlayerSpeed(Player player, int spd) {
+        // Tính toán tốc độ dựa trên điểm SPD
+        float newSpeed = BASE_SPEED + (spd * 0.001f); // Mỗi điểm tăng lên 0.01 tốc độ
+
+        // Giới hạn tốc độ trong khoảng [-1, 1]
+        newSpeed = Math.max(-1f, Math.min(1f, newSpeed));
+
+        // Đặt tốc độ mới cho player
+        player.setWalkSpeed(newSpeed);
+    }
+
 }

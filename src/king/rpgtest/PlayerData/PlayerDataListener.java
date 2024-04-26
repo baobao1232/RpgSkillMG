@@ -66,7 +66,7 @@ public class PlayerDataListener implements Listener {
             player.setMaxHealth(maxHP);
             player.setHealthScale(20.0); // Giới hạn hiển thị của thanh HP là 20
             player.setHealth(currentHP);
-            player.setWalkSpeed((float) speed / 10);
+            PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);
         }
 
