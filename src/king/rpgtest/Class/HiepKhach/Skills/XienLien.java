@@ -1,4 +1,4 @@
-package king.rpgtest.Class.HiepKhach;
+package king.rpgtest.Class.HiepKhach.Skills;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -15,11 +15,15 @@ import java.util.List;
 import java.util.UUID;
 
 public class XienLien extends Skill {
-    public XienLien(String name, int damage, int cooldown, int mana, String getClassPermission) {
-        super(name, damage, cooldown, mana, getClassPermission);
+    public XienLien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission);
     }
     private final int damage = super.getDamage();
+    private final int levelreq = super.getLevelRequired();
+    private final int cooldown = super.getCooldown();
     private final int mana = super.getMana();
+    private final String getclass = super.getclassNAME();
+    private final String name = super.getName();
     @Override
     public void use(Player player) {
         UUID playerID = player.getUniqueId();

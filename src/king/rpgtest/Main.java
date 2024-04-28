@@ -14,6 +14,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.List;
 import java.util.UUID;
 
 public class Main extends JavaPlugin  {
@@ -53,6 +54,8 @@ public class Main extends JavaPlugin  {
         getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
     }
+
+
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);

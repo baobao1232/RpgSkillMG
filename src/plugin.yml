@@ -8,7 +8,7 @@ commands:
   rpg:
     description: Lệnh admin
     usage: /rpg
-    permission: rpgtest.admin
+    permission: rpgtest.admin.rpg
   party:
     description: Lệnh party
     usage: /party
@@ -19,3 +19,8 @@ commands:
     usage: /chat
     permission: rpgtest.chatall
     aliases: [ct]
+  items:
+    description: Lệnh give item
+    usage: /items
+    permission: rpgtest.admin.items
+    aliases: [it]

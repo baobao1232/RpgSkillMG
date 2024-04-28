@@ -225,6 +225,7 @@ public class PlayerDataManager {
                     int maxHP = playerData.getMAXHP();
                     playerData.setMAXHP(maxHP);
                     player.setMaxHealth(maxHP);
+                    player.setHealthScale(20.0);
                     player.setHealth(maxHP);
                     break;
                 case "mp":
@@ -283,6 +284,7 @@ public class PlayerDataManager {
             playerData.setStats(defaultStats);
             playerData.setLEVEL(1);
             playerData.setEXP(0);
+            player.setHealthScale(20.0);
             playerData.setEXPRequiredForNextLevel(100);
             playerData.setCURRENTHP(defaultMAXHP);
             playerData.setCURRENTMP(defaultMAXMP);
@@ -319,13 +321,19 @@ public class PlayerDataManager {
                     // Kiểm tra xem tên kỹ năng có null không
                     if (skillName != null) {
                         Skill skill = getSkillByName(skillName);
-                        // Tạo ItemStack để đặt vào hotbar
-                        ItemStack skillItem = createSkillItem(skillName);
-                        skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana());
-                        hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
-                        player.sendMessage(skillName);
+                        // Kiểm tra xem kỹ năng có null không
+                        if (skill != null) {
+                            // Tạo ItemStack để đặt vào hotbar
+                            ItemStack skillItem = createSkillItem(skillName);
+                            skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                            hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
+                            player.sendMessage(skillName);
+                        } else {
+                            // Nếu không có kỹ năng tương ứng với tên, đặt GLASS vào slot đó
+                            hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
+                        }
                     } else {
-                        // Nếu slot không có kỹ năng, đặt GLASS vào slot đó
+                        // Nếu tên kỹ năng là null, đặt GLASS vào slot đó
                         hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
                     }
                 } else {
@@ -335,6 +343,7 @@ public class PlayerDataManager {
             }
         }
     }
+
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;

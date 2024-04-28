@@ -7,7 +7,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class LamCham {
-    public void SlowEffect(Player player, int Time, int Level) {
+
+    public static void SlowEffect(Player player, int Time, int Level) {
         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 20, Level)); // Tạo hiệu ứng slow với mức độ 1 trong 1 giây (20 ticks)
 
         // Tạo một công việc lập lịch để gỡ bỏ hiệu ứng sau 1 giây

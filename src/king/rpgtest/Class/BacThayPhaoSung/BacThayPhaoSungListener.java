@@ -1,5 +1,6 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
+import king.rpgtest.Class.BacThayPhaoSung.Skills.BatKich;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -157,12 +158,12 @@ public class BacThayPhaoSungListener implements Listener {
                 // Nếu mũi tên do người chơi bắn
                 Player shooter = (Player) arrow.getShooter();
                 // Kiểm tra xem mũi tên này có được tạo từ skill "Bạt Kích" không
-                if (BacThayPhaoSungSkills.isBatkichArrow(arrow)) {
+                if (BatKich.isBatkichArrow(arrow)) {
                     arrow.remove();
                     // Lấy giá trị damage từ kỹ năng "Bạt Kích"
-                    int damage = BacThayPhaoSungSkills.getDamageForBatkich();
+                    int damage = BatKich.getDamageForBatkich();
                     // Gọi phương thức xử lý sự kiện từ class BacThayPhaoSungSkills
-                    BacThayPhaoSungSkills.handleBatkichEvent(shooter, event.getEntity(), damage);
+                    BatKich.handleBatkichEvent(shooter, event.getEntity(), damage);
                 }
             }
         }

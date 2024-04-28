@@ -5,13 +5,15 @@ import org.bukkit.entity.Player;
 public abstract class Skill {
 
     private final String name;
+    private final int levelRequired;
     private final int damage;
     private final int cooldown;
     private final int mana;
     private final String getclassNAME;
 
-    public Skill(String name, int damage, int cooldown, int mana, String getclassNAME) {
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME) {
         this.name = name;
+        this.levelRequired = levelRequired;
         this.damage = damage;
         this.cooldown = cooldown;
         this.mana = mana;
@@ -24,6 +26,10 @@ public abstract class Skill {
 
     public String getName() {
         return name;
+    }
+
+    public int getLevelRequired(){
+        return levelRequired;
     }
 
     public int getDamage() {

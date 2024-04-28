@@ -65,7 +65,7 @@ public class PlayerDataListener implements Listener {
             player.setLevel(level);
             player.setExp(expPercent);
             player.setMaxHealth(maxHP);
-            player.setHealthScale(20.0); // Giới hạn hiển thị của thanh HP là 20
+            player.setHealthScale(20.0);
             player.setHealth(currentHP);
             PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);

@@ -1,0 +1,70 @@
+package king.rpgtest.Class.PhapSuNguyenTo.Skills;
+
+import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.World;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+public class VongQuangDien extends Skill {
+
+    public VongQuangDien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission);
+    }
+    private final int damage = super.getDamage();
+    private final int levelreq = super.getLevelRequired();
+    private final int cooldown = super.getCooldown();
+    private final int mana = super.getMana();
+    private final String getclass = super.getclassNAME();
+    private final String name = super.getName();
+
+    public void use(Player player) {
+        int duration = 20 * 20; // 20 giây
+        int radius = 1; // Bán kính của vòng particles
+        int particlesCount = 20; // Số lượng particles tạo ra
+
+        double[] angle = {0}; // Biến góc là một mảng chứa một double
+
+        new BukkitRunnable() {
+            int ticks = 0;
+
+            @Override
+            public void run() {
+                if (ticks >= duration) {
+                    cancel();
+                    return;
+                }
+
+                Location center = player.getLocation();
+                World world = player.getWorld();
+
+                for (int i = 0; i < particlesCount; i++) {
+                    double radians = Math.toRadians(angle[0] + i * (360.0 / particlesCount));
+                    double x = center.getX() + radius * Math.cos(radians);
+                    double z = center.getZ() + radius * Math.sin(radians);
+
+                    Location particleLocation = new Location(world, x, center.getY(), z);
+                    world.spawnParticle(Particle.CRIT_MAGIC, particleLocation, 1);
+                }
+
+                // Gây sát thương cho các sinh vật trong bán kính vòng particles
+                for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
+                    if (entity instanceof LivingEntity && !(entity instanceof Player) && entity.getLocation().distance(center) <= radius) {
+                        ((LivingEntity) entity).damage(damage); // Gây sát thương
+                        Vector direction = entity.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.0);
+                        direction.setY(0.8); // Hất ngược lên
+                        entity.setVelocity(direction);
+                    }
+                }
+
+                angle[0] += 10; // Tăng giá trị của góc để particles chạy quanh vòng
+                ticks++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Lặp lại mỗi tick
+    }
+}
