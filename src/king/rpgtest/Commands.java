@@ -17,12 +17,11 @@ import java.util.UUID;
 
 public class Commands implements CommandExecutor {
     private final SkillManager skillManager;
+    private long lastChatTime = 0;
 
     public Commands(SkillManager skillManager) {
         this.skillManager = skillManager;
     }
-
-    String titleMessage = "§6RPG > §r";
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
@@ -32,26 +31,68 @@ public class Commands implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+        if (cmd.getName().equalsIgnoreCase("chat")) {
+            if (args.length == 0) {
+                player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập một lệnh. Sử dụng /chat help để xem danh sách các lệnh.");
+                return true;
+            }
+
+            if (args[0].equalsIgnoreCase("tg")) {
+                if (args.length < 2) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập nội dung tin nhắn.");
+                    return true;
+                }
+
+                long currentTime = System.currentTimeMillis();
+                long timePassed = currentTime - lastChatTime;
+                if (timePassed < 60000) { // Kiểm tra nếu đã qua ít nhất 60 giây
+                    long remainingTime = (60000 - timePassed) / 1000; // Chuyển đổi thời gian còn lại thành giây
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Bạn chỉ có thể sử dụng lệnh chat mỗi 60 giây. Vui lòng đợi " + remainingTime + " giây nữa.");
+                    return true;
+                }
+                lastChatTime = currentTime;
+                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                String playerClass = PlayerDataManager.displayClass(playerData.getCLASS());
+                int playerLV = playerData.getLEVEL();
+
+                // Tạo chuỗi tin nhắn từ các phần tử của mảng args, bắt đầu từ phần tử thứ hai
+                StringBuilder messageBuilder = new StringBuilder();
+                for (int i = 1; i < args.length; i++) {
+                    messageBuilder.append(args[i]).append(" ");
+                }
+                String message = messageBuilder.toString().trim();
+
+                // Gửi tin nhắn đến tất cả người chơi online
+                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                    onlinePlayer.sendMessage("§7[ALL] " + PlayerDataManager.formatChat(player.getName(), playerLV, playerClass, message));
+                }
+
+                // Thông báo cho người gửi rằng tin nhắn đã được gửi đi
+                //player.sendMessage(PlayerDataManager.rpgprefix + "Đã gửi tin nhắn tổng đến tất cả người chơi online.");
+                return true;
+            }
+        }
+
 
         if (cmd.getName().equalsIgnoreCase("rpg")) {
             if (args.length == 0) {
-                player.sendMessage(titleMessage + "Vui lòng nhập một lệnh. Sử dụng /rpg help để xem danh sách các lệnh.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập một lệnh. Sử dụng /rpg help để xem danh sách các lệnh.");
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("help")) {
-                player.sendMessage("§b===== §6[RPG Plugin] §b=====");
-                player.sendMessage("§7Danh sách các lệnh:");
-                player.sendMessage("§b/rpg skills: §7Mở GUI hiển thị kỹ năng.");
-                player.sendMessage("§b/rpg class: §7Mở GUI để chọn lớp nhân vật.");
-                player.sendMessage("§b/rpg saveallcache: §7Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
-                player.sendMessage("§b/rpg removeallcache: §7Xoá toàn bộ cache người chơi đang online.");
-                player.sendMessage("§b/rpg showstats: §7Hiển thị thống kê thông tin.");
-                player.sendMessage("§b/rpg stats [tên_người_chơi]: §7Hiển thị thông tin chỉ số của người chơi. Nếu không có tên người chơi được chỉ định, sẽ hiển thị thông tin của chính bạn.");
-                player.sendMessage("§b/rpg add <tên_người_chơi> <loại_chỉ_số> <giá_trị>: §7Thêm giá trị chỉ số cho người chơi.");
-                player.sendMessage("§b/rpg reset <tên_người_chơi>: §7Reset stats của player về mặc định.");
-                player.sendMessage("§b/rpg updatecache <tên_người_chơi>: §7Cập nhật cache cho người chơi cụ thể.");
-                player.sendMessage("§b==========================");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b===== §6[RPG Plugin] §b=====");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§7Danh sách các lệnh:");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg skills: §7Mở GUI hiển thị kỹ năng.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg class: §7Mở GUI để chọn lớp nhân vật.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg saveallcache: §7Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg removeallcache: §7Xoá toàn bộ cache người chơi đang online.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg showstats: §7Hiển thị thống kê thông tin.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg stats [tên_người_chơi]: §7Hiển thị thông tin chỉ số của người chơi. Nếu không có tên người chơi được chỉ định, sẽ hiển thị thông tin của chính bạn.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg add <tên_người_chơi> <loại_chỉ_số> <giá_trị>: §7Thêm giá trị chỉ số cho người chơi.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg reset <tên_người_chơi>: §7Reset stats của player về mặc định.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg updatecache <tên_người_chơi>: §7Cập nhật cache cho người chơi cụ thể.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "§b==========================");
                 return true;
             }
 
@@ -59,7 +100,7 @@ public class Commands implements CommandExecutor {
             if (args[0].equalsIgnoreCase("skills")) {
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
                 if (playerData == null) {
-                    player.sendMessage("Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
                     return true;
                 } else {
                     player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
@@ -68,7 +109,7 @@ public class Commands implements CommandExecutor {
             }
             if (args[0].equalsIgnoreCase("level")) {
                 if (args.length < 3) {
-                    player.sendMessage("Vui lòng sử dụng đúng lệnh /rpg level <tên player> <level>");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng sử dụng đúng lệnh §b/rpg level <tên player> <level>");
                     return true;
                 }
 
@@ -77,7 +118,7 @@ public class Commands implements CommandExecutor {
                 try {
                     level = Integer.parseInt(args[2]);
                 } catch (NumberFormatException e) {
-                    player.sendMessage("Vui lòng nhập một số nguyên cho cấp độ.");
+                    player.sendMessage(PlayerDataManager.rpgprefix +"Vui lòng nhập một số nguyên cho cấp độ.");
                     return true;
                 }
 
@@ -85,12 +126,12 @@ public class Commands implements CommandExecutor {
                 if (offlinePlayer != null && offlinePlayer.hasPlayedBefore() && offlinePlayer.isOnline()) {
                     if (level >= 0) {
                         offlinePlayer.getPlayer().setLevel(level);
-                        player.sendMessage("Đã cập nhật cấp độ cho " + playerName + " thành " + level);
+                        player.sendMessage(PlayerDataManager.rpgprefix +"Đã cập nhật cấp độ cho " + playerName + " thành " + level);
                     } else {
-                        player.sendMessage("Cấp độ phải lớn hơn hoặc bằng 0.");
+                        player.sendMessage(PlayerDataManager.rpgprefix +"Cấp độ phải lớn hơn hoặc bằng 0.");
                     }
                 } else {
-                    player.sendMessage("Không tìm thấy người chơi có tên là " + playerName + " hoặc họ không đang trực tuyến.");
+                    player.sendMessage(PlayerDataManager.rpgprefix +"Không tìm thấy người chơi có tên là §e" + playerName + "§f hoặc họ không đang trực tuyến.");
                 }
                 return true;
             }
@@ -109,7 +150,7 @@ public class Commands implements CommandExecutor {
 
             if (args[0].equalsIgnoreCase("removeallcache")) {
                 PlayerDataManager.getPlayerDataCache().clear();
-                player.sendMessage(titleMessage + "Đã xoá all player cache đang online");
+                player.sendMessage(PlayerDataManager.rpgprefix + "Đã xoá all player cache đang online");
                 return true;
             }
 
@@ -129,11 +170,11 @@ public class Commands implements CommandExecutor {
                     if (targetPlayer != null) {
                         PlayerGuiStats.openStatsGUI(player, targetPlayer);
                     } else {
-                        player.sendMessage(titleMessage + "Người chơi không tồn tại hoặc không trực tuyến!");
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi không tồn tại hoặc không trực tuyến!");
                     }
                     return true;
                 } else {
-                    player.sendMessage(titleMessage + "Sử dụng: /rpg stats [tên_người_chơi]");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg stats [tên_người_chơi]");
                     return true;
                 }
             }
@@ -142,7 +183,7 @@ public class Commands implements CommandExecutor {
 
             if(args[0].equalsIgnoreCase("add")) {
                 if(args.length < 4) {
-                    player.sendMessage(titleMessage + "Sử dụng: /rpg add <tên_người_chơi> <loại chỉ số> <giá_trị>");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg add <tên_người_chơi> <loại chỉ số> <giá_trị>");
                     return true;
                 }
 
@@ -154,7 +195,7 @@ public class Commands implements CommandExecutor {
                 try {
                     valueToAdd = Integer.parseInt(args[3]); // Giá trị để thêm vào chỉ số
                 } catch (NumberFormatException e) {
-                    player.sendMessage(titleMessage + "Giá trị chỉ số không hợp lệ.");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Giá trị chỉ số không hợp lệ.");
                     return true;
                 }
                 UUID playerUUID = offlinePlayer.getUniqueId();
@@ -162,13 +203,13 @@ public class Commands implements CommandExecutor {
                 PlayerDataManager.addStat(playerUUID, statType, valueToAdd);
                 player.setTotalExperience(0);
 
-                player.sendMessage(titleMessage+ "Đã thêm " + valueToAdd + " điểm " + statType.toUpperCase() + " cho người chơi " + playerName);
+                player.sendMessage(PlayerDataManager.rpgprefix+ "Đã thêm §a" + valueToAdd + " điểm §c" + statType.toUpperCase() + " cho người chơi §e" + playerName);
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("reset")) {
                 if (args.length < 2) {
-                    player.sendMessage(titleMessage + "Sử dụng: /rpg reset <tên_người_chơi>");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi>");
                     return true;
                 }
                 String resetPlayerName = args[1];
@@ -183,36 +224,36 @@ public class Commands implements CommandExecutor {
                 playerLvE.setHealth(10);
                 playerLvE.setMaxHealth(10);
                 playerLvE.setWalkSpeed(0.2f);
-                player.sendMessage(titleMessage + "Đã reset stats của người chơi " + resetPlayerName + " về mặc định.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset stats của người chơi §e" + resetPlayerName + " §fvề mặc định.");
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("load")) {
                 if (args.length < 2) {
-                    player.sendMessage(titleMessage + "Sử dụng: /rpg load <tên_người_chơi>");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg load <tên_người_chơi>");
                     return true;
                 }
                 String playerName = args[1];
                 Player targetPlayer = Bukkit.getPlayer(playerName); // Lấy Player từ tên người chơi
                 if (targetPlayer == null) {
-                    player.sendMessage(titleMessage + "Người chơi " + playerName + " không tồn tại hoặc không đang trực tuyến.");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + "§f không tồn tại hoặc không đang trực tuyến.");
                     return true;
                 }
                 PlayerDataManager.loadPlayerData(targetPlayer); // Load dữ liệu người chơi vào cache
-                player.sendMessage(titleMessage + "Đã load dữ liệu của người chơi " + playerName + " vào cache.");
+                player.sendMessage(PlayerDataManager.rpgprefix + "Đã load dữ liệu của người chơi §e" + playerName + "§f vào cache.");
                 return true;
             }
 
 
             if (args[0].equalsIgnoreCase("updatecache")) {
                 if (args.length < 2) {
-                    player.sendMessage(titleMessage + "Sử dụng: /rpg updatecache <tên_người_chơi>");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg updatecache <tên_người_chơi>");
                     return true;
                 }
                 String cachePlayerName = args[1];
                 Player cacheTargetPlayer = Bukkit.getPlayer(cachePlayerName);
                 if (cacheTargetPlayer == null) {
-                    player.sendMessage(titleMessage + "Người chơi " + cachePlayerName + " không tồn tại hoặc không đang online.");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + cachePlayerName + "§f không tồn tại hoặc không đang online.");
                     return true;
                 }
                 PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
@@ -229,16 +270,40 @@ public class Commands implements CommandExecutor {
 
                 if (cachedPlayerData != null) {
                     // Gửi tin nhắn chứa dữ liệu cache của người chơi
-                    player.sendMessage(titleMessage + "Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());
                 } else {
-                    player.sendMessage(titleMessage+ "Không thể lấy dữ liệu cache của người chơi " + cachePlayerName);
+                    player.sendMessage(PlayerDataManager.rpgprefix+ "Không thể lấy dữ liệu cache của người chơi " + cachePlayerName);
                 }
                 return true;
             }
 
+            if(args[0].equalsIgnoreCase("heal")) {
+                if (args.length < 2) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập tên người chơi cần hồi máu và mana.");
+                    return true;
+                }
+
+                String playerName = args[1];
+                OfflinePlayer targetPlayer = Bukkit.getOfflinePlayer(playerName);
+                if (targetPlayer != null && targetPlayer.hasPlayedBefore() && targetPlayer.isOnline()) {
+                    Player target = (Player) targetPlayer;
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+
+                    // Đặt lại lượng máu và mana của người chơi về mức tối đa
+                    target.setHealth(playerData.getMAXHP());
+                    playerData.setCURRENTMP(playerData.getMAXMP());
+
+                    // Thông báo cho người chơi rằng họ đã được hồi máu và mana
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã hồi máu và mana cho người chơi §e" + playerName + ".");
+                } else {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + " §fkhông tồn tại hoặc không đang trực tuyến.");
+                }
+
+                return true;
+            }
 
         }
-        player.sendMessage(titleMessage + "Lệnh không hợp lệ. Sử dụng /rpg help để xem danh sách các lệnh.");
+        player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
     }
 

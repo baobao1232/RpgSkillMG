@@ -91,9 +91,9 @@ public class PlayerGuiStats {
             lore.add(color  + name + ": " + value);
             lore.addAll(customLore); // Thêm lore tùy chỉnh
             lore.add(" ");
+            lore.add("§eĐiểm tiềm năng: §a" + totalPoints); // Thêm dòng này để hiển thị totalPoints
             lore.add("§9Chuột trái để §a+1");
             lore.add("§9Chuột phải để §c-1");
-            lore.add("§eĐiểm tiềm năng: §a" + totalPoints); // Thêm dòng này để hiển thị totalPoints
             meta.setLore(lore);
             item.setItemMeta(meta);
         }

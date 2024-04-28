@@ -36,7 +36,7 @@ public class Main extends JavaPlugin  {
 
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
-
+        PlayerDataListener.startMPRegenerationTask();
     }
 
     public void onDisable(){
@@ -51,6 +51,7 @@ public class Main extends JavaPlugin  {
     private void registerCommands(SkillManager skillManager, PartyManager partyManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
+        getCommand("chat").setExecutor(new Commands(skillManager));
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager) {

@@ -16,8 +16,9 @@ import java.util.UUID;
 public class BacThayPhaoSungSkills extends Skill {
     private static Set<Arrow> batkichArrows = new HashSet<>();
     private static int batkichDamage;
-    public BacThayPhaoSungSkills(String name, int damage, int cooldown, String getClassPermission){
-        super(name, damage, cooldown, getClassPermission);
+    private final int mana = getMana();
+    public BacThayPhaoSungSkills(String name, int damage, int cooldown, int mana, String getClassPermission){
+        super(name, damage, cooldown, mana, getClassPermission);
         batkichDamage = damage;
     }
 

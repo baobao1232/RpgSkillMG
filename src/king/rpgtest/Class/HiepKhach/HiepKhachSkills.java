@@ -13,12 +13,13 @@ import org.bukkit.util.Vector;
 import java.util.List;
 
 public class HiepKhachSkills extends Skill {
-    public HiepKhachSkills(String name, int damage, int cooldown, String getClassPermission) {
-        super(name, damage, cooldown, getClassPermission);
+    public HiepKhachSkills(String name, int damage, int cooldown, int mana, String getClassPermission) {
+        super(name, damage, cooldown, mana, getClassPermission);
     }
 
     private final int damage = getDamage();
     private final int cooldown = getCooldown();
+    private final int mana = getMana();
     private final String getclass = getclassNAME();
     private final String name = getName();
 
@@ -27,7 +28,7 @@ public class HiepKhachSkills extends Skill {
         // Thực hiện logic cụ thể cho kỹ năng chiến binh ở đây
         switch (name) {
             case "Xiên Liên":
-                new XienLien(name, damage, cooldown, getclass).use(player);
+                new XienLien(name, damage, cooldown, 10, getclass).use(player);
                 break;
             case "Đâm Liên Chớp":
                 damLienChop(player);

@@ -2,6 +2,7 @@ package king.rpgtest.SkillSystem;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -131,7 +132,7 @@ public class SkillListener implements Listener {
                             // Lưu tên của item vào cache của player
                             String itemName = item.getItemMeta().getDisplayName();
                             playerData.getSLOTSKILL().put(slot, itemName);
-                        }else {
+                        } else {
                             playerData.getSLOTSKILL().put(slot, "");
                         }
                     }
@@ -139,7 +140,7 @@ public class SkillListener implements Listener {
                     // Lưu PlayerData đã được cập nhật lại vào cache
                     PlayerDataManager.savePlayerData(playerData);
                     player.closeInventory();
-                    displaySkills(player);
+                    PlayerDataManager.displaySkills(player); // Load lại hotbar sau khi cập nhật kỹ năng
                 } else {
                     System.out.println("Debug: PlayerData not found.");
                     // Nếu không tìm thấy PlayerData, bạn có thể thông báo cho người chơi hoặc thực hiện các xử lý phù hợp khác
@@ -149,13 +150,14 @@ public class SkillListener implements Listener {
         }
     }
 
+
     @EventHandler
-    public void onClaerSkills(InventoryClickEvent event) {
+    public void onClearSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
 
         Inventory clickedInventory = event.getInventory(); // Thay đổi này
         ItemStack clickedItem = event.getCurrentItem();
-        if(clickedInventory != null && event.getView().getTitle().startsWith("Kỹ năng")){
+        if (clickedInventory != null && event.getView().getTitle().startsWith("Kỹ năng")) {
             if (clickedItem != null && clickedItem.getItemMeta() != null) {
                 String displayName = clickedItem.getItemMeta().getDisplayName();
                 if (displayName != null && displayName.startsWith("Clear Hotbar")) {
@@ -170,54 +172,28 @@ public class SkillListener implements Listener {
                     // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
                     Inventory newSkillGui = SkillGui.createSkillGui(player, SkillManager.getSkillsList(), "Kỹ năng");
                     player.openInventory(newSkillGui);
-                }
-            }
-        }
-    }
 
-
-    public void displaySkills(Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData != null) {
-            Inventory hotbar = player.getInventory();
-
-            // Lấy danh sách kỹ năng từ cache của người chơi
-            Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
-
-            // Duyệt qua các slot trong hotbar (từ 0 đến 8)
-            for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
-                // Kiểm tra xem cache có chứa kỹ năng ở slot tương ứng không
-                if (slotSkills.containsKey(cacheSlot)) {
-                    String skillName = slotSkills.get(cacheSlot);
-                    // Kiểm tra xem tên kỹ năng có rỗng không
-                    if (!skillName.isEmpty()) {
-                        // Tạo ItemStack để đặt vào hotbar
-                        ItemStack skillItem = createSkillItem(skillName);
-                        // Thêm lore cho item skill
-                        skillItem = SkillLore.addLore(skillItem, skillName);
-                        // Chuyển đổi slot cache thành slot hotbar và đặt ItemStack vào hotbar
-                        hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
-                        player.sendMessage(skillName);
-                    } else {
-                        // Nếu slot có kỹ năng nhưng tên kỹ năng rỗng, đặt AIR vào slot đó
-                        hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.AIR));
-                    }
-                } else {
-                    // Nếu slot không có kỹ năng, đặt AIR vào slot đó
-                    hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.AIR));
+                    // Hiển thị lại các kỹ năng trong hotbar sau khi đã clear
+                    PlayerDataManager.displaySkills(player);
                 }
             }
         }
     }
 
     private static ItemStack createSkillItem(String name) {
-        ItemStack item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp
+        ItemStack item;
+        if (!name.isEmpty()) {
+            item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp nếu tên kỹ năng không rỗng
+        } else {
+            item = new ItemStack(Material.GLASS); // Sử dụng loại Material phù hợp nếu tên kỹ năng rỗng
+        }
         ItemMeta meta = item.getItemMeta();
 
         meta.setDisplayName(name);
         item.setItemMeta(meta);
         return item;
     }
+
 
     public int convertCacheslot(int cacheSlot){
         switch (cacheSlot) {
@@ -307,5 +283,19 @@ public class SkillListener implements Listener {
         return false;
     }
 
+    //Huỷ bỏ sự kiện click vào item ở slot 4 > 9 ở hotbar player khi mở inventory (E)
+    @EventHandler
+    public void onClickSlot49(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+        int clickedSlot = event.getRawSlot();
+
+        if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
+            if (clickedSlot >= 39) {
+                event.setCancelled(true);
+                player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+            }
+        }
+    }
 
 }

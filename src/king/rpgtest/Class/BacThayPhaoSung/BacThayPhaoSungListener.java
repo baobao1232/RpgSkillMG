@@ -31,29 +31,34 @@ public class BacThayPhaoSungListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
         UUID playerUUID = player.getUniqueId();
-
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
         // Kiểm tra nếu người chơi cầm cung và click chuột trái
         if (item.getType() == Material.BOW && event.getAction().name().contains("LEFT_CLICK")) {
-            if (canShoot.getOrDefault(playerUUID, true)) {
-                // Tạo một mũi tên mới
-                Arrow arrow = player.launchProjectile(Arrow.class);
+            String nameClass = playerData.getCLASS();
+            if(nameClass.equalsIgnoreCase("BACTHAYPHAOSUNG")){
+                if (canShoot.getOrDefault(playerUUID, true)) {
+                    // Tạo một mũi tên mới
+                    Arrow arrow = player.launchProjectile(Arrow.class);
 
-                // Tạo hiệu ứng particles loại FLAME tại vị trí mũi tên
-                Vector direction = arrow.getVelocity().normalize();
-                Vector offset = direction.multiply(-0.5); // Đặt offset từ vị trí mũi tên
-                player.getWorld().spawnParticle(org.bukkit.Particle.FLAME, arrow.getLocation().add(offset), 5, 0.1, 0.1, 0.1, 0.01);
+                    // Tạo hiệu ứng particles loại FLAME tại vị trí mũi tên
+                    Vector direction = arrow.getVelocity().normalize();
+                    Vector offset = direction.multiply(-0.5); // Đặt offset từ vị trí mũi tên
+                    player.getWorld().spawnParticle(org.bukkit.Particle.FLAME, arrow.getLocation().add(offset), 5, 0.1, 0.1, 0.1, 0.01);
 
-                // Đặt trạng thái bắn là false
-                canShoot.put(playerUUID, false);
+                    // Đặt trạng thái bắn là false
+                    canShoot.put(playerUUID, false);
 
-                // Bắt đầu một buổi đếm ngược 1 giây
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        // Đặt lại trạng thái bắn là true sau 1 giây
-                        canShoot.put(playerUUID, true);
-                    }
-                }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
+                    // Bắt đầu một buổi đếm ngược 1 giây
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            // Đặt lại trạng thái bắn là true sau 1 giây
+                            canShoot.put(playerUUID, true);
+                        }
+                    }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
+                }
+            }else{
+                event.setCancelled(true);
             }
         }
 

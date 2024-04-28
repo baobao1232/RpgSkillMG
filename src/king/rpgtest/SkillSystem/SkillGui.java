@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
+
 public class SkillGui {
 
     public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
@@ -26,7 +28,7 @@ public class SkillGui {
             if (player.hasPermission(skill.getclassNAME()) && skill.getclassNAME().equals(className)) {
                 ItemStack skillItem = createSkillItem(skill.getName());
                 // Thêm lore cho item
-                skillItem = SkillLore.addLore(skillItem, skill.getName());
+                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana());
                 gui.setItem(slot, skillItem);
                 slot++;
             }
@@ -38,10 +40,14 @@ public class SkillGui {
             String skillName = entry.getValue();
 
             if(!skillName.isEmpty() && cacheSlot >= 45 && cacheSlot <= 50){
-                ItemStack skillItem = createSkillItem(skillName);
-                // Thêm lore cho item
-                skillItem = SkillLore.addLore(skillItem, skillName);
-                gui.setItem(cacheSlot, skillItem);
+                // Lấy thông tin kỹ năng từ danh sách kỹ năng
+                Skill skill = findSkillByName(skillName, skillsList);
+                if (skill != null) {
+                    ItemStack skillItem = createSkillItem(skillName);
+                    // Thêm lore cho item
+                    skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana());
+                    gui.setItem(cacheSlot, skillItem);
+                }
             }
         }
         // Thêm một item vào slot cuối cùng
@@ -51,6 +57,18 @@ public class SkillGui {
 
         return gui;
     }
+
+
+    // Tìm kỹ năng trong danh sách theo tên
+    private static Skill findSkillByName(String name, List<Skill> skillsList) {
+        for (Skill skill : skillsList) {
+            if (skill.getName().equals(name)) {
+                return skill;
+            }
+        }
+        return null;
+    }
+
 
 
 
@@ -86,6 +104,9 @@ public class SkillGui {
         String[] classNames = {"hiepkhach", "phapsunguyento", "bacthayphaosung"};
         ItemStack[] classItems = new ItemStack[classNames.length];
 
+        // Reset nextAvailableSlot về 0 khi tạo GUI mới
+        nextAvailableSlot = 0;
+
         for (int i = 0; i < classNames.length; i++) {
             classItems[i] = createClassItem(classNames[i]);
         }
@@ -96,6 +117,7 @@ public class SkillGui {
 
         return gui;
     }
+
 
     private static int nextAvailableSlot = 0;
 

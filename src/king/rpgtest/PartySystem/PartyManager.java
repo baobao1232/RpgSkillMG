@@ -9,10 +9,10 @@ import java.util.*;
 
 public class PartyManager {
     private final JavaPlugin plugin;
-    private HashMap<UUID, List<Player>> parties;
+    public static HashMap<UUID, List<Player>> parties;
     private HashMap<String, String> partyInvites; // Lưu trữ thông tin về lời mời tham gia party
     private HashMap<String, List<Player>> partyChats;
-
+    public static String prefix = "§aParty §7> §f";
     public PartyManager(JavaPlugin plugin) {
         this.plugin = plugin;
         this.parties = new HashMap<>();
@@ -34,7 +34,7 @@ public class PartyManager {
         List<Player> members = parties.remove(leaderUUID);
         if (members != null) {
             for (Player member : members) {
-                member.sendMessage(ChatColor.YELLOW + "Nhóm của bạn đã bị giải tán!");
+                member.sendMessage(prefix + "Nhóm của bạn đã bị giải tán!");
             }
         }
         leader.sendMessage("Leader UUID: " + leader.getUniqueId());
@@ -82,7 +82,7 @@ public class PartyManager {
             parties.put(leaderUUID, members);
             partyChats.put(leader.getName(), members);
         } else {
-            member.sendMessage(ChatColor.RED + "Party is full!");
+            member.sendMessage(prefix + "Party đã đầy rồi");
         }
     }
 
@@ -98,11 +98,23 @@ public class PartyManager {
 
     public void invitePlayer(Player leader, Player player) {
         if (!partyInvites.containsKey(player.getName())) {
+            // Thêm lời mời vào HashMap
             partyInvites.put(player.getName(), leader.getName());
-            player.sendMessage(ChatColor.GREEN + "Bạn đã nhận được lời mời tham gia nhóm từ " + leader.getName());
-            player.sendMessage(ChatColor.GREEN + "Để chấp nhận, hãy sử dụng lệnh /party accept");
+
+            // Gửi tin nhắn đến người chơi
+            player.sendMessage(prefix + "Bạn đã nhận được lời mời tham gia nhóm từ §e" + leader.getName());
+            player.sendMessage(prefix + "Để chấp nhận, hãy sử dụng lệnh §b/party accept");
+            player.sendMessage(prefix + "CẢNH BÁO: Lời mời chỉ tồn tại 30s");
+
+            // Lên lịch xóa lời mời sau 30 giây
+            Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
+                if (partyInvites.containsKey(player.getName())) {
+                    partyInvites.remove(player.getName());
+                    player.sendMessage(prefix + "Lời mời từ §e" + leader.getName() + " §6đã hết hạn.");
+                }
+            }, 30 * 20); // 20 ticks = 1 giây
         } else {
-            player.sendMessage(ChatColor.RED + "Bạn đã nhận được lời mời từ một nhóm khác. Hãy từ chối hoặc chấp nhận lời mời trước đó trước khi nhận lời mời mới.");
+            player.sendMessage(prefix + "Bạn đã nhận được lời mời từ một nhóm khác. Hãy từ chối hoặc chấp nhận lời mời trước đó trước khi nhận lời mời mới.");
         }
     }
 
@@ -112,22 +124,24 @@ public class PartyManager {
             Player leader = Bukkit.getPlayer(leaderName);
             if (leader != null && leader.isOnline()) {
                 addPlayerToParty(leader, player);
-                player.sendMessage(ChatColor.GREEN + "Bạn đã gia nhập nhóm của " + leaderName);
-                leader.sendMessage(ChatColor.GREEN + player.getName() + " đã gia nhập nhóm của bạn.");
+                player.sendMessage(prefix + "Bạn đã gia nhập nhóm của §e" + leaderName);
+                leader.sendMessage(prefix + "§e" + player.getName() + "§f đã gia nhập nhóm của bạn.");
             } else {
-                player.sendMessage(ChatColor.RED + "Lỗi: Người tạo nhóm không còn trực tuyến.");
+                player.sendMessage(prefix + "Lỗi: Người tạo nhóm không còn trực tuyến.");
             }
         } else {
-            player.sendMessage(ChatColor.RED + "Bạn không có lời mời nào để chấp nhận.");
+            player.sendMessage(prefix + "Bạn không có lời mời nào để chấp nhận.");
         }
     }
+
+
 
     public void kickPlayerFromParty(Player leader, Player member) {
         UUID leaderUUID = leader.getUniqueId();
         List<Player> members = parties.get(leaderUUID);
         if (members != null && members.contains(member)) {
             members.remove(member);
-            member.sendMessage(ChatColor.YELLOW + "Bạn đã bị kick khỏi nhóm!");
+            member.sendMessage(prefix + "Bạn đã bị kick khỏi nhóm!");
         }
     }
 
@@ -142,7 +156,7 @@ public class PartyManager {
                 return; // Thoát khỏi phương thức sau khi gửi tin nhắn cho tất cả thành viên
             }
         }
-        sender.sendMessage(ChatColor.RED + "Bạn không có trong một nhóm.");
+        sender.sendMessage(prefix + "Bạn không có trong một nhóm.");
     }
 
     public int getPartySize(Player player) {
@@ -162,6 +176,19 @@ public class PartyManager {
             return parties.get(leaderUUID);
         }
         return Collections.singletonList(player); // Trả về một danh sách chứa chính người chơi nếu không có party
+    }
+
+    public static  List<String> getPartyList() {
+        List<String> partyList = new ArrayList<>();
+        // Lặp qua tất cả các nhóm và thêm tên của mỗi nhóm vào danh sách
+        for (Map.Entry<UUID, List<Player>> entry : parties.entrySet()) {
+            UUID leaderUUID = entry.getKey();
+            Player leader = Bukkit.getPlayer(leaderUUID);
+            if (leader != null) {
+                partyList.add(leader.getName() + "'s Party");
+            }
+        }
+        return partyList;
     }
 
 }

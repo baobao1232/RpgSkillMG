@@ -3,11 +3,13 @@ package king.rpgtest.PlayerData;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -19,6 +21,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
+
 public class PlayerDataManager {
     private static final Map<UUID, PlayerData> playerDataCache = new HashMap<>();
     public static Map<UUID, PlayerData> getPlayerDataCache() {
@@ -26,7 +30,7 @@ public class PlayerDataManager {
     }
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private static final float BASE_SPEED = 0.2f;
-
+    public static String rpgprefix = "§6RPG > §r";
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
 
@@ -135,8 +139,6 @@ public class PlayerDataManager {
         playerDataCache.put(playerUUID, playerData);
         player.setLevel(playerData.getLEVEL());
     }
-
-
 
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
@@ -309,32 +311,44 @@ public class PlayerDataManager {
             // Lấy danh sách kỹ năng từ cache của người chơi
             Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
 
-            // Duyệt qua các slot trong hotbar (từ 0 đến 8)
+            // Duyệt qua các slot trong hotbar (từ 45 đến 53)
             for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
-                // Kiểm tra xem cache có chứa kỹ năng ở slot tương ứng không
+                // Kiểm tra xem tên kỹ năng không rỗng
                 if (slotSkills.containsKey(cacheSlot)) {
                     String skillName = slotSkills.get(cacheSlot);
-                    // Kiểm tra xem tên kỹ năng có rỗng không
-                    if (!skillName.isEmpty()) {
+                    // Kiểm tra xem tên kỹ năng có null không
+                    if (skillName != null) {
+                        Skill skill = getSkillByName(skillName);
                         // Tạo ItemStack để đặt vào hotbar
-                        ItemStack skillItem = new ItemStack(Material.PAPER);
-                        ItemMeta meta = skillItem.getItemMeta();
-                        meta.setDisplayName(skillName);
-
-                        // Thêm lore cho item kỹ năng (giả sử SkillLore.addLore hoạt động chính xác)
-                        skillItem = SkillLore.addLore(skillItem, skillName);
-
-                        // Set the modified meta back to the item
-                        skillItem.setItemMeta(meta);
-
-                        // Chuyển đổi slot cache thành slot hotbar và đặt ItemStack vào hotbar
+                        ItemStack skillItem = createSkillItem(skillName);
+                        skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana());
                         hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
+                        player.sendMessage(skillName);
+                    } else {
+                        // Nếu slot không có kỹ năng, đặt GLASS vào slot đó
+                        hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
                     }
+                } else {
+                    // Nếu slot không có kỹ năng, đặt GLASS vào slot đó
+                    hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
                 }
             }
         }
     }
 
+    private static ItemStack createSkillItem(String name) {
+        ItemStack item;
+        if (!name.isEmpty()) {
+            item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp nếu tên kỹ năng không rỗng
+        } else {
+            item = new ItemStack(Material.GLASS); // Sử dụng loại Material phù hợp nếu tên kỹ năng rỗng
+        }
+        ItemMeta meta = item.getItemMeta();
+
+        meta.setDisplayName(name);
+        item.setItemMeta(meta);
+        return item;
+    }
 
     public static int convertCacheslot(int cacheSlot){
         switch (cacheSlot) {
@@ -366,5 +380,23 @@ public class PlayerDataManager {
         // Đặt tốc độ mới cho player
         player.setWalkSpeed(newSpeed);
     }
+
+    public static String displayClass(String className) {
+        switch (className) {
+            case "PHAPSUNGUYENTO":
+                return "§cPS";
+            case "HIEPKHACH":
+                return "§eHK";
+            case "BACTHAYPHAOSUNG":
+                return "§aBT";
+            default:
+                return "§NEW"; // Màu xám cho lớp mặc định
+        }
+    }
+
+    public static String formatChat(String playerName, int playerLV, String playerClass, String message) {
+        return "§7[" + playerLV + "] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f " + message;
+    }
+
 
 }

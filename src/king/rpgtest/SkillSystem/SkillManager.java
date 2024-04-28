@@ -26,17 +26,17 @@ public class SkillManager {
         String phapsunguyento = "PHAPSUNGUYENTO";
         String bacthayphaosung = "BACTHAYPHAOSUNG";
         // Chiến binh
-        skillsList.add(new HiepKhachSkills("Xiên Liên", 1, 5, hiepkhach));
-        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 1, 10, hiepkhach));
-        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 1, 10, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Xiên Liên", 1, 5,10, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 1, 10,1, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 1, 10,1, hiepkhach));
         // Mage
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 1, 1, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 1, 5, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 1, 5, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 1, 1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 1, 1,1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 1, 5,1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 1, 5,1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 1, 1,1, phapsunguyento));
 
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 1, 3, bacthayphaosung));
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 1, 3,1, bacthayphaosung));
         // Thêm các kỹ năng khác nếu cần
     }
 
@@ -79,6 +79,7 @@ public class SkillManager {
 
         return skill.getCooldown(); // Trả về thời gian cooldown của kỹ năng
     }
+
 
 
     private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {

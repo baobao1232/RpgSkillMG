@@ -12,6 +12,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -154,9 +155,9 @@ public class PlayerDataListener implements Listener {
 
             // Tạo chuỗi action bar với dòng mới
             String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
-                    " §9❈ MP: §f" + currentMP + "/" + maxMP +
-                    " §6Level: §f" + currentLevel +
-                    " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;
+                    " §9❈ MP: §f" + currentMP + "/" + maxMP;
+                    /*+ " §6Level: §f" + currentLevel +
+                    " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
 
             // Gửi action bar cho người chơi
             player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
@@ -182,9 +183,9 @@ public class PlayerDataListener implements Listener {
 
                         /// Tạo chuỗi action bar với dòng mới
                         String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
-                                " §9❈ MP: §f" + currentMP + "/" + maxMP +
-                                " §6Level: §f" + currentLevel +
-                                " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;
+                                " §9❈ MP: §f" + currentMP + "/" + maxMP;
+                                /*+ " §6Level: §f" + currentLevel +
+                                " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
 
                         // Gửi action bar cho người chơi
                         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
@@ -194,6 +195,23 @@ public class PlayerDataListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 20, 20); // Chạy mỗi tick (mỗi giây)
     }
 
+    public static void startMPRegenerationTask() {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                // Lặp qua tất cả người chơi trực tuyến và hồi mana cho họ
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    // Lấy PlayerData từ cache
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    if (playerData != null) {
+                        // Gọi phương thức consumeFoodToRestoreMP với foodLevel của người chơi
+                        int foodLevel = player.getFoodLevel();
+                        playerData.consumeFoodToRestoreMP(foodLevel);
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
+    }
 
 
     // Phương thức cập nhật MP
@@ -250,8 +268,18 @@ public class PlayerDataListener implements Listener {
         PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
     }
 
+    @EventHandler
+    public void onPlayerLevelup(PlayerLevelChangeEvent event){
+        Player player = event.getPlayer();
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
+        if(playerData != null){
+            int newLevel = playerData.getLEVEL();
+            int currentEXP = playerData.getEXP();
+            int nextLevelExp = playerData.getEXPRequiredForNextLevel();
 
-
-
+            player.setLevel(newLevel);
+            player.setExp((float) currentEXP / nextLevelExp);
+        }
+    }
 }

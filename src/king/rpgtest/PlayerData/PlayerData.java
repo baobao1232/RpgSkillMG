@@ -120,6 +120,38 @@ public class PlayerData {
         return STATS.getMP() * 10;
     }
 
+    public void consumeFoodToRestoreMP(int foodLevel) {
+        int mpRestoreAmount = 0;
+        // Kiểm tra nếu food level đủ lớn để hồi mana
+        if (foodLevel >= 10 && foodLevel < 20) {
+            // Nếu food level từ 10 đến 19, hồi mana một cách chậm
+            mpRestoreAmount = 1;
+        } else if (foodLevel >= 20) {
+            // Nếu food level là 20, hồi mana một cách nhanh chóng
+            mpRestoreAmount = 3;
+        }
+
+        // Hồi mana theo số lượng được xác định
+        restoreMP(mpRestoreAmount);
+    }
+
+    // Phương thức hồi mana
+    public void restoreMP(int mpRestoreAmount) {
+        int currentMP = getCURRENTMP();
+        int maxMP = getMAXMP();
+
+        // Tính toán mana mới
+        int newMP = currentMP + mpRestoreAmount;
+        // Đảm bảo mana không vượt quá giá trị tối đa
+        if (newMP > maxMP) {
+            newMP = maxMP;
+        }
+
+        // Đặt giá trị mana mới
+        setCURRENTMP(newMP);
+    }
+
+
     public String getCLASS() {
         return CLASS;
     }

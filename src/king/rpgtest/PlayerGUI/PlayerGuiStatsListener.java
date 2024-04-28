@@ -4,10 +4,8 @@ import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.inventory.ClickType;
-import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -75,7 +73,7 @@ public class PlayerGuiStatsListener implements Listener {
                         // Cập nhật lore của item với số lần click mới
                         updateItemLore(clickedItem, itemName, playerClickMap.get(statsType), playerData.getStats().gettotalPoints());
                         event.getWhoClicked().sendMessage("Bạn đã click vào " + itemName + " " + playerClickMap.get(statsType) + " lần.");
-
+                        updatePotentialPointsLore(player, inventory, playerData);
                         // Kiểm tra tổng số lần click sau khi tăng giá trị
                         if (checkTotalClicks(player)) {
                             event.getWhoClicked().sendMessage(ChatColor.RED + "Bạn đã sử dụng hết điểm cấp độ!");
@@ -88,6 +86,54 @@ public class PlayerGuiStatsListener implements Listener {
         }
     }
 
+    private void updatePotentialPointsLore(Player player, Inventory inventory, PlayerData playerData) {
+        int totalPoints = playerData.getStats().gettotalPoints();
+        int totalClicks = 0;
+
+        // Tính tổng số lần click cho tất cả các loại stats
+        for (Map<String, Integer> playerClickMap : clickCountMap.values()) {
+            for (int clickCount : playerClickMap.values()) {
+                totalClicks += clickCount;
+            }
+        }
+
+        // Tính số điểm tiềm năng còn lại
+        int remainingStats = totalPoints - totalClicks;
+
+        // Lặp qua mỗi mục trong GUI Stats để cập nhật hàng lore "Điểm tiềm năng"
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && item.hasItemMeta() && item.getItemMeta().hasLore()) {
+                ItemMeta meta = item.getItemMeta();
+                List<String> lore = meta.getLore();
+                for (int i = 0; i < lore.size(); i++) {
+                    String line = lore.get(i);
+                    if (line.contains("Điểm tiềm năng")) {
+                        // Trích xuất màu sắc từ dòng lore ban đầu
+                        ChatColor originalColor = ChatColor.getByChar(line.charAt(1));
+                        // Tạo dòng lore mới với màu sắc gốc và số điểm tiềm năng mới
+                        String newLine = originalColor + "Điểm tiềm năng: " + ChatColor.WHITE + remainingStats;
+                        lore.set(i, newLine);
+                        meta.setLore(lore);
+                        item.setItemMeta(meta);
+                        break;
+                    }
+                }
+                inventory.setItem(slot, item); // Cập nhật item vào GUI
+            }
+        }
+    }
+
+
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        // Kiểm tra nếu người chơi ấn phím "Y"
+        if (event.getPlayer().isSneaking() && event.getPlayer().getInventory().getHeldItemSlot() == 8) {
+            PlayerGuiStats.openStatsGUI(player, player);
+        }
+    }
 
     private boolean checkTotalClicks(Player player) {
         // Lấy PlayerData từ cache
@@ -232,7 +278,7 @@ public class PlayerGuiStatsListener implements Listener {
             case "Máu":
                 return "HP";
             case "Mana":
-                return "Mana";
+                return "MP";
             case "Tốc Độ":
                 return "SPD";
             default:

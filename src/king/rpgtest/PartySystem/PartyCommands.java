@@ -28,32 +28,42 @@ public class PartyCommands implements CommandExecutor {
 
         if (cmd.getName().equalsIgnoreCase("party")) {
             if (args.length == 0) {
-                player.sendMessage("Sử dụng: /party create");
-                player.sendMessage("Sử dụng: /party disband");
-                player.sendMessage("Sử dụng: /party invite <player>");
-                player.sendMessage("Sử dụng: /party accept");
+                player.sendMessage(PartyManager.prefix + "Sử dụng: §b/party help §fđể xem command của party");
+                return true;
+            }
+
+            if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+                player.sendMessage(PartyManager.prefix + "§bParty Commands:");
+                player.sendMessage(PartyManager.prefix + "§b/party create §f- Tạo một nhóm mới.");
+                player.sendMessage(PartyManager.prefix + "§b/party disband §f- Giải tán nhóm của bạn.");
+                player.sendMessage(PartyManager.prefix + "§b/party invite <player> §f- Mời người chơi khác vào nhóm.");
+                player.sendMessage(PartyManager.prefix + "§b/party accept §f- Chấp nhận lời mời vào nhóm.");
+                player.sendMessage(PartyManager.prefix + "§b/party kick <player> §f- Kick một thành viên khỏi nhóm.");
+                player.sendMessage(PartyManager.prefix + "§b/party info §f- Hiển thị thông tin về nhóm.");
+                player.sendMessage(PartyManager.prefix + "§b/party chat <nội dung> §f- Gửi tin nhắn trong nhóm.");
+                player.sendMessage(PartyManager.prefix + "§b/party find §f- Hiển thị danh sách các nhóm.");
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("create")) {
                 if (partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage("Bạn đã ở trong một nhóm rồi!");
+                    player.sendMessage(PartyManager.prefix + "Bạn đã ở trong một nhóm rồi!");
                     return true;
                 }
 
                 partyManager.createParty(player);
-                player.sendMessage("Nhóm đã được tạo!");
+                player.sendMessage(PartyManager.prefix +"Nhóm đã được tạo!");
                 return true;
             }
 
             if (args[0].equalsIgnoreCase("disband")) {
                 if (!partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage("Bạn không ở trong một nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
                     return true;
                 }
 
                 if (!partyManager.isPartyLeader(player)) {
-                    player.sendMessage("Chỉ leader mới có thể giải tán nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Chỉ leader mới có thể giải tán nhóm!");
                     return true;
                 }
 
@@ -63,29 +73,29 @@ public class PartyCommands implements CommandExecutor {
 
             if (args[0].equalsIgnoreCase("kick")) {
                 if (!partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage("Bạn không ở trong một nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
                     return true;
                 }
 
                 if (!partyManager.isPartyLeader(player)) {
-                    player.sendMessage("Chỉ leader mới có thể kick thành viên khỏi nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Chỉ leader mới có thể kick thành viên khỏi nhóm!");
                     return true;
                 }
 
                 if (args.length < 2) {
-                    player.sendMessage("Sử dụng: /party kick <player>");
+                    player.sendMessage(PartyManager.prefix + "Sử dụng: §b/party kick <player>");
                     return true;
                 }
 
                 Player target = Bukkit.getPlayer(args[1]);
                 if (target == null || !target.isOnline()) {
-                    player.sendMessage("Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
+                    player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
                     return true;
                 }
 
                 List<Player> partyMembers = partyManager.getPartyLeader(player);
                 if (partyMembers == null || !partyMembers.contains(target)) {
-                    player.sendMessage("Người chơi " + args[1] + " không ở trong nhóm của bạn!");
+                    player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " không ở trong nhóm của bạn!");
                     return true;
                 }
 
@@ -99,34 +109,34 @@ public class PartyCommands implements CommandExecutor {
 
             if (args[0].equalsIgnoreCase("invite")) {
                 if (!partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage("Bạn không ở trong một nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
                     return true;
                 }
 
                 if (!partyManager.isPartyLeader(player)) {
-                    player.sendMessage("Chỉ leader mới có thể mời người vào nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Chỉ leader mới có thể mời người vào nhóm!");
                     return true;
                 }
 
                 if (args.length < 2) {
-                    player.sendMessage("Sử dụng: /party invite <player>");
+                    player.sendMessage(PartyManager.prefix + "Sử dụng: §b/party invite <player>");
                     return true;
                 }
 
                 Player target = player.getServer().getPlayer(args[1]);
                 if (target == null || !target.isOnline()) {
-                    player.sendMessage("Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
+                    player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
                     return true;
                 }
 
                 if (partyManager.isPlayerInAnyParty(target)) {
-                    player.sendMessage("Người chơi " + args[1] + " đã ở trong một nhóm rồi!");
+                    player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " đã ở trong một nhóm rồi!");
                     return true;
                 }
 
                 // Mời người chơi vào nhóm
                 partyManager.invitePlayer(player, target);
-                player.sendMessage("Bạn đã mời " + target + " vào nhóm, vui lòng đợi họ đồng ý");
+                player.sendMessage(PartyManager.prefix + "Bạn đã mời §e" + target.getName() + "§f vào nhóm, vui lòng đợi họ đồng ý");
                 return true;
             }
 
@@ -137,7 +147,7 @@ public class PartyCommands implements CommandExecutor {
 
             if (args[0].equalsIgnoreCase("info")) {
                 if (!partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage("Bạn không ở trong một nhóm!");
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
                     return true;
                 }
 
@@ -147,7 +157,7 @@ public class PartyCommands implements CommandExecutor {
                     // Mở GUI party để hiển thị thông tin nhóm
                     PartyGui.openPartyGui(player, partyMembers);
                 } else {
-                    player.sendMessage("Không tìm thấy thông tin về nhóm của bạn.");
+                    player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
                 }
                 return true;
             }
@@ -155,12 +165,12 @@ public class PartyCommands implements CommandExecutor {
 
             if(args[0].equalsIgnoreCase("chat")){
                 if (args.length < 2) {
-                    player.sendMessage("Sử dụng: /party chat <nội dung>");
+                    player.sendMessage(PartyManager.prefix + "Sử dụng: §b/party chat <nội dung>");
                     return true;
                 }
 
                 if(!partyManager.isPlayerInAnyParty(player)){
-                    player.sendMessage("Bạn không ở trong party");
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả");
                     return true;
                 }
 
@@ -174,13 +184,18 @@ public class PartyCommands implements CommandExecutor {
                     partyManager.sendPartyChat(player, message);
                     return  true;
                 }else{
-                    sender.sendMessage("Bạn không thể sử dụng command ở đây");
+                    sender.sendMessage(PartyManager.prefix + "Bạn không thể sử dụng command ở đây");
                     return true;
                 }
             }
 
-        }
+            if(args[0].equalsIgnoreCase("find")){
+                PartyGui.findPartyGui(player);
 
+                return true;
+            }
+        }
+        player.sendMessage(PartyManager.prefix + "Lệnh không hợp lệ. Sử dụng §b/party help §fđể xem danh sách các lệnh.");
         return false;
     }
 }

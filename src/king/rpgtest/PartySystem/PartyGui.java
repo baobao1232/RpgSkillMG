@@ -136,4 +136,33 @@ public class PartyGui {
 
         player.updateInventory();
     }
+
+    public static void findPartyGui(Player player) {
+        List<String> partyList = PartyManager.getPartyList(); // Lấy danh sách các nhóm từ PartyManager, phụ thuộc vào cách bạn triển khai PartyManager
+
+        if (partyList.isEmpty()) {
+            // Nếu không có party nào, hiển thị một thông báo hoặc GUI trống
+            player.sendMessage(ChatColor.RED + "Không có party nào tồn tại.");
+            return;
+        }
+
+        int guiSize = Math.min(45, partyList.size()); // 45 ô đủ cho 5 hàng
+        int adjustedSize = ((guiSize + 8) / 9) * 9; // Làm tròn lên đến bội số của 9
+        Inventory gui = Bukkit.createInventory(null, adjustedSize, ChatColor.RED + "Party List");
+
+        // Thêm item vào GUI cho mỗi nhóm
+        int slot = 0;
+        for (String partyName : partyList) {
+            ItemStack partyItem = new ItemStack(Material.BOOK);
+            ItemMeta meta = partyItem.getItemMeta();
+            if (meta != null) {
+                meta.setDisplayName(ChatColor.YELLOW + partyName);
+                partyItem.setItemMeta(meta);
+                gui.setItem(slot++, partyItem);
+            }
+        }
+
+        player.openInventory(gui);
+    }
+
 }

@@ -52,6 +52,10 @@ public class PartyListener implements Listener {
                 }
             }
         }
+
+        if (clickedInventory != null && title.contains("Party List")) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler

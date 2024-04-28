@@ -17,8 +17,9 @@ public class PhapSuNguyenToSkills extends Skill {
     private static final Material WEAPON_TYPE = Material.WOODEN_SWORD;
     private static final int BASE_DAMAGE = 5;
     private final int damage = getDamage();
-    public PhapSuNguyenToSkills(String name, int damage, int cooldown, String getClassPermission) {
-        super(name, damage, cooldown, getClassPermission);
+    private final int mana = getMana();
+    public PhapSuNguyenToSkills(String name, int damage, int cooldown, int mana, String getClassPermission) {
+        super(name, damage, cooldown, mana, getClassPermission);
     }
 
     @Override

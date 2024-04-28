@@ -14,3 +14,8 @@ commands:
     usage: /party
     permission: rpgtest.party
     aliases: [pt]
+  chat:
+    description: Lệnh chat
+    usage: /chat
+    permission: rpgtest.chatall
+    aliases: [ct]
