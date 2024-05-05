@@ -200,7 +200,7 @@ public class Commands implements CommandExecutor {
                 }
                 UUID playerUUID = offlinePlayer.getUniqueId();
                 // Xác định loại chỉ số và thêm vào tương ứng
-                PlayerDataManager.addStat(playerUUID, statType, valueToAdd);
+                PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
                 player.setTotalExperience(0);
 
                 player.sendMessage(PlayerDataManager.rpgprefix+ "Đã thêm §a" + valueToAdd + " điểm §c" + statType.toUpperCase() + " cho người chơi §e" + playerName);

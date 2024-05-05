@@ -1,6 +1,10 @@
 package king.rpgtest;
 
+import com.codingforcookies.armorequip.ArmorListener;
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.ItemSystem.ItemCommand;
+import king.rpgtest.ItemSystem.ItemListener;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
@@ -14,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,10 +27,11 @@ public class Main extends JavaPlugin  {
     public void onEnable() {
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
+        ItemManager itemManager = new ItemManager(this);
 
         getLogger().info("RPGTEST đã được kích hoạt");
-        registerCommands(skillManager, partyManager);
-        registerEvents(skillManager, partyManager);
+        registerCommands(skillManager, partyManager, itemManager);
+        registerEvents(skillManager, partyManager, itemManager);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerUUID = player.getUniqueId();
@@ -49,15 +55,14 @@ public class Main extends JavaPlugin  {
         return JavaPlugin.getPlugin(Main.class);
     }
 
-    private void registerCommands(SkillManager skillManager, PartyManager partyManager) {
+    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
+        getCommand("items").setExecutor(new ItemCommand(this, itemManager));
     }
 
-
-
-    private void registerEvents(SkillManager skillManager, PartyManager partyManager) {
+    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
@@ -65,8 +70,6 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
-
+        getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
     }
-
-
 }

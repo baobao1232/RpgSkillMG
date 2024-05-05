@@ -111,15 +111,6 @@ public class PlayerData {
         this.MAXMP = MAXMP;
     }
 
-    // Other methods
-    public int calculateMaxHP() {
-        return STATS.getHP() * 10;
-    }
-
-    public int calculateMaxMP() {
-        return STATS.getMP() * 10;
-    }
-
     public void consumeFoodToRestoreMP(int foodLevel) {
         int mpRestoreAmount = 0;
         // Kiểm tra nếu food level đủ lớn để hồi mana
@@ -186,8 +177,8 @@ public class PlayerData {
                 "  \"SLOTSKILL\": " + SLOTSKILL + ",\n" +
                 "  \"CURRENTHP\": " + CURRENTHP + ",\n" +
                 "  \"CURRENTMP\": " + CURRENTMP + ",\n" +
-                "  \"MAXHP\": " + calculateMaxHP() + ",\n" +
-                "  \"MAXMP\": " + calculateMaxMP() + "\n" +
+                "  \"MAXHP\": " + getMAXHP() + ",\n" +
+                "  \"MAXMP\": " + getMAXMP() + "\n" +
                 "}";
 
     }

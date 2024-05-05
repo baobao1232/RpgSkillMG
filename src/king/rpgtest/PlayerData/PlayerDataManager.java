@@ -214,54 +214,219 @@ public class PlayerDataManager {
         }
     }
 
-    public static void addStat(UUID playerUUID, String statType, int valueToAdd) {
+    public static void modifyStat(UUID playerUUID, String statType, int value, boolean isAddition) {
         PlayerData playerData = playerDataCache.get(playerUUID);
         Player player = Bukkit.getPlayer(playerUUID);
         if (playerData != null) {
             Stats stats = playerData.getStats();
             switch (statType.toLowerCase()) {
                 case "hp":
-                    stats.setHP(stats.getHP() + valueToAdd);
-                    int maxHP = playerData.getMAXHP();
-                    playerData.setMAXHP(maxHP);
-                    player.setMaxHealth(maxHP);
-                    player.setHealthScale(20.0);
-                    player.setHealth(maxHP);
+                    if (isAddition) {
+                        stats.setHP(stats.getHP() + value);
+                        int maxHP = playerData.getMAXHP();
+                        playerData.setMAXHP(maxHP);
+                        player.setMaxHealth(maxHP);
+                        player.setHealthScale(20.0);
+                    } else {
+                        stats.setHP(stats.getHP() - value);
+                        int maxHP = playerData.getMAXHP();
+                        playerData.setMAXHP(maxHP);
+                        player.setMaxHealth(maxHP);
+                        player.setHealthScale(20.0);
+                    }
+
                     break;
                 case "mp":
-                    stats.setMP(stats.getMP() + valueToAdd);
+                    if (isAddition) {
+                        stats.setMP(stats.getMP() + value);
+                    } else {
+                        int currentMP = stats.getMP();
+                        if (currentMP >= value) {
+                            stats.setMP(currentMP - value);
+                        } else {
+                            stats.setMP(0);
+                        }
+                    }
                     break;
                 case "str":
-                    stats.setSTR(stats.getSTR() + valueToAdd);
+                    if (isAddition) {
+                        stats.setSTR(stats.getSTR() + value);
+                    } else {
+                        int currentSTR = stats.getSTR();
+                        if (currentSTR >= value) {
+                            stats.setSTR(currentSTR - value);
+                        } else {
+                            stats.setSTR(0);
+                        }
+                    }
                     break;
                 case "dex":
-                    stats.setDEX(stats.getDEX() + valueToAdd);
+                    if (isAddition) {
+                        stats.setDEX(stats.getDEX() + value);
+                    } else {
+                        int currentDEX = stats.getDEX();
+                        if (currentDEX >= value) {
+                            stats.setDEX(currentDEX - value);
+                        } else {
+                            stats.setDEX(0);
+                        }
+                    }
                     break;
                 case "ap":
-                    stats.setAP(stats.getAP() + valueToAdd);
+                    if (isAddition) {
+                        stats.setAP(stats.getAP() + value);
+                    } else {
+                        int currentAP = stats.getAP();
+                        if (currentAP >= value) {
+                            stats.setAP(currentAP - value);
+                        } else {
+                            stats.setAP(0);
+                        }
+                    }
                     break;
                 case "spd":
-                    stats.setSPD(stats.getSPD() + valueToAdd);
-                    int speed = playerData.getStats().getSPD();
-                    // Tính toán tốc độ chạy từ tốc độ cơ bản và điểm SPD
-                    setPlayerSpeed(player, speed);
+                    if (isAddition) {
+                        stats.setSPD(stats.getSPD() + value);
+                        int speed = playerData.getStats().getSPD();
+                        setPlayerSpeed(player, speed);
+                    } else {
+                        int currentSPD = stats.getSPD();
+                        if (currentSPD >= value) {
+                            stats.setSPD(currentSPD - value);
+                            setPlayerSpeed(player, currentSPD - value);
+                        } else {
+                            stats.setSPD(0);
+                            setPlayerSpeed(player, 0);
+                        }
+                    }
                     break;
                 case "def":
-                    stats.setDEF(stats.getDEF() + valueToAdd);
+                    if (isAddition) {
+                        stats.setDEF(stats.getDEF() + value);
+                    } else {
+                        int currentDEF = stats.getDEF();
+                        if (currentDEF >= value) {
+                            stats.setDEF(currentDEF - value);
+                        } else {
+                            stats.setDEF(0);
+                        }
+                    }
                     break;
                 case "totalpoints":
-                    stats.settotalPoints(stats.gettotalPoints() + valueToAdd);
+                    if (isAddition) {
+                        stats.settotalPoints(stats.gettotalPoints() + value);
+                    } else {
+                        int currentTotalPoints = stats.gettotalPoints();
+                        if (currentTotalPoints >= value) {
+                            stats.settotalPoints(currentTotalPoints - value);
+                        } else {
+                            stats.settotalPoints(0);
+                        }
+                    }
                     break;
                 default:
                     System.out.println("Loại chỉ số không hợp lệ.");
                     return;
             }
             playerData.setStats(stats);
-            System.out.println("Đã thêm " + valueToAdd + " vào " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
+            System.out.println((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
         } else {
             System.out.println("Không tìm thấy người chơi có UUID " + playerUUID);
         }
     }
+
+
+    public static void subtractStat(UUID playerUUID, String statType, int valueToSubtract) {
+        PlayerData playerData = playerDataCache.get(playerUUID);
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (playerData != null) {
+            Stats stats = playerData.getStats();
+            switch (statType.toLowerCase()) {
+                case "hp":
+                    stats.setHP(stats.getHP() - valueToSubtract);
+                    double currentHealthDouble = player.getHealth();
+                    int currentHealth = (int) currentHealthDouble;
+                    int maxHP = playerData.getMAXHP();
+                    playerData.setMAXHP(maxHP);
+                    player.setMaxHealth(maxHP);
+                    player.setHealthScale(20.0);
+
+                    if(currentHealth >= maxHP){
+                        player.setHealth(maxHP);
+                    }else{
+                        player.setHealth(currentHealth);
+                    }
+                    break;
+                case "mp":
+                    int currentMP = stats.getMP();
+                    if (currentMP >= valueToSubtract) {
+                        stats.setMP(currentMP - valueToSubtract);
+                    } else {
+                        stats.setMP(0);
+                    }
+                    break;
+                case "str":
+                    int currentSTR = stats.getSTR();
+                    if (currentSTR >= valueToSubtract) {
+                        stats.setSTR(currentSTR - valueToSubtract);
+                    } else {
+                        stats.setSTR(0);
+                    }
+                    break;
+                case "dex":
+                    int currentDEX = stats.getDEX();
+                    if (currentDEX >= valueToSubtract) {
+                        stats.setDEX(currentDEX - valueToSubtract);
+                    } else {
+                        stats.setDEX(0);
+                    }
+                    break;
+                case "ap":
+                    int currentAP = stats.getAP();
+                    if (currentAP >= valueToSubtract) {
+                        stats.setAP(currentAP - valueToSubtract);
+                    } else {
+                        stats.setAP(0);
+                    }
+                    break;
+                case "spd":
+                    int currentSPD = stats.getSPD();
+                    if (currentSPD >= valueToSubtract) {
+                        stats.setSPD(currentSPD - valueToSubtract);
+                        setPlayerSpeed(player, currentSPD - valueToSubtract);
+                    } else {
+                        stats.setSPD(0);
+                        setPlayerSpeed(player, 0);
+                    }
+                    break;
+                case "def":
+                    int currentDEF = stats.getDEF();
+                    if (currentDEF >= valueToSubtract) {
+                        stats.setDEF(currentDEF - valueToSubtract);
+                    } else {
+                        stats.setDEF(0);
+                    }
+                    break;
+                case "totalpoints":
+                    int currentTotalPoints = stats.gettotalPoints();
+                    if (currentTotalPoints >= valueToSubtract) {
+                        stats.settotalPoints(currentTotalPoints - valueToSubtract);
+                    } else {
+                        stats.settotalPoints(0);
+                    }
+                    break;
+                default:
+                    System.out.println("Loại chỉ số không hợp lệ.");
+                    return;
+            }
+            playerData.setStats(stats);
+            System.out.println("Đã trừ " + valueToSubtract + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
+        } else {
+            System.out.println("Không tìm thấy người chơi có UUID " + playerUUID);
+        }
+    }
+
+
 
     // Hàm để cập nhật CURRENT MP
     public static void updateCurrentMP(UUID playerUUID, int currentMP) {
@@ -287,7 +452,9 @@ public class PlayerDataManager {
             player.setHealthScale(20.0);
             playerData.setEXPRequiredForNextLevel(100);
             playerData.setCURRENTHP(defaultMAXHP);
+            playerData.setMAXHP(defaultMAXHP);
             playerData.setCURRENTMP(defaultMAXMP);
+            playerData.setMAXMP(defaultMAXMP);
 
             // Cập nhật dữ liệu trong cache
             playerDataCache.put(playerUUID, playerData);

@@ -209,7 +209,7 @@ public class PlayerGuiStatsListener implements Listener {
                                 for (Map.Entry<String, Integer> statsEntry : statsMap.entrySet()) {
                                     String statsType = statsEntry.getKey();
                                     int clickCount = statsEntry.getValue();
-                                    PlayerDataManager.addStat(playerUUID, statsType, clickCount); // Cập nhật cache với số lần click
+                                    PlayerDataManager.modifyStat(playerUUID, statsType, clickCount, true); // Cập nhật cache với số lần click
                                     // Gửi tin nhắn cho người chơi về các chỉ số đã tăng
                                     player.sendMessage(ChatColor.GREEN + "Bạn đã tăng " + statsType + " " + clickCount + " lần.");
                                 }
