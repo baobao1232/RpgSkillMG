@@ -293,7 +293,8 @@ public class SkillListener implements Listener {
         if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
             if (clickedSlot >= 39) {
                 event.setCancelled(true);
-                player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+                //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+                //player.sendMessage("Slot : " + clickedSlot);
             }
         }
     }

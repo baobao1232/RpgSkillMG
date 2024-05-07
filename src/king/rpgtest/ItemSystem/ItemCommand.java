@@ -122,6 +122,10 @@ public class ItemCommand implements CommandExecutor {
                     int spd = container.get(new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER);
                     player.sendMessage("SPD: " + spd);
                 }
+                if(container.has(new NamespacedKey(plugin, "uuid_item"), PersistentDataType.STRING)){
+                    String uuid_item = container.get(new NamespacedKey(plugin, "uuid_item"), PersistentDataType.STRING);
+                    player.sendMessage("UUID ITEM: " + uuid_item);
+                }
             }else{
                 player.sendMessage("This item doesn't have any stats.");
             }

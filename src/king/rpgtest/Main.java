@@ -5,6 +5,8 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
+import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
@@ -44,6 +46,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
+        ItemListener.startCheckVuKhi(itemManager);
     }
 
     public void onDisable(){
@@ -60,6 +63,7 @@ public class Main extends JavaPlugin  {
         getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("items").setExecutor(new ItemCommand(this, itemManager));
+        getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
@@ -71,5 +75,6 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
+        getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
     }
 }

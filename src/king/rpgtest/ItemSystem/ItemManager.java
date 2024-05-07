@@ -1,12 +1,14 @@
 package king.rpgtest.ItemSystem;
 
 import king.rpgtest.Main;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -14,10 +16,9 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import javax.naming.Name;
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ItemManager {
     private final JavaPlugin plugin;
@@ -60,6 +61,30 @@ public class ItemManager {
                 displayName = ChatColor.translateAlternateColorCodes('&', displayName);
                 meta.setDisplayName(displayName);
 
+                if (config.contains("item.model_data")) {
+                    int modelData = config.getInt("item.model_data");
+                    meta.setCustomModelData(modelData);
+                }
+
+                String update_item = config.getString("item.update");
+                if(update_item != null){
+                    NamespacedKey update_itemkey = new NamespacedKey(plugin, "update_item");
+                    meta.getPersistentDataContainer().set(update_itemkey, PersistentDataType.STRING, update_item);
+                }
+
+                Integer update_lv = config.getInt("item.update_lv");
+                if(update_lv != null){
+                    NamespacedKey update_lvkey = new NamespacedKey(plugin, "update_lv");
+                    meta.getPersistentDataContainer().set(update_lvkey, PersistentDataType.INTEGER, update_lv);
+                }
+
+                UUID itemUUID = UUID.randomUUID();
+                NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
+                PersistentDataType<String, String> dataType = PersistentDataType.STRING;
+
+                meta.getPersistentDataContainer().set(uuidKey, dataType, itemUUID.toString());
+
+
                 List<String> lore = config.getStringList("item.lore");
                 List<String> coloredLore = new ArrayList<>();
 
@@ -72,83 +97,56 @@ public class ItemManager {
                 ConfigurationSection statsSection = config.getConfigurationSection("item.stats");
                 if (statsSection != null) {
                     for (String key : statsSection.getKeys(false)) {
-                        int statValue = statsSection.getInt(key);
-                        // Ghi thông tin debug vào logs
-                        plugin.getLogger().info("Loaded stat '" + key + "' with value: " + statValue);
-                        container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
+                        if (statsSection.isInt(key)) {
+                            int statValue = statsSection.getInt(key);
+                            // Nếu giá trị là một con số nguyên, sử dụng giá trị từ file YAML
+                            plugin.getLogger().info("Loaded stat '" + key + "' with value: " + statValue);
+                            container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
+                        } else if (statsSection.isString(key)) {
+                            // Nếu giá trị là một chuỗi, giả sử đó là một phạm vi để random
+                            String statRange = statsSection.getString(key);
+                            String[] range = statRange.split("-");
+                            if (range.length == 2) {
+                                try {
+                                    int min = Integer.parseInt(range[0]);
+                                    int max = Integer.parseInt(range[1]);
+                                    int randomValue = randomInRange(min, max);
+                                    plugin.getLogger().info("Randomly generated stat '" + key + "' with value: " + randomValue);
+                                    container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
+                                } catch (NumberFormatException e) {
+                                    plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                                }
+                            } else {
+                                plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                            }
+                        }
                     }
                 }
 
-                for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
+                // Thiết lập level required
+                Integer level_required = config.getInt("item.level_required");
+                if(level_required != null){
+                    int levelRequired = config.getInt("item.level_required");
+                    container.set(new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, levelRequired);
+                }
 
-                    if (line.contains("%stats_str%")) {
-                        Integer hpValue = container.get(new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER);
-                        if (hpValue != null) {
-                            line = line.replace("%stats_str%", String.valueOf(hpValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị HP, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_str%", "N/A");
-                            plugin.getLogger().warning("STR value not found in item metadata.");
-                        }
-                    }
+                String stats = config.getString("item.stats");
+                if(stats != null){
+                    for (int i = 0; i < lore.size(); i++) {
+                        String line = lore.get(i);
 
-                    if (line.contains("%stats_hp%")) {
-                        Integer hpValue = container.get(new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER);
-                        if (hpValue != null) {
-                            line = line.replace("%stats_hp%", String.valueOf(hpValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị HP, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_hp%", "N/A");
-                            plugin.getLogger().warning("HP value not found in item metadata.");
-                        }
-                    }
+                        // Xử lý placeholder cho stats trong lore
+                        line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
+                        line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
 
-                    if (line.contains("%stats_def%") && container.has(new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER)) {
-                        Integer defValue = container.get(new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER);
-                        if (defValue != null) {
-                            line = line.replace("%stats_def%", String.valueOf(defValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị DEF, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_def%", "N/A");
-                            plugin.getLogger().warning("DEF value not found in item metadata.");
-                        }
+                        line = ChatColor.translateAlternateColorCodes('&', line);
+                        coloredLore.set(i, line);
                     }
-
-                    if (line.contains("%stats_dex%") && container.has(new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER)) {
-                        Integer defValue = container.get(new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER);
-                        if (defValue != null) {
-                            line = line.replace("%stats_dex%", String.valueOf(defValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị DEF, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_dex%", "N/A");
-                            plugin.getLogger().warning("DEX value not found in item metadata.");
-                        }
-                    }
-
-                    if (line.contains("%stats_mp%") && container.has(new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER)) {
-                        Integer defValue = container.get(new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER);
-                        if (defValue != null) {
-                            line = line.replace("%stats_mp%", String.valueOf(defValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị DEF, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_mp%", "N/A");
-                            plugin.getLogger().warning("MP value not found in item metadata.");
-                        }
-                    }
-
-                    if (line.contains("%stats_spd%") && container.has(new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER)) {
-                        Integer defValue = container.get(new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER);
-                        if (defValue != null) {
-                            line = line.replace("%stats_spd%", String.valueOf(defValue));
-                        } else {
-                            // Nếu không tìm thấy giá trị DEF, bạn có thể thực hiện một xử lý phù hợp ở đây, ví dụ:
-                            line = line.replace("%stats_spd%", "N/A");
-                            plugin.getLogger().warning("SPD value not found in item metadata.");
-                        }
-                    }
-                    line = ChatColor.translateAlternateColorCodes('&', line); // Thêm dòng này để chuyển đổi màu cho dòng lore
-                    coloredLore.set(i, line);
                 }
 
                 meta.setLore(coloredLore);
@@ -169,12 +167,14 @@ public class ItemManager {
                     }
                 }
 
+
                 itemStack.setItemMeta(meta);
             }
         }
 
         return itemStack;
     }
+
 
     public void loadItemsRecursive(File folder, List<String> fileNames) {
         File[] files = folder.listFiles();
@@ -190,6 +190,7 @@ public class ItemManager {
             }
         }
     }
+
     public ItemStack loadItemFromFileWithName(String fileName) {
         File itemsFolder = new File(plugin.getDataFolder(), "items");
         if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
@@ -197,22 +198,48 @@ public class ItemManager {
             return null;
         }
 
-        File[] subFolders = itemsFolder.listFiles(File::isDirectory);
-        if (subFolders != null) {
-            for (File subFolder : subFolders) {
-                File file = new File(subFolder, fileName + ".yml");
-                if (file.exists()) {
+        return loadItemFromFileRecursive(itemsFolder, fileName);
+    }
+
+    private ItemStack loadItemFromFileRecursive(File folder, String fileName) {
+        File[] files = folder.listFiles();
+        if (files != null) {
+            for (File file : files) {
+                if (file.isDirectory()) {
+                    // Nếu là thư mục, tiếp tục đệ quy vào thư mục con
+                    ItemStack itemStack = loadItemFromFileRecursive(file, fileName);
+                    if (itemStack != null) {
+                        return itemStack;
+                    }
+                } else if (file.getName().equalsIgnoreCase(fileName + ".yml")) {
+                    // Nếu là tệp YAML có tên khớp, load item từ tệp này và trả về
                     plugin.getLogger().info("Found file: " + file.getAbsolutePath());
-                    return loadItemFromFile(file); // Chỉ cần gọi loadItemFromFile và trả về ItemStack
+                    return loadItemFromFile(file);
                 }
             }
         }
+
+        // Trả về null nếu không tìm thấy tệp YAML phù hợp
         plugin.getLogger().info("File not found: " + fileName);
         return null;
     }
 
     public int getStatFromItem(ItemStack item, String statName) {
         if (item != null && isArmor(item)) {
+            ItemMeta meta = item.getItemMeta();
+            if (meta != null) {
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey key = new NamespacedKey(plugin, statName);
+                if (container.has(key, PersistentDataType.INTEGER)) {
+                    return container.get(key, PersistentDataType.INTEGER);
+                }
+            }
+        }
+        return 0; // Trả về 0 nếu không tìm thấy chỉ số trong ItemStack
+    }
+
+    public int getStatsFromWeap(ItemStack item, String statName) {
+        if (item != null && isWeapon(item)) {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
@@ -235,5 +262,125 @@ public class ItemManager {
                 type == Material.DIAMOND_BOOTS || type == Material.NETHERITE_HELMET || type == Material.NETHERITE_CHESTPLATE ||
                 type == Material.NETHERITE_LEGGINGS || type == Material.NETHERITE_BOOTS;
     }
+
+    public boolean isWeapon(ItemStack item) {
+        Material itemType = item.getType();
+        return itemType == Material.WOODEN_SWORD ||
+                itemType == Material.STONE_SWORD ||
+                itemType == Material.IRON_SWORD ||
+                itemType == Material.DIAMOND_SWORD ||
+                itemType == Material.NETHERITE_SWORD ||
+                itemType == Material.WOODEN_AXE ||
+                itemType == Material.STONE_AXE ||
+                itemType == Material.IRON_AXE ||
+                itemType == Material.DIAMOND_AXE ||
+                itemType == Material.NETHERITE_AXE;
+    }
+
+
+    private int randomInRange(int min, int max) {
+        return (int) (Math.random() * (max - min + 1)) + min;
+    }
+
+    public int getRequiredLevelFromItem(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return 0; // Trả về 0 nếu ItemStack là null hoặc là AIR
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return 0; // Trả về 0 nếu không có meta
+        }
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey requiredLevelKey = new NamespacedKey(plugin, "level_required");
+
+        if (container.has(requiredLevelKey, PersistentDataType.INTEGER)) {
+            return container.get(requiredLevelKey, PersistentDataType.INTEGER);
+        } else {
+            return 0; // Trả về 0 nếu không tìm thấy thông tin về level yêu cầu
+        }
+    }
+
+    public String getWeaponName(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey weaponNameKey = new NamespacedKey(plugin, "weapon_name");
+            if (container.has(weaponNameKey, PersistentDataType.STRING)) {
+                return container.get(weaponNameKey, PersistentDataType.STRING);
+            }
+        }
+        return null;
+    }
+
+    public ItemStack getItemFromUUID(UUID itemUUID) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            // Lấy item mà người chơi đang cầm
+            ItemStack[] playerItems = player.getInventory().getContents();
+            for (ItemStack item : playerItems) {
+                if (item != null) {
+                    // Kiểm tra xem item có UUID từ metadata khớp với itemUUID không
+                    ItemMeta meta = item.getItemMeta();
+                    if (meta != null) {
+                        PersistentDataContainer container = meta.getPersistentDataContainer();
+                        NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+                        if (container.has(uuidKey, PersistentDataType.STRING)) {
+                            String storedUUIDString = container.get(uuidKey, PersistentDataType.STRING);
+                            UUID storedUUID = UUID.fromString(storedUUIDString);
+                            if (storedUUID.equals(itemUUID)) {
+                                return item;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return null; // Trả về null nếu không tìm thấy item nào có UUID tương ứng
+    }
+
+    public HashMap<String, Integer> getItemStats(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "str");
+            NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "dex");
+            NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "ap");
+            // Tương tự với các keys của các thuộc tính khác...
+
+            HashMap<String, Integer> itemStats = new HashMap<>();
+            if (container.has(strKey, PersistentDataType.INTEGER)) {
+                int str = container.get(strKey, PersistentDataType.INTEGER);
+                itemStats.put("STR", str);
+            }
+            if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                itemStats.put("DEX", dex);
+            }
+            if (container.has(apKey, PersistentDataType.INTEGER)) {
+                int ap = container.get(apKey, PersistentDataType.INTEGER);
+                itemStats.put("AP", ap);
+            }
+            // Thêm các thuộc tính khác vào itemStats
+
+            return itemStats;
+        }
+        return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
+    }
+
+    private String replacePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> dataType, String defaultValue, String warningMessage) {
+        if (line.contains(placeholder)) {
+            Object value = container.get(key, dataType);
+            if (value != null) {
+                line = line.replace(placeholder, String.valueOf(value));
+            } else {
+                line = line.replace(placeholder, defaultValue);
+                plugin.getLogger().warning(warningMessage);
+            }
+        }
+        return line;
+    }
+
+
 
 }

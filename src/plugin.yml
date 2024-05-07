@@ -25,3 +25,8 @@ commands:
     usage: /items
     permission: rpgtest.admin.items
     aliases: [it]
+  cuonghoa:
+    description: Lệnh cường hoá item
+    usage: /cuonghoa
+    permission: rpgtest.member.cuonghoa
+    aliases: [ch]

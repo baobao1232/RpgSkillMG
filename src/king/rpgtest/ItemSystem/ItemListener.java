@@ -1,26 +1,87 @@
 package king.rpgtest.ItemSystem;
 
 import com.codingforcookies.armorequip.ArmorEquipEvent;
+import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.PlayerData.Stats;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 
 public class ItemListener implements Listener {
     private final ItemManager itemManager;
+    private static final HashMap<UUID, UUID> playerWeapon = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
 
     public ItemListener(ItemManager itemManager){
         this.itemManager = itemManager;
-
     }
+
+    public static void startCheckVuKhi(ItemManager itemManager) {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    ItemStack mainHandItem = player.getInventory().getItemInMainHand();
+                    if (mainHandItem != null) {
+                        if (itemManager.isWeapon(mainHandItem)) {
+                            ItemMeta meta = mainHandItem.getItemMeta();
+                            if (meta != null) {
+                                PersistentDataContainer container = meta.getPersistentDataContainer();
+                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+
+                                if (container.has(uuidKey, PersistentDataType.STRING)) {
+                                    String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
+                                    UUID itemUUID = UUID.fromString(itemUUIDString);
+                                    UUID playerUUID = player.getUniqueId();
+
+                                    if (playerWeapon.containsKey(playerUUID) && playerWeapon.get(playerUUID).equals(itemUUID)) {
+                                        //player.sendMessage("UUID của vũ khí đang cầm đã có lưu.");
+                                        //player.sendMessage("UUID: " + itemUUIDString);
+                                        return;
+                                    } else {
+                                        playerWeapon.remove(playerUUID);
+                                        if (previousPlayerStats.containsKey(playerUUID)) {
+                                            removePlayerStats(playerUUID);
+                                            //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                        }
+                                        HashMap<String, Integer> currentItemStats = itemManager.getItemStats(mainHandItem);
+                                        previousPlayerStats.put(player.getUniqueId(), currentItemStats);
+                                        playerWeapon.put(playerUUID, itemUUID);
+                                        CamVuKhi(player, mainHandItem, itemManager);
+                                        //player.sendMessage("Thành công cập nhật item mới");
+                                    }
+                                }
+                            }
+                        } else {
+                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                            UUID playerUUID = player.getUniqueId();
+                            if (playerWeapon.containsKey(playerUUID)) {
+                                playerWeapon.remove(playerUUID);
+                                if (previousPlayerStats.containsKey(playerUUID)) {
+                                    removePlayerStats(playerUUID);
+                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
+    }
+
+
 
     @EventHandler
     public void onArmorEquip(ArmorEquipEvent event) {
@@ -29,13 +90,34 @@ public class ItemListener implements Listener {
         ItemStack oldArmorPiece = event.getOldArmorPiece();
 
         if (newArmorPiece != null && newArmorPiece.getType() != Material.AIR) {
-            MacGiap(player, newArmorPiece);
+            if (!checkAndEquipArmor(player, newArmorPiece)) {
+                event.setCancelled(true); // Cancel sự kiện nếu không đủ level để mặc giáp mới
+                return;
+            }
         }
 
         if(oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR){
             ThaoGiap(player, oldArmorPiece);
         }
+    }
 
+    private boolean checkAndEquipArmor(Player player, ItemStack armor) {
+        // Lấy level của người chơi
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int playerLevel = playerData.getLEVEL();
+
+        // Lấy level yêu cầu từ item giáp
+        int requiredLevel = itemManager.getRequiredLevelFromItem(armor);
+
+        // Kiểm tra xem level của người chơi có đủ để mặc giáp không
+        if (playerLevel < requiredLevel) {
+            player.sendMessage("Bạn không đủ cấp độ để mặc vật phẩm này!");
+            return false; // Trả về false nếu không đủ level để mặc giáp
+        }
+
+        // Nếu đủ level, thực hiện việc mặc giáp bình thường
+        MacGiap(player, armor);
+        return true; // Trả về true nếu mặc giáp thành công
     }
 
     private void ThaoGiap(Player player, ItemStack armor) {
@@ -50,14 +132,11 @@ public class ItemListener implements Listener {
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
-        //player.sendMessage("HP con lai la: " + hp);
         PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
         PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
     }
-
-
 
     private void MacGiap(Player player, ItemStack armor) {
         UUID playerUUID = player.getUniqueId();
@@ -72,21 +151,51 @@ public class ItemListener implements Listener {
 
         // Cập nhật các stats từ item giáp vào stats của người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
-
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
-        /*PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        Stats stats = playerData.getStats();
-        int tongHP = stats.getHP() + hp;
-        stats.setHP(tongHP);
-        player.sendMessage("Tong HP cua ban la: " + tongHP );*/
-
         PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
         PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
     }
 
+    private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
+        UUID playerUUID = player.getUniqueId();
 
+        // Lấy stats từ item giáp
+        int str = itemManager.getStatsFromWeap(weapon, "STR");
+        int dex = itemManager.getStatsFromWeap(weapon, "DEX");
+        int ap = itemManager.getStatsFromWeap(weapon, "AP");
+
+        // Cập nhật các stats từ item giáp vào stats của người chơi
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
+        PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
+    }
+
+
+    private static void TruStats(Player player, HashMap<String, Integer> previousItemStats) {
+        UUID playerUUID = player.getUniqueId();
+
+        // Trừ các thuộc tính từ item trước đó
+        int str = previousItemStats.get("STR");
+        int dex = previousItemStats.get("DEX");
+        int ap = previousItemStats.get("AP");
+
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
+        PlayerDataManager.modifyStat(playerUUID, "AP", ap, false);
+    }
+
+    private static void removePlayerStats(UUID playerUUID) {
+        if (previousPlayerStats.containsKey(playerUUID)) {
+            HashMap<String, Integer> previousItemStats = previousPlayerStats.get(playerUUID);
+            Player player = Bukkit.getPlayer(playerUUID);
+            if (player != null) {
+                TruStats(player, previousItemStats);
+                previousPlayerStats.remove(playerUUID);
+            }
+        }
+    }
 
 
 }
