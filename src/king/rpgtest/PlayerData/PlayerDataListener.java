@@ -1,5 +1,6 @@
 package king.rpgtest.PlayerData;
 
+import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import net.md_5.bungee.api.ChatMessageType;
@@ -81,6 +82,8 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
+        ItemListener.clearhash();
+
         // Kiểm tra xem PlayerData của người chơi đã được tải lên hay không
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             // Truy xuất PlayerData từ cache
@@ -154,9 +157,9 @@ public class PlayerDataListener implements Listener {
             int currentLevel = playerData.getLEVEL();
             int currentExp = playerData.getEXP();
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-
+            int str = playerData.getStats().getSTR();
             // Tạo chuỗi action bar với dòng mới
-            String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
+            String actionBarMessage = "STR: " + str + "§c❤ HP: §f" + currentHP + "/" + maxHP +
                     " §9❈ MP: §f" + currentMP + "/" + maxMP;
                     /*+ " §6Level: §f" + currentLevel +
                     " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
@@ -182,9 +185,9 @@ public class PlayerDataListener implements Listener {
                         int currentLevel = playerData.getLEVEL();
                         int currentExp = playerData.getEXP();
                         int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-
+                        int str = playerData.getStats().getSTR();
                         /// Tạo chuỗi action bar với dòng mới
-                        String actionBarMessage = "§c❤ HP: §f" + currentHP + "/" + maxHP +
+                        String actionBarMessage = "STR: " + str + "§c❤ HP: §f" + currentHP + "/" + maxHP +
                                 " §9❈ MP: §f" + currentMP + "/" + maxMP;
                                 /*+ " §6Level: §f" + currentLevel +
                                 " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
@@ -239,6 +242,8 @@ public class PlayerDataListener implements Listener {
             }
             //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
         }.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 10, 20 * 60 * 10); // Chạy mỗi 10 phút
+        //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60, 20 * 60); // chạy mỗi 1p
+
     }
 
     @EventHandler

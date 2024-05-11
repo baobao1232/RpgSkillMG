@@ -2,6 +2,8 @@ package king.rpgtest.PlayerData;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import king.rpgtest.ItemSystem.ItemListener;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
@@ -31,6 +33,8 @@ public class PlayerDataManager {
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private static final float BASE_SPEED = 0.2f;
     public static String rpgprefix = "§6RPG > §r";
+    private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn
+
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
 
@@ -147,6 +151,8 @@ public class PlayerDataManager {
             UUID playerUUID = entry.getKey();
             PlayerData playerData = entry.getValue();
 
+            ItemListener.removePlayerStats(playerUUID);
+
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
@@ -168,6 +174,20 @@ public class PlayerDataManager {
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
 
+            // Lấy giáp đang được mặc
+            ItemStack[] armorContents = player.getInventory().getArmorContents();
+            for (ItemStack armor : armorContents) {
+                if (armor != null && armor.getType() != Material.AIR) {
+                    updatePlayerDataWithArmor(playerData, armor);
+                }
+            }
+
+            // Lấy vũ khí đang cầm
+            ItemStack mainHandItem = player.getInventory().getItemInMainHand();
+            if (mainHandItem != null && mainHandItem.getType() != Material.AIR) {
+                updatePlayerDataWithWeapon(playerData, mainHandItem);
+            }
+
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
@@ -187,6 +207,39 @@ public class PlayerDataManager {
             playerDataCache.remove(playerUUID);
         }
     }
+
+    private static void updatePlayerDataWithArmor(PlayerData playerData, ItemStack armor) {
+
+        // Lấy stats từ item giáp
+        int str = itemManager.getStatFromItem(armor, "STR");
+        int hp = itemManager.getStatFromItem(armor, "HP");
+        int def = itemManager.getStatFromItem(armor, "DEF");
+        int dex = itemManager.getStatFromItem(armor, "DEX");
+        int mp = itemManager.getStatFromItem(armor, "MP");
+        int spd = itemManager.getStatFromItem(armor, "SPD");
+
+        // Trừ các chỉ số hiện tại của người chơi
+        playerData.getStats().setSTR(playerData.getStats().getSTR() - str);
+        playerData.getStats().setHP(playerData.getStats().getHP() - hp);
+        playerData.getStats().setDEF(playerData.getStats().getDEF() - def);
+        playerData.getStats().setDEX(playerData.getStats().getDEX() - dex);
+        playerData.getStats().setMP(playerData.getStats().getMP() - mp);
+        playerData.getStats().setSPD(playerData.getStats().getSPD() - spd);
+
+    }
+
+    private static void updatePlayerDataWithWeapon(PlayerData playerData, ItemStack weapon) {
+        // Lấy stats từ item vũ khí
+        int str = itemManager.getStatsFromWeap(weapon, "STR");
+        int dex = itemManager.getStatsFromWeap(weapon, "DEX");
+        int ap = itemManager.getStatsFromWeap(weapon, "AP");
+
+        // Trừ các chỉ số hiện tại của người chơi
+        playerData.getStats().setSTR(playerData.getStats().getSTR() - str);
+        playerData.getStats().setSTR(playerData.getStats().getDEX() - dex);
+        playerData.getStats().setSTR(playerData.getStats().getAP() - ap);
+    }
+
 
     public static void savePlayerDatainCache(Player player) {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();

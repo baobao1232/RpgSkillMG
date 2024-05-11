@@ -32,6 +32,7 @@ public class ItemListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
+
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     ItemStack mainHandItem = player.getInventory().getItemInMainHand();
                     if (mainHandItem != null) {
@@ -81,7 +82,19 @@ public class ItemListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
     }
 
+    public static void clearDataOnPluginReload() {
+        // Xóa stats của tất cả người chơi
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            removePlayerStats(player.getUniqueId());
+            player.sendMessage("Bạn dã được xoá");
+        }
 
+        playerWeapon.clear();
+    }
+    public static void clearhash(){
+        playerWeapon.clear();
+        previousPlayerStats.clear();
+    }
 
     @EventHandler
     public void onArmorEquip(ArmorEquipEvent event) {
@@ -186,7 +199,7 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, false);
     }
 
-    private static void removePlayerStats(UUID playerUUID) {
+    public static void removePlayerStats(UUID playerUUID) {
         if (previousPlayerStats.containsKey(playerUUID)) {
             HashMap<String, Integer> previousItemStats = previousPlayerStats.get(playerUUID);
             Player player = Bukkit.getPlayer(playerUUID);

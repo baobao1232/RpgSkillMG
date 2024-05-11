@@ -49,6 +49,7 @@ public class Main extends JavaPlugin  {
         ItemListener.startCheckVuKhi(itemManager);
     }
 
+    @Override
     public void onDisable(){
         PlayerDataManager.saveAllPlayerDataToJson();
         getLogger().info("RPGTEST đã được tắt");
@@ -70,7 +71,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
-        getServer().getPluginManager().registerEvents(new ClassListener(), this);
+        getServer().getPluginManager().registerEvents(new ClassListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);

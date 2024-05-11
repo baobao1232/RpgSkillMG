@@ -68,7 +68,7 @@ public class ItemManager {
 
                 String update_item = config.getString("item.update");
                 if(update_item != null){
-                    NamespacedKey update_itemkey = new NamespacedKey(plugin, "update_item");
+                    NamespacedKey update_itemkey = new NamespacedKey(plugin, "update");
                     meta.getPersistentDataContainer().set(update_itemkey, PersistentDataType.STRING, update_item);
                 }
 
@@ -141,6 +141,7 @@ public class ItemManager {
                         line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
                         line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
                         line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
                         line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
                         line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
 
@@ -164,6 +165,27 @@ public class ItemManager {
                 if (flagsSection != null) {
                     for (String key : flagsSection.getKeys(false)) {
                         meta.addItemFlags(ItemFlag.valueOf(key));
+                    }
+                }
+
+                if (isWeapon(itemStack) || isArmor(itemStack)) {
+
+                    // Thiết lập dữ liệu metadata cho vũ khí
+                    if (isWeapon(itemStack)) {
+                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
+                    }
+                    // Thiết lập dữ liệu metadata cho giáp
+                    else if (isArmor(itemStack)) {
+                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "HP_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "DEF_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
                     }
                 }
 
@@ -276,6 +298,26 @@ public class ItemManager {
                 itemType == Material.DIAMOND_AXE ||
                 itemType == Material.NETHERITE_AXE;
     }
+
+    public String isDaCuongHa(ItemStack item){
+        if(item == null || item.getType() == Material.AIR){
+            return "none";
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if(meta != null){
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey cuonghoaKey = new NamespacedKey(plugin, "update");
+            String cuonghoaValue = container.get(cuonghoaKey, PersistentDataType.STRING);
+            // Kiểm tra nếu giá trị của metadata là "weapon" hoặc "armor"
+            if (cuonghoaValue != null && (cuonghoaValue.equals("weapon") || cuonghoaValue.equals("armor"))) {
+                return cuonghoaValue;
+            }
+        }
+        return "none";
+    }
+
+
 
 
     private int randomInRange(int min, int max) {

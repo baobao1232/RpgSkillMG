@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
@@ -154,8 +155,7 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
-            if(args[0].equalsIgnoreCase("showstats")){
-
+            if(args[0].equalsIgnoreCase("reload")){
                 return true;
             }
 

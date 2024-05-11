@@ -85,55 +85,16 @@ public class ItemCommand implements CommandExecutor {
 
         if (args[0].equalsIgnoreCase("show")) {
             // Kiểm tra xem người chơi có cầm item không
-            if (player.getInventory().getItemInMainHand().getType().isAir()) {
-                player.sendMessage("You are not holding any item.");
-                return false;
-            }
-
             ItemStack item = player.getInventory().getItemInMainHand();
-            // Kiểm tra xem item có metadata không
-            if (item.hasItemMeta()) {
-                ItemMeta meta = item.getItemMeta();
-                // Kiểm tra metadata có chứa thông tin stats không
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                // Gửi tin nhắn cho player về các stats của item
-                player.sendMessage("Stats of the item:");
-                if (container.has(new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER)) {
-                    int str = container.get(new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER);
-                    player.sendMessage("STR: " + str);
-                }
-                if (container.has(new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER)) {
-                    int hp = container.get(new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER);
-                    player.sendMessage("HP: " + hp);
-                }
-                if (container.has(new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER)) {
-                    int def = container.get(new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER);
-                    player.sendMessage("DEF: " + def);
-                }
-                if (container.has(new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER)) {
-                    int dex = container.get(new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER);
-                    player.sendMessage("DEX: " + dex);
-                }
-                if (container.has(new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER)) {
-                    int mp = container.get(new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER);
-                    player.sendMessage("MP: " + mp);
-                }
-                if (container.has(new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER)) {
-                    int spd = container.get(new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER);
-                    player.sendMessage("SPD: " + spd);
-                }
-                if(container.has(new NamespacedKey(plugin, "uuid_item"), PersistentDataType.STRING)){
-                    String uuid_item = container.get(new NamespacedKey(plugin, "uuid_item"), PersistentDataType.STRING);
-                    player.sendMessage("UUID ITEM: " + uuid_item);
-                }
-            }else{
-                player.sendMessage("This item doesn't have any stats.");
+            if (item.getType().isAir()) {
+                player.sendMessage("You are not holding any item.");
+                return true;
             }
 
-            player.sendMessage("This item doesn't have any stats.");
-            return false;
+            // Gửi thông tin của ItemStack ra
+            player.sendMessage("ItemStack in your hand: " + item.toString());
+            return true;
         }
-
 
 
 
