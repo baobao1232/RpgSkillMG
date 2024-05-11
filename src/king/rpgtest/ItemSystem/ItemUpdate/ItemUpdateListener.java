@@ -184,81 +184,144 @@ public class ItemUpdateListener implements Listener {
 
         // Lấy giá trị hiện tại của dòng stats được chọn
         int currentValue = itemStats.get(selectedStat);
-
-        // Tăng giá trị của dòng stats lên 20%
-        double increasedValue = currentValue * 0.2;
-        int newStatValue = currentValue + (int) increasedValue;
-
-        // Kiểm tra xem dòng stats được chọn có giá trị ban đầu lớn hơn 0 và giá trị tăng phải lớn hơn 0
-        if (currentValue > 0 && increasedValue > 0) {
-            // Cộng vào chỉ số tương ứng của item
-            addOrUpdateItemStat(itemToUpgrade, selectedStat, newStatValue);
-
-            // Thêm dòng stats vào danh sách đã thay đổi
-            changedStats.add(selectedStat);
-
-            // Cập nhật lore của stats đã nâng cấp
-            updateItemLore(player, itemToUpgrade, selectedStat, (int) increasedValue);
+        int cuongHoaLevel = getCurrentCuongHoaLevel(itemToUpgrade) + 1;
+        double successRate = 1.0; // Tỉ lệ cường hoá mặc định
+        switch (cuongHoaLevel) {
+            case 1:
+                successRate = 1.0; // 100%
+                break;
+            case 2:
+                successRate = 0.9; // 90%
+                break;
+            case 3:
+                successRate = 0.8; // 80%
+                break;
+            case 4:
+                successRate = 0.6; // 60%
+                break;
+            case 5:
+                successRate = 0.5; // 50%
+                break;
+            case 6:
+                successRate = 0.4; // 40%
+                break;
+            case 7:
+                successRate = 0.3; // 30%
+                break;
+            case 8:
+                successRate = 0.1; // 10%
+                break;
+            case 9:
+                successRate = 0.05; // 5%
+                break;
+            default:
+                successRate = 1.0; // Mặc định 100%
         }
+        if (random.nextDouble() <= successRate) {
+            double increaseRate = 0.0;
 
-        // Tăng lvcuonghoa lên 1
-        increaseCuongHoaLevel(itemToUpgrade);
-        // Xoá các item ở slot 10, 12, 14
-        player.getOpenInventory().setItem(10, null); // Slot 10
-        player.getOpenInventory().setItem(12, null); // Slot 12
-        player.getOpenInventory().setItem(14, null); // Slot 14
-
-        // Thêm item mới đã được cường hoá vào inventory của người chơi
-        ItemStack newItem = itemToUpgrade.clone();
-        ItemMeta meta = newItem.getItemMeta();
-        if (meta != null) {
-            int currentLevel = getCurrentCuongHoaLevel(itemToUpgrade);
-            String oldName = meta.getDisplayName();
-            String newName = updateItemName(oldName, currentLevel);
-            meta.setDisplayName(newName);
-
-            // Debug: In ra tên mới của item
-            player.sendMessage("Tên mới của item: " + newName);
-
-            // Debug: In ra thông tin về stats được tăng
-            for (String stat : changedStats) {
-                player.sendMessage("Stats '" + stat + "' được tăng thêm " + (int) increasedValue + " điểm.");
+            if (cuongHoaLevel >= 0 && cuongHoaLevel <= 3) {
+                increaseRate = 0.2; // 20%
+            } else if (cuongHoaLevel > 3 && cuongHoaLevel <= 6) {
+                increaseRate = 0.5; // 50%
+            } else if (cuongHoaLevel > 6 && cuongHoaLevel <= 9) {
+                increaseRate = 0.9; // 90%
             }
 
-            // Debug: In ra danh sách lore của item
-            List<String> updatedLore = meta.getLore();
-            if (updatedLore != null) {
-                for (String loreLine : updatedLore) {
-                    player.sendMessage("Lore mới của item: " + loreLine);
-                }
+            double increasedValue = currentValue * increaseRate;
+            int newStatValue;
+            if ((int) increasedValue < 1) {
+                // Nếu giá trị tăng quá nhỏ, làm tròn lên thành 1
+                newStatValue = 1;
             } else {
-                player.sendMessage("Item không có lore sau khi cập nhật.");
+                // Ngược lại, làm tròn giá trị tăng và cộng vào giá trị hiện tại của stats
+                newStatValue = (int) increasedValue;
             }
 
-            newItem.setItemMeta(meta);
-            player.getInventory().addItem(newItem);
+            // Kiểm tra xem dòng stats được chọn có giá trị ban đầu lớn hơn 0 và giá trị tăng phải lớn hơn 0
+            if (currentValue > 0 && newStatValue > 0) {
+                // Cộng vào chỉ số tương ứng của item
+                addOrUpdateItemStat(itemToUpgrade, selectedStat, newStatValue);
+
+                // Thêm dòng stats vào danh sách đã thay đổi
+                changedStats.add(selectedStat);
+
+                // Cập nhật lore của stats đã nâng cấp
+                updateItemLore(player, itemToUpgrade, selectedStat, newStatValue);
+            }
+
+            // Tăng lvcuonghoa lên 1
+            increaseCuongHoaLevel(itemToUpgrade);
+            // Xoá các item ở slot 10, 12, 14
+            player.getOpenInventory().setItem(10, null); // Slot 10
+            player.getOpenInventory().setItem(12, null); // Slot 12
+            player.getOpenInventory().setItem(14, null); // Slot 14
+
+            // Thêm item mới đã được cường hoá vào inventory của người chơi
+            ItemStack newItem = itemToUpgrade.clone();
+            ItemMeta meta = newItem.getItemMeta();
+            if (meta != null) {
+                int currentLevel = getCurrentCuongHoaLevel(itemToUpgrade);
+                String oldName = meta.getDisplayName();
+                String newName = updateItemName(oldName, currentLevel);
+                meta.setDisplayName(newName);
+
+                // Debug: In ra tên mới của item
+                player.sendMessage("Tên mới của item: " + newName);
+
+                // Debug: In ra thông tin về stats được tăng
+                for (String stat : changedStats) {
+                    player.sendMessage("Stats '" + stat + "' được tăng thêm " + (int) increasedValue + " điểm.");
+                }
+
+                // Debug: In ra danh sách lore của item
+                List<String> updatedLore = meta.getLore();
+                if (updatedLore != null) {
+                    for (String loreLine : updatedLore) {
+                        player.sendMessage("Lore mới của item: " + loreLine);
+                    }
+                } else {
+                    player.sendMessage("Item không có lore sau khi cập nhật.");
+                }
+
+                newItem.setItemMeta(meta);
+                player.getInventory().addItem(newItem);
+            }
+
+            player.sendMessage("Vật phẩm đã được cường hoá thành công!");
+        }else{
+            if (getCurrentCuongHoaLevel(itemToUpgrade) >= 4) {
+                // Nếu cường hóa ở cấp độ +4 trở lên, xóa mất vật phẩm được cường hóa
+                player.getOpenInventory().setItem(10, null);
+                player.getOpenInventory().setItem(14, null);
+                player.sendMessage("Cường hoá thất bại! Vật phẩm đã mất.");
+            } else {
+                // Nếu cường hóa ở cấp độ dưới +4, thông báo cường hoá thất bại
+                player.getOpenInventory().setItem(14, null);
+                player.sendMessage("Cường hoá thất bại!");
+            }
         }
 
-        player.sendMessage("Vật phẩm đã được cường hoá thành công!");
+
     }
 
     private void updateItemLore(Player player, ItemStack itemStack, String statName, int newValue) {
         ItemMeta meta = itemStack.getItemMeta();
         if (meta != null) {
+            PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
+            NamespacedKey upkey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
+            NamespacedKey key = new NamespacedKey(Main.getPlugin(), statName);
+            int oldUpValue = dataContainer.get(upkey, PersistentDataType.INTEGER);
+            int oldValue = dataContainer.get(key, PersistentDataType.INTEGER);
             List<String> lore = meta.getLore();
             if (lore != null) {
                 for (int i = 0; i < lore.size(); i++) {
                     String line = lore.get(i);
                     // Kiểm tra nếu dòng lore chứa tên stats đã nâng cấp
                     if (line.contains(statName)) {
-                        // Tách phần giá trị cũ từ dòng lore
-                        String[] parts = line.split(": ");
-                        if (parts.length == 2) {
-                            String oldValueString = parts[1].trim();
-                            // Thêm giá trị mới vào dòng lore
-                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&f  • " + statName + ": &e" + oldValueString + "(+ " + newValue + ")"));
-                            break; // Thoát khỏi vòng lặp sau khi cập nhật dòng lore
-                        }
+                        // Đè lên dòng lore cũ với giá trị mới
+                        lore.set(i, ChatColor.translateAlternateColorCodes('&', "&f  • " + statName + ": &e" + oldValue + " &f(&a+" + oldUpValue + "&f)"));
+                        break; // Thoát khỏi vòng lặp sau khi cập nhật dòng lore
                     }
                 }
                 // Cập nhật lại lore của item
@@ -274,7 +337,9 @@ public class ItemUpdateListener implements Listener {
         if (meta != null) {
             PersistentDataContainer container = meta.getPersistentDataContainer();
             NamespacedKey statKey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
-            container.set(statKey, PersistentDataType.INTEGER, newValue);
+            int oldValue = container.get(statKey, PersistentDataType.INTEGER);
+            int allvalue =  newValue + oldValue;
+            container.set(statKey, PersistentDataType.INTEGER, allvalue);
             itemStack.setItemMeta(meta);
         }
     }
@@ -331,4 +396,6 @@ public class ItemUpdateListener implements Listener {
     private boolean ClickSlotCuongHoa(int rawSlot){
         return rawSlot == 10 || rawSlot == 12 || rawSlot == 14;
     }
+
+
 }

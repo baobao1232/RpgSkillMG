@@ -61,6 +61,7 @@ public class ItemListener implements Listener {
                                         previousPlayerStats.put(player.getUniqueId(), currentItemStats);
                                         playerWeapon.put(playerUUID, itemUUID);
                                         CamVuKhi(player, mainHandItem, itemManager);
+                                        //player.sendMessage("Dang cam vu khi");
                                         //player.sendMessage("Thành công cập nhật item mới");
                                     }
                                 }
@@ -143,6 +144,20 @@ public class ItemListener implements Listener {
         int mp = itemManager.getStatFromItem(armor, "MP");
         int spd = itemManager.getStatFromItem(armor, "SPD");
 
+        int str_up = itemManager.getStatFromItem(armor, "STR_UP");
+        int hp_up = itemManager.getStatFromItem(armor, "HP_UP");
+        int def_up = itemManager.getStatFromItem(armor, "DEF_UP");
+        int dex_up = itemManager.getStatFromItem(armor, "DEX_UP");
+        int mp_up = itemManager.getStatFromItem(armor, "MP_UP");
+        int spd_up = itemManager.getStatFromItem(armor, "SPD_UP");
+
+        str += str_up;
+        hp += hp_up;
+        def += def_up;
+        dex += dex_up;
+        mp += mp_up;
+        spd += spd_up;
+
         PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
         PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
@@ -162,6 +177,20 @@ public class ItemListener implements Listener {
         int mp = itemManager.getStatFromItem(armor, "MP");
         int spd = itemManager.getStatFromItem(armor, "SPD");
 
+        int str_up = itemManager.getStatFromItem(armor, "STR_UP");
+        int hp_up = itemManager.getStatFromItem(armor, "HP_UP");
+        int def_up = itemManager.getStatFromItem(armor, "DEF_UP");
+        int dex_up = itemManager.getStatFromItem(armor, "DEX_UP");
+        int mp_up = itemManager.getStatFromItem(armor, "MP_UP");
+        int spd_up = itemManager.getStatFromItem(armor, "SPD_UP");
+
+        str += str_up;
+        hp += hp_up;
+        def += def_up;
+        dex += dex_up;
+        mp += mp_up;
+        spd += spd_up;
+
         // Cập nhật các stats từ item giáp vào stats của người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
@@ -179,11 +208,22 @@ public class ItemListener implements Listener {
         int dex = itemManager.getStatsFromWeap(weapon, "DEX");
         int ap = itemManager.getStatsFromWeap(weapon, "AP");
 
+        // Lấy stats UP từ item giáp
+        int strUp = itemManager.getStatsFromWeap(weapon, "STR_UP");
+        int dexUp = itemManager.getStatsFromWeap(weapon, "DEX_UP");
+        int apUp = itemManager.getStatsFromWeap(weapon, "AP_UP");
+
+        // Cộng các stats UP vào stats chính
+        str += strUp;
+        dex += dexUp;
+        ap += apUp;
+
         // Cập nhật các stats từ item giáp vào stats của người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
         PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
     }
+
 
 
     private static void TruStats(Player player, HashMap<String, Integer> previousItemStats) {
@@ -198,6 +238,7 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, false);
     }
+
 
     public static void removePlayerStats(UUID playerUUID) {
         if (previousPlayerStats.containsKey(playerUUID)) {
