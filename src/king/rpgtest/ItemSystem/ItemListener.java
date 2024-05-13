@@ -57,8 +57,9 @@ public class ItemListener implements Listener {
                                             removePlayerStats(playerUUID);
                                             //player.sendMessage("Đã xoá previousPlayerStats thành công");
                                         }
-                                        HashMap<String, Integer> currentItemStats = itemManager.getItemStats(mainHandItem);
+                                        HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
                                         previousPlayerStats.put(player.getUniqueId(), currentItemStats);
+                                        player.sendMessage("Current Item Stats: " + currentItemStats);
                                         playerWeapon.put(playerUUID, itemUUID);
                                         CamVuKhi(player, mainHandItem, itemManager);
                                         //player.sendMessage("Dang cam vu khi");

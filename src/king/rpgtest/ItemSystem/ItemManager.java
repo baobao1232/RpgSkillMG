@@ -72,16 +72,23 @@ public class ItemManager {
                     meta.getPersistentDataContainer().set(update_itemkey, PersistentDataType.STRING, update_item);
                 }
 
+                double chanceUP = config.getDouble("item.chance_up", 0.0);
+                if (chanceUP != 0.0) {
+                    NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
+                    meta.getPersistentDataContainer().set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
+                }
+
+
                 Integer update_lv = config.getInt("item.update_lv");
                 if(update_lv != null){
                     NamespacedKey update_lvkey = new NamespacedKey(plugin, "update_lv");
                     meta.getPersistentDataContainer().set(update_lvkey, PersistentDataType.INTEGER, update_lv);
                 }
 
+
                 UUID itemUUID = UUID.randomUUID();
                 NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
                 PersistentDataType<String, String> dataType = PersistentDataType.STRING;
-
                 meta.getPersistentDataContainer().set(uuidKey, dataType, itemUUID.toString());
 
 
@@ -317,7 +324,20 @@ public class ItemManager {
         return "none";
     }
 
-
+    public double getBuaTangChance(ItemMeta itemMeta) {
+        // Kiểm tra xem item có tồn tại không và có meta không
+        if (itemMeta != null) {
+            // Định nghĩa NamespacedKey cho chanceUP
+            NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
+            // Kiểm tra xem item có metadata chanceUP không
+            if (itemMeta.getPersistentDataContainer().has(chanceUPKey, PersistentDataType.DOUBLE)) {
+                // Trả về giá trị chanceUP nếu có metadata chanceUP
+                return itemMeta.getPersistentDataContainer().get(chanceUPKey, PersistentDataType.DOUBLE);
+            }
+        }
+        // Trả về 0 nếu không có metadata chanceUP hoặc item không tồn tại
+        return 0.0;
+    }
 
 
     private int randomInRange(int min, int max) {
@@ -381,31 +401,118 @@ public class ItemManager {
         return null; // Trả về null nếu không tìm thấy item nào có UUID tương ứng
     }
 
+    public HashMap<String, Integer> getWeaponStats(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            if (isWeapon(item)) {
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
+                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
+
+                NamespacedKey strKey_up = new NamespacedKey(Main.getPlugin(), "STR_UP");
+                NamespacedKey dexKey_up = new NamespacedKey(Main.getPlugin(), "DEX_UP");
+                NamespacedKey apKey_up = new NamespacedKey(Main.getPlugin(), "AP_UP");
+
+                HashMap<String, Integer> itemStats = new HashMap<>();
+                if (container.has(strKey, PersistentDataType.INTEGER)) {
+                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    if (container.has(strKey_up, PersistentDataType.INTEGER)) {
+                        int str_up = container.get(strKey_up, PersistentDataType.INTEGER);
+                        str += str_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("STR", str);
+                }
+                if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    if (container.has(dexKey_up, PersistentDataType.INTEGER)) {
+                        int dex_up = container.get(dexKey_up, PersistentDataType.INTEGER);
+                        dex += dex_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("DEX", dex);
+                }
+                if (container.has(apKey, PersistentDataType.INTEGER)) {
+                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    if (container.has(apKey_up, PersistentDataType.INTEGER)) {
+                        int ap_up = container.get(apKey_up, PersistentDataType.INTEGER);
+                        ap += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("AP", ap);
+                }
+                return itemStats;
+            }
+        }
+        return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
+    }
+
+
     public HashMap<String, Integer> getItemStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "str");
-            NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "dex");
-            NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "ap");
-            // Tương tự với các keys của các thuộc tính khác...
+            if(isWeapon(item)){
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
+                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
 
-            HashMap<String, Integer> itemStats = new HashMap<>();
-            if (container.has(strKey, PersistentDataType.INTEGER)) {
-                int str = container.get(strKey, PersistentDataType.INTEGER);
-                itemStats.put("STR", str);
-            }
-            if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                int dex = container.get(dexKey, PersistentDataType.INTEGER);
-                itemStats.put("DEX", dex);
-            }
-            if (container.has(apKey, PersistentDataType.INTEGER)) {
-                int ap = container.get(apKey, PersistentDataType.INTEGER);
-                itemStats.put("AP", ap);
-            }
-            // Thêm các thuộc tính khác vào itemStats
+                HashMap<String, Integer> itemStats = new HashMap<>();
+                if (container.has(strKey, PersistentDataType.INTEGER)) {
+                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    itemStats.put("STR", str);
+                }
+                if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    itemStats.put("DEX", dex);
+                }
+                if (container.has(apKey, PersistentDataType.INTEGER)) {
+                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    itemStats.put("AP", ap);
+                }
+                return itemStats;
+            }else if(isArmor(item)){
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
+                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
+                NamespacedKey defKey = new NamespacedKey(Main.getPlugin(), "DEF");
+                NamespacedKey mpKey = new NamespacedKey(Main.getPlugin(), "MP");
+                NamespacedKey hpKey = new NamespacedKey(Main.getPlugin(), "HP");
+                NamespacedKey spdKey = new NamespacedKey(Main.getPlugin(), "SPD");
+                // Tương tự với các keys của các thuộc tính khác...
 
-            return itemStats;
+                HashMap<String, Integer> itemStats = new HashMap<>();
+                if (container.has(strKey, PersistentDataType.INTEGER)) {
+                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    itemStats.put("STR", str);
+                }
+                if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    itemStats.put("DEX", dex);
+                }
+                if (container.has(apKey, PersistentDataType.INTEGER)) {
+                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    itemStats.put("AP", ap);
+                }
+                if (container.has(defKey, PersistentDataType.INTEGER)) {
+                    int def = container.get(defKey, PersistentDataType.INTEGER);
+                    itemStats.put("DEF", def);
+                }
+                if (container.has(mpKey, PersistentDataType.INTEGER)) {
+                    int mp = container.get(mpKey, PersistentDataType.INTEGER);
+                    itemStats.put("MP", mp);
+                }
+                if (container.has(hpKey, PersistentDataType.INTEGER)) {
+                    int hp = container.get(hpKey, PersistentDataType.INTEGER);
+                    itemStats.put("HP", hp);
+                }
+                if (container.has(spdKey, PersistentDataType.INTEGER)) {
+                    int spd = container.get(spdKey, PersistentDataType.INTEGER);
+                    itemStats.put("SPD", spd);
+                }
+                // Thêm các thuộc tính khác vào itemStats
+                return itemStats;
+            }
+
         }
         return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
     }
