@@ -180,7 +180,6 @@ public class PlayerData {
                 "  \"MAXHP\": " + getMAXHP() + ",\n" +
                 "  \"MAXMP\": " + getMAXMP() + "\n" +
                 "}";
-
     }
 
 }

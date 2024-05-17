@@ -64,39 +64,36 @@ public class ClassListener implements Listener {
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if(playerData != null) {
+        if (playerData != null) {
             String playerName = player.getName();
-            double range = 30; // Phạm vi 30m
-
-            // Lấy nội dung thực sự của tin nhắn
             String message = event.getMessage();
 
-            // Tạo chuỗi thông tin để hiển thị trong chat
+            Bukkit.getLogger().info(playerName + ": " + message);
 
-            // Nếu người chơi có quyền OP, áp dụng màu sắc khác cho tên
+            // Kiểm tra nếu người chơi là OP
             if (player.isOp()) {
+                // Nếu là OP, gửi tin nhắn cho tất cả người chơi online
                 playerName = "§9" + playerName; // Màu đỏ cho tên người chơi nếu có quyền OP
+
+                for (Player recipient : Bukkit.getOnlinePlayers()) {
+                    recipient.sendMessage(PlayerDataManager.formatChat(playerName, playerData.getLEVEL(), PlayerDataManager.displayClass(playerData.getCLASS()), message));
+                }
             } else {
                 playerName = "§7" + playerName; // Màu trắng cho tên người chơi nếu không có quyền OP
-            }
-            String chatInfo = PlayerDataManager.formatChat(playerName, playerData.getLEVEL(), PlayerDataManager.displayClass(playerData.getCLASS()), message);
 
-            // Tạo chuỗi hoàn chỉnh cho tin nhắn
-            String formattedMessage = chatInfo;
-
-            for (Player recipient : Bukkit.getOnlinePlayers()) {
-                if (player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
-                    // Tìm thấy người chơi trong phạm vi, gửi tin nhắn cho họ
-                    recipient.sendMessage(formattedMessage);
+                // Kiểm tra khoảng cách và gửi tin nhắn chỉ cho người chơi trong phạm vi
+                String chatInfo = PlayerDataManager.formatChat(playerName, playerData.getLEVEL(), PlayerDataManager.displayClass(playerData.getCLASS()), message);
+                String formattedMessage = chatInfo;
+                double range = 30;
+                for (Player recipient : Bukkit.getOnlinePlayers()) {
+                    if (player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
+                        recipient.sendMessage(formattedMessage);
+                    }
                 }
             }
 
-            // Hủy tin nhắn gốc
-            event.setCancelled(true);
+            event.setCancelled(true); // Hủy tin nhắn gốc
         }
     }
-
-
-
 
 }

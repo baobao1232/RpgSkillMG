@@ -93,6 +93,7 @@ public class ItemListener implements Listener {
 
         playerWeapon.clear();
     }
+
     public static void clearhash(){
         playerWeapon.clear();
         previousPlayerStats.clear();

@@ -85,6 +85,11 @@ public class ItemManager {
                     meta.getPersistentDataContainer().set(update_lvkey, PersistentDataType.INTEGER, update_lv);
                 }
 
+                Integer durability = config.getInt("item.durability");
+                if(durability != null){
+                    NamespacedKey durability_key = new NamespacedKey(plugin, "durability");
+                    meta.getPersistentDataContainer().set(durability_key, PersistentDataType.INTEGER, durability);
+                }
 
                 UUID itemUUID = UUID.randomUUID();
                 NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
@@ -150,6 +155,7 @@ public class ItemManager {
                         line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
                         line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
                         line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
+                        line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found in item metadata.");
                         line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
 
                         line = ChatColor.translateAlternateColorCodes('&', line);
@@ -530,6 +536,72 @@ public class ItemManager {
         return line;
     }
 
+    public boolean isBuaTangChance(ItemStack item) {
+        // Kiểm tra xem item có tồn tại không và có meta không
+        if (item != null && item.hasItemMeta()) {
+            // Lấy meta của item
+            ItemMeta meta = item.getItemMeta();
+            // Định nghĩa NamespacedKey cho chanceUP
+            NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
+            // Kiểm tra xem item có metadata chanceUP không
+            if (meta.getPersistentDataContainer().has(chanceUPKey, PersistentDataType.DOUBLE)) {
+                // Trả về true nếu có metadata chanceUP
+                return true;
+            }
+        }
+        // Trả về false nếu không có metadata chanceUP hoặc item không tồn tại
+        return false;
+    }
 
+    public void setDurabilityItem(Player player, ItemStack item){
+        if(isWeapon(item)){
+            ItemMeta meta = item.getItemMeta();
+            if(meta == null){
+                player.sendMessage("Item của bạn bị lỗi rồi");
+                return;
+            }
+
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey duraKey = new NamespacedKey(plugin, "durability");
+            Random rd = new Random();
+            int randomDura = 2 + rd.nextInt(5);
+
+            if (container.has(duraKey, PersistentDataType.INTEGER)) {
+                int currentDura = container.get(duraKey, PersistentDataType.INTEGER);
+                int newDura = currentDura - randomDura;
+
+                if (newDura <= 0) {
+                    // Item breaks
+                    //player.getInventory().remove(item);
+                    player.sendMessage("Your weapon has broken!");
+                } else {
+                    // Update the item's durability
+                    container.set(duraKey, PersistentDataType.INTEGER, newDura);
+                    // Update the lore
+                    updateLore(meta, newDura, currentDura);
+                    item.setItemMeta(meta);
+                    player.sendMessage("Your weapon's durability is now " + newDura + ".");
+                }
+            }
+
+        }
+    }
+
+    private void updateLore(ItemMeta meta, int newDura, int OldDura) {
+        if (meta.hasLore()) {
+            // Get current lore
+            java.util.List<String> lore = meta.getLore();
+            // Iterate through lore to find and update the durability line
+            for (int i = 0; i < lore.size(); i++) {
+                String line = lore.get(i);
+                if (line.contains("Độ bền:")) {
+                    lore.set(i, ChatColor.GRAY + "Độ bền: " + ChatColor.WHITE + newDura + "/" + OldDura);
+                    break; // Stop iterating once the line is updated
+                }
+            }
+            // Set the updated lore
+            meta.setLore(lore);
+        }
+    }
 
 }

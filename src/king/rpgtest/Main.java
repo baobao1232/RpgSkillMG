@@ -14,6 +14,7 @@ import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
+import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
@@ -61,8 +62,8 @@ public class Main extends JavaPlugin  {
 
     private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
-        getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
+        getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("items").setExecutor(new ItemCommand(this, itemManager));
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
     }

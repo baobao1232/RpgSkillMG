@@ -90,7 +90,11 @@ public class PlayerDataManager {
 
     public static void savePlayerData(PlayerData playerData) {
         UUID playerUUID = playerData.getUUID();
-        File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
+        File dataFolder = Main.getPlugin().getDataFolder();
+        if (!dataFolder.exists()) {
+            dataFolder.mkdirs(); // Tạo thư mục nếu chưa tồn tại
+        }
+        File playerFile = new File(dataFolder, playerUUID + ".json");
 
         try {
             if (!playerFile.exists()) {
@@ -99,13 +103,16 @@ public class PlayerDataManager {
 
             // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
             String jsonData = gson.toJson(playerData);
-            FileWriter writer = new FileWriter(playerFile);
-            writer.write(jsonData); // Viết chuỗi JSON vào tệp
-            writer.close();
+            try (FileWriter writer = new FileWriter(playerFile)) {
+                writer.write(jsonData); // Viết chuỗi JSON vào tệp
+            }
         } catch (IOException e) {
+            // Ghi thông báo lỗi chi tiết
+            System.err.println("Lỗi khi lưu dữ liệu người chơi " + playerUUID + ": " + e.getMessage());
             e.printStackTrace();
         }
     }
+
 
     private static PlayerData readPlayerDataFromFile(UUID playerUUID) {
         // Thực hiện logic để đọc dữ liệu từ tệp JSON hoặc cơ sở dữ liệu
@@ -163,6 +170,7 @@ public class PlayerDataManager {
                 String jsonData = gson.toJson(playerData);
                 writer.write(jsonData);
             } catch (IOException e) {
+                // Log lỗi nếu xảy ra
                 e.printStackTrace();
             }
         }
@@ -171,6 +179,7 @@ public class PlayerDataManager {
     public static void savePlayerDataonCache(Player player) {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
         UUID playerUUID = player.getUniqueId();
+
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
 
@@ -193,13 +202,13 @@ public class PlayerDataManager {
             File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
 
             // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
-            Gson gson = new Gson();
             String jsonData = gson.toJson(playerData);
 
             // Ghi dữ liệu người chơi vào tệp JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
                 writer.write(jsonData);
             } catch (IOException e) {
+                // Log lỗi nếu xảy ra
                 e.printStackTrace();
             }
 
@@ -252,14 +261,17 @@ public class PlayerDataManager {
         // Kiểm tra xem tệp JSON có tồn tại không
         if (playerFile.exists()) {
             try (BufferedReader reader = new BufferedReader(new FileReader(playerFile))) {
+                // Đọc toàn bộ dữ liệu JSON từ tệp
                 StringBuilder jsonData = new StringBuilder();
                 String line;
                 while ((line = reader.readLine()) != null) {
                     jsonData.append(line);
                 }
 
-                // Chuyển dữ liệu JSON thành đối tượng PlayerData và lưu vào cache
-                PlayerData playerData = PlayerData.fromJson(jsonData.toString());
+                // Sử dụng Gson để chuyển dữ liệu JSON thành đối tượng PlayerData
+                PlayerData playerData = gson.fromJson(jsonData.toString(), PlayerData.class);
+
+                // Lưu vào cache
                 playerDataCache.put(playerUUID, playerData);
             } catch (IOException e) {
                 e.printStackTrace();
@@ -531,7 +543,7 @@ public class PlayerDataManager {
     }
 
     public static String formatChat(String playerName, int playerLV, String playerClass, String message) {
-        return "§7[" + playerLV + "] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f " + message;
+        return "§7[" + playerLV + "] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
 

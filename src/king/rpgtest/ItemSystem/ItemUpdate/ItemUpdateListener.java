@@ -23,6 +23,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class ItemUpdateListener implements Listener {
     private final ItemManager itemManager;
@@ -61,7 +62,7 @@ public class ItemUpdateListener implements Listener {
                 if (cuongHoaTask != null) {
                     cuongHoaTask.cancel();
                 }
-                DongyCuongHoa(player, clickedItem, itemInSlot2, itemInSlot8, itemInSlot4);
+                DongyCuongHoa(player, clickedItem, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
                 event.setCancelled(true);
             } else if (ClickSlotCuongHoa(rawSlot)) {
                 if (clickedItem != null) {
@@ -75,14 +76,14 @@ public class ItemUpdateListener implements Listener {
                         if (itemInSlot2 == null) {
                             player.getOpenInventory().setItem(2, clickedItem);
                             event.setCurrentItem(null);
-                            hienThiChance(itemInSlot6, itemInSlot2, itemInSlot19);
+                            double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
+                            weapconchance(chance,itemInSlot19);
                         } else {
                             moveItemToPlayerInventory(player, itemInSlot2);
                             player.getOpenInventory().setItem(2, clickedItem);
                             event.setCurrentItem(null);
-                            int cuongHoaLevel = getCurrentCuongHoaLevel(clickedItem) + 1;
-                            double chance = getSuccessRate(cuongHoaLevel);
-                            hienThiChance(itemInSlot6, itemInSlot2, itemInSlot19);
+                            double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
+                            weapconchance(chance,itemInSlot19);
                         }
                     } else if (daCuongHoa.equals("weapon") || daCuongHoa.equals("armor")) {
                         if (itemInSlot2 == null) {
@@ -121,26 +122,28 @@ public class ItemUpdateListener implements Listener {
             }
 
             //slot 6
-            if (itemInSlot6 == null || itemInSlot6.getType() == Material.AIR) {
-                if (clickedItem != null && clickedItem.hasItemMeta()) {
-                    ItemMeta clickedItemMeta = clickedItem.getItemMeta();
-                    double chanceUP = itemManager.getBuaTangChance(clickedItemMeta);
-                    if (chanceUP > 0.0) {
-                        // Xử lý logic khi item có chanceUP
-                        player.getOpenInventory().setItem(6, clickedItem);
-                        event.setCurrentItem(null);
-                        int cuongHoaLevel = getCurrentCuongHoaLevel(clickedItem) + 1;
-                        double chance = getSuccessRate(cuongHoaLevel);
-                        hienThiChance(itemInSlot6, itemInSlot2, itemInSlot19);
-                    } else {
-                        // Xử lý logic khi item không có chanceUP
+            if(itemManager.isBuaTangChance(clickedItem)){
+                if (itemInSlot6 == null || itemInSlot6.getType() == Material.AIR) {
+                    if(itemInSlot2 == null){
+                        player.sendMessage("Vui lòng bỏ vật phẩm cần cường hoá vào trước");
+                    }else{
+                        if (clickedItem != null && clickedItem.hasItemMeta()) {
+                            ItemMeta clickedItemMeta = clickedItem.getItemMeta();
+                            double chanceUP = itemManager.getBuaTangChance(clickedItemMeta);
+                            if (chanceUP > 0.0) {
+                                // Xử lý logic khi item có chanceUP
+                                player.getOpenInventory().setItem(6, clickedItem);
+                                event.setCurrentItem(null);
+                                buaTangChance(itemInSlot2, chanceUP, itemInSlot19);
+                            } else {
+                                // Xử lý logic khi item không có chanceUP
+                            }
+                        }
                     }
                 }
             }
-
         }
     }
-
 
     @EventHandler
     public void DongGuiCuongHoa(InventoryCloseEvent event) {
@@ -158,7 +161,7 @@ public class ItemUpdateListener implements Listener {
             }
         }
     }
-    private void DongyCuongHoa(Player player, ItemStack clickedItem, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4) {
+    private void DongyCuongHoa(Player player, ItemStack clickedItem, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6) {
         if (itemInSlot2 == null) {
             player.sendMessage("Vui lòng bỏ vật phẩm muốn cường hoá và đá cường hoá vào.");
             return;
@@ -204,7 +207,7 @@ public class ItemUpdateListener implements Listener {
                 } else {
                     // Dừng task khi countdown đạt 0
                     cuongHoaTask.cancel();
-                    continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4);
+                    continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
                 }
             }
         }, 0L, 20L);
@@ -224,7 +227,7 @@ public class ItemUpdateListener implements Listener {
     }
 
     // Phương thức tiếp tục quá trình cường hoá với đá cường hoá đã chọn
-    private void continueCuongHoaProcess(Player player, ItemStack itemToUpgrade, ItemStack cuongHoaStone, ItemStack buaBaoHo) {
+    private void continueCuongHoaProcess(Player player, ItemStack itemToUpgrade, ItemStack cuongHoaStone, ItemStack buaBaoHo, ItemStack itemInSlot6) {
         // Lấy danh sách các stats có trong item
         HashMap<String, Integer> itemStats = itemManager.getItemStats(itemToUpgrade);
 
@@ -238,9 +241,16 @@ public class ItemUpdateListener implements Listener {
 
         // Lấy giá trị hiện tại của dòng stats được chọn
         int currentValue = itemStats.get(selectedStat);
-        int cuongHoaLevel = getCurrentCuongHoaLevel(itemToUpgrade) + 1;
+        int cuongHoaLevel = getCurrentCuongHoaLevel(itemToUpgrade);
 
-        double successRate = getSuccessRate(cuongHoaLevel);
+        double chanceup = 0.0;
+        if(itemInSlot6 != null){
+            PersistentDataContainer item6Container = itemInSlot6.getItemMeta().getPersistentDataContainer();
+            if (item6Container.has(new NamespacedKey(Main.getPlugin(), "chance_up"), PersistentDataType.DOUBLE)) {
+                chanceup = item6Container.get(new NamespacedKey(Main.getPlugin(), "chance_up"), PersistentDataType.DOUBLE);
+            }
+        }
+        double successRate = getSuccessRate(cuongHoaLevel) + chanceup;
 
         if (random.nextDouble() <= successRate) {
             double increaseRate = 0.0;
@@ -299,9 +309,12 @@ public class ItemUpdateListener implements Listener {
                 //player.sendMessage("Tên mới của item: " + newName);
 
                 // Debug: In ra thông tin về stats được tăng
-                for (String stat : changedStats) {
+                /*for (String stat : changedStats) {
                     player.sendMessage("Stats '" + stat + "' được tăng thêm " + (int) increasedValue + " điểm.");
-                }
+                    player.sendMessage("Tỉ lệ gốc: " + getSuccessRate(cuongHoaLevel));
+                    player.sendMessage("Tỉ lệ cộng thêm: " + chanceup);
+                    player.sendMessage("Tổng tỉ lệ: " + successRate);
+                }*/
 
                 // Debug: In ra danh sách lore của item
                 /*List<String> updatedLore = meta.getLore();
@@ -457,42 +470,67 @@ public class ItemUpdateListener implements Listener {
         return rawSlot == 2 || rawSlot == 4 || rawSlot == 6 || rawSlot == 8 || rawSlot == 23;
     }
 
-    private void hienThiChance(ItemStack itemcuonghoa, ItemStack buatangchance, ItemStack itemInSlot19) {
-        double totalChance = 0.0; // Khởi tạo biến totalChance ở đầu hàm
-        // Kiểm tra item cường hóa trước
-        int cuongHoaLevel = getCurrentCuongHoaLevel(itemcuonghoa);
-        double chance = getSuccessRate(cuongHoaLevel);
-
-        // Nếu tồn tại item cường hóa và có level cường hóa
-        if (itemcuonghoa != null && cuongHoaLevel > 0) {
-            // Kiểm tra cường độ hiện tại của item cường hóa
-            System.out.println("Cường hóa level: " + cuongHoaLevel);
-            System.out.println("Chance from cuonghoa: " + chance);
-            // Nếu tồn tại bùa tăng cường hóa
-            if (buatangchance != null) {
-                ItemMeta buatangchanceMeta = buatangchance.getItemMeta();
-                if (buatangchanceMeta != null) { // Kiểm tra xem buatangchanceMeta có null không trước khi sử dụng
-                    PersistentDataContainer container = buatangchanceMeta.getPersistentDataContainer();
-                    NamespacedKey chanceKey = new NamespacedKey(Main.getPlugin(), "chance_up");
-                    if (container.has(chanceKey, PersistentDataType.DOUBLE)) {
-                        double chanceUp = container.get(chanceKey, PersistentDataType.DOUBLE);
-                        System.out.println("ChanceUP: " + chanceUp);
-                        totalChance = chanceUp + chance;
+    private void weapconchance(double chance, ItemStack itemInSlot19) {
+        ItemMeta meta = itemInSlot19.getItemMeta();
+        if (meta != null) {
+            // Lấy danh sách lore hiện tại
+            List<String> lore = meta.getLore();
+            if (lore != null) {
+                // Vị trí của dòng lore tỉ lệ cường hóa trong danh sách lore
+                int index = -1;
+                for (int i = 0; i < lore.size(); i++) {
+                    String line = lore.get(i);
+                    if (line.contains("Tỉ lệ cường hoá:")) {
+                        index = i;
+                        break;
                     }
                 }
+                // Nếu tìm thấy dòng lore tỉ lệ cường hóa, cập nhật giá trị
+                if (index != -1) {
+                    lore.set(index, ChatColor.GRAY + "Tỉ lệ cường hoá: " + (chance * 100) + "%");
+                    // Cập nhật lại lore của item
+                    meta.setLore(lore);
+                    // Áp dụng thay đổi vào ItemStack
+                    itemInSlot19.setItemMeta(meta);
+                }
             }
-
-            System.out.println("Chance: " + chance);
         }
-
-        List<String> lore = new ArrayList<>();
-        String successRateLore = ChatColor.translateAlternateColorCodes('&', "&7Tổng tỉ lệ thành công: &a" + (totalChance * 100) + "%");
-        lore.add(successRateLore);
-        ItemMeta itemInSlot19Meta = itemInSlot19.getItemMeta();
-        itemInSlot19Meta.setLore(lore);
-        itemInSlot19.setItemMeta(itemInSlot19Meta);
     }
 
+    private void buaTangChance(ItemStack itemInSlot2, double buatangchance, ItemStack itemInSlot19){
+        if(itemInSlot2 == null){
+            System.out.println("Khon co item o slot 2");
+            return;
+        }
+
+        ItemMeta meta = itemInSlot19.getItemMeta();
+        if (meta != null) {
+            int lvcuonghoa = getCurrentCuongHoaLevel(itemInSlot2);
+            double chance = getSuccessRate(lvcuonghoa);
+            double totalchance = chance + buatangchance;
+            // Lấy danh sách lore hiện tại
+            List<String> lore = meta.getLore();
+            if (lore != null) {
+                // Vị trí của dòng lore tỉ lệ cường hóa trong danh sách lore
+                int index = -1;
+                for (int i = 0; i < lore.size(); i++) {
+                    String line = lore.get(i);
+                    if (line.contains("Tỉ lệ cường hoá:")) {
+                        index = i;
+                        break;
+                    }
+                }
+                // Nếu tìm thấy dòng lore tỉ lệ cường hóa, cập nhật giá trị
+                if (index != -1) {
+                    lore.set(index, ChatColor.GRAY + "Tỉ lệ cường hoá: " + (totalchance * 100) + "%");
+                    // Cập nhật lại lore của item
+                    meta.setLore(lore);
+                    // Áp dụng thay đổi vào ItemStack
+                    itemInSlot19.setItemMeta(meta);
+                }
+            }
+        }
+    }
 
 
 

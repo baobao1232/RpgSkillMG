@@ -2,7 +2,9 @@ package king.rpgtest.SkillSystem;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -14,8 +16,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class SkillListener implements Listener {
 
@@ -42,13 +43,15 @@ public class SkillListener implements Listener {
         }
     }
 
-
     @EventHandler
     public void onPlayerItemHeld(PlayerItemHeldEvent event) {
         Player player = event.getPlayer();
         int newHotbarSlot = event.getNewSlot();
 
-        // Lưu trạng thái slot hotbar trước đó của người chơi
+        if(player.getGameMode() == GameMode.CREATIVE){
+            return;
+        }
+
         previousHotbarSlots.put(player, event.getPreviousSlot());
 
         ItemStack item = player.getInventory().getItem(newHotbarSlot);
@@ -58,9 +61,15 @@ public class SkillListener implements Listener {
         // Kiểm tra xem slot hotbar mới không nằm trong khoảng từ 2 đến 8 và không có kỹ năng
         if (newHotbarSlot > 2 && newHotbarSlot < 9 && (item == null || !item.hasItemMeta())) {
             player.sendMessage("Slot này không chứa kỹ năng.");
-            player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+            if (previousHotbarSlots.get(player) > 2 && previousHotbarSlots.get(player) < 9) {
+                // Nếu previousHotbarSlots nằm trong khoảng từ slot 3 đến slot 8, chuyển về slot 1
+                player.getInventory().setHeldItemSlot(0); // Slot 1 có index là 0
+            } else {
+                player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
+            }
             return;
         }
+
 
         if (item != null && item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
@@ -292,9 +301,11 @@ public class SkillListener implements Listener {
 
         if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
             if (clickedSlot >= 39) {
-                event.setCancelled(true);
-                //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
-                //player.sendMessage("Slot : " + clickedSlot);
+                if(player.getGameMode() != GameMode.CREATIVE){
+                    event.setCancelled(true);
+                    //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+                    //player.sendMessage("Slot : " + clickedSlot);
+                }
             }
         }
     }
