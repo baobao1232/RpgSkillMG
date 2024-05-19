@@ -1,0 +1,32 @@
+name: RPGTest
+version: 1.0.0
+author: King
+main: king.rpgtest.Main
+api-version: 1.20
+depend: [ArmorEquipEvent, MythicMobs]
+
+commands:
+  rpg:
+    description: Lệnh admin
+    usage: /rpg
+    permission: rpgtest.admin.rpg
+  party:
+    description: Lệnh party
+    usage: /party
+    permission: rpgtest.party
+    aliases: [pt]
+  chat:
+    description: Lệnh chat
+    usage: /chat
+    permission: rpgtest.chatall
+    aliases: [ct]
+  items:
+    description: Lệnh give item
+    usage: /items
+    permission: rpgtest.admin.items
+    aliases: [it]
+  cuonghoa:
+    description: Lệnh cường hoá item
+    usage: /cuonghoa
+    permission: rpgtest.member.cuonghoa
+    aliases: [ch]

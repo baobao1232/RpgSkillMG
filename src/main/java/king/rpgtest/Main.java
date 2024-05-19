@@ -1,7 +1,7 @@
 package king.rpgtest;
 
-import com.codingforcookies.armorequip.ArmorListener;
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -10,24 +10,22 @@ import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
-import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
-import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Arrays;
-import java.util.List;
 import java.util.UUID;
 
 public class Main extends JavaPlugin  {
+
     @Override
     public void onEnable() {
+        //ArmorEquipEvent.registerListener(this);
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
@@ -48,6 +46,13 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
         ItemListener.startCheckVuKhi(itemManager);
+
+        if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
+            getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
+        }else{
+            getLogger().warning("Không tìm thấy plugin ArmorEquipEvent, vui lòng kiểm tra lại plugin");
+        }
+
     }
 
     @Override
@@ -78,5 +83,6 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
+
     }
 }

@@ -4,12 +4,12 @@ import com.codingforcookies.armorequip.ArmorEquipEvent;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -24,7 +24,7 @@ public class ItemListener implements Listener {
     private static final HashMap<UUID, UUID> playerWeapon = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
 
-    public ItemListener(ItemManager itemManager){
+    public ItemListener(ItemManager itemManager) {
         this.itemManager = itemManager;
     }
 
@@ -84,17 +84,36 @@ public class ItemListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
     }
 
-    public static void clearDataOnPluginReload() {
-        // Xóa stats của tất cả người chơi
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            removePlayerStats(player.getUniqueId());
-            player.sendMessage("Bạn dã được xoá");
-        }
+    @EventHandler
+    public void onSuDungBinhThuoc(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = event.getItem();
+        Action action = event.getAction();
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            if (itemManager.isBinhThuoc(item)) {
+                int healthValue = getHealthFromBinhThuoc(item);
+                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                int currentHP = (int) player.getHealth();
+                int maxHP = playerData.getMAXHP();
+                int newHP = currentHP + healthValue;
 
-        playerWeapon.clear();
+                if (currentHP < maxHP) {
+                    if (newHP > maxHP) {
+                        newHP = maxHP;
+                    }
+
+                    player.setHealth(newHP);
+                    playerData.setCURRENTMP(newHP);
+                    player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc
+                    player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
+                } else {
+                    player.sendMessage("Ủa đang đầy bình máu mà ?");
+                }
+            }
+        }
     }
 
-    public static void clearhash(){
+    public static void clearhash() {
         playerWeapon.clear();
         previousPlayerStats.clear();
     }
@@ -105,19 +124,30 @@ public class ItemListener implements Listener {
         ItemStack newArmorPiece = event.getNewArmorPiece();
         ItemStack oldArmorPiece = event.getOldArmorPiece();
 
+        // Kiểm tra giáp mới được đeo
         if (newArmorPiece != null && newArmorPiece.getType() != Material.AIR) {
-            if (!checkAndEquipArmor(player, newArmorPiece)) {
-                event.setCancelled(true); // Cancel sự kiện nếu không đủ level để mặc giáp mới
+            if (!checkStatsRequiredArmor(player, newArmorPiece)) {
+                event.setCancelled(true); // Hủy sự kiện nếu không đủ stats để mặc giáp mới
                 return;
             }
+
+            if(!checkAndEquipArmor(player, newArmorPiece)){
+                event.setCancelled(true);
+                return;
+            }
+
+            // Nếu đủ stats yêu cầu, thực hiện việc đeo giáp
+            MacGiap(player, newArmorPiece);
         }
 
-        if(oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR){
+        // Kiểm tra giáp cũ được tháo ra
+        if (oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR) {
             ThaoGiap(player, oldArmorPiece);
         }
     }
 
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {
+
         // Lấy level của người chơi
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int playerLevel = playerData.getLEVEL();
@@ -131,9 +161,47 @@ public class ItemListener implements Listener {
             return false; // Trả về false nếu không đủ level để mặc giáp
         }
 
-        // Nếu đủ level, thực hiện việc mặc giáp bình thường
-        MacGiap(player, armor);
         return true; // Trả về true nếu mặc giáp thành công
+    }
+
+    private boolean checkStatsRequiredArmor(Player player, ItemStack armorPiece) {
+        player.sendMessage("Dit me may");
+        ItemMeta meta = armorPiece.getItemMeta();
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        // Kiểm tra xem giáp có yêu cầu stats không
+        if (container.has(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER)) {
+
+            // Lấy stats yêu cầu từ item
+            int requiredSTR = container.get(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER);
+            /*int requiredDEF = container.get(new NamespacedKey(Main.getPlugin(), "required_def"), PersistentDataType.INTEGER);
+            int requiredDEX = container.get(new NamespacedKey(Main.getPlugin(), "required_dex"), PersistentDataType.INTEGER);
+            int requiredAP = container.get(new NamespacedKey(Main.getPlugin(), "required_ap"), PersistentDataType.INTEGER);
+            int requiredMP = container.get(new NamespacedKey(Main.getPlugin(), "required_mp"), PersistentDataType.INTEGER);*/
+
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+
+            // Lấy stats của người chơi
+            int playerSTR = playerData.getStats().getSTR();
+            /*int playerDEF = playerData.getStats().getDEF();
+            int playerDEX = playerData.getStats().getDEX();
+            int playerAP = playerData.getStats().getAP();
+            int playerMP = playerData.getStats().getMP();*/
+
+            // So sánh với stats yêu cầu
+            if(playerSTR < requiredSTR){
+                player.sendMessage(ChatColor.RED + "Bạn không đủ stats để đeo mặc " + meta.getDisplayName());
+                return false; // Trả về false nếu stats không đủ
+            }
+            /*if ((playerSTR >= requiredSTR) && (playerDEF >= requiredDEF) && (playerDEX >= requiredDEX) && (playerAP >= requiredAP) && (playerMP >= requiredMP)) {
+                player.sendMessage(ChatColor.RED + "Bạn không đủ stats để đeo mặc " + meta.getDisplayName());
+                return false; // Trả về false nếu stats không đủ
+            }*/
+
+        }
+
+        // Nếu không có yêu cầu stats, hoặc nếu người chơi đủ stats yêu cầu
+        return true;
     }
 
     private void ThaoGiap(Player player, ItemStack armor) {
@@ -227,7 +295,6 @@ public class ItemListener implements Listener {
     }
 
 
-
     private static void TruStats(Player player, HashMap<String, Integer> previousItemStats) {
         UUID playerUUID = player.getUniqueId();
 
@@ -253,5 +320,28 @@ public class ItemListener implements Listener {
         }
     }
 
+    private int getHealthFromBinhThuoc(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey healthKey = new NamespacedKey(Main.getPlugin(), "health");
+            if (container.has(healthKey, PersistentDataType.INTEGER)) {
+                return container.get(healthKey, PersistentDataType.INTEGER);
+            }
+        }
+        return 0; // Trả về 0 nếu không tìm thấy giá trị health
+    }
+    //mythicmobs event
+    /*@EventHandler
+    public void onMythicMobDeath(MythicMobDeathEvent event) {
+        // Lấy danh sách các mục rơi ra của mob với tỉ lệ và số lượng
+        List<ItemStack> drops = event.getDrops();
+
+        // In danh sách các mục rơi ra vào cửa sổ console
+        System.out.println("Danh sách các mục rơi ra của mob " + event.getMob().getType().getInternalName() + ":");
+        for (ItemStack drop : drops) {
+           System.out.println("- " + drop.getType().toString() + " - Số lượng: " + drop.getAmount());
+        }
+    }*/
 
 }
