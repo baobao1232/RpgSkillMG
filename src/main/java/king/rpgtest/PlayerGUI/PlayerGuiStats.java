@@ -34,31 +34,31 @@ public class PlayerGuiStats {
             // Thêm item cho GUI
             List<String> strengthLore = new ArrayList<>();
             strengthLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "§cSức Mạnh", playerData.getStats().getSTR(), playerData.getStats().gettotalPoints(), 13, strengthLore, ChatColor.RED);
+            addStatItem(gui, Material.PAPER, "§cSức Mạnh", playerData.getStats().getSTR(), playerData.getStats().gettotalPoints(), 45, strengthLore, ChatColor.RED);
 
             List<String> defenseLore = new ArrayList<>();
             defenseLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getStats().getDEF(), playerData.getStats().gettotalPoints(), 22, defenseLore, ChatColor.DARK_AQUA);
+            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getStats().getDEF(), playerData.getStats().gettotalPoints(), 46, defenseLore, ChatColor.DARK_AQUA);
 
             List<String> dexLore = new ArrayList<>();
             dexLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getStats().getDEX(), playerData.getStats().gettotalPoints(), 15, dexLore, ChatColor.GOLD);
+            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getStats().getDEX(), playerData.getStats().gettotalPoints(), 47, dexLore, ChatColor.GOLD);
 
             List<String> magicLore = new ArrayList<>();
             magicLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getStats().getAP(), playerData.getStats().gettotalPoints(), 14, magicLore, ChatColor.BOLD);
+            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getStats().getAP(), playerData.getStats().gettotalPoints(), 48, magicLore, ChatColor.BOLD);
 
             List<String> hpLore = new ArrayList<>();
             hpLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Máu", playerData.getStats().getHP(), playerData.getStats().gettotalPoints(), 23, hpLore, ChatColor.RED);
+            addStatItem(gui, Material.PAPER, "Máu", playerData.getStats().getHP(), playerData.getStats().gettotalPoints(), 49, hpLore, ChatColor.RED);
 
             List<String> manaLore = new ArrayList<>();
             manaLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Mana", playerData.getStats().getMP(), playerData.getStats().gettotalPoints(), 24, manaLore, ChatColor.BLUE);
+            addStatItem(gui, Material.PAPER, "Mana", playerData.getStats().getMP(), playerData.getStats().gettotalPoints(), 50, manaLore, ChatColor.BLUE);
 
             List<String> speedLore = new ArrayList<>();
             speedLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getStats().getSPD(), playerData.getStats().gettotalPoints(), 32, speedLore, ChatColor.DARK_PURPLE);
+            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getStats().getSPD(), playerData.getStats().gettotalPoints(), 51, speedLore, ChatColor.DARK_PURPLE);
 
             //
             addEquippedItems(gui, targetPlayer);
@@ -106,24 +106,24 @@ public class PlayerGuiStats {
         PlayerInventory playerInventory = targetPlayer.getInventory();
 
         ItemStack helmet = playerInventory.getHelmet();
-        gui.setItem(1, helmet != null ? helmet : new ItemStack(Material.GLASS));
+        gui.setItem(3, helmet != null ? helmet : new ItemStack(Material.GLASS));
 
         ItemStack chestplate = playerInventory.getChestplate();
-        gui.setItem(10, chestplate != null ? chestplate : new ItemStack(Material.GLASS));
+        gui.setItem(12, chestplate != null ? chestplate : new ItemStack(Material.GLASS));
 
         ItemStack leggings = playerInventory.getLeggings();
-        gui.setItem(19, leggings != null ? leggings : new ItemStack(Material.GLASS));
+        gui.setItem(5, leggings != null ? leggings : new ItemStack(Material.GLASS));
 
         ItemStack boots = playerInventory.getBoots();
-        gui.setItem(28, boots != null ? boots : new ItemStack(Material.GLASS));
+        gui.setItem(14, boots != null ? boots : new ItemStack(Material.GLASS));
 
         // Thêm offhand vào slot 9
-        ItemStack offhand = playerInventory.getItemInOffHand();
-        gui.setItem(9, offhand != null ? offhand : new ItemStack(Material.AIR));
+        //ItemStack offhand = playerInventory.getItemInOffHand();
+        //gui.setItem(9, offhand != null ? offhand : new ItemStack(Material.AIR));
 
         // Thêm hotbar item từ slot 1 vào slot 11
-        ItemStack hotbarItem = playerInventory.getItem(0);
-        gui.setItem(11, hotbarItem != null ? hotbarItem : new ItemStack(Material.AIR));
+        //ItemStack hotbarItem = playerInventory.getItem(0);
+        //gui.setItem(11, hotbarItem != null ? hotbarItem : new ItemStack(Material.AIR));
     }
 
 

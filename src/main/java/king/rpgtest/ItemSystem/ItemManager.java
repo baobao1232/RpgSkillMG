@@ -33,7 +33,7 @@ public class ItemManager {
         return fileNames;
     }
 
-    private ItemStack loadItemFromFile(File file) {
+    public ItemStack loadItemFromFile(File file) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         ItemStack itemStack = null;
 
@@ -78,10 +78,22 @@ public class ItemManager {
                     meta.getPersistentDataContainer().set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
                 }
 
-                Integer health = config.getInt("item.health");
-                if(health != null){
-                    NamespacedKey health_key = new NamespacedKey(plugin, "health");
-                    meta.getPersistentDataContainer().set(health_key, PersistentDataType.INTEGER, health);
+                String item_type = config.getString("item.type-item");
+                if(item_type != null){
+                    NamespacedKey itemTypeKey = new NamespacedKey(plugin, "type-item");
+                    meta.getPersistentDataContainer().set(itemTypeKey, PersistentDataType.STRING, item_type);
+                }
+
+                Integer hp_regen = config.getInt("item.hp_regen");
+                if (hp_regen != null && hp_regen > 0) {
+                    NamespacedKey hpregen_key = new NamespacedKey(plugin, "hp_regen");
+                    meta.getPersistentDataContainer().set(hpregen_key, PersistentDataType.INTEGER, hp_regen);
+                }
+
+                Integer mana_regen = config.getInt("item.mana_regen");
+                if (mana_regen != null && mana_regen > 0) {
+                    NamespacedKey manaregen_key = new NamespacedKey(plugin, "mana_regen");
+                    meta.getPersistentDataContainer().set(manaregen_key, PersistentDataType.INTEGER, mana_regen);
                 }
 
                 Integer update_lv = config.getInt("item.update_lv");
@@ -194,7 +206,6 @@ public class ItemManager {
                         line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
 
                         line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found in item metadata.");
-                        line = replacePlaceholder(line, "%required_stats_hp%", container, new NamespacedKey(plugin, "required_HP"), PersistentDataType.INTEGER, "N/A", "Required HP value not found in item metadata.");
                         line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found in item metadata.");
                         line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found in item metadata.");
                         line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found in item metadata.");
@@ -372,19 +383,30 @@ public class ItemManager {
         return "none";
     }
 
-    public boolean isBinhThuoc(ItemStack item) {
-        if (item != null && item.getType() == Material.PAPER) {
+    public boolean isBinhThuocHP(ItemStack item) {
+        if (item != null && item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
-            if (meta != null) {
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey key = new NamespacedKey(plugin, "health");
-                if (container.has(key, PersistentDataType.INTEGER)) {
-                    return true;
-                }
-            }
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey key = new NamespacedKey(plugin, "hp_regen");
+            boolean hasKey = container.has(key, PersistentDataType.INTEGER);
+            Bukkit.getLogger().info("isBinhThuocHP: " + hasKey);
+            return hasKey;
         }
         return false;
     }
+
+    public boolean isBinhThuocMana(ItemStack item){
+        if (item != null && item.hasItemMeta()) {
+            ItemMeta meta = item.getItemMeta();
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey keyMana = new NamespacedKey(plugin, "mana_regen");
+            boolean hasKey = container.has(keyMana, PersistentDataType.INTEGER);
+            Bukkit.getLogger().info("isBinhThuocMana: " + hasKey);
+            return hasKey;
+        }
+        return false;
+    }
+
 
     public double getBuaTangChance(ItemMeta itemMeta) {
         // Kiểm tra xem item có tồn tại không và có meta không
@@ -660,4 +682,26 @@ public class ItemManager {
         }
     }
 
+    private int getLevelUpdateFromItem(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey levelUpdateKey = new NamespacedKey(Main.getPlugin(), "lvcuonghoa");
+
+            if (container.has(levelUpdateKey, PersistentDataType.INTEGER)) {
+                return container.get(levelUpdateKey, PersistentDataType.INTEGER);
+            }
+        }
+        return 0; // Trả về 0 nếu không tìm thấy giá trị cập nhật cấp độ
+    }
+
+    public boolean isRing(ItemStack item) {
+        if (item == null || !item.hasItemMeta() || !item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING)) {
+            return false;
+        }
+
+        String itemType = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING);
+
+        return itemType != null && itemType.equalsIgnoreCase("ring");
+    }
 }

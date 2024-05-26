@@ -2,6 +2,8 @@ package king.rpgtest.PlayerData;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import eu.decentsoftware.holograms.api.DHAPI;
+import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
@@ -9,12 +11,15 @@ import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.Vector;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -61,7 +66,7 @@ public class PlayerDataManager {
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
                 Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
-                int defaultMAXHP = defaultStats.getHP() * 10;
+                int defaultMAXHP = defaultStats.getHP() * 5;
                 int defaultMAXMP = defaultStats.getMP() * 5;
 
                 // Tạo một đối tượng Map để lưu trữ thông tin về kỹ năng
@@ -447,6 +452,10 @@ public class PlayerDataManager {
     public static void displaySkills(Player player) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData != null) {
+            if(player.getGameMode() == GameMode.CREATIVE){
+                return;
+            }
+
             Inventory hotbar = player.getInventory();
 
             // Lấy danh sách kỹ năng từ cache của người chơi
@@ -546,5 +555,25 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
+    public static void showHologram(Player player, String message) {
+        // Lấy vị trí của người chơi
+        Location playerLocation = player.getLocation();
+        double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
+        Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector có giá trị ngẫu nhiên từ -1 đến 1
+        randomOffset.normalize(); // Chuẩn hóa vector để đảm bảo nó chỉ có độ dài 1
+        Location location = playerLocation.add(randomOffset).add(0, yOffset, 0);
+
+        // Tạo tên hologram dựa trên thời gian hiện tại
+        String hologramName = "HOLOGRAM_" + System.currentTimeMillis();
+
+        // Tạo hologram và hiển thị
+        Hologram hologram = DHAPI.createHologram(hologramName, location);
+        DHAPI.addHologramLine(hologram, message);
+
+        // Lên lịch loại bỏ hologram sau 2 giây
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+            hologram.delete();
+        }, 40L);
+    }
 
 }

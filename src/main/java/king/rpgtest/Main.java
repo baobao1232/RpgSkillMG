@@ -25,6 +25,7 @@ public class Main extends JavaPlugin  {
 
     @Override
     public void onEnable() {
+
         //ArmorEquipEvent.registerListener(this);
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
@@ -46,7 +47,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
         ItemListener.startCheckVuKhi(itemManager);
-
+        //ItemListener.startInventoryCheckTask();
         if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
             getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
         }else{

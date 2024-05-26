@@ -40,6 +40,7 @@ king\rpgtest\Class\HiepKhach\Skills\NganQuangLacNhan.class
 king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\PartySystem\PartyCommands.class
+king\rpgtest\effect\HieuUngTest$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$1.class
 king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
@@ -47,6 +48,7 @@ king\rpgtest\PlayerData\PlayerDataListener$1.class
 king\rpgtest\SkillSystem\SkillLore.class
 king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
+king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\HiepKhach\Skills\DamLiemChop.class
 king\rpgtest\PlayerUntil.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class

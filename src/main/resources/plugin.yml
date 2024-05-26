@@ -3,7 +3,7 @@ version: 1.0.0
 author: King
 main: king.rpgtest.Main
 api-version: 1.20
-depend: [ArmorEquipEvent, MythicMobs]
+depend: [ArmorEquipEvent, MythicMobs, DecentHolograms]
 
 commands:
   rpg:

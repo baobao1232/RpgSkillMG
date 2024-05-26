@@ -1,6 +1,13 @@
 package king.rpgtest.PlayerData;
 
 import com.google.gson.Gson;
+import eu.decentsoftware.holograms.api.DHAPI;
+import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.Main;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.util.Map;
 import java.util.UUID;
@@ -111,7 +118,7 @@ public class PlayerData {
         this.MAXMP = MAXMP;
     }
 
-    public void consumeFoodToRestoreMP(int foodLevel) {
+    public void consumeFoodToRestoreMP(int foodLevel,Player player) {
         int mpRestoreAmount = 0;
         // Kiểm tra nếu food level đủ lớn để hồi mana
         if (foodLevel >= 10 && foodLevel < 20) {
@@ -122,26 +129,34 @@ public class PlayerData {
             mpRestoreAmount = 3;
         }
 
-        // Hồi mana theo số lượng được xác định
-        restoreMP(mpRestoreAmount);
+        // Gọi phương thức restoreMP chỉ khi có mana được hồi
+        if (mpRestoreAmount > 0) {
+            restoreMP(mpRestoreAmount, player);
+        }
     }
 
     // Phương thức hồi mana
-    public void restoreMP(int mpRestoreAmount) {
+    public void restoreMP(int mpRestoreAmount, Player player) {
         int currentMP = getCURRENTMP();
         int maxMP = getMAXMP();
 
-        // Tính toán mana mới
-        int newMP = currentMP + mpRestoreAmount;
-        // Đảm bảo mana không vượt quá giá trị tối đa
-        if (newMP > maxMP) {
-            newMP = maxMP;
+        // Kiểm tra nếu currentMP chưa đạt tới maxMP
+        if (currentMP < maxMP) {
+            // Tính toán mana mới
+            int newMP = currentMP + mpRestoreAmount;
+            // Đảm bảo mana không vượt quá giá trị tối đa
+            if (newMP > maxMP) {
+                newMP = maxMP;
+            }
+
+            if (mpRestoreAmount > 0) {
+                PlayerDataManager.showHologram(player, "§9+"+ mpRestoreAmount);
+            }
+
+            // Đặt giá trị mana mới
+            setCURRENTMP(newMP);
         }
-
-        // Đặt giá trị mana mới
-        setCURRENTMP(newMP);
     }
-
 
     public String getCLASS() {
         return CLASS;

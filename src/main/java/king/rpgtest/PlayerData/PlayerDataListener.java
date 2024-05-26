@@ -1,5 +1,7 @@
 package king.rpgtest.PlayerData;
 
+import eu.decentsoftware.holograms.api.DHAPI;
+import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
@@ -7,9 +9,11 @@ import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -18,11 +22,16 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
+import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -32,6 +41,8 @@ public class PlayerDataListener implements Listener {
 
     private final JavaPlugin plugin;
     private final PartyManager partyManager;
+    private int hologramCounter = 0; // Đặt biến đếm ở mức độ lớp
+
     public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager) {
         this.plugin = plugin;
         this.partyManager = partyManager;
@@ -55,12 +66,18 @@ public class PlayerDataListener implements Listener {
             // Lấy giá trị từ cache và đặt cho người chơi
             int currentHP = playerData.getCURRENTHP();
             int maxHP = playerData.getMAXHP();
+
             int currentMP = playerData.getCURRENTMP();
             int maxMP = playerData.getMAXMP();
+
             int level = playerData.getLEVEL();
+
             int exp = playerData.getEXP();
+
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
+
             float expPercent = (float) exp / expRequiredForNextLevel;
+
             int speed = playerData.getStats().getSPD();
 
             // Cập nhật cấp độ và thanh EXP của người chơi
@@ -72,7 +89,7 @@ public class PlayerDataListener implements Listener {
             PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);
         }
-
+        setNametag(player);
         // Cập nhật action bar cho người chơi
         updateActionBar(player);
     }
@@ -211,7 +228,7 @@ public class PlayerDataListener implements Listener {
                     if (playerData != null) {
                         // Gọi phương thức consumeFoodToRestoreMP với foodLevel của người chơi
                         int foodLevel = player.getFoodLevel();
-                        playerData.consumeFoodToRestoreMP(foodLevel);
+                        playerData.consumeFoodToRestoreMP(foodLevel, player);
                     }
                 }
             }
@@ -287,6 +304,39 @@ public class PlayerDataListener implements Listener {
 
             player.setLevel(newLevel);
             player.setExp((float) currentEXP / nextLevelExp);
+        }
+    }
+
+    public static void setNametag(Player player) {
+        Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard();
+        Team team = scoreboard.getTeam(player.getName());
+        if (team == null) {
+            team = scoreboard.registerNewTeam(player.getName());
+            team.addEntry(player.getName());
+        }
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int level = playerData.getLEVEL(); // Lấy cấp độ của người chơi từ dữ liệu của bạn
+        String playerClass = playerData.getCLASS(); // Lấy lớp của người chơi từ dữ liệu của bạn
+
+        String prefix = ChatColor.translateAlternateColorCodes('&', "&7[" + PlayerDataManager.displayClass(playerClass) + "&7] [" + level + "&7] ");
+        team.setPrefix(prefix);
+
+        // Đảm bảo rằng các người chơi không thể thấy nhau trong danh sách người chơi
+        team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
+    }
+
+    @EventHandler
+    public void onHPRegen(EntityRegainHealthEvent event) {
+        if (event.getEntity() instanceof Player) {
+            Player player = (Player) event.getEntity();
+            int amountHealed = (int) event.getAmount(); // Corrected variable name
+
+            // Format the message including the amountHealed
+            String amountHealedString = "+" + amountHealed;
+            String greenAmountHealedString = "§a" + amountHealedString; // Sử dụng mã màu xanh
+
+            // Sử dụng hàm showHologram
+            PlayerDataManager.showHologram(player, greenAmountHealedString);
         }
     }
 }
