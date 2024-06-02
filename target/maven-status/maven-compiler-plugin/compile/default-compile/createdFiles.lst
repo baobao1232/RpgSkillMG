@@ -35,6 +35,7 @@ king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\ItemSystem\Item.class
+king\rpgtest\ItemSystem\ItemListener$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungSkills.class
 king\rpgtest\Class\HiepKhach\Skills\NganQuangLacNhan.class
 king\rpgtest\SkillSystem\Skill.class
