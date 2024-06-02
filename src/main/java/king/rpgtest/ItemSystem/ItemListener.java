@@ -8,8 +8,6 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HieuUngTest;
 import org.bukkit.*;
-import org.bukkit.advancement.Advancement;
-import org.bukkit.advancement.AdvancementProgress;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
@@ -17,7 +15,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -42,7 +39,9 @@ public class ItemListener implements Listener {
     private final ItemManager itemManager;
     private static final HashMap<UUID, UUID> playerWeapon = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
-    private HashMap<Integer, ItemStack> itemsRing = new HashMap<>();
+    private static final HashMap<UUID,UUID> playerRings = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerRing = new HashMap<>();
+
 
 
     public ItemListener(ItemManager itemManager) {
@@ -131,6 +130,7 @@ public class ItemListener implements Listener {
                     player.setHealth(newHP);
                     playerData.setCURRENTMP(newHP);
                     player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc máu
+                    PlayerDataManager.showHologram(player, "§a+" + healthValue);
                     player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
                 } else {
                     player.sendMessage("Ủa đang đầy bình máu mà?");
@@ -150,6 +150,7 @@ public class ItemListener implements Listener {
 
                     playerData.setCURRENTMP(newMP);
                     player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc mana
+                    PlayerDataManager.showHologram(player, "§9+" + manaValue);
                     player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
                 } else {
                     player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
@@ -361,7 +362,23 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
 
     }
+    private static void DeoThoiTrang(Player player, ItemStack item, ItemManager itemManager){
+        UUID playerUUID = player.getUniqueId();
 
+        int str = itemManager.getStatsFromWeap(item, "STR");
+
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
+    }
+
+    private static void ThaoThoiTrang(Player player, HashMap<String, Integer> previousItemStatsRing) {
+        UUID playerUUID = player.getUniqueId();
+
+        // Trừ các thuộc tính từ item trước đó
+        int str = previousItemStatsRing.get("STR");
+
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
+
+    }
     private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
         UUID playerUUID = player.getUniqueId();
 
@@ -418,7 +435,7 @@ public class ItemListener implements Listener {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey healthKey = new NamespacedKey(Main.getPlugin(), "health");
+            NamespacedKey healthKey = new NamespacedKey(Main.getPlugin(), "hp_regen");
             if (container.has(healthKey, PersistentDataType.INTEGER)) {
                 return container.get(healthKey, PersistentDataType.INTEGER);
             }
@@ -430,7 +447,7 @@ public class ItemListener implements Listener {
         ItemMeta meta = item.getItemMeta();
         if(meta != null){
             PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey manaKey = new NamespacedKey(Main.getPlugin(), "healthmana");
+            NamespacedKey manaKey = new NamespacedKey(Main.getPlugin(), "mana_regen");
             if(container.has(manaKey, PersistentDataType.INTEGER)){
                 return container.get(manaKey, PersistentDataType.INTEGER);
             }
@@ -499,130 +516,73 @@ public class ItemListener implements Listener {
     }
 
     //Ring
+
     @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        // Kiểm tra xem sự kiện có phải là người chơi click vào inventory không
-        if (!(event.getWhoClicked() instanceof Player)) {
-            return;
-        }
-
-        Player player = (Player) event.getWhoClicked();
-
-        // Lấy top inventory từ sự kiện
-        Inventory topInventory = event.getView().getTopInventory();
-
-        // Kiểm tra xem inventory mà người chơi đang mở có phải là top inventory không
-        if (event.getClickedInventory() != null && event.getClickedInventory().equals(topInventory)) {
-            int slotClicked = event.getRawSlot();
-            // Kiểm tra xem slot được click có nằm trong khoảng từ 1 đến 4 không
-            if (slotClicked >= 1 && slotClicked <= 4) {
-                ItemStack item = event.getCurrentItem();
-                itemsRing.put(slotClicked, item); // Thêm item vào itemsRing
-                player.sendMessage("Bạn đã đặt item vào slot 1 - 4 trong top inventory!");
-            }
+    public void onInventoryClick(InventoryClickEvent event) {
+        // Kiểm tra xem inventory đang được click là của player hay không
+        if (event.getInventory().getType() == InventoryType.PLAYER) {
+            int slot = event.getRawSlot();
+            event.getWhoClicked().sendMessage("Bạn vừa click vào slot số: " + slot);
         }
     }
 
-    @EventHandler
-    public void onClose(InventoryCloseEvent event) {
-        Inventory inventory = event.getInventory();
-        // Kiểm tra xem inventory đã đóng có phải là top inventory của một người chơi không
-        if (event.getPlayer() instanceof Player && inventory.equals(event.getView().getTopInventory())) {
-            // Xóa các slot tương ứng từ inventory
-            for (int i = 1; i <= 4; i++) {
-                inventory.setItem(i, null);
-            }
-        }
-    }
-
-    @EventHandler
-    public void onOpen(InventoryOpenEvent event) {
-
-    }
-
-    /*public static void startInventoryCheckTask() {
+    public static void startcheckRingSlots(ItemManager itemManager) {
         new BukkitRunnable() {
             @Override
             public void run() {
-                // Lặp qua tất cả người chơi trực tuyến
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    // Lấy top inventory mà người chơi đang mở
-                    Inventory openInventory = player.getOpenInventory().getTopInventory();
-                    // Kiểm tra xem top inventory có tồn tại hay không
-                    if (openInventory != null) {
-                        // Gửi tin nhắn debug với số slot
-                        player.sendMessage("Inventory mở, đang kiểm tra top inventory...");
-                        // Lặp qua các slot từ 1 đến 4
-                        for (int i = 1; i <= 4; i++) {
-                            // Kiểm tra xem có item trong slot không
-                            ItemStack item = openInventory.getItem(i);
-                            if (item != null) {
-                                // Gửi tin nhắn debug với số slot và item
-                                player.sendMessage("Slot " + i + ": " + item.getType());
-                            } else {
-                                // Gửi tin nhắn debug nếu không có item trong slot
-                                player.sendMessage("Slot " + i + " trống");
+                    Inventory inventory = player.getInventory();
+                    if (inventory.getType() == InventoryType.PLAYER) {
+                        checkAndSaveRingItem(player, inventory, 9, itemManager);
+                        checkAndSaveRingItem(player, inventory, 10, itemManager);
+                        checkAndSaveRingItem(player, inventory, 11,  itemManager);
+                        checkAndSaveRingItem(player, inventory, 12,  itemManager);
+                    }
+                }
+            }
+            private void checkAndSaveRingItem(Player player, Inventory inventory, int slot, ItemManager itemManager) {
+                // Kiểm tra xem slot có phải là slot 9 không
+                if (slot == 9) {
+                    ItemStack item = inventory.getItem(slot);
+                    if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "ring")) {
+                        ItemMeta meta = item.getItemMeta();
+                        if (meta != null) {
+                            PersistentDataContainer container = meta.getPersistentDataContainer();
+                            NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+
+                            // Lấy UUID của player
+                            UUID playerUUID = player.getUniqueId();
+
+                            // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
+                            if (!previousPlayerRing.containsKey(playerUUID)) {
+                                // Nếu chưa có, tạo một hashmap mới cho player này
+
+                                // Lấy UUID của item từ metadata
+                                UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+
+                                // Lấy stats từ item
+                                HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+
+                                // Lưu stats của item vào hashmap của player
+                                playerRings.put(playerUUID, itemUUID);
+                                previousPlayerRing.put(playerUUID, itemStats);
+
+                                // Lưu UUID của item vào playerRings
+                                playerRings.put(playerUUID, itemUUID);
+
+                                // Gửi thông báo cho player
+                                player.sendMessage("Current Item Stats: " + itemStats);
+
+                                // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                DeoThoiTrang(player, item, itemManager);
                             }
                         }
                     }
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 20L, 20L); // Chạy task mỗi giây
-    }*/
 
-    public ItemStack getItemFromSlot(int slot) {
-        return itemsRing.get(slot);
+
+        }.runTaskTimer(Main.getPlugin(), 0, 20); // Chạy mỗi giây (20 ticks)
     }
-
-
-    /*@EventHandler
-    public void onInventoryClick(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        Inventory clickedInventory = event.getClickedInventory();
-        Inventory topInventory = player.getOpenInventory().getTopInventory();
-
-        // Kiểm tra xem inventory được click có phải là inventory của người chơi không
-        if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
-            ItemStack clickedItem = event.getCurrentItem();
-
-            // Kiểm tra xem item được click có phải là nhẫn không
-            if (itemManager.isRing(clickedItem)) {
-                // Tìm slot trống trong top inventory để đặt nhẫn vào (slot 0 hoặc slot 1)
-                int emptySlot = -1;
-                for (int i = 1; i <= 2; i++) {
-                    if (topInventory.getItem(i) == null) {
-                        emptySlot = i;
-                        break;
-                    }
-                }
-
-                // Nếu tìm thấy slot trống, đặt nhẫn vào và cập nhật top inventory
-                if (emptySlot != -1) {
-                    itemsRing.put(emptySlot, clickedItem);
-                    topInventory.setItem(emptySlot, clickedItem);
-                    event.setCurrentItem(null);
-                    player.sendMessage("Đã đặt nhẫn vào inventory!");
-                } else {
-                    player.sendMessage("Không có slot trống để đặt nhẫn!");
-                }
-            }
-        }
-    }*/
-
-    //TODO:: code tiep item ríngs
-    @EventHandler
-    public void onInventoryOpen(InventoryOpenEvent event) {
-        Player player = (Player) event.getPlayer();
-        Inventory openedInventory = event.getInventory();
-
-        // Kiểm tra xem inventory mở có phải là inventory của người chơi không
-        if (openedInventory.equals(player.getOpenInventory())) {
-            // Gửi tin nhắn debug khi inventory của người chơi được mở
-            player.sendMessage("Inventory của bạn đã được mở!");
-        }
-    }
-
-
-
 
 }

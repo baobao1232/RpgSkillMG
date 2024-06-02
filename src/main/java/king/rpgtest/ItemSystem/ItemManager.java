@@ -312,6 +312,10 @@ public class ItemManager {
         return null;
     }
 
+    public int getStatFromRings(ItemStack item, String statName){
+        //::TODO code 1 hàm check item stats từ ring
+    }
+
     public int getStatFromItem(ItemStack item, String statName) {
         if (item != null && isArmor(item)) {
             ItemMeta meta = item.getItemMeta();
@@ -338,6 +342,9 @@ public class ItemManager {
             }
         }
         return 0; // Trả về 0 nếu không tìm thấy chỉ số trong ItemStack
+    }
+    public boolean isSpecific(ItemStack item){
+        //:: TODO code 1 hàm check item là ring hay nhẫn dây chuyền
     }
 
     public boolean isArmor(ItemStack item) {
@@ -483,6 +490,49 @@ public class ItemManager {
             }
         }
         return null; // Trả về null nếu không tìm thấy item nào có UUID tương ứng
+    }
+    public HashMap<String, Integer> getRingStats(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            if (isRing(item)) { // Giả sử bạn đã có một phương thức isRing để kiểm tra xem item có phải là một vật phẩm loại "ring" không
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
+                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
+
+                NamespacedKey strKey_up = new NamespacedKey(Main.getPlugin(), "STR_UP");
+                NamespacedKey dexKey_up = new NamespacedKey(Main.getPlugin(), "DEX_UP");
+                NamespacedKey apKey_up = new NamespacedKey(Main.getPlugin(), "AP_UP");
+
+                HashMap<String, Integer> itemStats = new HashMap<>();
+                if (container.has(strKey, PersistentDataType.INTEGER)) {
+                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    if (container.has(strKey_up, PersistentDataType.INTEGER)) {
+                        int str_up = container.get(strKey_up, PersistentDataType.INTEGER);
+                        str += str_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("STR", str);
+                }
+                if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    if (container.has(dexKey_up, PersistentDataType.INTEGER)) {
+                        int dex_up = container.get(dexKey_up, PersistentDataType.INTEGER);
+                        dex += dex_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("DEX", dex);
+                }
+                if (container.has(apKey, PersistentDataType.INTEGER)) {
+                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    if (container.has(apKey_up, PersistentDataType.INTEGER)) {
+                        int ap_up = container.get(apKey_up, PersistentDataType.INTEGER);
+                        ap += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
+                    itemStats.put("AP", ap);
+                }
+                return itemStats;
+            }
+        }
+        return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
     }
 
     public HashMap<String, Integer> getWeaponStats(ItemStack item) {
@@ -702,6 +752,52 @@ public class ItemManager {
 
         String itemType = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING);
 
-        return itemType != null && itemType.equalsIgnoreCase("ring");
+        if (itemType == null) {
+            return false;
+        }
+
+        return itemType.equalsIgnoreCase("ring");
     }
+
+    public boolean isNecklace(ItemStack item) {
+        if (item == null || !item.hasItemMeta() || !item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING)) {
+            return false;
+        }
+
+        String itemType = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING);
+
+        if (itemType == null) {
+            return false;
+        }
+
+        return itemType.equalsIgnoreCase("necklace");
+    }
+
+    public boolean isBracelet(ItemStack item) {
+        if (item == null || !item.hasItemMeta() || !item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING)) {
+            return false;
+        }
+
+        String itemType = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(plugin, "type-item"), PersistentDataType.STRING);
+
+        if (itemType == null) {
+            return false;
+        }
+
+        return itemType.equalsIgnoreCase("bracelet");
+    }
+
+    public boolean isSpecificType(ItemStack item, String itemType) {
+        switch (itemType) {
+            case "ring":
+                return isRing(item);
+            case "necklace":
+                return isNecklace(item);
+            case "bracelet":
+                return isBracelet(item);
+            default:
+                return false;
+        }
+    }
+
 }

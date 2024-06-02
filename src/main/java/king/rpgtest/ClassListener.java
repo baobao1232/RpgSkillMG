@@ -74,15 +74,16 @@ public class ClassListener implements Listener {
             if (player.isOp()) {
                 // Nếu là OP, gửi tin nhắn cho tất cả người chơi online
                 playerName = "§9" + playerName; // Màu đỏ cho tên người chơi nếu có quyền OP
-
+                int playerLV = playerData.getLEVEL();
+                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
                 for (Player recipient : Bukkit.getOnlinePlayers()) {
-                    recipient.sendMessage(PlayerDataManager.formatChat(playerName, playerData.getLEVEL(), PlayerDataManager.displayClass(playerData.getCLASS()), message));
+                    recipient.sendMessage(PlayerDataManager.formatChat(playerName, colorLevel, PlayerDataManager.displayClass(playerData.getCLASS()), message));
                 }
             } else {
                 playerName = "§7" + playerName; // Màu trắng cho tên người chơi nếu không có quyền OP
-
-                // Kiểm tra khoảng cách và gửi tin nhắn chỉ cho người chơi trong phạm vi
-                String chatInfo = PlayerDataManager.formatChat(playerName, playerData.getLEVEL(), PlayerDataManager.displayClass(playerData.getCLASS()), message);
+                int playerLV = playerData.getLEVEL();
+                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
+                String chatInfo = PlayerDataManager.formatChat(playerName, colorLevel, PlayerDataManager.displayClass(playerData.getCLASS()), message);
                 String formattedMessage = chatInfo;
                 double range = 30;
                 for (Player recipient : Bukkit.getOnlinePlayers()) {

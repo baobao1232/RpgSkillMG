@@ -10,10 +10,7 @@ import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
-import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
@@ -66,7 +63,7 @@ public class PlayerDataManager {
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
                 Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
-                int defaultMAXHP = defaultStats.getHP() * 5;
+                int defaultMAXHP = defaultStats.getHP() * 10;
                 int defaultMAXMP = defaultStats.getMP() * 5;
 
                 // Tạo một đối tượng Map để lưu trữ thông tin về kỹ năng
@@ -79,7 +76,7 @@ public class PlayerDataManager {
                 defaultSlotSkills.put(50, "");
 
                 // Tạo đối tượng PlayerData với thông tin mới
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills, 10, 5, defaultMAXHP, defaultMAXMP);
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills,10, 5, defaultMAXHP, defaultMAXMP);
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
@@ -551,8 +548,8 @@ public class PlayerDataManager {
         }
     }
 
-    public static String formatChat(String playerName, int playerLV, String playerClass, String message) {
-        return "§7[" + playerLV + "] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
+    public static String formatChat(String playerName, String playerLV, String playerClass, String message) {
+        return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
     public static void showHologram(Player player, String message) {
@@ -574,6 +571,30 @@ public class PlayerDataManager {
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
             hologram.delete();
         }, 40L);
+    }
+
+    public static String ColorLevel(int level) {
+        ChatColor color;
+
+        if (level > 1 && level <= 10) {
+            color = ChatColor.GRAY;
+        } else if (level > 10 && level <= 30) {
+            color = ChatColor.GREEN;
+        } else if (level > 30 && level <= 50) {
+            color = ChatColor.GOLD;
+        } else if (level > 50 && level <= 70) {
+            color = ChatColor.AQUA;
+        }else if (level > 70 && level <= 90) {
+            color = ChatColor.GOLD;
+        }else if (level > 90 && level <= 99) {
+            color = ChatColor.DARK_PURPLE;
+        }else if (level > 100) {
+            color = ChatColor.RED;
+        }else {
+            color = ChatColor.WHITE; // Màu mặc định nếu level không nằm trong các khoảng trên
+        }
+
+        return color.toString() + level;
     }
 
 }

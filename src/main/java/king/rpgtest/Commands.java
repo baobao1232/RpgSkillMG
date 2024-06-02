@@ -7,6 +7,7 @@ import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
+import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -45,17 +46,23 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
 
-                long currentTime = System.currentTimeMillis();
-                long timePassed = currentTime - lastChatTime;
-                if (timePassed < 60000) { // Kiểm tra nếu đã qua ít nhất 60 giây
-                    long remainingTime = (60000 - timePassed) / 1000; // Chuyển đổi thời gian còn lại thành giây
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Bạn chỉ có thể sử dụng lệnh chat mỗi 60 giây. Vui lòng đợi " + remainingTime + " giây nữa.");
-                    return true;
+                boolean isOp = player.isOp();
+
+                if (!isOp) {
+                    long currentTime = System.currentTimeMillis();
+                    long timePassed = currentTime - lastChatTime;
+                    if (timePassed < 60000) { // Kiểm tra nếu đã qua ít nhất 60 giây
+                        long remainingTime = (60000 - timePassed) / 1000; // Chuyển đổi thời gian còn lại thành giây
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Bạn chỉ có thể sử dụng lệnh chat mỗi 60 giây. Vui lòng đợi " + remainingTime + " giây nữa.");
+                        return true;
+                    }
+                    lastChatTime = currentTime;
                 }
-                lastChatTime = currentTime;
+
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
                 String playerClass = PlayerDataManager.displayClass(playerData.getCLASS());
                 int playerLV = playerData.getLEVEL();
+                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
 
                 // Tạo chuỗi tin nhắn từ các phần tử của mảng args, bắt đầu từ phần tử thứ hai
                 StringBuilder messageBuilder = new StringBuilder();
@@ -65,8 +72,13 @@ public class Commands implements CommandExecutor {
                 String message = messageBuilder.toString().trim();
 
                 // Gửi tin nhắn đến tất cả người chơi online
+                String formattedMessage = ChatColor.of("#FB086B") + "[" + ChatColor.of("#E10B7F") + "A" + ChatColor.of("#C60E94") + "L" + ChatColor.of("#AC11A8") + "L" + ChatColor.of("#9114BC") + "] " + PlayerDataManager.formatChat(player.getName(), colorLevel, playerClass, message);
+
+
+
+                // Gửi tin nhắn đến tất cả người chơi online
                 for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    onlinePlayer.sendMessage("§7[ALL] " + PlayerDataManager.formatChat(player.getName(), playerLV, playerClass, message));
+                    onlinePlayer.sendMessage(formattedMessage);
                 }
 
                 // Thông báo cho người gửi rằng tin nhắn đã được gửi đi
@@ -199,8 +211,23 @@ public class Commands implements CommandExecutor {
                     player.sendMessage(PlayerDataManager.rpgprefix + "Giá trị chỉ số không hợp lệ.");
                     return true;
                 }
+
+
                 UUID playerUUID = offlinePlayer.getUniqueId();
                 // Xác định loại chỉ số và thêm vào tương ứng
+                if (statType.equalsIgnoreCase("level")) {
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+                    int currentLevel = playerData.getLEVEL();
+                    int newLevel = currentLevel + valueToAdd;
+                    playerData.setLEVEL(newLevel);
+                    player.setLevel(newLevel);
+                    PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData); // Assuming you need to update the cache
+
+                    //player.sendMessage(PlayerDataManager.rpgprefix + "Đã thêm §a" + valueToAdd + " điểm §cLEVEL cho người chơi §e" + playerName);
+                } else {
+                    PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
+                }
+
                 PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
                 player.setTotalExperience(0);
 

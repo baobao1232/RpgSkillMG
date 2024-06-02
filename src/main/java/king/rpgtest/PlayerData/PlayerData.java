@@ -1,14 +1,11 @@
 package king.rpgtest.PlayerData;
 
-import com.google.gson.Gson;
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
-import king.rpgtest.Main;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
+import com.google.gson.*;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.util.Vector;
+import org.bukkit.inventory.ItemStack;
 
+import java.lang.reflect.Type;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,8 +38,6 @@ public class PlayerData {
         this.MAXHP = MAXHP;
         this.MAXMP = MAXMP;
     }
-
-
 
     // Getters and setters
     public UUID getUUID() {
@@ -179,8 +174,7 @@ public class PlayerData {
         return gson.fromJson(json, PlayerData.class);
     }
 
-
-    public String toJSON() {
+    /* public String toJSON() {
         return "{\n" +
                 "  \"UUID\": \"" + UUID.toString() + "\",\n" +
                 "  \"NAME\": \"" + NAME + "\",\n" +
@@ -195,6 +189,6 @@ public class PlayerData {
                 "  \"MAXHP\": " + getMAXHP() + ",\n" +
                 "  \"MAXMP\": " + getMAXMP() + "\n" +
                 "}";
-    }
+    } */
 
 }

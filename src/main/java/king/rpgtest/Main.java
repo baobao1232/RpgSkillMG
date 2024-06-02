@@ -47,6 +47,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
         ItemListener.startCheckVuKhi(itemManager);
+        ItemListener.startcheckRingSlots(itemManager);
         //ItemListener.startInventoryCheckTask();
         if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
             getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
