@@ -162,7 +162,10 @@ public class ItemListener implements Listener {
 
     public static void clearhash() {
         playerWeapon.clear();
+        playerRings.clear();
         previousPlayerStats.clear();
+        previousPlayerRing.clear();
+
     }
 
     @EventHandler
@@ -365,7 +368,7 @@ public class ItemListener implements Listener {
     private static void DeoThoiTrang(Player player, ItemStack item, ItemManager itemManager){
         UUID playerUUID = player.getUniqueId();
 
-        int str = itemManager.getStatsFromWeap(item, "STR");
+        int str = itemManager.getStatFromRings(item, "STR");
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
     }
@@ -517,15 +520,6 @@ public class ItemListener implements Listener {
 
     //Ring
 
-    @EventHandler
-    public void onInventoryClick(InventoryClickEvent event) {
-        // Kiểm tra xem inventory đang được click là của player hay không
-        if (event.getInventory().getType() == InventoryType.PLAYER) {
-            int slot = event.getRawSlot();
-            event.getWhoClicked().sendMessage("Bạn vừa click vào slot số: " + slot);
-        }
-    }
-
     public static void startcheckRingSlots(ItemManager itemManager) {
         new BukkitRunnable() {
             @Override
@@ -533,10 +527,9 @@ public class ItemListener implements Listener {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     Inventory inventory = player.getInventory();
                     if (inventory.getType() == InventoryType.PLAYER) {
-                        checkAndSaveRingItem(player, inventory, 9, itemManager);
-                        checkAndSaveRingItem(player, inventory, 10, itemManager);
-                        checkAndSaveRingItem(player, inventory, 11,  itemManager);
-                        checkAndSaveRingItem(player, inventory, 12,  itemManager);
+                        for (int slot = 9; slot <= 12; slot++) {
+                            checkAndSaveRingItem(player, inventory, slot, itemManager);
+                        }
                     }
                 }
             }
@@ -554,27 +547,51 @@ public class ItemListener implements Listener {
                             UUID playerUUID = player.getUniqueId();
 
                             // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
-                            if (!previousPlayerRing.containsKey(playerUUID)) {
+                            if (container.has(uuidKey, PersistentDataType.STRING)) {
                                 // Nếu chưa có, tạo một hashmap mới cho player này
-
                                 // Lấy UUID của item từ metadata
                                 UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+                                if (playerRings.containsKey(playerUUID) && playerRings.get(playerUUID).equals(itemUUID)) {
+                                    //player.sendMessage("UUID của ring đang cầm đã có lưu.");
+                                    //player.sendMessage("UUID: " + itemUUID);
+                                    return;
+                                } else {
 
-                                // Lấy stats từ item
-                                HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                    playerRings.remove(playerUUID);
+                                    if (previousPlayerRing.containsKey(playerUUID)) {
+                                        removePlayerRingsStats(playerUUID);
+                                        player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
 
-                                // Lưu stats của item vào hashmap của player
-                                playerRings.put(playerUUID, itemUUID);
-                                previousPlayerRing.put(playerUUID, itemStats);
+                                    }
+                                    HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                    // Lưu stats của item vào hashmap của player
+                                    playerRings.put(playerUUID, itemUUID);
+                                    previousPlayerRing.put(playerUUID, itemStats);
+                                    //System.out.println("Previous Player Ring: " + previousPlayerRing);
 
-                                // Lưu UUID của item vào playerRings
-                                playerRings.put(playerUUID, itemUUID);
+                                    // Lưu UUID của item vào playerRings
+                                    playerRings.put(playerUUID, itemUUID);
 
-                                // Gửi thông báo cho player
-                                player.sendMessage("Current Item Stats: " + itemStats);
+                                    // Gửi thông báo cho player
+                                    player.sendMessage("Current Item Stats: " + itemStats);
 
-                                // Gọi hàm thực hiện việc đeo thời trang (nếu có)
-                                DeoThoiTrang(player, item, itemManager);
+                                    // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                    DeoThoiTrang(player, item, itemManager);
+                                }
+
+                            }
+                        }
+                    }else{
+                        // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                        //player.sendMessage("Con cac ne ban");
+                        UUID playerUUID = player.getUniqueId();
+                        if (playerRings.containsKey(playerUUID)) {
+                            //player.sendMessage("Con cac ne ban 1");
+                            playerRings.remove(playerUUID);
+                            if (previousPlayerRing.containsKey(playerUUID)) {
+                                //player.sendMessage("Con cac ne ban 2");
+                                removePlayerRingsStats(playerUUID);
+                                //player.sendMessage("Đã xoá previousPlayerStats thành công");
                             }
                         }
                     }
@@ -584,5 +601,40 @@ public class ItemListener implements Listener {
 
         }.runTaskTimer(Main.getPlugin(), 0, 20); // Chạy mỗi giây (20 ticks)
     }
+
+
+
+
+    public static void removePlayerRingsStats(UUID playerUUID) {
+        if (previousPlayerRing.containsKey(playerUUID)) {
+            HashMap<String, Integer> previousItemStats = previousPlayerRing.get(playerUUID);
+            Player player = Bukkit.getPlayer(playerUUID);
+
+            // Kiểm tra null cho player
+            if (player != null) {
+                // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
+                player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
+                // Kiểm tra null cho previousItemStats
+                if (previousItemStats != null) {
+                    // Trừ stats nếu previousItemStats không null
+                    TruStats(player, previousItemStats);
+                    // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
+                    previousPlayerRing.remove(playerUUID);
+                    // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
+                    player.sendMessage("Đã xóa previousItemStats thành công!");
+                } else {
+                    // In ra thông báo nếu previousItemStats là null
+                    player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                }
+            } else {
+                // In ra thông báo nếu player là null
+                System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+            }
+        } else {
+            // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
+            System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+        }
+    }
+
 
 }

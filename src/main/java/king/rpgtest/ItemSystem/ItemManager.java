@@ -313,7 +313,17 @@ public class ItemManager {
     }
 
     public int getStatFromRings(ItemStack item, String statName){
-        //::TODO code 1 hàm check item stats từ ring
+        if(item != null && isRing(item) || isNecklace(item) || isBracelet(item)){
+            ItemMeta meta = item.getItemMeta();
+            if(meta != null){
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey key = new NamespacedKey(plugin, statName);
+                if(container.has(key, PersistentDataType.INTEGER)){
+                    return container.get(key, PersistentDataType.INTEGER);
+                }
+            }
+        }
+        return 0;
     }
 
     public int getStatFromItem(ItemStack item, String statName) {
@@ -343,9 +353,7 @@ public class ItemManager {
         }
         return 0; // Trả về 0 nếu không tìm thấy chỉ số trong ItemStack
     }
-    public boolean isSpecific(ItemStack item){
-        //:: TODO code 1 hàm check item là ring hay nhẫn dây chuyền
-    }
+
 
     public boolean isArmor(ItemStack item) {
         Material type = item.getType();
