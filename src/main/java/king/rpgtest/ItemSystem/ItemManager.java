@@ -502,7 +502,7 @@ public class ItemManager {
     public HashMap<String, Integer> getRingStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            if (isRing(item)) { // Giả sử bạn đã có một phương thức isRing để kiểm tra xem item có phải là một vật phẩm loại "ring" không
+            if (isRing(item) || isBracelet(item) || isNecklace(item)) { // Giả sử bạn đã có một phương thức isRing để kiểm tra xem item có phải là một vật phẩm loại "ring" không
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");

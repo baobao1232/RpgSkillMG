@@ -40,7 +40,13 @@ public class ItemListener implements Listener {
     private static final HashMap<UUID, UUID> playerWeapon = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
     private static final HashMap<UUID,UUID> playerRings = new HashMap<>();
+    private static final HashMap<UUID,UUID> playerRings2 = new HashMap<>();
+    private static final HashMap<UUID,UUID> playernecklace = new HashMap<>();
+    private static final HashMap<UUID,UUID> playerbracelet = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerRing = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerRing2 = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayernecklace = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerbracelet = new HashMap<>();
 
 
 
@@ -535,105 +541,384 @@ public class ItemListener implements Listener {
             }
             private void checkAndSaveRingItem(Player player, Inventory inventory, int slot, ItemManager itemManager) {
                 // Kiểm tra xem slot có phải là slot 9 không
-                if (slot == 9) {
-                    ItemStack item = inventory.getItem(slot);
-                    if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "ring")) {
-                        ItemMeta meta = item.getItemMeta();
-                        if (meta != null) {
-                            PersistentDataContainer container = meta.getPersistentDataContainer();
-                            NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+                ItemStack item = inventory.getItem(slot);
+                switch (slot){
+                    case 9:
+                        if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "ring")) {
+                            ItemMeta meta = item.getItemMeta();
+                            if (meta != null) {
+                                PersistentDataContainer container = meta.getPersistentDataContainer();
+                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
 
-                            // Lấy UUID của player
-                            UUID playerUUID = player.getUniqueId();
+                                // Lấy UUID của player
+                                UUID playerUUID = player.getUniqueId();
 
-                            // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
-                            if (container.has(uuidKey, PersistentDataType.STRING)) {
-                                // Nếu chưa có, tạo một hashmap mới cho player này
-                                // Lấy UUID của item từ metadata
-                                UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
-                                if (playerRings.containsKey(playerUUID) && playerRings.get(playerUUID).equals(itemUUID)) {
-                                    //player.sendMessage("UUID của ring đang cầm đã có lưu.");
-                                    //player.sendMessage("UUID: " + itemUUID);
-                                    return;
-                                } else {
+                                // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
+                                if (container.has(uuidKey, PersistentDataType.STRING)) {
+                                    // Nếu chưa có, tạo một hashmap mới cho player này
+                                    // Lấy UUID của item từ metadata
+                                    UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+                                    if (playerRings.containsKey(playerUUID) && playerRings.get(playerUUID).equals(itemUUID)) {
+                                        //player.sendMessage("UUID của ring đang cầm đã có lưu.");
+                                        //player.sendMessage("UUID: " + itemUUID);
+                                        return;
+                                    } else {
 
-                                    playerRings.remove(playerUUID);
-                                    if (previousPlayerRing.containsKey(playerUUID)) {
-                                        removePlayerRingsStats(playerUUID);
-                                        player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
+                                        playerRings.remove(playerUUID);
+                                        if (previousPlayerRing.containsKey(playerUUID)) {
+                                            removePlayerRingsStats(playerUUID, slot);
+                                            player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
 
+                                        }
+                                        HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                        // Lưu stats của item vào hashmap của player
+                                        playerRings.put(playerUUID, itemUUID);
+                                        previousPlayerRing.put(playerUUID, itemStats);
+                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+
+                                        // Lưu UUID của item vào playerRings
+                                        playerRings.put(playerUUID, itemUUID);
+
+                                        // Gửi thông báo cho player
+                                        player.sendMessage("Current Item Stats: " + itemStats);
+
+                                        // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                        DeoThoiTrang(player, item, itemManager);
                                     }
-                                    HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
-                                    // Lưu stats của item vào hashmap của player
-                                    playerRings.put(playerUUID, itemUUID);
-                                    previousPlayerRing.put(playerUUID, itemStats);
-                                    //System.out.println("Previous Player Ring: " + previousPlayerRing);
 
-                                    // Lưu UUID của item vào playerRings
-                                    playerRings.put(playerUUID, itemUUID);
-
-                                    // Gửi thông báo cho player
-                                    player.sendMessage("Current Item Stats: " + itemStats);
-
-                                    // Gọi hàm thực hiện việc đeo thời trang (nếu có)
-                                    DeoThoiTrang(player, item, itemManager);
                                 }
+                            }
+                        }else{
+                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                            //player.sendMessage("Con cac ne ban");
+                            UUID playerUUID = player.getUniqueId();
+                            if (playerRings.containsKey(playerUUID)) {
+                                //player.sendMessage("Con cac ne ban 1");
+                                playerRings.remove(playerUUID);
+                                if (previousPlayerRing.containsKey(playerUUID)) {
+                                    //player.sendMessage("Con cac ne ban 2");
+                                    removePlayerRingsStats(playerUUID, slot);
+                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                }
+                            }
+                        }
+                        break;
+                    case 10:
+                        if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "ring")) {
+                            ItemMeta meta = item.getItemMeta();
+                            if (meta != null) {
+                                PersistentDataContainer container = meta.getPersistentDataContainer();
+                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
 
+                                // Lấy UUID của player
+                                UUID playerUUID = player.getUniqueId();
+
+                                // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
+                                if (container.has(uuidKey, PersistentDataType.STRING)) {
+                                    // Nếu chưa có, tạo một hashmap mới cho player này
+                                    // Lấy UUID của item từ metadata
+                                    UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+                                    if (playerRings2.containsKey(playerUUID) && playerRings2.get(playerUUID).equals(itemUUID)) {
+                                        //player.sendMessage("UUID của ring đang cầm đã có lưu.");
+                                        //player.sendMessage("UUID: " + itemUUID);
+                                        return;
+                                    } else {
+
+                                        playerRings2.remove(playerUUID);
+                                        if (previousPlayerRing2.containsKey(playerUUID)) {
+                                            removePlayerRingsStats(playerUUID, slot);
+                                            player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
+
+                                        }
+                                        HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                        // Lưu stats của item vào hashmap của player
+                                        playerRings2.put(playerUUID, itemUUID);
+                                        previousPlayerRing2.put(playerUUID, itemStats);
+                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+
+                                        // Lưu UUID của item vào playerRings
+                                        playerRings2.put(playerUUID, itemUUID);
+
+                                        // Gửi thông báo cho player
+                                        player.sendMessage("Current Item Stats: " + itemStats);
+
+                                        // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                        DeoThoiTrang(player, item, itemManager);
+                                    }
+
+                                }
+                            }
+                        }else{
+                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                            //player.sendMessage("Con cac ne ban");
+                            UUID playerUUID = player.getUniqueId();
+                            if (playerRings2.containsKey(playerUUID)) {
+                                //player.sendMessage("Con cac ne ban 1");
+                                playerRings2.remove(playerUUID);
+                                if (previousPlayerRing2.containsKey(playerUUID)) {
+                                    //player.sendMessage("Con cac ne ban 2");
+                                    removePlayerRingsStats(playerUUID, slot);
+                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                }
                             }
                         }
-                    }else{
-                        // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
-                        //player.sendMessage("Con cac ne ban");
-                        UUID playerUUID = player.getUniqueId();
-                        if (playerRings.containsKey(playerUUID)) {
-                            //player.sendMessage("Con cac ne ban 1");
-                            playerRings.remove(playerUUID);
-                            if (previousPlayerRing.containsKey(playerUUID)) {
-                                //player.sendMessage("Con cac ne ban 2");
-                                removePlayerRingsStats(playerUUID);
-                                //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                        break;
+                    case 11:
+                        if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "necklace")) {
+                            ItemMeta meta = item.getItemMeta();
+                            if (meta != null) {
+                                PersistentDataContainer container = meta.getPersistentDataContainer();
+                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+
+                                // Lấy UUID của player
+                                UUID playerUUID = player.getUniqueId();
+
+                                // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
+                                if (container.has(uuidKey, PersistentDataType.STRING)) {
+                                    // Nếu chưa có, tạo một hashmap mới cho player này
+                                    // Lấy UUID của item từ metadata
+                                    UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+                                    if (playernecklace.containsKey(playerUUID) && playernecklace.get(playerUUID).equals(itemUUID)) {
+                                        //player.sendMessage("UUID của ring đang cầm đã có lưu.");
+                                        //player.sendMessage("UUID: " + itemUUID);
+                                        return;
+                                    } else {
+
+                                        playernecklace.remove(playerUUID);
+                                        if (previousPlayernecklace.containsKey(playerUUID)) {
+                                            removePlayerRingsStats(playerUUID, slot);
+                                            player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
+
+                                        }
+                                        HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                        // Lưu stats của item vào hashmap của player
+                                        playernecklace.put(playerUUID, itemUUID);
+                                        previousPlayernecklace.put(playerUUID, itemStats);
+                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+
+                                        // Lưu UUID của item vào playerRings
+                                        playernecklace.put(playerUUID, itemUUID);
+
+                                        // Gửi thông báo cho player
+                                        player.sendMessage("Current Item Stats: " + itemStats);
+
+                                        // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                        DeoThoiTrang(player, item, itemManager);
+                                    }
+
+                                }
+                            }
+                        }else{
+                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                            //player.sendMessage("Con cac ne ban");
+                            UUID playerUUID = player.getUniqueId();
+                            if (playernecklace.containsKey(playerUUID)) {
+                                //player.sendMessage("Con cac ne ban 1");
+                                playernecklace.remove(playerUUID);
+                                if (previousPlayernecklace.containsKey(playerUUID)) {
+                                    //player.sendMessage("Con cac ne ban 2");
+                                    removePlayerRingsStats(playerUUID, slot);
+                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                }
                             }
                         }
-                    }
+                        break;
+                    case 12:
+                        if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "bracelet")) {
+                            ItemMeta meta = item.getItemMeta();
+                            if (meta != null) {
+                                PersistentDataContainer container = meta.getPersistentDataContainer();
+                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+
+                                // Lấy UUID của player
+                                UUID playerUUID = player.getUniqueId();
+
+                                // Kiểm tra xem UUID của player đã có trong previousPlayerRing chưa
+                                if (container.has(uuidKey, PersistentDataType.STRING)) {
+                                    // Nếu chưa có, tạo một hashmap mới cho player này
+                                    // Lấy UUID của item từ metadata
+                                    UUID itemUUID = UUID.fromString(container.get(uuidKey, PersistentDataType.STRING));
+                                    if (playerbracelet.containsKey(playerUUID) && playerbracelet.get(playerUUID).equals(itemUUID)) {
+                                        //player.sendMessage("UUID của ring đang cầm đã có lưu.");
+                                        //player.sendMessage("UUID: " + itemUUID);
+                                        return;
+                                    } else {
+
+                                        playerbracelet.remove(playerUUID);
+                                        if (previousPlayerbracelet.containsKey(playerUUID)) {
+                                            removePlayerRingsStats(playerUUID, slot);
+                                            player.sendMessage("Đã xoá previousPlayerRingsStats thành công");
+
+                                        }
+                                        HashMap<String, Integer> itemStats = itemManager.getRingStats(item);
+                                        // Lưu stats của item vào hashmap của player
+                                        playerbracelet.put(playerUUID, itemUUID);
+                                        previousPlayerbracelet.put(playerUUID, itemStats);
+                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+
+                                        // Lưu UUID của item vào playerRings
+                                        playerbracelet.put(playerUUID, itemUUID);
+
+                                        // Gửi thông báo cho player
+                                        player.sendMessage("Current Item Stats: " + itemStats);
+
+                                        // Gọi hàm thực hiện việc đeo thời trang (nếu có)
+                                        DeoThoiTrang(player, item, itemManager);
+                                    }
+
+                                }
+                            }
+                        }else{
+                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
+                            //player.sendMessage("Con cac ne ban");
+                            UUID playerUUID = player.getUniqueId();
+                            if (playerbracelet.containsKey(playerUUID)) {
+                                //player.sendMessage("Con cac ne ban 1");
+                                playerbracelet.remove(playerUUID);
+                                if (previousPlayerbracelet.containsKey(playerUUID)) {
+                                    //player.sendMessage("Con cac ne ban 2");
+                                    removePlayerRingsStats(playerUUID, slot);
+                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
+                                }
+                            }
+                        }
+                        break;
+                    default:
+                        player.sendMessage("?????? Error 404 vui long bao admin");
                 }
             }
-
-
         }.runTaskTimer(Main.getPlugin(), 0, 20); // Chạy mỗi giây (20 ticks)
     }
 
 
 
 
-    public static void removePlayerRingsStats(UUID playerUUID) {
-        if (previousPlayerRing.containsKey(playerUUID)) {
-            HashMap<String, Integer> previousItemStats = previousPlayerRing.get(playerUUID);
-            Player player = Bukkit.getPlayer(playerUUID);
+    public static void removePlayerRingsStats(UUID playerUUID, Integer slot) {
+        switch (slot){
+            case 9:
+                if (previousPlayerRing.containsKey(playerUUID)) {
+                    HashMap<String, Integer> previousItemStats = previousPlayerRing.get(playerUUID);
+                    Player player = Bukkit.getPlayer(playerUUID);
 
-            // Kiểm tra null cho player
-            if (player != null) {
-                // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
-                player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
-                // Kiểm tra null cho previousItemStats
-                if (previousItemStats != null) {
-                    // Trừ stats nếu previousItemStats không null
-                    TruStats(player, previousItemStats);
-                    // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
-                    previousPlayerRing.remove(playerUUID);
-                    // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
-                    player.sendMessage("Đã xóa previousItemStats thành công!");
+                    // Kiểm tra null cho player
+                    if (player != null) {
+                        // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
+                        player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
+                        // Kiểm tra null cho previousItemStats
+                        if (previousItemStats != null) {
+                            // Trừ stats nếu previousItemStats không null
+                            TruStats(player, previousItemStats);
+                            // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
+                            previousPlayerRing.remove(playerUUID);
+                            // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
+                            player.sendMessage("Đã xóa previousItemStats thành công!");
+                        } else {
+                            // In ra thông báo nếu previousItemStats là null
+                            player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                        }
+                    } else {
+                        // In ra thông báo nếu player là null
+                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                    }
                 } else {
-                    // In ra thông báo nếu previousItemStats là null
-                    player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                    // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
+                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
                 }
-            } else {
-                // In ra thông báo nếu player là null
-                System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
-            }
-        } else {
-            // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
-            System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                break;
+            case 10:
+                if (previousPlayerRing2.containsKey(playerUUID)) {
+                    HashMap<String, Integer> previousItemStats = previousPlayerRing2.get(playerUUID);
+                    Player player = Bukkit.getPlayer(playerUUID);
+
+                    // Kiểm tra null cho player
+                    if (player != null) {
+                        // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
+                        player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
+                        // Kiểm tra null cho previousItemStats
+                        if (previousItemStats != null) {
+                            // Trừ stats nếu previousItemStats không null
+                            TruStats(player, previousItemStats);
+                            // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
+                            previousPlayerRing2.remove(playerUUID);
+                            // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
+                            player.sendMessage("Đã xóa previousItemStats thành công!");
+                        } else {
+                            // In ra thông báo nếu previousItemStats là null
+                            player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                        }
+                    } else {
+                        // In ra thông báo nếu player là null
+                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                    }
+                } else {
+                    // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
+                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                }
+                break;
+            case 11:
+                if (previousPlayernecklace.containsKey(playerUUID)) {
+                    HashMap<String, Integer> previousItemStats = previousPlayernecklace.get(playerUUID);
+                    Player player = Bukkit.getPlayer(playerUUID);
+
+                    // Kiểm tra null cho player
+                    if (player != null) {
+                        // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
+                        player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
+                        // Kiểm tra null cho previousItemStats
+                        if (previousItemStats != null) {
+                            // Trừ stats nếu previousItemStats không null
+                            TruStats(player, previousItemStats);
+                            // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
+                            previousPlayernecklace.remove(playerUUID);
+                            // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
+                            player.sendMessage("Đã xóa previousItemStats thành công!");
+                        } else {
+                            // In ra thông báo nếu previousItemStats là null
+                            player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                        }
+                    } else {
+                        // In ra thông báo nếu player là null
+                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                    }
+                } else {
+                    // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
+                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                }
+                break;
+            case 12:
+                if (previousPlayerbracelet.containsKey(playerUUID)) {
+                    HashMap<String, Integer> previousItemStats = previousPlayerbracelet.get(playerUUID);
+                    Player player = Bukkit.getPlayer(playerUUID);
+
+                    // Kiểm tra null cho player
+                    if (player != null) {
+                        // In ra thông báo để kiểm tra xem phương thức đã được gọi hay không
+                        player.sendMessage("Đã tìm thấy player và sẵn sàng trừ stats!");
+                        // Kiểm tra null cho previousItemStats
+                        if (previousItemStats != null) {
+                            // Trừ stats nếu previousItemStats không null
+                            TruStats(player, previousItemStats);
+                            // Xóa previousItemStats khỏi hashmap nếu đã trừ stats thành công
+                            previousPlayerbracelet.remove(playerUUID);
+                            // In ra thông báo để kiểm tra xem previousItemStats đã được xóa hay không
+                            player.sendMessage("Đã xóa previousItemStats thành công!");
+                        } else {
+                            // In ra thông báo nếu previousItemStats là null
+                            player.sendMessage("previousItemStats là null, không thể trừ stats!");
+                        }
+                    } else {
+                        // In ra thông báo nếu player là null
+                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                    }
+                } else {
+                    // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
+                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                }
+                break;
+            default:
+                System.out.println("Không tìm thấy gì để xoá cho player, vui long check lại code");
         }
+
     }
 
 
