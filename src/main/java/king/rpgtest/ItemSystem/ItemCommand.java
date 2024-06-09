@@ -37,6 +37,7 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("Usage: /items give <player_name> <file_name>");
             player.sendMessage("Usage: /items load");
             player.sendMessage("Usage: /items reload");
+            player.sendMessage("úage: /items giamdinh");
             return false;
         }
 
@@ -96,6 +97,10 @@ public class ItemCommand implements CommandExecutor {
             return true;
         }
 
+        if(args[0].equalsIgnoreCase("giamdinh")){
+            player.openInventory(ItemIdentifyGUI.createIdentifyGUI());
+            return true;
+        }
 
 
 

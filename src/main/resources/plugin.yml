@@ -30,3 +30,8 @@ commands:
     usage: /cuonghoa
     permission: rpgtest.member.cuonghoa
     aliases: [ch]
+  banbe:
+    description: Lệnh bạn bè
+    usage: /banbe
+    permission: rpgtest.member.banbe
+    aliases: [bb]

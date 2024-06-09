@@ -189,33 +189,40 @@ public class ItemManager {
                     container.set(new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, levelRequired);
                 }
 
-                String stats = config.getString("item.stats");
-                if(stats != null){
-                    for (int i = 0; i < lore.size(); i++) {
-                        String line = lore.get(i);
+//                if (isWeapon(itemStack) || isArmor(itemStack)) {
+//                    NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
+//                    meta.getPersistentDataContainer().set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
+//                    coloredLore.clear(); // Xóa tất cả lore hiện có
+//                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&7Chưa giám định")); // Thêm lore "Chưa giám định"
+//                }else{
+                    String stats = config.getString("item.stats");
+                    if(stats != null){
+                        for (int i = 0; i < lore.size(); i++) {
+                            String line = lore.get(i);
 
-                        // Xử lý placeholder cho stats trong lore
-                        line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
-                        line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found in item metadata.");
-                        line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
+                            // Xử lý placeholder cho stats trong lore
+                            line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
+                            line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found in item metadata.");
+                            line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
 
-                        line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found in item metadata.");
-                        line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found in item metadata.");
-                        line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found in item metadata.");
-                        line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found in item metadata.");
-                        line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found in item metadata.");
+                            line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found in item metadata.");
+                            line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found in item metadata.");
+                            line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found in item metadata.");
+                            line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found in item metadata.");
+                            line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found in item metadata.");
 
-
-                        line = ChatColor.translateAlternateColorCodes('&', line);
-                        coloredLore.set(i, line);
+                            line = ChatColor.translateAlternateColorCodes('&', line);
+                            coloredLore.set(i, line);
+                        }
                     }
-                }
+                //}
+
                 meta.setLore(coloredLore);
 
                 // Thiết lập enchantments, flags và stats
@@ -261,6 +268,28 @@ public class ItemManager {
         }
 
         return itemStack;
+    }
+
+    public boolean isItemUnidentified(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return false;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return false;
+        }
+
+        NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        // Kiểm tra giá trị của cờ "unidentified"
+        if (container.has(unidentifiedKey, PersistentDataType.BYTE)) {
+            Byte value = container.get(unidentifiedKey, PersistentDataType.BYTE);
+            return value != null && value == 1;
+        }
+
+        return false;
     }
 
 
@@ -663,7 +692,14 @@ public class ItemManager {
         if (line.contains(placeholder)) {
             Object value = container.get(key, dataType);
             if (value != null) {
-                line = line.replace(placeholder, String.valueOf(value));
+                if (key.equals(new NamespacedKey(plugin, "DEX"))) { // Kiểm tra xem key có phải là DEX không
+                    double dexValue = Double.parseDouble(String.valueOf(value)); // Chuyển đổi giá trị thành số thực
+                    double dexRatio = dexValue * 0.30; // Tính toán tỉ lệ phần trăm
+                    String dexPlaceholder = String.format("%.2f", dexRatio);
+                    line = line.replace("%stats_dex%", dexPlaceholder);
+                } else {
+                    line = line.replace(placeholder, String.valueOf(value)); // Thay thế bình thường nếu không phải là stats là dex
+                }
             } else {
                 line = line.replace(placeholder, defaultValue);
                 plugin.getLogger().warning(warningMessage);
@@ -671,6 +707,7 @@ public class ItemManager {
         }
         return line;
     }
+
 
     public boolean isBuaTangChance(ItemStack item) {
         // Kiểm tra xem item có tồn tại không và có meta không

@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.reflect.Type;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -22,9 +23,13 @@ public class PlayerData {
     private int CURRENTMP;
     private int MAXHP;
     private int MAXMP;
+    private List<String> FRIENDSLIST;
+    private List<String> FPENDING;
+    private List<String> FINVITE;
+
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP) {
+    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.CLASS = CLASS;
@@ -37,6 +42,9 @@ public class PlayerData {
         this.CURRENTMP = CURRENTMP;
         this.MAXHP = MAXHP;
         this.MAXMP = MAXMP;
+        this.FRIENDSLIST = FRIENDSLIST;
+        this.FPENDING = FPENDING;
+        this.FINVITE = FINVITE;
     }
 
     // Getters and setters
@@ -174,6 +182,31 @@ public class PlayerData {
         return gson.fromJson(json, PlayerData.class);
     }
 
+    //Friends list
+
+    public List<String> getFriendsList() {
+        return FRIENDSLIST;
+    }
+
+    public void setFriendsList(List<String> friendsList) {
+        this.FRIENDSLIST = friendsList;
+    }
+
+    public List<String> getPendingFriends() {
+        return FPENDING;
+    }
+
+    public void setPendingFriends(List<String> pendingFriends) {
+        this.FPENDING = pendingFriends;
+    }
+
+    public List<String> getFriendInvites() {
+        return FINVITE;
+    }
+
+    public void setFriendInvites(List<String> friendInvites) {
+        this.FINVITE = friendInvites;
+    }
     /* public String toJSON() {
         return "{\n" +
                 "  \"UUID\": \"" + UUID.toString() + "\",\n" +

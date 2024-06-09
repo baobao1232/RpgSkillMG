@@ -524,6 +524,54 @@ public class ItemListener implements Listener {
         return dropsConfig;
     }
 
+    @EventHandler
+    public void onGiamDinh(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        Inventory inventory = event.getInventory();
+        ItemStack clickedItem = event.getCurrentItem();
+
+        if (event.getView().getTitle().contains("Identify Items")) {
+            event.setCancelled(true); // Ngăn chặn hành động mặc định
+
+            if (clickedItem != null && clickedItem.getType() == Material.GREEN_WOOL) {
+                List<ItemStack> identifiedItems = new ArrayList<>();
+
+                // Giám định tất cả các vật phẩm trong GUI và lưu vào danh sách tạm thời
+                for (int i = 0; i < inventory.getSize(); i++) {
+                    ItemStack item = inventory.getItem(i);
+                    if (item != null) {
+                        //ItemStack identifiedItem = itemManager.identifyItem(item);
+                        //identifiedItems.add(identifiedItem);
+                    }
+                }
+
+                // Set các vật phẩm đã giám định vào inventory
+                for (int i = 0; i < identifiedItems.size(); i++) {
+                    inventory.setItem(i, identifiedItems.get(i));
+                }
+
+                player.sendMessage(ChatColor.GREEN + "All items have been identified!");
+                player.closeInventory();
+            } else {
+                if (clickedItem != null && itemManager.isItemUnidentified(clickedItem)) {
+                    Inventory identifyInventory = player.getOpenInventory().getTopInventory();
+
+                    // Tìm slot trống và đặt vật phẩm vào đó
+                    for (int i = 0; i < identifyInventory.getSize(); i++) {
+                        if (identifyInventory.getItem(i) == null || identifyInventory.getItem(i).getType() == Material.AIR) {
+                            //ItemStack identifiedItem = itemManager.identifyItem(clickedItem);
+                            //identifyInventory.setItem(i, identifiedItem);
+                            //event.setCurrentItem(null); // Di chuyển việc gọi setCurrentItem(null) vào đây
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+
+
     //Ring
 
     public static void startcheckRingSlots(ItemManager itemManager) {

@@ -13,6 +13,7 @@ king\rpgtest\ClassListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
+king\rpgtest\FriendAndEnemySystem\FaEGUI.class
 king\rpgtest\Class\HiepKhach\HiepKhachSkills.class
 king\rpgtest\PartySystem\PartyData.class
 king\rpgtest\Class\HiepKhach\Skills\XienLien.class
@@ -54,9 +55,12 @@ king\rpgtest\Class\HiepKhach\Skills\DamLiemChop.class
 king\rpgtest\PlayerUntil.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\Commands.class
+king\rpgtest\ItemSystem\ItemIdentifyGUI.class
 king\rpgtest\PlayerData\PlayerDataListener$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien.class
 king\rpgtest\ItemSystem\ItemListener.class
 king\rpgtest\PlayerData\PlayerDataManager.class
 king\rpgtest\effect\ArcEffect.class
 king\rpgtest\PlayerData\PlayerDisplay.class
+king\rpgtest\FriendAndEnemySystem\FaECommand.class
+king\rpgtest\FriendAndEnemySystem\FaEListener.class

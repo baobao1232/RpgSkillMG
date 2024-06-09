@@ -2,6 +2,7 @@ package king.rpgtest;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.FriendAndEnemySystem.FaECommand;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -30,8 +31,8 @@ public class Main extends JavaPlugin  {
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
-
         getLogger().info("RPGTEST đã được kích hoạt");
+
         registerCommands(skillManager, partyManager, itemManager);
         registerEvents(skillManager, partyManager, itemManager);
 
@@ -73,6 +74,7 @@ public class Main extends JavaPlugin  {
         getCommand("party").setExecutor(new PartyCommands(partyManager));
         getCommand("items").setExecutor(new ItemCommand(this, itemManager));
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
+        getCommand("banbe").setExecutor(new FaECommand(this));
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
@@ -85,6 +87,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
+        //getServer().getPluginManager().registerEvents(new FaEListener(), this);
 
     }
 }

@@ -21,9 +21,7 @@ import org.bukkit.util.Vector;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
@@ -75,8 +73,11 @@ public class PlayerDataManager {
                 defaultSlotSkills.put(49, "");
                 defaultSlotSkills.put(50, "");
 
+                List<String> defaultFriendsList = new ArrayList<>();
+                defaultFriendsList.add("KingCiC");
+
                 // Tạo đối tượng PlayerData với thông tin mới
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills,10, 5, defaultMAXHP, defaultMAXMP);
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills,10, 5, defaultMAXHP, defaultMAXMP,defaultFriendsList, new ArrayList<>(), new ArrayList<>());
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);
