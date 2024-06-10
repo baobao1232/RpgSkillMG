@@ -37,6 +37,7 @@ public class ItemManager {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         ItemStack itemStack = null;
 
+
         // Kiểm tra có khóa "item.type" trong file YAML không
         if (config.contains("item.type")) {
             Material material = Material.getMaterial(config.getString("item.type"));
@@ -56,6 +57,11 @@ public class ItemManager {
         if (itemStack != null && config.contains("item")) {
             ItemMeta meta = itemStack.getItemMeta();
             if (meta != null) {
+
+                String fileName = file.getName();
+                NamespacedKey file_key = new NamespacedKey(plugin, "filename");
+                meta.getPersistentDataContainer().set(file_key, PersistentDataType.STRING, fileName);
+
                 // Thiết lập tên và lore
                 String displayName = config.getString("item.name");
                 displayName = ChatColor.translateAlternateColorCodes('&', displayName);
@@ -96,6 +102,13 @@ public class ItemManager {
                     meta.getPersistentDataContainer().set(manaregen_key, PersistentDataType.INTEGER, mana_regen);
                 }
 
+                if ((hp_regen == null || hp_regen <= 0) && (mana_regen == null || mana_regen <= 0)) {
+                    UUID itemUUID = UUID.randomUUID();
+                    NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
+                    PersistentDataType<String, String> dataType = PersistentDataType.STRING;
+                    meta.getPersistentDataContainer().set(uuidKey, dataType, itemUUID.toString());
+                }
+
                 Integer update_lv = config.getInt("item.update_lv");
                 if(update_lv != null){
                     NamespacedKey update_lvkey = new NamespacedKey(plugin, "update_lv");
@@ -107,11 +120,6 @@ public class ItemManager {
                     NamespacedKey durability_key = new NamespacedKey(plugin, "durability");
                     meta.getPersistentDataContainer().set(durability_key, PersistentDataType.INTEGER, durability);
                 }
-
-                UUID itemUUID = UUID.randomUUID();
-                NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
-                PersistentDataType<String, String> dataType = PersistentDataType.STRING;
-                meta.getPersistentDataContainer().set(uuidKey, dataType, itemUUID.toString());
 
 
                 List<String> lore = config.getStringList("item.lore");
@@ -189,12 +197,12 @@ public class ItemManager {
                     container.set(new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, levelRequired);
                 }
 
-//                if (isWeapon(itemStack) || isArmor(itemStack)) {
-//                    NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
-//                    meta.getPersistentDataContainer().set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
-//                    coloredLore.clear(); // Xóa tất cả lore hiện có
-//                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&7Chưa giám định")); // Thêm lore "Chưa giám định"
-//                }else{
+                if (isWeapon(itemStack) || isArmor(itemStack)) {
+                    NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
+                    meta.getPersistentDataContainer().set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
+                    coloredLore.clear(); // Xóa tất cả lore hiện có
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&7Chưa giám định")); // Thêm lore "Chưa giám định"
+                }else{
                     String stats = config.getString("item.stats");
                     if(stats != null){
                         for (int i = 0; i < lore.size(); i++) {
@@ -221,7 +229,7 @@ public class ItemManager {
                             coloredLore.set(i, line);
                         }
                     }
-                //}
+                }
 
                 meta.setLore(coloredLore);
 
@@ -242,7 +250,6 @@ public class ItemManager {
                 }
 
                 if (isWeapon(itemStack) || isArmor(itemStack)) {
-
                     // Thiết lập dữ liệu metadata cho vũ khí
                     if (isWeapon(itemStack)) {
                         container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
@@ -261,7 +268,6 @@ public class ItemManager {
                         container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
                     }
                 }
-
 
                 itemStack.setItemMeta(meta);
             }
@@ -292,6 +298,16 @@ public class ItemManager {
         return false;
     }
 
+    public void moveItemToPlayerInventory(Player player, ItemStack item) {
+        HashMap<Integer, ItemStack> excessItems = player.getInventory().addItem(item);
+        if (!excessItems.isEmpty()) {
+            // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
+            player.getWorld().dropItem(player.getLocation(), item);
+            player.sendMessage("Kho chứa của bạn đã đầy, vật phẩm đã được thả ra ngoài.");
+        } else {
+            //player.sendMessage("Vật phẩm đã được trả lại vào kho chứa.");
+        }
+    }
 
     public void loadItemsRecursive(File folder, List<String> fileNames) {
         File[] files = folder.listFiles();

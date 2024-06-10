@@ -62,24 +62,28 @@ public class ItemUpdateListener implements Listener {
                 if (cuongHoaTask != null) {
                     cuongHoaTask.cancel();
                 }
-                DongyCuongHoa(player, clickedItem, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
+                DongyCuongHoa(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
                 event.setCancelled(true);
             } else if (ClickSlotCuongHoa(rawSlot)) {
                 if (clickedItem != null) {
-                    moveItemToPlayerInventory(player, clickedItem);
+                    itemManager.moveItemToPlayerInventory(player, clickedItem);
                     inventoryClick.setItem(rawSlot, null);
                 }
             } else {
                 if (clickedItem != null) {
                     String daCuongHoa = itemManager.isDaCuongHa(clickedItem);
                     if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem)) {
+                        if(itemManager.isItemUnidentified(clickedItem)){
+                            player.sendMessage("Vui lòng giám định vật phẩm trước");
+                            return;
+                        }
                         if (itemInSlot2 == null) {
                             player.getOpenInventory().setItem(2, clickedItem);
                             event.setCurrentItem(null);
                             double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
                             weapconchance(chance,itemInSlot19);
                         } else {
-                            moveItemToPlayerInventory(player, itemInSlot2);
+                            itemManager.moveItemToPlayerInventory(player, itemInSlot2);
                             player.getOpenInventory().setItem(2, clickedItem);
                             event.setCurrentItem(null);
                             double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
@@ -96,7 +100,7 @@ public class ItemUpdateListener implements Listener {
                                         player.getOpenInventory().setItem(8, clickedItem);
                                         event.setCurrentItem(null);
                                     } else {
-                                        moveItemToPlayerInventory(player, itemInSlot8);
+                                        itemManager.moveItemToPlayerInventory(player, itemInSlot8);
                                         player.getOpenInventory().setItem(8, clickedItem);
                                         event.setCurrentItem(null);
                                     }
@@ -113,7 +117,7 @@ public class ItemUpdateListener implements Listener {
                 // Nếu slot 12 trống và item vừa click có tên là "Bùa abc"
                 if (clickedItem != null && clickedItem.hasItemMeta()) {
                     ItemMeta clickedItemMeta = clickedItem.getItemMeta();
-                    if (clickedItemMeta != null && clickedItemMeta.hasDisplayName() && clickedItemMeta.getDisplayName().contains("Bùa Bảo Vệ Cường Hoá")) {
+                    if (clickedItemMeta != null && clickedItemMeta.hasDisplayName() && clickedItemMeta.getDisplayName().contains("Guardian Angel Tear")) {
                         // Đặt item vào slot 4
                         player.getOpenInventory().setItem(4, clickedItem);
                         event.setCurrentItem(null);
@@ -156,12 +160,12 @@ public class ItemUpdateListener implements Listener {
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
                 if (item != null && item.getType() != Material.AIR) {
-                    moveItemToPlayerInventory(player, item);
+                    itemManager.moveItemToPlayerInventory(player, item);
                 }
             }
         }
     }
-    private void DongyCuongHoa(Player player, ItemStack clickedItem, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6) {
+    private void DongyCuongHoa(Player player, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6) {
         if (itemInSlot2 == null) {
             player.sendMessage("Vui lòng bỏ vật phẩm muốn cường hoá và đá cường hoá vào.");
             return;
@@ -451,18 +455,6 @@ public class ItemUpdateListener implements Listener {
                 container.set(cuonghoaKey, PersistentDataType.INTEGER, currentLevel + 1);
                 itemStack.setItemMeta(meta);
             }
-        }
-    }
-
-    // Phương thức di chuyển item vào kho chứa của người chơi
-    private void moveItemToPlayerInventory(Player player, ItemStack item) {
-        HashMap<Integer, ItemStack> excessItems = player.getInventory().addItem(item);
-        if (!excessItems.isEmpty()) {
-            // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
-            player.getWorld().dropItem(player.getLocation(), item);
-            player.sendMessage("Kho chứa của bạn đã đầy, vật phẩm đã được thả ra ngoài.");
-        } else {
-            //player.sendMessage("Vật phẩm đã được trả lại vào kho chứa.");
         }
     }
 
