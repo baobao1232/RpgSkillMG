@@ -9,16 +9,16 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 public class ItemIdentifyGUI {
     public static Inventory createIdentifyGUI() {
-        Inventory gui = Bukkit.createInventory(null, 27, "Identify Items");
+        Inventory gui = Bukkit.createInventory(null, 27, "Giám định vật phẩm");
 
         // Tạo nút "Đồng ý"
         ItemStack acceptButton = new ItemStack(Material.GREEN_WOOL);
         ItemMeta acceptMeta = acceptButton.getItemMeta();
-        acceptMeta.setDisplayName(ChatColor.GREEN + "Identify Items");
+        acceptMeta.setDisplayName(ChatColor.GREEN + "Giám định");
         acceptButton.setItemMeta(acceptMeta);
 
         // Đặt nút "Đồng ý" vào ô cuối cùng của GUI
-        gui.setItem(26, acceptButton);
+        gui.setItem(14, acceptButton);
 
         return gui;
     }

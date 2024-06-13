@@ -16,14 +16,19 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.util.*;
@@ -130,8 +135,7 @@ public class ItemListener implements Listener {
                     return;
                 }
 
-
-                if (itemManager.isBinhThuocHP(item) || itemManager.isBinhThuocMana(item)) {
+                if (itemManager.isBinhThuocHP(item)) {
                     // Kiểm tra xem máu của người chơi có đủ thấp không
                     double currentHealth = player.getHealth();
                     double maxHealth = player.getMaxHealth();
@@ -140,11 +144,54 @@ public class ItemListener implements Listener {
                         return;
                     }
 
+                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
+
+                    BukkitRunnable task = new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            player.sendMessage("Đã phát hiện bình thuốc HP.");
+                            int healthValue = getHealthFromBinhThuoc(item);
+                            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                            int currentHP = (int) player.getHealth();
+                            int maxHP = playerData.getMAXHP();
+                            int newHP = currentHP + healthValue;
+
+                            if (currentHP < maxHP) {
+                                if (newHP > maxHP) {
+                                    newHP = maxHP;
+                                }
+
+                                player.setHealth(newHP);
+                                playerData.setCURRENTHP(newHP);
+                                //playerData.setCURRENTMP(newHP);
+                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc máu
+                                PlayerDataManager.showHologram(player, "§a+" + healthValue);
+
+                                // Giảm số lượng item đi 1
+                                item.setAmount(item.getAmount() - 1);
+                                if (item.getAmount() == 0) {
+                                    player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
+                                }
+                            } else {
+                                player.sendMessage("Ủa đang đầy bình máu mà?");
+                            }
+
+                            // Xóa task khỏi HashMap sau khi hoàn thành
+                            activePotionTasks.remove(playerUUID);
+                        }
+                    };
+
+                    // Đặt task vào HashMap và chạy sau 3 giây
+                    activePotionTasks.put(playerUUID, task);
+                    task.runTaskLater(Main.getPlugin(), 60L); // 60 ticks = 3 giây
+
+                } else if (itemManager.isBinhThuocMana(item)) {
+                    // Kiểm tra xem mana của người chơi có đủ thấp không
                     PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
                     int currentMP = playerData.getCURRENTMP();
                     int maxMP = playerData.getMAXMP();
-                    if(currentMP >= maxMP){
-                        player.sendMessage("Mana của bạn đã đầy");
+                    if (currentMP >= maxMP) {
+                        player.sendMessage("Mana của bạn đã đầy.");
                         return;
                     }
 
@@ -153,57 +200,28 @@ public class ItemListener implements Listener {
                     BukkitRunnable task = new BukkitRunnable() {
                         @Override
                         public void run() {
-                            if (itemManager.isBinhThuocHP(item)) {
-                                player.sendMessage("Đã phát hiện bình thuốc HP.");
-                                int healthValue = getHealthFromBinhThuoc(item);
-                                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                                int currentHP = (int) player.getHealth();
-                                int maxHP = playerData.getMAXHP();
-                                int newHP = currentHP + healthValue;
+                            player.sendMessage("Đã phát hiện bình thuốc Mana.");
+                            int manaValue = getManaFromBinhThuoc(item);
+                            int currentMP = playerData.getCURRENTMP();
+                            int maxMP = playerData.getMAXMP();
+                            int newMP = currentMP + manaValue;
 
-                                if (currentHP < maxHP) {
-                                    if (newHP > maxHP) {
-                                        newHP = maxHP;
-                                    }
-
-                                    player.setHealth(newHP);
-                                    playerData.setCURRENTMP(newHP);
-                                    player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc máu
-                                    PlayerDataManager.showHologram(player, "§a+" + healthValue);
-
-                                    // Giảm số lượng item đi 1
-                                    item.setAmount(item.getAmount() - 1);
-                                    if (item.getAmount() == 0) {
-                                        player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
-                                    }
-                                } else {
-                                    player.sendMessage("Ủa đang đầy bình máu mà?");
+                            if (currentMP < maxMP) {
+                                if (newMP > maxMP) {
+                                    newMP = maxMP;
                                 }
-                            } else if (itemManager.isBinhThuocMana(item)) {
-                                player.sendMessage("Đã phát hiện bình thuốc Mana.");
-                                int manaValue = getManaFromBinhThuoc(item);
-                                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                                int currentMP = playerData.getCURRENTMP();
-                                int maxMP = playerData.getMAXMP();
-                                int newMP = currentMP + manaValue;
 
-                                if (currentMP < maxMP) {
-                                    if (newMP > maxMP) {
-                                        newMP = maxMP;
-                                    }
+                                playerData.setCURRENTMP(newMP);
+                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc mana
+                                PlayerDataManager.showHologram(player, "§9+" + manaValue);
 
-                                    playerData.setCURRENTMP(newMP);
-                                    player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc mana
-                                    PlayerDataManager.showHologram(player, "§9+" + manaValue);
-
-                                    // Giảm số lượng item đi 1
-                                    item.setAmount(item.getAmount() - 1);
-                                    if (item.getAmount() == 0) {
-                                        player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
-                                    }
-                                } else {
-                                    player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
+                                // Giảm số lượng item đi 1
+                                item.setAmount(item.getAmount() - 1);
+                                if (item.getAmount() == 0) {
+                                    player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
                                 }
+                            } else {
+                                player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
                             }
 
                             // Xóa task khỏi HashMap sau khi hoàn thành
@@ -218,6 +236,7 @@ public class ItemListener implements Listener {
             }
         }
     }
+
 
     public static void clearhash() {
         playerWeapon.clear();
@@ -583,38 +602,141 @@ public class ItemListener implements Listener {
         String title = event.getView().getTitle();
 
         if (inventoryClick != null && title.contains("Giám định")) {
+
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
             ItemStack clickedItem = event.getCurrentItem();
-            ItemStack itemInSlot10 = event.getView().getItem(2);
-            ItemStack itemInSlot12 = event.getView().getItem(8);
+            ItemStack itemInSlot10 = event.getView().getItem(10);
 
-            if(!itemManager.isItemUnidentified(clickedItem)){
+            // Debug messages to track the flow
+            player.sendMessage("Slot clicked: " + rawSlot);
+            if(!itemManager.isItemUnidentified(clickedItem) && rawSlot != 14 && rawSlot != 10){
                 return;
             }
 
             if (rawSlot == 14) { // Nếu người chơi click vào slot đồng ý giám định
-                DongYGiamDinh(player, itemInSlot10,itemInSlot12);
+                player.sendMessage("Slot đồng ý giám định được click.");
                 event.setCancelled(true);
-            }else if (ClickSlotCuongHoa(rawSlot)) {
+
+                cancelCountdownTask(player);
+
+                // Đếm ngược từ 3 đến 0
+                BukkitTask countdownTask = new BukkitRunnable() {
+                    int count = 3;
+
+                    @Override
+                    public void run() {
+                        if (count > 0) {
+                            // Cập nhật số lượng item trong slot 14
+                            ItemStack slot14Item = player.getOpenInventory().getItem(14);
+                            if (slot14Item != null) {
+                                slot14Item.setAmount(count);
+                                player.getOpenInventory().setItem(14, slot14Item);
+                            }
+                            count--;
+                        } else {
+                            // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
+                            if (player.getOpenInventory().getTitle().contains("Giám định")) {
+                                DongyGiamDinh(player, itemInSlot10);
+                            } else {
+                                player.sendMessage("Giám định bị huỷ do bạn đã thực hiện hành động khác.");
+                            }
+                            this.cancel(); // Dừng BukkitRunnable
+                        }
+                    }
+                }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
+                player.setMetadata("countdownTask", new FixedMetadataValue(Main.getPlugin(), countdownTask));
+
+            } else {
+                player.sendMessage("Slot khác được click.");
                 if (clickedItem != null) {
-                    itemManager.moveItemToPlayerInventory(player, clickedItem);
-                    inventoryClick.setItem(rawSlot, null);
-                }
-            }else{
-                if(clickedItem != null){
-                    //TODO code tiếp giám định vật phẩm
+                    if (itemInSlot10 == null) {
+                        player.getOpenInventory().setItem(10, clickedItem);
+                        event.setCurrentItem(null);
+                    } else {
+                        itemManager.moveItemToPlayerInventory(player, itemInSlot10);
+                        player.getOpenInventory().setItem(10, clickedItem);
+                        event.setCurrentItem(null);
+                    }
                 }
             }
         }
-
     }
 
-    private void DongYGiamDinh(Player plaer, ItemStack itemInSlot10, ItemStack itemInSlot12){
+    private void DongyGiamDinh(Player player, ItemStack itemInSlot10) {
+        if (itemInSlot10 == null) {
+            player.sendMessage("Vui lòng bỏ vật phẩm muốn giám định vào.");
+            return;
+        }
 
+        if (!itemManager.isItemUnidentified(itemInSlot10)) {
+            player.sendMessage("Vui lòng bỏ item chưa giám định vào");
+            return;
+        }
+
+        // Lấy metadata từ itemInSlot10
+        ItemMeta meta = itemInSlot10.getItemMeta();
+        if (meta == null) {
+            player.sendMessage("Vật phẩm không hợp lệ.");
+            return;
+        }
+
+        // Lấy tên file từ metadata
+        NamespacedKey fileKey = new NamespacedKey(Main.getPlugin(), "fileName");
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        if (!container.has(fileKey, PersistentDataType.STRING)) {
+            player.sendMessage("Không tìm thấy thông tin file trong vật phẩm.");
+            return;
+        }
+
+        String fileName = container.get(fileKey, PersistentDataType.STRING);
+
+        // Sử dụng hàm loadItemFromFileWithName để tải item từ tên file
+        ItemStack itemFromFile = itemManager.loadItemFromFileWithNameForGiamDinh(fileName);
+        if (itemFromFile == null) {
+            player.sendMessage("Không tìm thấy tệp cấu hình cho vật phẩm này.");
+            return;
+        }
+
+        player.getOpenInventory().setItem(10, itemFromFile);
+
+        player.sendMessage("Đã giám định thành công vật phẩm.");
     }
 
-    private boolean ClickSlotCuongHoa(int rawSlot){
+    private void cancelCountdownTask(Player player) {
+        if (player.hasMetadata("countdownTask")) {
+            List<MetadataValue> values = player.getMetadata("countdownTask");
+            for (MetadataValue value : values) {
+                BukkitTask task = (BukkitTask) value.value();
+                task.cancel();
+            }
+            player.removeMetadata("countdownTask", Main.getPlugin());
+        }
+    }
+
+    @EventHandler
+    public void DongGuiGiamDinh(InventoryCloseEvent event) {
+        Player player = (Player) event.getPlayer();
+        Inventory inventory = event.getInventory();
+        String title = event.getView().getTitle();
+        if (title.contains("Giám định vật phẩm")) {
+            cancelCountdownTask(player);
+
+            // Danh sách các slot cần kiểm tra khi đóng GUI
+            //player.sendMessage("2 ne");
+            int[] slotsToCheck = {10};
+
+            for (int slot : slotsToCheck) {
+                ItemStack item = inventory.getItem(slot);
+                if (item != null && item.getType() != Material.AIR) {
+                    itemManager.moveItemToPlayerInventory(player, item);
+                }
+            }
+        }
+    }
+
+
+    private boolean ClickSlotGiamDinh(int rawSlot){
         return rawSlot == 10 || rawSlot == 12;
     }
     //Ring
