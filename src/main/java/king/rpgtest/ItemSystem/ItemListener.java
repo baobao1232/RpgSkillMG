@@ -272,6 +272,11 @@ public class ItemListener implements Listener {
                 return;
             }
 
+            if(itemManager.isItemUnidentified(newArmorPiece)){
+                event.setCancelled(true);
+                return;
+            }
+
             // Nếu đủ stats yêu cầu, thực hiện việc đeo giáp
             MacGiap(player, newArmorPiece);
             ArmorType armorType = ArmorType.matchType(newArmorPiece);
@@ -333,23 +338,23 @@ public class ItemListener implements Listener {
         int playerMP = playerData.getStats().getMP();
 
         if (playerSTR < requiredSTR) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ STR để sử dụng " + armorPiece.getItemMeta().getDisplayName());
+            player.sendMessage(ChatColor.RED + "Bạn không đủ STR để sử dụng vật phẩm");
             return false;
         }
         if (playerDEF < requiredDEF) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ DEF để sử dụng " + armorPiece.getItemMeta().getDisplayName());
+            player.sendMessage(ChatColor.RED + "Bạn không đủ DEF để sử dụng vật phẩm");
             return false;
         }
         if (playerDEX < requiredDEX) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ DEX để sử dụng " + armorPiece.getItemMeta().getDisplayName());
+            player.sendMessage(ChatColor.RED + "Bạn không đủ DEX để sử dụng vật phẩm");
             return false;
         }
         if (playerAP < requiredAP) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ AP để sử dụng " + armorPiece.getItemMeta().getDisplayName());
+            player.sendMessage(ChatColor.RED + "Bạn không đủ AP để sử dụng vật phẩm");
             return false;
         }
         if (playerMP < requiredMP) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ MP để sử dụng " + armorPiece.getItemMeta().getDisplayName());
+            player.sendMessage(ChatColor.RED + "Bạn không đủ MP để sử dụng vật phẩm");
             return false;
         }
 
@@ -630,7 +635,7 @@ public class ItemListener implements Listener {
 
                 // Đếm ngược từ 3 đến 0
                 BukkitTask countdownTask = new BukkitRunnable() {
-                    int count = 3;
+                    int count = 2;
 
                     @Override
                     public void run() {

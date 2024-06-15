@@ -3,6 +3,7 @@ package king.rpgtest;
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.FriendAndEnemySystem.FaECommand;
+import king.rpgtest.FriendAndEnemySystem.FaEListener;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -108,7 +109,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
-        //getServer().getPluginManager().registerEvents(new FaEListener(), this);
+        getServer().getPluginManager().registerEvents(new FaEListener(), this);
 
     }
 

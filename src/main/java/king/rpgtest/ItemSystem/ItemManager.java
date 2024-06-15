@@ -205,8 +205,11 @@ public class ItemManager {
                     coloredLore.clear(); // Xóa tất cả lore hiện có
                     String  levelundefind = config.getString("item.level_required");
 
-                    coloredLore.add("Level vat pham: " + levelundefind);
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&7Chưa giám định")); // Thêm lore "Chưa giám định"
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Level: &c"+ levelundefind));
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Chưa giám định"));
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
+                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀎 &f\uEA72\uEA6F\uEA6E\uEA6C"));
                 }else{
                     String stats = config.getString("item.stats");
                     if(stats != null){

@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.scheduler.BukkitScheduler;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class PartyGui {
 
         // Add leader's head to the GUI
         Player leader = partyMembers.get(0); // Lãnh đạo là thành viên đầu tiên trong danh sách
-        ItemStack leaderHead = getPlayerHead(leader, true);
+        ItemStack leaderHead = PartyManager.getPlayerHead(leader);
         ItemMeta leaderMeta = leaderHead.getItemMeta();
         leaderMeta.setDisplayName(ChatColor.YELLOW + "Leader: " + leader.getName() + " Level: " + PartyData.getLevel(leader));
 
@@ -41,7 +42,7 @@ public class PartyGui {
         // Add members' heads to the GUI
         for (int i = 1; i < partyMembers.size(); i++) {
             Player member = partyMembers.get(i);
-            ItemStack memberHead = getPlayerHead(member, false);
+            ItemStack memberHead = PartyManager.getPlayerHead(member);
             ItemMeta memberMeta = memberHead.getItemMeta();
             memberMeta.setDisplayName(ChatColor.YELLOW + member.getName() + " Level: " + PartyData.getLevel(member));
 
@@ -68,12 +69,6 @@ public class PartyGui {
 
         // Lập lịch cho việc cập nhật GUI
         scheduleGuiUpdate(player, partyMembers, gui);
-    }
-
-
-    private static ItemStack getPlayerHead(Player player, boolean isLeader) {
-        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
-        return head;
     }
 
     private static void scheduleGuiUpdate(Player player, List<Player> partyMembers, Inventory gui) {
