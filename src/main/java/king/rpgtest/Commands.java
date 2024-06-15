@@ -112,60 +112,70 @@ public class Commands implements CommandExecutor {
 
 
             if (args[0].equalsIgnoreCase("skills")) {
-                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                if (playerData == null) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
-                    return true;
-                } else {
-                    player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
-                    return true;
+                if(player.hasPermission("rpgtest.rpg.member.skills")) {
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    if (playerData == null) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
+                        return true;
+                    } else {
+                        player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
+                        return true;
+                    }
                 }
             }
             if (args[0].equalsIgnoreCase("level")) {
-                if (args.length < 3) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng sử dụng đúng lệnh §b/rpg level <tên player> <level>");
-                    return true;
-                }
-
-                String playerName = args[1];
-                int level;
-                try {
-                    level = Integer.parseInt(args[2]);
-                } catch (NumberFormatException e) {
-                    player.sendMessage(PlayerDataManager.rpgprefix +"Vui lòng nhập một số nguyên cho cấp độ.");
-                    return true;
-                }
-
-                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
-                if (offlinePlayer != null && offlinePlayer.hasPlayedBefore() && offlinePlayer.isOnline()) {
-                    if (level >= 0) {
-                        offlinePlayer.getPlayer().setLevel(level);
-                        player.sendMessage(PlayerDataManager.rpgprefix +"Đã cập nhật cấp độ cho " + playerName + " thành " + level);
-                    } else {
-                        player.sendMessage(PlayerDataManager.rpgprefix +"Cấp độ phải lớn hơn hoặc bằng 0.");
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    if (args.length < 3) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng sử dụng đúng lệnh §b/rpg level <tên player> <level>");
+                        return true;
                     }
-                } else {
-                    player.sendMessage(PlayerDataManager.rpgprefix +"Không tìm thấy người chơi có tên là §e" + playerName + "§f hoặc họ không đang trực tuyến.");
+
+                    String playerName = args[1];
+                    int level;
+                    try {
+                        level = Integer.parseInt(args[2]);
+                    } catch (NumberFormatException e) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập một số nguyên cho cấp độ.");
+                        return true;
+                    }
+
+                    OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
+                    if (offlinePlayer != null && offlinePlayer.hasPlayedBefore() && offlinePlayer.isOnline()) {
+                        if (level >= 0) {
+                            offlinePlayer.getPlayer().setLevel(level);
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Đã cập nhật cấp độ cho " + playerName + " thành " + level);
+                        } else {
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Cấp độ phải lớn hơn hoặc bằng 0.");
+                        }
+                    } else {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy người chơi có tên là §e" + playerName + "§f hoặc họ không đang trực tuyến.");
+                    }
+                    return true;
                 }
-                return true;
             }
 
 
 
             if (args[0].equalsIgnoreCase("class")) {
-                player.openInventory(SkillGui.createClassSelectionGui());
-                return true;
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    player.openInventory(SkillGui.createClassSelectionGui());
+                    return true;
+                }
             }
 
             if (args[0].equalsIgnoreCase("saveallcache")) {
-                PlayerDataManager.saveAllPlayerDataToJson();
-                return true;
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    PlayerDataManager.saveAllPlayerDataToJson();
+                    return true;
+                }
             }
 
             if (args[0].equalsIgnoreCase("removeallcache")) {
-                PlayerDataManager.getPlayerDataCache().clear();
-                player.sendMessage(PlayerDataManager.rpgprefix + "Đã xoá all player cache đang online");
-                return true;
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    PlayerDataManager.getPlayerDataCache().clear();
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã xoá all player cache đang online");
+                    return true;
+                }
             }
 
             if(args[0].equalsIgnoreCase("reload")){
@@ -178,156 +188,166 @@ public class Commands implements CommandExecutor {
                     PlayerGuiStats.openStatsGUI(player, player);
                     return true;
                 } else if (args.length == 2) {
-                    // Nếu có một đối số thứ hai, mở GUI stats của người chơi có tên được chỉ định
-                    Player targetPlayer = Bukkit.getPlayer(args[1]);
-                    if (targetPlayer != null) {
-                        PlayerGuiStats.openStatsGUI(player, targetPlayer);
-                    } else {
-                        player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi không tồn tại hoặc không trực tuyến!");
+                    if(player.hasPermission("rpgtest.rpg.admin")){
+                        // Nếu có một đối số thứ hai, mở GUI stats của người chơi có tên được chỉ định
+                        Player targetPlayer = Bukkit.getPlayer(args[1]);
+                        if (targetPlayer != null) {
+                            PlayerGuiStats.openStatsGUI(player, targetPlayer);
+                        } else {
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi không tồn tại hoặc không trực tuyến!");
+                        }
+                        return true;
                     }
-                    return true;
                 } else {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg stats [tên_người_chơi]");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg stats");
                     return true;
                 }
             }
 
-
-
             if(args[0].equalsIgnoreCase("add")) {
-                if(args.length < 4) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg add <tên_người_chơi> <loại chỉ số> <giá_trị>");
-                    return true;
-                }
+                if(player.hasPermission("rpgtest.rpg.admin")){
+                    if(args.length < 4) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg add <tên_người_chơi> <loại chỉ số> <giá_trị>");
+                        return true;
+                    }
 
-                String playerName = args[1];
-                OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
-                String statType = args[2];
-                int valueToAdd;
+                    String playerName = args[1];
+                    OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
+                    String statType = args[2];
+                    int valueToAdd;
 
-                try {
-                    valueToAdd = Integer.parseInt(args[3]); // Giá trị để thêm vào chỉ số
-                } catch (NumberFormatException e) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Giá trị chỉ số không hợp lệ.");
-                    return true;
-                }
+                    try {
+                        valueToAdd = Integer.parseInt(args[3]); // Giá trị để thêm vào chỉ số
+                    } catch (NumberFormatException e) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Giá trị chỉ số không hợp lệ.");
+                        return true;
+                    }
 
 
-                UUID playerUUID = offlinePlayer.getUniqueId();
-                // Xác định loại chỉ số và thêm vào tương ứng
-                if (statType.equalsIgnoreCase("level")) {
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                    int currentLevel = playerData.getLEVEL();
-                    int newLevel = currentLevel + valueToAdd;
-                    playerData.setLEVEL(newLevel);
-                    player.setLevel(newLevel);
-                    PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData); // Assuming you need to update the cache
+                    UUID playerUUID = offlinePlayer.getUniqueId();
+                    // Xác định loại chỉ số và thêm vào tương ứng
+                    if (statType.equalsIgnoreCase("level")) {
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+                        int currentLevel = playerData.getLEVEL();
+                        int newLevel = currentLevel + valueToAdd;
+                        playerData.setLEVEL(newLevel);
+                        player.setLevel(newLevel);
+                        PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData); // Assuming you need to update the cache
 
-                    //player.sendMessage(PlayerDataManager.rpgprefix + "Đã thêm §a" + valueToAdd + " điểm §cLEVEL cho người chơi §e" + playerName);
-                } else {
+                        //player.sendMessage(PlayerDataManager.rpgprefix + "Đã thêm §a" + valueToAdd + " điểm §cLEVEL cho người chơi §e" + playerName);
+                    } else {
+                        PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
+                    }
+
                     PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
+                    player.setTotalExperience(0);
+
+                    player.sendMessage(PlayerDataManager.rpgprefix+ "Đã thêm §a" + valueToAdd + " điểm §c" + statType.toUpperCase() + " cho người chơi §e" + playerName);
+                    return true;
                 }
-
-                PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
-                player.setTotalExperience(0);
-
-                player.sendMessage(PlayerDataManager.rpgprefix+ "Đã thêm §a" + valueToAdd + " điểm §c" + statType.toUpperCase() + " cho người chơi §e" + playerName);
-                return true;
             }
 
             if (args[0].equalsIgnoreCase("reset")) {
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi>");
+                if(player.hasPermission("rpgtest.rpg.admin")){
+                    if (args.length < 2) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi>");
+                        return true;
+                    }
+                    String resetPlayerName = args[1];
+                    OfflinePlayer resetOfflinePlayer = Bukkit.getOfflinePlayer(resetPlayerName);
+                    UUID resetPlayerUUID = resetOfflinePlayer.getUniqueId();
+
+                    // Reset stats của người chơi
+                    PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
+                    Player playerLvE = Bukkit.getPlayer(resetPlayerUUID);
+                    playerLvE.setLevel(1);
+                    playerLvE.setExp(0);
+                    playerLvE.setHealth(10);
+                    playerLvE.setMaxHealth(10);
+                    playerLvE.setWalkSpeed(0.2f);
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset stats của người chơi §e" + resetPlayerName + " §fvề mặc định.");
                     return true;
                 }
-                String resetPlayerName = args[1];
-                OfflinePlayer resetOfflinePlayer = Bukkit.getOfflinePlayer(resetPlayerName);
-                UUID resetPlayerUUID = resetOfflinePlayer.getUniqueId();
-
-                // Reset stats của người chơi
-                PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
-                Player playerLvE = Bukkit.getPlayer(resetPlayerUUID);
-                playerLvE.setLevel(1);
-                playerLvE.setExp(0);
-                playerLvE.setHealth(10);
-                playerLvE.setMaxHealth(10);
-                playerLvE.setWalkSpeed(0.2f);
-                player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset stats của người chơi §e" + resetPlayerName + " §fvề mặc định.");
-                return true;
             }
 
             if (args[0].equalsIgnoreCase("load")) {
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg load <tên_người_chơi>");
+                if(player.hasPermission("rpgtest.rpg.admin")){
+                    if (args.length < 2) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg load <tên_người_chơi>");
+                        return true;
+                    }
+                    String playerName = args[1];
+                    Player targetPlayer = Bukkit.getPlayer(playerName); // Lấy Player từ tên người chơi
+                    if (targetPlayer == null) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + "§f không tồn tại hoặc không đang trực tuyến.");
+                        return true;
+                    }
+                    PlayerDataManager.loadPlayerData(targetPlayer); // Load dữ liệu người chơi vào cache
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã load dữ liệu của người chơi §e" + playerName + "§f vào cache.");
                     return true;
                 }
-                String playerName = args[1];
-                Player targetPlayer = Bukkit.getPlayer(playerName); // Lấy Player từ tên người chơi
-                if (targetPlayer == null) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + "§f không tồn tại hoặc không đang trực tuyến.");
-                    return true;
-                }
-                PlayerDataManager.loadPlayerData(targetPlayer); // Load dữ liệu người chơi vào cache
-                player.sendMessage(PlayerDataManager.rpgprefix + "Đã load dữ liệu của người chơi §e" + playerName + "§f vào cache.");
-                return true;
             }
 
 
             if (args[0].equalsIgnoreCase("updatecache")) {
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg updatecache <tên_người_chơi>");
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    if (args.length < 2) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg updatecache <tên_người_chơi>");
+                        return true;
+                    }
+                    String cachePlayerName = args[1];
+                    Player cacheTargetPlayer = Bukkit.getPlayer(cachePlayerName);
+                    if (cacheTargetPlayer == null) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + cachePlayerName + "§f không tồn tại hoặc không đang online.");
+                        return true;
+                    }
+                    PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
+                    // Lấy dữ liệu cache của người chơi đã cập nhật
+                    PlayerData cachedPlayerData = PlayerDataManager.getPlayerDataCache().get(cacheTargetPlayer.getUniqueId());
+                    int exp = cachedPlayerData.getEXP();
+                    int expRequiredForNextLevel = cachedPlayerData.getEXPRequiredForNextLevel();
+                    float expPercent = (float) exp / expRequiredForNextLevel;
+                    cacheTargetPlayer.setLevel(cachedPlayerData.getLEVEL());
+                    cacheTargetPlayer.setExp(expPercent);
+
+                    cacheTargetPlayer.setHealth(cachedPlayerData.getCURRENTMP());
+                    cacheTargetPlayer.setMaxHealth(cachedPlayerData.getMAXHP());
+
+                    if (cachedPlayerData != null) {
+                        // Gửi tin nhắn chứa dữ liệu cache của người chơi
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());
+                    } else {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Không thể lấy dữ liệu cache của người chơi " + cachePlayerName);
+                    }
                     return true;
                 }
-                String cachePlayerName = args[1];
-                Player cacheTargetPlayer = Bukkit.getPlayer(cachePlayerName);
-                if (cacheTargetPlayer == null) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + cachePlayerName + "§f không tồn tại hoặc không đang online.");
-                    return true;
-                }
-                PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
-                // Lấy dữ liệu cache của người chơi đã cập nhật
-                PlayerData cachedPlayerData = PlayerDataManager.getPlayerDataCache().get(cacheTargetPlayer.getUniqueId());
-                int exp = cachedPlayerData.getEXP();
-                int expRequiredForNextLevel = cachedPlayerData.getEXPRequiredForNextLevel();
-                float expPercent = (float) exp / expRequiredForNextLevel;
-                cacheTargetPlayer.setLevel(cachedPlayerData.getLEVEL());
-                cacheTargetPlayer.setExp(expPercent);
-
-                cacheTargetPlayer.setHealth(cachedPlayerData.getCURRENTMP());
-                cacheTargetPlayer.setMaxHealth(cachedPlayerData.getMAXHP());
-
-                if (cachedPlayerData != null) {
-                    // Gửi tin nhắn chứa dữ liệu cache của người chơi
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Dữ liệu cache của người chơi " + cachePlayerName + ": " + cachedPlayerData.toString());
-                } else {
-                    player.sendMessage(PlayerDataManager.rpgprefix+ "Không thể lấy dữ liệu cache của người chơi " + cachePlayerName);
-                }
-                return true;
             }
 
             if(args[0].equalsIgnoreCase("heal")) {
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập tên người chơi cần hồi máu và mana.");
+                if(player.hasPermission("rpgtest.rpg.admin")) {
+                    if (args.length < 2) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập tên người chơi cần hồi máu và mana.");
+                        return true;
+                    }
+
+                    String playerName = args[1];
+                    OfflinePlayer targetPlayer = Bukkit.getOfflinePlayer(playerName);
+                    if (targetPlayer != null && targetPlayer.hasPlayedBefore() && targetPlayer.isOnline()) {
+                        Player target = (Player) targetPlayer;
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+
+                        // Đặt lại lượng máu và mana của người chơi về mức tối đa
+                        target.setHealth(playerData.getMAXHP());
+                        playerData.setCURRENTMP(playerData.getMAXMP());
+
+                        // Thông báo cho người chơi rằng họ đã được hồi máu và mana
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Đã hồi máu và mana cho người chơi §e" + playerName + ".");
+                    } else {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + " §fkhông tồn tại hoặc không đang trực tuyến.");
+                    }
+
                     return true;
                 }
-
-                String playerName = args[1];
-                OfflinePlayer targetPlayer = Bukkit.getOfflinePlayer(playerName);
-                if (targetPlayer != null && targetPlayer.hasPlayedBefore() && targetPlayer.isOnline()) {
-                    Player target = (Player) targetPlayer;
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
-
-                    // Đặt lại lượng máu và mana của người chơi về mức tối đa
-                    target.setHealth(playerData.getMAXHP());
-                    playerData.setCURRENTMP(playerData.getMAXMP());
-
-                    // Thông báo cho người chơi rằng họ đã được hồi máu và mana
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã hồi máu và mana cho người chơi §e" + playerName + ".");
-                } else {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + " §fkhông tồn tại hoặc không đang trực tuyến.");
-                }
-
-                return true;
             }
 
         }

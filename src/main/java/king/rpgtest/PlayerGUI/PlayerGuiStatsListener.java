@@ -1,6 +1,9 @@
 package king.rpgtest.PlayerGUI;
 
+import king.rpgtest.PartySystem.PartyManager;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -22,9 +25,12 @@ import java.util.UUID;
 public class PlayerGuiStatsListener implements Listener {
     private final Plugin plugin;
     private final Map<UUID, Map<String, Integer>> clickCountMap = new HashMap<>();
+    private PartyManager partyManager;
+    private Map<UUID, String> playerGuiMap = new HashMap<>();
 
-    public PlayerGuiStatsListener(Plugin plugin) {
+    public PlayerGuiStatsListener(Plugin plugin, PartyManager partyManager) {
         this.plugin = plugin;
+        this.partyManager = partyManager;
     }
 
     @EventHandler
@@ -40,7 +46,27 @@ public class PlayerGuiStatsListener implements Listener {
             if(event.getRawSlot() == 8 && meta.getDisplayName().contains("Kết bạn")){
                 player.sendMessage("Ket ban");
             }else if(event .getRawSlot() == 17 && meta.getDisplayName().contains("Mời vào nhóm")){
-                player.sendMessage("Mời vào nhóm");
+                String targetName = playerGuiMap.get(playerUUID);
+                Player targetPlayer = Bukkit.getServer().getPlayer(targetName);
+                if (!partyManager.isPlayerInAnyParty(player)) {
+                    player.sendMessage(partyManager.prefix + "Bạn không ở trong party nào cả!");
+                    return;
+                }
+
+                if (!partyManager.isPartyLeader(player)) {
+                    player.sendMessage(partyManager.prefix + "Chỉ leader mới có thể mời người vào nhóm!");
+                    return;
+                }
+
+                if (partyManager.isPlayerInAnyParty(targetPlayer)) {
+                    player.sendMessage(PartyManager.prefix + "Người chơi " + targetName + " đã ở trong một nhóm rồi!");
+                    return;
+                }
+
+                partyManager.invitePlayer(player, targetPlayer);
+                player.sendMessage(partyManager.prefix + "Bạn đã mời §e" + targetName + "§f vào nhóm, vui lòng đợi họ đồng ý");
+
+
             }
         }
     }
@@ -312,7 +338,16 @@ public class PlayerGuiStatsListener implements Listener {
             if (event.getRightClicked() instanceof Player) {
                 Player clickedPlayer = (Player) event.getRightClicked();
                 PlayerGuiStats.openOtherPlayerGui(player, clickedPlayer);
+                playerGuiMap.put(player.getUniqueId(), clickedPlayer.getName());
             }
+        }
+    }
+
+    @EventHandler
+    public void DongGuiGiamDinh(InventoryCloseEvent event) {
+        String title = event.getView().getTitle();
+        if (title.contains("profile")) {
+            playerGuiMap.clear();
         }
     }
 }

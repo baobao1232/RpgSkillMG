@@ -207,6 +207,12 @@ public class PlayerData {
     public void setFriendInvites(List<String> friendInvites) {
         this.FINVITE = friendInvites;
     }
+
+    public void addFriend(String newFriend) {
+        if (!FRIENDSLIST.contains(newFriend)) {
+            FRIENDSLIST.add(newFriend);
+        }
+    }
     /* public String toJSON() {
         return "{\n" +
                 "  \"UUID\": \"" + UUID.toString() + "\",\n" +

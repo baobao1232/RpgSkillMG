@@ -163,29 +163,29 @@ public class PlayerGuiStats {
         gui.setItem(3, boots != null ? boots : new ItemStack(Material.AIR));
 
         ItemStack mainHand = playerInventory.getItemInMainHand();
-        gui.setItem(9, mainHand != null ? mainHand : new ItemStack(Material.AIR));
+        gui.setItem(18, mainHand != null ? mainHand : new ItemStack(Material.AIR));
 
         ItemStack offhand = playerInventory.getItemInOffHand();
-        gui.setItem(10, offhand != null ? offhand : new ItemStack(Material.AIR));
+        gui.setItem(19, offhand != null ? offhand : new ItemStack(Material.AIR));
 
         if(playerInventory.getType() == InventoryType.PLAYER){
             ItemStack Ring1 = playerInventory.getItem(9);
-            gui.setItem(18, Ring1 != null ? Ring1 : new ItemStack(Material.AIR));
+            gui.setItem(9, Ring1 != null ? Ring1 : new ItemStack(Material.AIR));
 
             ItemStack Ring2 = playerInventory.getItem(10);
-            gui.setItem(19, Ring2 != null ? Ring2 : new ItemStack(Material.AIR));
+            gui.setItem(10, Ring2 != null ? Ring2 : new ItemStack(Material.AIR));
 
             ItemStack DayChuyen = playerInventory.getItem(11);
-            gui.setItem(20, DayChuyen != null ? DayChuyen : new ItemStack(Material.AIR));
+            gui.setItem(11, DayChuyen != null ? DayChuyen : new ItemStack(Material.AIR));
 
             ItemStack VongTay = playerInventory.getItem(12);
-            gui.setItem(21, VongTay != null ? VongTay : new ItemStack(Material.AIR));
+            gui.setItem(12, VongTay != null ? VongTay : new ItemStack(Material.AIR));
 
             ItemStack slot2 = playerInventory.getItem(1);
-            gui.setItem(11, slot2 != null ? slot2 : new ItemStack(Material.AIR));
+            gui.setItem(20, slot2 != null ? slot2 : new ItemStack(Material.AIR));
 
             ItemStack slot3 = playerInventory.getItem(2);
-            gui.setItem(12, slot3 != null ? slot3 : new ItemStack(Material.AIR));
+            gui.setItem(21, slot3 != null ? slot3 : new ItemStack(Material.AIR));
 
         }
 

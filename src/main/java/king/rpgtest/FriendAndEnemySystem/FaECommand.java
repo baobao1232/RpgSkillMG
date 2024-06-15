@@ -1,6 +1,8 @@
 package king.rpgtest.FriendAndEnemySystem;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -42,7 +44,7 @@ public class FaECommand implements CommandExecutor {
             String targetName = args[1];
 
             if (subCommand.equals("add")) {
-                //addFriend(player, targetName);
+                addFriend(player, targetName);
             } else if (subCommand.equals("remove")) {
                 removeFriend(player, targetName);
             } else if (subCommand.equals("dongy")) {
@@ -60,31 +62,31 @@ public class FaECommand implements CommandExecutor {
         return false;
     }
 
-//    private void addFriend(Player player, String targetName) {
-//        UUID playerUUID = player.getUniqueId();
-//
-//        if(faEManager.getPlayerData(playerUUID).getSentRequests().contains(targetName)){
-//            player.sendMessage("Bạn đã gửi lời mời kết bạn cho người này rồi");
-//            return;
-//        }
-//
-//        if(player.getName().equals(targetName)){
-//            player.sendMessage("Khùng à ??");
-//            return;
-//        }
-//
-//        Player targetPlayer = Bukkit.getPlayer(targetName);
-//        if(targetPlayer == null){
-//            player.sendMessage("Không tìm thấy người chơi " + targetName);
-//            return;
-//        }
-//
-//        UUID targetUUID = targetPlayer.getUniqueId();
-//        FaEData targetData = faEManager.getPlayerData(targetUUID);
-//        targetData.getReceivedRequests().add(player.getName());
-//        targetPlayer.sendMessage(player.getName() + " Đã gửi cho bạn 1 lời mời kết bạn");
-//        player.sendMessage("Đã gởi lời mời kết bạn cho " + targetName + ".");
-//    }
+    private void addFriend(Player player, String targetName) {
+        UUID playerUUID = player.getUniqueId();
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+        if(playerData.getPendingFriends().contains(targetName)){
+            player.sendMessage("Bạn đã gửi lời mời kết bạn cho người này rồi");
+            return;
+        }
+
+        if(player.getName().equals(targetName)){
+            player.sendMessage("Khùng à ??");
+            return;
+        }
+
+        Player targetPlayer = Bukkit.getPlayer(targetName);
+        if(targetPlayer == null){
+            player.sendMessage("Không tìm thấy người chơi " + targetName);
+            return;
+        }
+
+        UUID targetUUID = targetPlayer.getUniqueId();
+        PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetUUID);
+        //targetData.
+        targetPlayer.sendMessage(player.getName() + " Đã gửi cho bạn 1 lời mời kết bạn");
+        player.sendMessage("Đã gởi lời mời kết bạn cho " + targetName + ".");
+    }
 
     private void removeFriend(Player player, String targetName) {
         // Thêm logic để loại bỏ bạn bè có tên targetName

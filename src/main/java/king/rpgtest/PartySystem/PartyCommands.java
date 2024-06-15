@@ -102,6 +102,12 @@ public class PartyCommands implements CommandExecutor {
                 // Kick player from party
 
                 partyManager.kickPlayerFromParty(player, target);
+                for (Player member : partyMembers) {
+                    if (!member.equals(target)) {
+                        member.sendMessage(PartyManager.prefix + "Người chơi " + target.getName() + " đã bị kick khỏi nhóm.");
+                    }
+                }
+
                 return true;
             }
 

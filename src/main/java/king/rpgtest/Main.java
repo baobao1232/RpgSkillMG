@@ -104,7 +104,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
-        getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this), this);
+        getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
