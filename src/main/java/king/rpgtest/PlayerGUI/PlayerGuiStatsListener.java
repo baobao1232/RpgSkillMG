@@ -5,6 +5,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.*;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -24,6 +25,24 @@ public class PlayerGuiStatsListener implements Listener {
 
     public PlayerGuiStatsListener(Plugin plugin) {
         this.plugin = plugin;
+    }
+
+    @EventHandler
+    public void onClickProfileGui(InventoryClickEvent event){
+        Player player = (Player) event.getWhoClicked();
+        UUID playerUUID = player.getUniqueId();
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+        Inventory inventory = event.getClickedInventory();
+        ItemStack clickedItem = event.getCurrentItem();
+        if(inventory != null && event.getView().getTitle().contains("profile")){
+            event.setCancelled(true);
+            ItemMeta meta = clickedItem.getItemMeta();
+            if(event.getRawSlot() == 8 && meta.getDisplayName().contains("Kết bạn")){
+                player.sendMessage("Ket ban");
+            }else if(event .getRawSlot() == 17 && meta.getDisplayName().contains("Mời vào nhóm")){
+                player.sendMessage("Mời vào nhóm");
+            }
+        }
     }
 
     @EventHandler
@@ -126,14 +145,14 @@ public class PlayerGuiStatsListener implements Listener {
 
 
 
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        // Kiểm tra nếu người chơi ấn phím "Y"
-        if (event.getPlayer().isSneaking() && event.getPlayer().getInventory().getHeldItemSlot() == 8) {
-            PlayerGuiStats.openStatsGUI(player, player);
-        }
-    }
+//    @EventHandler
+//    public void onInteract(PlayerInteractEvent event) {
+//        Player player = event.getPlayer();
+//        // Kiểm tra nếu người chơi ấn phím "Y"
+//        if (event.getPlayer().isSneaking() && event.getPlayer().getInventory().getHeldItemSlot() == 8) {
+//            PlayerGuiStats.openStatsGUI(player, player);
+//        }
+//    }
 
     private boolean checkTotalClicks(Player player) {
         // Lấy PlayerData từ cache
@@ -283,6 +302,17 @@ public class PlayerGuiStatsListener implements Listener {
                 return "SPD";
             default:
                 return null;
+        }
+    }
+
+    @EventHandler
+    public void onPlayerInteractEntity(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        if (player.isSneaking()) { // Kiểm tra nếu đang đè Shift
+            if (event.getRightClicked() instanceof Player) {
+                Player clickedPlayer = (Player) event.getRightClicked();
+                PlayerGuiStats.openOtherPlayerGui(player, clickedPlayer);
+            }
         }
     }
 }

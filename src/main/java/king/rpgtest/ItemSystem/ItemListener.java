@@ -36,15 +36,15 @@ import java.util.*;
 public class ItemListener implements Listener {
     private final ItemManager itemManager;
     private static final HashMap<UUID, UUID> playerWeapon = new HashMap<>();
-    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
-    private static final HashMap<UUID,UUID> playerRings = new HashMap<>();
-    private static final HashMap<UUID,UUID> playerRings2 = new HashMap<>();
-    private static final HashMap<UUID,UUID> playernecklace = new HashMap<>();
-    private static final HashMap<UUID,UUID> playerbracelet = new HashMap<>();
+    private static final HashMap<UUID, UUID> playerRings = new HashMap<>();
+    private static final HashMap<UUID, UUID> playerRings2 = new HashMap<>();
+    private static final HashMap<UUID, UUID> playernecklace = new HashMap<>();
+    private static final HashMap<UUID, UUID> playerbracelet = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerRing = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerRing2 = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayernecklace = new HashMap<>();
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerbracelet = new HashMap<>();
+    private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
     private final HashMap<UUID, BukkitRunnable> activePotionTasks = new HashMap<>();
 
 
@@ -74,6 +74,7 @@ public class ItemListener implements Listener {
                                 if(itemManager.isItemUnidentified(mainHandItem)){
                                     return;
                                 }
+
                                 if (container.has(uuidKey, PersistentDataType.STRING)) {
                                     String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
                                     UUID itemUUID = UUID.fromString(itemUUIDString);
@@ -238,12 +239,19 @@ public class ItemListener implements Listener {
     }
 
 
-    public static void clearhash() {
-        playerWeapon.clear();
-        playerRings.clear();
+    public static void clearhash(Player player) {
+        UUID playerUUID = player.getUniqueId();
+        removePlayerStats(playerUUID);
+        removePlayerRingsStats(playerUUID, 9);
+        removePlayerRingsStats(playerUUID, 10);
+        removePlayerRingsStats(playerUUID, 11);
+        removePlayerRingsStats(playerUUID, 12);
+
         previousPlayerStats.clear();
         previousPlayerRing.clear();
-
+        previousPlayerRing2.clear();
+        previousPlayerbracelet.clear();
+        previousPlayernecklace.clear();
     }
 
     @EventHandler
@@ -618,7 +626,7 @@ public class ItemListener implements Listener {
                 player.sendMessage("Slot đồng ý giám định được click.");
                 event.setCancelled(true);
 
-                cancelCountdownTask(player);
+                itemManager.cancelCountdownTask(player);
 
                 // Đếm ngược từ 3 đến 0
                 BukkitTask countdownTask = new BukkitRunnable() {
@@ -703,24 +711,13 @@ public class ItemListener implements Listener {
         player.sendMessage("Đã giám định thành công vật phẩm.");
     }
 
-    private void cancelCountdownTask(Player player) {
-        if (player.hasMetadata("countdownTask")) {
-            List<MetadataValue> values = player.getMetadata("countdownTask");
-            for (MetadataValue value : values) {
-                BukkitTask task = (BukkitTask) value.value();
-                task.cancel();
-            }
-            player.removeMetadata("countdownTask", Main.getPlugin());
-        }
-    }
-
     @EventHandler
     public void DongGuiGiamDinh(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
         Inventory inventory = event.getInventory();
         String title = event.getView().getTitle();
         if (title.contains("Giám định vật phẩm")) {
-            cancelCountdownTask(player);
+            itemManager.cancelCountdownTask(player);
 
             // Danh sách các slot cần kiểm tra khi đóng GUI
             //player.sendMessage("2 ne");
@@ -756,6 +753,10 @@ public class ItemListener implements Listener {
             private void checkAndSaveRingItem(Player player, Inventory inventory, int slot, ItemManager itemManager) {
                 // Kiểm tra xem slot có phải là slot 9 không
                 ItemStack item = inventory.getItem(slot);
+                if(itemManager.isItemUnidentified(item)){
+                    return;
+                }
+
                 switch (slot){
                     case 9:
                         if (item != null && item.getType() != Material.AIR && itemManager.isSpecificType(item, "ring")) {
@@ -777,7 +778,6 @@ public class ItemListener implements Listener {
                                         //player.sendMessage("UUID: " + itemUUID);
                                         return;
                                     } else {
-
                                         playerRings.remove(playerUUID);
                                         if (previousPlayerRing.containsKey(playerUUID)) {
                                             removePlayerRingsStats(playerUUID, slot);
@@ -1132,4 +1132,9 @@ public class ItemListener implements Listener {
 
     }
 
+    private void removeTrangSucStat(Player player){
+        UUID playerUUID = player.getUniqueId();
+
+
+    }
 }

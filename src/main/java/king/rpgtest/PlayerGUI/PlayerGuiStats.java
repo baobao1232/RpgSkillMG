@@ -1,23 +1,69 @@
 package king.rpgtest.PlayerGUI;
 
+import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.inventory.meta.SkullMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.text.DecimalFormat;
+import java.util.*;
 
 public class PlayerGuiStats {
+    private static DecimalFormat decimalFormat = new DecimalFormat("#,###");
+
+    public static void openOtherPlayerGui(Player viewer, Player targetPlayer) {
+        UUID targetUUID = targetPlayer.getUniqueId();
+        if (PlayerDataManager.getPlayerDataCache().containsKey(targetUUID)) {
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(targetUUID);
+
+            String title = targetPlayer.getName() + " profile (Lv: " + playerData.getLEVEL() + ")";
+            // Tạo GUI
+            Inventory gui = Bukkit.createInventory(viewer, 27, title);
+            addEquipItemsForTargetPlayer(gui, targetPlayer);
+
+            // Thêm item vào slot 8
+            ItemStack item1 = new ItemStack(Material.PAPER); // Thay bằng ItemStack mong muốn
+            ItemMeta item1Meta = item1.getItemMeta();
+            item1Meta.setDisplayName("Kết bạn");
+            item1.setItemMeta(item1Meta);
+            gui.setItem(8, item1);
+
+            // Thêm item vào slot 17
+            ItemStack item2 = new ItemStack(Material.PAPER); // Thay bằng ItemStack mong muốn
+            ItemMeta item2Meta = item2.getItemMeta();
+            item2Meta.setDisplayName("Mời vào nhóm");
+            item2.setItemMeta(item2Meta);
+            gui.setItem(17, item2);
+
+            ItemStack headItem = getPlayerHead(targetPlayer);
+            ItemMeta headMeta = headItem.getItemMeta();
+            headMeta.setDisplayName(targetPlayer.getName());
+
+            List<String> lore = customTargetLore(targetPlayer);
+            headMeta.setLore(lore);
+
+            headItem.setItemMeta(headMeta);
+            gui.setItem(14, headItem);
+
+            ItemStack walletItem = new ItemStack(Material.CHEST); // Thay bằng Material mong muốn
+            ItemMeta walletMeta = walletItem.getItemMeta();
+            String formattedBalance = formatBalance(getPlayerMoney(targetPlayer));
+            walletMeta.setLore(Collections.singletonList("Số tiền: $" + formattedBalance)); // Hiển thị số dư
+            walletItem.setItemMeta(walletMeta);
+            gui.setItem(15, walletItem);
+
+            viewer.openInventory(gui);
+        }
+    }
 
     public static void openStatsGUI(Player player, Player targetPlayer) {
         // Lấy dữ liệu của người chơi từ cache
@@ -101,7 +147,51 @@ public class PlayerGuiStats {
         gui.setItem(slot, item);
     }
 
+    private static void addEquipItemsForTargetPlayer(Inventory gui, Player targetPlayer){
+        PlayerInventory playerInventory = targetPlayer.getInventory();
 
+        ItemStack helmet = playerInventory.getHelmet();
+        gui.setItem(0, helmet != null ? helmet : new ItemStack(Material.AIR));
+
+        ItemStack chestplate = playerInventory.getChestplate();
+        gui.setItem(1, chestplate != null ? chestplate : new ItemStack(Material.AIR));
+
+        ItemStack leggings = playerInventory.getLeggings();
+        gui.setItem(2, leggings != null ? leggings : new ItemStack(Material.AIR));
+
+        ItemStack boots = playerInventory.getBoots();
+        gui.setItem(3, boots != null ? boots : new ItemStack(Material.AIR));
+
+        ItemStack mainHand = playerInventory.getItemInMainHand();
+        gui.setItem(9, mainHand != null ? mainHand : new ItemStack(Material.AIR));
+
+        ItemStack offhand = playerInventory.getItemInOffHand();
+        gui.setItem(10, offhand != null ? offhand : new ItemStack(Material.AIR));
+
+        if(playerInventory.getType() == InventoryType.PLAYER){
+            ItemStack Ring1 = playerInventory.getItem(9);
+            gui.setItem(18, Ring1 != null ? Ring1 : new ItemStack(Material.AIR));
+
+            ItemStack Ring2 = playerInventory.getItem(10);
+            gui.setItem(19, Ring2 != null ? Ring2 : new ItemStack(Material.AIR));
+
+            ItemStack DayChuyen = playerInventory.getItem(11);
+            gui.setItem(20, DayChuyen != null ? DayChuyen : new ItemStack(Material.AIR));
+
+            ItemStack VongTay = playerInventory.getItem(12);
+            gui.setItem(21, VongTay != null ? VongTay : new ItemStack(Material.AIR));
+
+            ItemStack slot2 = playerInventory.getItem(1);
+            gui.setItem(11, slot2 != null ? slot2 : new ItemStack(Material.AIR));
+
+            ItemStack slot3 = playerInventory.getItem(2);
+            gui.setItem(12, slot3 != null ? slot3 : new ItemStack(Material.AIR));
+
+        }
+
+//        ItemStack slot1Item = playerInventory.getItem(0);
+//        gui.setItem(18, slot1Item != null ? slot1Item : new ItemStack(Material.GLASS));
+    }
     private static void addEquippedItems(Inventory gui, Player targetPlayer) {
         PlayerInventory playerInventory = targetPlayer.getInventory();
 
@@ -117,6 +207,7 @@ public class PlayerGuiStats {
         ItemStack boots = playerInventory.getBoots();
         gui.setItem(14, boots != null ? boots : new ItemStack(Material.GLASS));
 
+
         // Thêm offhand vào slot 9
         //ItemStack offhand = playerInventory.getItemInOffHand();
         //gui.setItem(9, offhand != null ? offhand : new ItemStack(Material.AIR));
@@ -126,6 +217,30 @@ public class PlayerGuiStats {
         //gui.setItem(11, hotbarItem != null ? hotbarItem : new ItemStack(Material.AIR));
     }
 
+    private static ItemStack getPlayerHead(Player player) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD, 1);
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        meta.setOwningPlayer(player);
+        head.setItemMeta(meta);
+        return head;
+    }
 
+    // Hàm custom lore cho targetPlayer
+    private static List<String> customTargetLore(Player targetPlayer) {
+        // Thực hiện logic để tạo lore dựa trên thông tin của targetPlayer
+        List<String> lore = new ArrayList<>();
+        lore.add("Custom lore line 1");
+        lore.add("Custom lore line 2");
+        // Ví dụ: có thể thêm thêm thông tin từ playerData hoặc các thông tin khác của targetPlayer
+        return lore;
+    }
+
+    private static double getPlayerMoney(Player player) {
+        return Main.getEconomy().getBalance(player);
+    }
+
+    private static String formatBalance(double balance) {
+        return decimalFormat.format(balance);
+    }
 
 }

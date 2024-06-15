@@ -14,6 +14,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
@@ -102,7 +103,7 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
-        ItemListener.clearhash();
+        ItemListener.clearhash(player);
 
         // Kiểm tra xem PlayerData của người chơi đã được tải lên hay không
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
@@ -274,7 +275,7 @@ public class PlayerDataListener implements Listener {
         // Tính toán tỷ lệ exp cần chia cho mỗi thành viên trong nhóm
         double expPercentage = 0.10; // 2% exp
         int expToShare = (int) (totalExpChange * expPercentage); // Tính exp cần chia sẻ
-
+        PlayerDataManager.showHologram(player, "§a+" + totalExpChange + " exp");
         for (Player member : partyManager.getPartyMembers(player)) {
             // Loại bỏ việc chia sẻ exp cho chính người gửi
             if (member.equals(player)) {
@@ -307,6 +308,7 @@ public class PlayerDataListener implements Listener {
 
             player.setLevel(newLevel);
             player.setExp((float) currentEXP / nextLevelExp);
+            PlayerDataManager.showHologram(player, "§eTăng cấp");
         }
     }
 
@@ -346,5 +348,16 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onDropItem(PlayerDropItemEvent event){
         event.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onEntityDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player) {
+            Player player = (Player) event.getEntity();
+            // Xử lý khi player nhận sát thương
+            double damage = event.getFinalDamage(); // Lấy lượng sát thương cuối cùng
+            PlayerDataManager.showHologram(player, "§c-" + damage);
+            // Thực hiện các xử lý khác ở đây...
+        }
     }
 }

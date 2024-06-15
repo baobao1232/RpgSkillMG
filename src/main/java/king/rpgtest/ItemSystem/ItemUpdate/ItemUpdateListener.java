@@ -15,6 +15,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -51,6 +52,7 @@ public class ItemUpdateListener implements Listener {
             ItemStack itemInSlot4 = event.getView().getItem(4);
             ItemStack itemInSlot6 = event.getView().getItem(6);
             ItemStack itemInSlot19 = event.getView().getItem(19);
+
             if (cuongHoaTask != null && !cuongHoaTask.isCancelled()) {
                 // Hiển thị thông báo "Vui lòng đợi" ở subtitle
                 player.sendMessage("Vui lòng đợi");
@@ -62,7 +64,7 @@ public class ItemUpdateListener implements Listener {
                 if (cuongHoaTask != null) {
                     cuongHoaTask.cancel();
                 }
-                DongyCuongHoa(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
+                DongyCuongHoa(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6, itemInSlot19);
                 event.setCancelled(true);
             } else if (ClickSlotCuongHoa(rawSlot)) {
                 if (clickedItem != null) {
@@ -72,7 +74,8 @@ public class ItemUpdateListener implements Listener {
             } else {
                 if (clickedItem != null) {
                     String daCuongHoa = itemManager.isDaCuongHa(clickedItem);
-                    if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem)) {
+                    if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem) || itemManager.isTrangSuc(clickedItem)) {
+
                         if(itemManager.isItemUnidentified(clickedItem)){
                             player.sendMessage("Vui lòng giám định vật phẩm trước");
                             return;
@@ -89,13 +92,13 @@ public class ItemUpdateListener implements Listener {
                             double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
                             weapconchance(chance,itemInSlot19);
                         }
-                    } else if (daCuongHoa.equals("weapon") || daCuongHoa.equals("armor")) {
+                    } else if (daCuongHoa.equals("weapon") || daCuongHoa.equals("armor") || daCuongHoa.equals("trangsuc")) {
                         if (itemInSlot2 == null) {
                             player.sendMessage("Vui lòng bỏ item cần cường hoá vào trước");
                         } else {
                             String isDaCuongHoa = itemManager.isDaCuongHa(clickedItem);
-                            if (itemManager.isWeapon(itemInSlot2) || itemManager.isArmor(itemInSlot2)) {
-                                if (isDaCuongHoa.equals("weapon") || isDaCuongHoa.equals("armor")) {
+                            if (itemManager.isWeapon(itemInSlot2) || itemManager.isArmor(itemInSlot2) || itemManager.isTrangSuc(itemInSlot2)) {
+                                if (isDaCuongHoa.equals("weapon") || isDaCuongHoa.equals("armor") || isDaCuongHoa.equals("trangsuc")) {
                                     if (itemInSlot8 == null) {
                                         player.getOpenInventory().setItem(8, clickedItem);
                                         event.setCurrentItem(null);
@@ -156,6 +159,8 @@ public class ItemUpdateListener implements Listener {
         String title = event.getView().getTitle();
 
         if (title.contains("Cường Hoá")) {
+            itemManager.cancelCountdownTask(player);
+
             int[] slotsToCheck = {2, 4, 6, 8, 23};
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
@@ -165,7 +170,7 @@ public class ItemUpdateListener implements Listener {
             }
         }
     }
-    private void DongyCuongHoa(Player player, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6) {
+    private void DongyCuongHoa(Player player, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6, ItemStack itemInSlot19) {
         if (itemInSlot2 == null) {
             player.sendMessage("Vui lòng bỏ vật phẩm muốn cường hoá và đá cường hoá vào.");
             return;
@@ -195,26 +200,33 @@ public class ItemUpdateListener implements Listener {
             player.sendMessage("Cấp độ cường hoá của vật phẩm không phù hợp với đá cường hoá.");
             return;
         }
+        itemManager.cancelCountdownTask(player);
 
-        cuongHoaTask = scheduler.runTaskTimer(Main.getPlugin(), new Runnable() {
-            int countdown = 3;
+        BukkitTask countdownTask = new BukkitRunnable() {
+            int count = 3;
 
             @Override
             public void run() {
-                if (countdown > 0) {
-                    Bukkit.getScheduler().runTask(Main.getPlugin(), () -> {
-                        // Thay đổi tiêu đề trống thành một tiêu đề không rỗng
-                        player.sendMessage("Cường hoá trong " + countdown + " giây");
-
-                    });
-                    countdown--;
+                if (count > 0) {
+                    // Cập nhật số lượng item trong slot 19
+                    ItemStack slot19 = player.getOpenInventory().getItem(19);
+                    if (slot19 != null) {
+                        slot19.setAmount(count);
+                        player.getOpenInventory().setItem(19, slot19);
+                    }
+                    count--;
                 } else {
-                    // Dừng task khi countdown đạt 0
-                    cuongHoaTask.cancel();
-                    continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
+                    // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
+                    if (player.getOpenInventory().getTitle().contains("Cường Hoá")) {
+                        continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
+                    } else {
+                        player.sendMessage("Cường hoá bị huỷ do bạn đã thực hiện hành động khác.");
+                    }
+                    this.cancel(); // Dừng BukkitRunnable
                 }
             }
-        }, 0L, 20L);
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
+        player.setMetadata("countdownTask", new FixedMetadataValue(Main.getPlugin(), countdownTask));
     }
 
     // Phương thức kiểm tra xem cấp độ cường hoá của vật phẩm hợp lệ với đá cường hoá không

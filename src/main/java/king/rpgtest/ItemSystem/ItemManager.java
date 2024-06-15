@@ -12,9 +12,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 import javax.naming.Name;
 import java.io.File;
@@ -201,6 +203,9 @@ public class ItemManager {
                     NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
                     meta.getPersistentDataContainer().set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
                     coloredLore.clear(); // Xóa tất cả lore hiện có
+                    String  levelundefind = config.getString("item.level_required");
+
+                    coloredLore.add("Level vat pham: " + levelundefind);
                     coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&7Chưa giám định")); // Thêm lore "Chưa giám định"
                 }else{
                     String stats = config.getString("item.stats");
@@ -266,6 +271,12 @@ public class ItemManager {
                         container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                         container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                         container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
+                    }
+                    else if(itemStack.getType() == Material.FLINT_AND_STEEL){
+                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
                     }
                 }
 
@@ -486,7 +497,7 @@ public class ItemManager {
                     }
                 }
 
-                if (isWeapon(itemStack) || isArmor(itemStack)) {
+                if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
                     // Thiết lập dữ liệu metadata cho vũ khí
                     if (isWeapon(itemStack)) {
                         container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
@@ -503,6 +514,12 @@ public class ItemManager {
                         container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                         container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                         container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
+                    }
+                    else if (itemStack.getType() == Material.FLINT_AND_STEEL){
+                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                        container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
                     }
                 }
 
@@ -703,7 +720,7 @@ public class ItemManager {
             NamespacedKey cuonghoaKey = new NamespacedKey(plugin, "update");
             String cuonghoaValue = container.get(cuonghoaKey, PersistentDataType.STRING);
             // Kiểm tra nếu giá trị của metadata là "weapon" hoặc "armor"
-            if (cuonghoaValue != null && (cuonghoaValue.equals("weapon") || cuonghoaValue.equals("armor"))) {
+            if (cuonghoaValue != null && (cuonghoaValue.equals("weapon") || cuonghoaValue.equals("armor") || cuonghoaValue.equals("trangsuc"))) {
                 return cuonghoaValue;
             }
         }
@@ -951,8 +968,27 @@ public class ItemManager {
                 }
                 // Thêm các thuộc tính khác vào itemStats
                 return itemStats;
-            }
+            }else if(isTrangSuc(item)){
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
+                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
 
+                HashMap<String, Integer> itemStats = new HashMap<>();
+                if (container.has(strKey, PersistentDataType.INTEGER)) {
+                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    itemStats.put("STR", str);
+                }
+                if (container.has(dexKey, PersistentDataType.INTEGER)) {
+                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    itemStats.put("DEX", dex);
+                }
+                if (container.has(apKey, PersistentDataType.INTEGER)) {
+                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    itemStats.put("AP", ap);
+                }
+                return itemStats;
+            }
         }
         return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
     }
@@ -1110,6 +1146,40 @@ public class ItemManager {
                 return isBracelet(item);
             default:
                 return false;
+        }
+    }
+
+    public boolean isTrangSuc(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return false;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            NamespacedKey itemTypeKey = new NamespacedKey(Main.getPlugin(), "type-item");
+
+            if (container.has(itemTypeKey, PersistentDataType.STRING)) {
+                String itemType = container.get(itemTypeKey, PersistentDataType.STRING);
+                if ("ring".equalsIgnoreCase(itemType) ||
+                        "necklace".equalsIgnoreCase(itemType) ||
+                        "bracelet".equalsIgnoreCase(itemType)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public void cancelCountdownTask(Player player) {
+        if (player.hasMetadata("countdownTask")) {
+            List<MetadataValue> values = player.getMetadata("countdownTask");
+            for (MetadataValue value : values) {
+                BukkitTask task = (BukkitTask) value.value();
+                task.cancel();
+            }
+            player.removeMetadata("countdownTask", Main.getPlugin());
         }
     }
 
