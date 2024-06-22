@@ -20,6 +20,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import net.milkbowl.vault.chat.Chat;
 import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
+import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -31,6 +32,7 @@ public class Main extends JavaPlugin  {
     private static Economy econ = null;
     private static Permission perms = null;
     private static Chat chat = null;
+    private static PlayerPoints playerPoints;
 
     @Override
     public void onEnable() {
@@ -42,6 +44,11 @@ public class Main extends JavaPlugin  {
         setupPermissions();
         setupChat();
 
+        if (!setupPlayerPoints()) {
+            getLogger().severe("PlayerPoints plugin not found, disabling plugin.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         //ArmorEquipEvent.registerListener(this);
         SkillManager skillManager = new SkillManager(this);
@@ -63,6 +70,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
+        PlayerDataListener.startInventoryCheckTask();
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
         //ItemListener.startInventoryCheckTask();
@@ -148,4 +156,17 @@ public class Main extends JavaPlugin  {
     public static Chat getChat() {
         return chat;
     }
+
+    private boolean setupPlayerPoints() {
+        if (getServer().getPluginManager().getPlugin("PlayerPoints") == null) {
+            return false;
+        }
+        playerPoints = (PlayerPoints) getServer().getPluginManager().getPlugin("PlayerPoints");
+        return playerPoints != null;
+    }
+
+    public static PlayerPoints getPlayerPoints() {
+        return playerPoints;
+    }
+
 }

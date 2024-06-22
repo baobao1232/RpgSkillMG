@@ -1137,9 +1137,4 @@ public class ItemListener implements Listener {
 
     }
 
-    private void removeTrangSucStat(Player player){
-        UUID playerUUID = player.getUniqueId();
-
-
-    }
 }

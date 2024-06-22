@@ -41,257 +41,298 @@ public class ItemManager {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         ItemStack itemStack = null;
 
+        if (config.contains("item")) {
+            ConfigurationSection itemSection = config.getConfigurationSection("item");
+            if (itemSection == null) {
+                plugin.getLogger().warning("Invalid 'item' section in file: " + file.getName());
+                return new ItemStack(Material.PAPER);
+            }
 
-        // Kiểm tra có khóa "item.type" trong file YAML không
-        if (config.contains("item.type")) {
-            Material material = Material.getMaterial(config.getString("item.type"));
+            Material material = Material.getMaterial(itemSection.getString("type"));
             if (material != null) {
                 itemStack = new ItemStack(material);
+                ItemMeta meta = itemStack.getItemMeta();
+                if (meta != null) {
+                    if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
+                        ConfigurationSection itemsSection = itemSection.getConfigurationSection("items");
+                        if (itemsSection != null) {
+                            List<ConfigurationSection> itemList = new ArrayList<>();
+                            List<Integer> weights = new ArrayList<>();
+                            int totalWeight = 0;
+
+                            for (String key : itemsSection.getKeys(false)) {
+                                ConfigurationSection subSection = itemsSection.getConfigurationSection(key);
+                                if (subSection != null && subSection.contains("rate")) {
+                                    int rate = subSection.getInt("rate");
+                                    totalWeight += rate;
+                                    weights.add(totalWeight);
+                                    itemList.add(subSection);
+                                }
+                            }
+
+                            if (itemList.isEmpty()) {
+                                plugin.getLogger().warning("No valid items found in 'items' section in file: " + file.getName());
+                                return new ItemStack(Material.PAPER);
+                            }
+
+                            int randomValue = random.nextInt(totalWeight);
+                            ConfigurationSection selectedItemSection = null;
+
+                            for (int i = 0; i < weights.size(); i++) {
+                                if (randomValue < weights.get(i)) {
+                                    selectedItemSection = itemList.get(i);
+                                    break;
+                                }
+                            }
+
+                            if (selectedItemSection != null) {
+                                setSpecialItemMeta(selectedItemSection, meta, itemStack, file);
+                            } else {
+                                plugin.getLogger().warning("Failed to select item based on rate in file: " + file.getName());
+                                return new ItemStack(Material.PAPER);
+                            }
+
+                        } else {
+                            plugin.getLogger().warning("Missing 'items' section in file: " + file.getName());
+                            return new ItemStack(Material.PAPER);
+                        }
+
+                    } else {
+                        // Handle normal item without rate
+                        setGeneralItemMeta(itemSection, meta, itemStack, file);
+                    }
+                    itemStack.setItemMeta(meta);
+                }
             } else {
-                // Nếu không tìm thấy loại vật phẩm phù hợp, thông báo lỗi và trả về ItemStack trống
                 plugin.getLogger().warning("Invalid material type specified in file: " + file.getName());
                 return new ItemStack(Material.AIR);
             }
         } else {
-            // Nếu không có khóa "item.type", thông báo lỗi và trả về ItemStack trống
-            plugin.getLogger().warning("Missing 'type' key in file: " + file.getName());
+            plugin.getLogger().warning("Missing 'item' section in file: " + file.getName());
             return new ItemStack(Material.PAPER);
         }
 
-        if (itemStack != null && config.contains("item")) {
-            ItemMeta meta = itemStack.getItemMeta();
-            if (meta != null) {
-
-                String fileNameWithExtension = file.getName(); // Tên tệp với phần mở rộng .yml
-                String fileName = fileNameWithExtension.substring(0, fileNameWithExtension.lastIndexOf('.')); // Loại bỏ phần mở rộng
-                NamespacedKey file_key = new NamespacedKey(plugin, "filename");
-                meta.getPersistentDataContainer().set(file_key, PersistentDataType.STRING, fileName);
+        return itemStack;
+    }
 
 
-                // Thiết lập tên và lore
-                String displayName = config.getString("item.name");
-                displayName = ChatColor.translateAlternateColorCodes('&', displayName);
-                meta.setDisplayName(displayName);
 
-                if (config.contains("item.model_data")) {
-                    int modelData = config.getInt("item.model_data");
-                    meta.setCustomModelData(modelData);
-                }
+    private void setSpecialItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file) {
+        // Set item metadata based on itemSection
+        String fileNameWithExtension = file.getName();
+        String fileName = fileNameWithExtension.substring(0, fileNameWithExtension.lastIndexOf('.'));
+        NamespacedKey file_key = new NamespacedKey(plugin, "filename");
+        meta.getPersistentDataContainer().set(file_key, PersistentDataType.STRING, fileName);
 
-                String update_item = config.getString("item.update");
-                if(update_item != null){
-                    NamespacedKey update_itemkey = new NamespacedKey(plugin, "update");
-                    meta.getPersistentDataContainer().set(update_itemkey, PersistentDataType.STRING, update_item);
-                }
+        if (itemSection.contains("name")) {
+            String displayName = ChatColor.translateAlternateColorCodes('&', itemSection.getString("name"));
+            meta.setDisplayName(displayName);
+        }
 
-                double chanceUP = config.getDouble("item.chance_up", 0.0);
-                if (chanceUP != 0.0) {
-                    NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
-                    meta.getPersistentDataContainer().set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
-                }
+        if (itemSection.contains("model_data")) {
+            int modelData = itemSection.getInt("model_data");
+            meta.setCustomModelData(modelData);
+        }
 
-                String item_type = config.getString("item.type-item");
-                if(item_type != null){
-                    NamespacedKey itemTypeKey = new NamespacedKey(plugin, "type-item");
-                    meta.getPersistentDataContainer().set(itemTypeKey, PersistentDataType.STRING, item_type);
-                }
+        List<String> lore = itemSection.getStringList("lore");
+        List<String> coloredLore = new ArrayList<>();
+        for (String line : lore) {
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
+        }
 
-                Integer hp_regen = config.getInt("item.hp_regen");
-                if (hp_regen != null && hp_regen > 0) {
-                    NamespacedKey hpregen_key = new NamespacedKey(plugin, "hp_regen");
-                    meta.getPersistentDataContainer().set(hpregen_key, PersistentDataType.INTEGER, hp_regen);
-                }
-
-                Integer mana_regen = config.getInt("item.mana_regen");
-                if (mana_regen != null && mana_regen > 0) {
-                    NamespacedKey manaregen_key = new NamespacedKey(plugin, "mana_regen");
-                    meta.getPersistentDataContainer().set(manaregen_key, PersistentDataType.INTEGER, mana_regen);
-                }
-
-                if ((hp_regen == null || hp_regen <= 0) && (mana_regen == null || mana_regen <= 0)) {
-                    UUID itemUUID = UUID.randomUUID();
-                    NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
-                    PersistentDataType<String, String> dataType = PersistentDataType.STRING;
-                    meta.getPersistentDataContainer().set(uuidKey, dataType, itemUUID.toString());
-                }
-
-                if(isArmor(itemStack) || isWeapon(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL){
-                    Integer update_lv = config.getInt("item.update_lv");
-                    if(update_lv != null){
-                        NamespacedKey update_lvkey = new NamespacedKey(plugin, "update_lv");
-                        meta.getPersistentDataContainer().set(update_lvkey, PersistentDataType.INTEGER, update_lv);
-                    }
-
-                    Integer durability = config.getInt("item.durability");
-                    if(durability != null){
-                        NamespacedKey durability_key = new NamespacedKey(plugin, "durability");
-                        meta.getPersistentDataContainer().set(durability_key, PersistentDataType.INTEGER, durability);
-                    }
-
-                }
-
-                List<String> lore = config.getStringList("item.lore");
-                List<String> coloredLore = new ArrayList<>();
-
-                for (String line : lore) {
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
-                }
-
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-//                ConfigurationSection statsSection = config.getConfigurationSection("item.stats");
-//                if (statsSection != null) {
-//                    for (String key : statsSection.getKeys(false)) {
-//                        if (statsSection.isInt(key)) {
-//                            int statValue = statsSection.getInt(key);
-//                            // Nếu giá trị là một con số nguyên, sử dụng giá trị từ file YAML
-//                            plugin.getLogger().info("Loaded stat '" + key + "' with value: " + statValue);
-//                            container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
-//                        } else if (statsSection.isString(key)) {
-//                            // Nếu giá trị là một chuỗi, giả sử đó là một phạm vi để random
-//                            String statRange = statsSection.getString(key);
-//                            String[] range = statRange.split("-");
-//                            if (range.length == 2) {
-//                                try {
-//                                    int min = Integer.parseInt(range[0]);
-//                                    int max = Integer.parseInt(range[1]);
-//                                    int randomValue = randomInRange(min, max);
-//                                    plugin.getLogger().info("Randomly generated stat '" + key + "' with value: " + randomValue);
-//                                    container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
-//                                } catch (NumberFormatException e) {
-//                                    plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
-//                                }
-//                            } else {
-//                                plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
-//                            }
-//                        }
-//                    }
-//                }
-//
-//                ConfigurationSection requiredStatsSection = config.getConfigurationSection("item.required_stats");
-//                if (requiredStatsSection != null) {
-//                    for (String key : requiredStatsSection.getKeys(false)) {
-//                        if (requiredStatsSection.isInt(key)) {
-//                            int statValue = requiredStatsSection.getInt(key);
-//                            // Nếu giá trị là một con số nguyên, sử dụng giá trị từ file YAML
-//                            plugin.getLogger().info("Loaded required stat '" + key + "' with value: " + statValue);
-//                            container.set(new NamespacedKey(plugin, "required_" + key), PersistentDataType.INTEGER, statValue);
-//                        } else if (requiredStatsSection.isString(key)) {
-//                            // Nếu giá trị là một chuỗi, giả sử đó là một phạm vi để random
-//                            String statRange = requiredStatsSection.getString(key);
-//                            String[] range = statRange.split("-");
-//                            if (range.length == 2) {
-//                                try {
-//                                    int min = Integer.parseInt(range[0]);
-//                                    int max = Integer.parseInt(range[1]);
-//                                    int randomValue = randomInRange(min, max);
-//                                    plugin.getLogger().info("Randomly generated required stat '" + key + "' with value: " + randomValue);
-//                                    container.set(new NamespacedKey(plugin, "required_" + key), PersistentDataType.INTEGER, randomValue);
-//                                } catch (NumberFormatException e) {
-//                                    plugin.getLogger().warning("Invalid required stat range format for '" + key + "' in file: " + file.getName());
-//                                }
-//                            } else {
-//                                plugin.getLogger().warning("Invalid required stat range format for '" + key + "' in file: " + file.getName());
-//                            }
-//                        }
-//                    }
-//                }
-
-                // Thiết lập level required
-                Integer level_required = config.getInt("item.level_required");
-                if(level_required != null){
-                    int levelRequired = config.getInt("item.level_required");
-                    container.set(new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, levelRequired);
-                }
-
-                if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
-                    NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
-                    meta.getPersistentDataContainer().set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
-                    coloredLore.clear(); // Xóa tất cả lore hiện có
-                    String  levelundefind = config.getString("item.level_required");
-
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Level: &c"+ levelundefind));
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Chưa giám định"));
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
-                    coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀎 &f\uEA72\uEA6F\uEA6E\uEA6C"));
-                }else{
-                    String stats = config.getString("item.stats");
-                    if(stats != null){
-                        for (int i = 0; i < lore.size(); i++) {
-                            String line = lore.get(i);
-
-                            // Xử lý placeholder cho stats trong lore
-                            line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
-                            line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found in item metadata.");
-                            line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
-
-                            line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found in item metadata.");
-                            line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found in item metadata.");
-                            line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found in item metadata.");
-                            line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found in item metadata.");
-                            line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found in item metadata.");
-
-                            line = ChatColor.translateAlternateColorCodes('&', line);
-                            coloredLore.set(i, line);
-                        }
-                    }
-                }
-
-                meta.setLore(coloredLore);
-
-                // Thiết lập enchantments, flags và stats
-                ConfigurationSection enchantsSection = config.getConfigurationSection("item.enchants");
-                if (enchantsSection != null) {
-                    for (String key : enchantsSection.getKeys(false)) {
-                        int level = enchantsSection.getInt(key);
-                        meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
-                    }
-                }
-
-                ConfigurationSection flagsSection = config.getConfigurationSection("item.flags");
-                if (flagsSection != null) {
-                    for (String key : flagsSection.getKeys(false)) {
-                        meta.addItemFlags(ItemFlag.valueOf(key));
-                    }
-                }
-
-                if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
-                    // Thiết lập dữ liệu metadata cho vũ khí
-                    if (isWeapon(itemStack)) {
-                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
-                    }
-                    // Thiết lập dữ liệu metadata cho giáp
-                    else if (isArmor(itemStack)) {
-                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "HP_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "DEF_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
-                    }
-                    else if(itemStack.getType() == Material.FLINT_AND_STEEL){
-                        container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
-                        container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
-                    }
-                }
-
-                itemStack.setItemMeta(meta);
+        if (itemSection.contains("level_required")){
+            ConfigurationSection levelreq = itemSection.getConfigurationSection("level_required");
+            if(levelreq != null){
+                int levelReq = itemSection.getInt("level_required");
+                NamespacedKey levelreqKey = new NamespacedKey(plugin, "level_required");
+                meta.getPersistentDataContainer().set(levelreqKey, PersistentDataType.INTEGER, levelReq);
             }
         }
 
-        return itemStack;
+        // Enchantments
+        if (itemSection.contains("enchants")) {
+            ConfigurationSection enchantsSection = itemSection.getConfigurationSection("enchants");
+            if (enchantsSection != null) {
+                for (String key : enchantsSection.getKeys(false)) {
+                    int level = enchantsSection.getInt(key);
+                    meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
+                }
+            }
+        }
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        // Set unidentified status for weapons and armor
+        if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
+            NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
+            container.set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
+            coloredLore.clear(); // Clear lore for unidentified items
+            String levelRequired = itemSection.getString("level_required");
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Level: &c" + levelRequired));
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Chưa giám định"));
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀎 &f\uEA72\uEA6F\uEA6E\uEA6C"));
+        } else {
+            ConfigurationSection statsSection = itemSection.getConfigurationSection("stats");
+            if (statsSection != null) {
+                for (String key : statsSection.getKeys(false)) {
+                    if (statsSection.isInt(key)) {
+                        int statValue = statsSection.getInt(key);
+                        container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
+                    } else if (statsSection.isString(key)) {
+                        String statRange = statsSection.getString(key);
+                        String[] range = statRange.split("-");
+                        if (range.length == 2) {
+                            try {
+                                int min = Integer.parseInt(range[0]);
+                                int max = Integer.parseInt(range[1]);
+                                int randomValue = randomInRange(min, max);
+                                container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
+                            } catch (NumberFormatException e) {
+                                plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                            }
+                        } else {
+                            plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                        }
+                    }
+                }
+            }
+        }
+
+        meta.setLore(coloredLore);
+
+        if (itemSection.contains("enchants")){
+            ConfigurationSection enchantsSection = itemSection.getConfigurationSection("enchants");
+            if (enchantsSection != null){
+                for(String key : enchantsSection.getKeys(false)){
+                    int level = enchantsSection.getInt(key);
+                    meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
+                }
+            }
+        }
+
+        // Item Flags
+        if (itemSection.contains("flags")) {
+            ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
+            if (flagsSection != null) {
+                for (String key : flagsSection.getKeys(false)) {
+                    meta.addItemFlags(ItemFlag.valueOf(key));
+                }
+            }
+        }
+
+        if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
+            // Thiết lập dữ liệu metadata cho vũ khí
+            if (isWeapon(itemStack)) {
+                container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
+            }
+            // Thiết lập dữ liệu metadata cho giáp
+            else if (isArmor(itemStack)) {
+                container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "HP_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "DEF_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
+            }
+            else if(itemStack.getType() == Material.FLINT_AND_STEEL){
+                container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
+            }
+        }
+
+        itemStack.setItemMeta(meta);
+    }
+
+    private void setGeneralItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file){
+        if (itemSection.contains("name")) {
+            String displayName = ChatColor.translateAlternateColorCodes('&', itemSection.getString("name"));
+            meta.setDisplayName(displayName);
+        }
+
+        if (itemSection.contains("model_data")) {
+            int modelData = itemSection.getInt("model_data");
+            meta.setCustomModelData(modelData);
+        }
+
+        if (itemSection.contains("update")) {
+            NamespacedKey updateItemKey = new NamespacedKey(plugin, "update");
+            meta.getPersistentDataContainer().set(updateItemKey, PersistentDataType.STRING, itemSection.getString("update"));
+        }
+
+        if (itemSection.contains("update_lv")) {
+            int update_lv = itemSection.getInt("update_lv");
+            NamespacedKey update_lvkey = new NamespacedKey(plugin, "update_lv");
+            meta.getPersistentDataContainer().set(update_lvkey, PersistentDataType.INTEGER, update_lv);
+        }
+
+        if (itemSection.contains("chance_up")) {
+            double chanceUP = itemSection.getDouble("chance_up", 0.0);
+            NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
+            meta.getPersistentDataContainer().set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
+        }
+
+        if (itemSection.contains("type-item")) {
+            NamespacedKey itemTypeKey = new NamespacedKey(plugin, "type-item");
+            meta.getPersistentDataContainer().set(itemTypeKey, PersistentDataType.STRING, itemSection.getString("type-item"));
+        }
+
+        if (itemSection.contains("hp_regen")) {
+            int hpRegen = itemSection.getInt("hp_regen");
+            if (hpRegen > 0) {
+                NamespacedKey hpRegenKey = new NamespacedKey(plugin, "hp_regen");
+                meta.getPersistentDataContainer().set(hpRegenKey, PersistentDataType.INTEGER, hpRegen);
+            }
+        }
+
+        if (itemSection.contains("mana_regen")) {
+            int manaRegen = itemSection.getInt("mana_regen");
+            if (manaRegen > 0) {
+                NamespacedKey manaRegenKey = new NamespacedKey(plugin, "mana_regen");
+                meta.getPersistentDataContainer().set(manaRegenKey, PersistentDataType.INTEGER, manaRegen);
+            }
+        }
+
+        if (!itemSection.contains("hp_regen") && !itemSection.contains("mana_regen")) {
+            UUID itemUUID = UUID.randomUUID();
+            NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
+            meta.getPersistentDataContainer().set(uuidKey, PersistentDataType.STRING, itemUUID.toString());
+        }
+
+        List<String> lore = itemSection.getStringList("lore");
+        List<String> coloredLore = new ArrayList<>();
+        for (String line : lore) {
+            coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
+        }
+
+        if (itemSection.contains("enchants")){
+            ConfigurationSection enchantsSection = itemSection.getConfigurationSection("enchants");
+            if (enchantsSection != null){
+                for(String key : enchantsSection.getKeys(false)){
+                    int level = enchantsSection.getInt(key);
+                    meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
+                }
+            }
+        }
+
+        // Item Flags
+        if (itemSection.contains("flags")) {
+            ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
+            if (flagsSection != null) {
+                for (String key : flagsSection.getKeys(false)) {
+                    meta.addItemFlags(ItemFlag.valueOf(key));
+                }
+            }
+        }
+        meta.setLore(coloredLore);
+        itemStack.setItemMeta(meta);
+
     }
 
     public ItemStack loadLoreGiamDinh(File file) {
@@ -299,47 +340,76 @@ public class ItemManager {
         ItemStack itemStack = null;
 
         if (config.contains("item")) {
-            ConfigurationSection itemsSection = config.getConfigurationSection("item");
-            List<ItemEntry> itemEntries = new ArrayList<>();
-
-            for (String key : itemsSection.getKeys(false)) {
-                ConfigurationSection itemSection = itemsSection.getConfigurationSection(key);
-                if (itemSection != null) {
-                    int rate = itemSection.getInt("rate", 0);
-                    itemEntries.add(new ItemEntry(key, rate));
-                }
-            }
-
-            if (!itemEntries.isEmpty()) {
-                String selectedItemKey = selectItemBasedOnRate(itemEntries);
-                ConfigurationSection selectedItemSection = itemsSection.getConfigurationSection(selectedItemKey);
-
-                if (selectedItemSection != null) {
-                    Material material = Material.getMaterial(selectedItemSection.getString("type"));
-                    if (material != null) {
-                        itemStack = new ItemStack(material);
-                        ItemMeta meta = itemStack.getItemMeta();
-                        if (meta != null) {
-                            setItemMeta(selectedItemSection, meta, itemStack);
-                        }
-                    } else {
-                        System.out.println("Invalid material type specified in file: " + file.getName());
-                        return new ItemStack(Material.AIR);
-                    }
-                }
-            } else {
-                System.out.println("No items found in 'item' section in file: " + file.getName());
+            ConfigurationSection itemSection = config.getConfigurationSection("item");
+            if (itemSection == null) {
+                plugin.getLogger().warning("Invalid 'item' section in file: " + file.getName());
                 return new ItemStack(Material.PAPER);
             }
+
+            Material material = Material.getMaterial(itemSection.getString("type"));
+            if (material != null) {
+                itemStack = new ItemStack(material);
+                ItemMeta meta = itemStack.getItemMeta();
+                if (meta != null) {
+                    ConfigurationSection itemsSection = itemSection.getConfigurationSection("items");
+                    if (itemsSection != null) {
+                        List<ConfigurationSection> itemList = new ArrayList<>();
+                        List<Integer> weights = new ArrayList<>();
+                        int totalWeight = 0;
+
+                        for (String key : itemsSection.getKeys(false)) {
+                            ConfigurationSection subSection = itemsSection.getConfigurationSection(key);
+                            if (subSection != null && subSection.contains("rate")) {
+                                int rate = subSection.getInt("rate");
+                                totalWeight += rate;
+                                weights.add(totalWeight);
+                                itemList.add(subSection);
+                            }
+                        }
+
+                        if (itemList.isEmpty()) {
+                            plugin.getLogger().warning("No valid items found in 'items' section in file: " + file.getName());
+                            return new ItemStack(Material.PAPER);
+                        }
+
+                        int randomValue = random.nextInt(totalWeight);
+                        ConfigurationSection selectedItemSection = null;
+
+                        for (int i = 0; i < weights.size(); i++) {
+                            if (randomValue < weights.get(i)) {
+                                selectedItemSection = itemList.get(i);
+                                break;
+                            }
+                        }
+
+                        if (selectedItemSection != null) {
+                            setItemMetaGiamDinh(selectedItemSection, meta, itemStack, file);
+                        } else {
+                            plugin.getLogger().warning("Failed to select item based on rate in file: " + file.getName());
+                            return new ItemStack(Material.PAPER);
+                        }
+
+                    } else {
+                        plugin.getLogger().warning("Missing 'items' section in file: " + file.getName());
+                        return new ItemStack(Material.PAPER);
+                    }
+
+                    itemStack.setItemMeta(meta);
+                }
+            } else {
+                plugin.getLogger().warning("Invalid material type specified in file: " + file.getName());
+                return new ItemStack(Material.AIR);
+            }
         } else {
-            System.out.println("Missing 'item' section in file: " + file.getName());
+            plugin.getLogger().warning("Missing 'item' section in file: " + file.getName());
             return new ItemStack(Material.PAPER);
         }
 
-        return itemStack;
+        return itemStack != null ? itemStack : new ItemStack(Material.PAPER);
     }
 
-    private void setItemMeta(ConfigurationSection config, ItemMeta meta, ItemStack itemStack) {
+
+    private void setItemMetaGiamDinh(ConfigurationSection config, ItemMeta meta, ItemStack itemStack, File file) {
         List<String> lore = config.getStringList("lore");
         List<String> coloredLore = new ArrayList<>();
 
@@ -394,7 +464,7 @@ public class ItemManager {
         NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
         container.set(uuidKey, PersistentDataType.STRING, itemUUID.toString());
 
-        ConfigurationSection statsSection = config.getConfigurationSection("item.stats");
+        ConfigurationSection statsSection = config.getConfigurationSection("stats");
         if (statsSection != null) {
             for (String key : statsSection.getKeys(false)) {
                 if (statsSection.isInt(key)) {
@@ -423,7 +493,7 @@ public class ItemManager {
             }
         }
 
-        ConfigurationSection requiredStatsSection = config.getConfigurationSection("item.required_stats");
+        ConfigurationSection requiredStatsSection = config.getConfigurationSection("required_stats");
         if (requiredStatsSection != null) {
             for (String key : requiredStatsSection.getKeys(false)) {
                 if (requiredStatsSection.isInt(key)) {
@@ -452,7 +522,7 @@ public class ItemManager {
             }
         }
 
-        String levelRequiredConfig = config.getString("item.level_required");
+        String levelRequiredConfig = config.getString("level_required");
         if (levelRequiredConfig != null && levelRequiredConfig.contains("-")) {
             String[] parts = levelRequiredConfig.split("-");
             if (parts.length == 2) {
@@ -479,7 +549,7 @@ public class ItemManager {
             }
         }
 
-        String stats = config.getString("item.stats");
+        String stats = config.getString("stats");
         if(stats != null){
             for (int i = 0; i < lore.size(); i++) {
                 String line = lore.get(i);
@@ -509,7 +579,7 @@ public class ItemManager {
         meta.setLore(coloredLore);
 
         // Thiết lập enchantments, flags và stats
-        ConfigurationSection enchantsSection = config.getConfigurationSection("item.enchants");
+        ConfigurationSection enchantsSection = config.getConfigurationSection("enchants");
         if (enchantsSection != null) {
             for (String key : enchantsSection.getKeys(false)) {
                 int level = enchantsSection.getInt(key);
@@ -517,7 +587,7 @@ public class ItemManager {
             }
         }
 
-        ConfigurationSection flagsSection = config.getConfigurationSection("item.flags");
+        ConfigurationSection flagsSection = config.getConfigurationSection("flags");
         if (flagsSection != null) {
             for (String key : flagsSection.getKeys(false)) {
                 meta.addItemFlags(ItemFlag.valueOf(key));

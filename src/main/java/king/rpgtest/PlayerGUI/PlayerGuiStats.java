@@ -18,7 +18,6 @@ import java.text.DecimalFormat;
 import java.util.*;
 
 public class PlayerGuiStats {
-    private static DecimalFormat decimalFormat = new DecimalFormat("#,###");
 
     public static void openOtherPlayerGui(Player viewer, Player targetPlayer) {
         UUID targetUUID = targetPlayer.getUniqueId();
@@ -56,7 +55,7 @@ public class PlayerGuiStats {
 
             ItemStack walletItem = new ItemStack(Material.CHEST); // Thay bằng Material mong muốn
             ItemMeta walletMeta = walletItem.getItemMeta();
-            String formattedBalance = formatBalance(getPlayerMoney(targetPlayer));
+            String formattedBalance = PlayerDataManager.formatBalance(PlayerDataManager.getPlayerMoney(targetPlayer));
             walletMeta.setLore(Collections.singletonList("Số tiền: $" + formattedBalance)); // Hiển thị số dư
             walletItem.setItemMeta(walletMeta);
             gui.setItem(15, walletItem);
@@ -233,14 +232,6 @@ public class PlayerGuiStats {
         lore.add("Custom lore line 2");
         // Ví dụ: có thể thêm thêm thông tin từ playerData hoặc các thông tin khác của targetPlayer
         return lore;
-    }
-
-    private static double getPlayerMoney(Player player) {
-        return Main.getEconomy().getBalance(player);
-    }
-
-    private static String formatBalance(double balance) {
-        return decimalFormat.format(balance);
     }
 
 }

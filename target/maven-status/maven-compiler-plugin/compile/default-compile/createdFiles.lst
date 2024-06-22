@@ -8,6 +8,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\BangSuongTuyetCau.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateGUI.class
 king\rpgtest\SkillSystem\SkillManager.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BatKich.class
+king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\effect\FireBallEffect.class
 king\rpgtest\ItemSystem\ItemListener$3.class
 king\rpgtest\ClassListener.class
@@ -42,6 +43,7 @@ king\rpgtest\ItemSystem\ItemListener$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungSkills.class
 king\rpgtest\Class\HiepKhach\Skills\NganQuangLacNhan.class
 king\rpgtest\SkillSystem\Skill.class
+king\rpgtest\PlayerData\PlayerDataListener$4.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\PartySystem\PartyCommands.class
 king\rpgtest\effect\HieuUngTest$1.class

@@ -182,7 +182,7 @@ public class ItemUpdateListener implements Listener {
         }
         PersistentDataContainer itemContainer = itemInSlot2.getItemMeta().getPersistentDataContainer();
         if (!itemContainer.has(new NamespacedKey(Main.getPlugin(), "lvcuonghoa"), PersistentDataType.INTEGER)) {
-            player.sendMessage("Không tìm thấy thông tin cường hoá trên vật phẩm.");
+            player.sendMessage("Không tìm thấy lv cường hoá trên vật phẩm.");
             return;
         }
         int itemCuongHoaLevel = itemContainer.get(new NamespacedKey(Main.getPlugin(), "lvcuonghoa"), PersistentDataType.INTEGER);
@@ -190,7 +190,7 @@ public class ItemUpdateListener implements Listener {
         // Lấy metadata của đá cường hoá từ update_lv
         PersistentDataContainer stoneContainer = itemInSlot8.getItemMeta().getPersistentDataContainer();
         if (!stoneContainer.has(new NamespacedKey(Main.getPlugin(), "update_lv"), PersistentDataType.INTEGER)) {
-            player.sendMessage("Không tìm thấy thông tin cường hoá trên vật phẩm.");
+            player.sendMessage("Không tìm thấy update lv trên vật phẩm.");
             return;
         }
         int stoneCuongHoaLevel = stoneContainer.get(new NamespacedKey(Main.getPlugin(), "update_lv"), PersistentDataType.INTEGER);

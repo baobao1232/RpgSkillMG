@@ -4,7 +4,9 @@ import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyGui;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -17,6 +19,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
@@ -358,6 +361,130 @@ public class PlayerDataListener implements Listener {
             double damage = event.getFinalDamage(); // Lấy lượng sát thương cuối cùng
             PlayerDataManager.showHologram(player, "§c-" + damage);
             // Thực hiện các xử lý khác ở đây...
+        }
+    }
+
+    public static void startInventoryCheckTask() {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    Inventory inventory = player.getInventory();
+                    if (inventory.getType() == InventoryType.PLAYER) {
+                        checkAndPlaceItem(inventory, 13, player); // Checking slot 13 (14th slot, 0-based index)
+                        checkAndPlaceItem(inventory, 14, player);
+                        checkAndPlaceItem(inventory, 15, player);
+                        checkAndPlaceItem(inventory, 16, player);
+                        checkAndPlaceItem(inventory, 17, player);
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Runs every second (20 ticks)
+    }
+
+    public static void checkAndPlaceItem(Inventory inventory, int slot, Player player) {
+        ItemStack currentItem = inventory.getItem(slot);
+        if (slot == 13) {
+            String formattedBalance = PlayerDataManager.formatBalance(PlayerDataManager.getPlayerMoney(player));
+            if (currentItem == null || currentItem.getType() == Material.AIR) {
+                ItemStack item = new ItemStack(Material.PAPER);
+
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    meta.setLore(lore);
+                    item.setItemMeta(meta);
+                }
+                inventory.setItem(slot, item);
+            } else {
+                ItemMeta meta = currentItem.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    meta.setLore(lore);
+                    currentItem.setItemMeta(meta);
+                }
+            }
+        } else if (slot == 14) {
+            if (currentItem == null || currentItem.getType() == Material.AIR) {
+                ItemStack item = new ItemStack(Material.PAPER);
+
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Thông tin cá nhân");
+                    item.setItemMeta(meta);
+                }
+                inventory.setItem(slot, item);
+            }
+        } else if (slot == 15) {
+            if (currentItem == null || currentItem.getType() == Material.AIR) {
+                ItemStack item = new ItemStack(Material.PAPER);
+
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Nhiệm vụ");
+                    item.setItemMeta(meta);
+                }
+                inventory.setItem(slot, item);
+            }
+        } else if (slot == 16) {
+            if (currentItem == null || currentItem.getType() == Material.AIR) {
+                ItemStack item = new ItemStack(Material.PAPER);
+
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Party");
+                    item.setItemMeta(meta);
+                }
+                inventory.setItem(slot, item);
+            }
+        }else if (slot == 17) {
+            if (currentItem == null || currentItem.getType() == Material.AIR) {
+                ItemStack item = new ItemStack(Material.PAPER);
+
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setDisplayName("Bang hội");
+                    item.setItemMeta(meta);
+                }
+                inventory.setItem(slot, item);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onClickInventoryCuaPlayer(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        if (player.getInventory().getType() == InventoryType.PLAYER) {
+            if (event.getSlot() == 13) {
+                event.setCancelled(true);
+            }else if (event.getSlot() == 14){
+                PlayerGuiStats.openStatsGUI(player, player);
+                event.setCancelled(true);
+
+            }else if (event.getSlot() == 15){
+                event.setCancelled(true);
+            }else if (event.getSlot() == 16){
+                event.setCancelled(true);
+                if (!partyManager.isPlayerInAnyParty(player)) {
+                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
+                    return;
+                }
+
+                UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
+                if (leaderUUID != null) {
+                    List<Player> partyMembers = partyManager.getPartyLeader(Bukkit.getPlayer(leaderUUID));
+                    // Mở GUI party để hiển thị thông tin nhóm
+                    PartyGui.openPartyGui(player, partyMembers);
+                } else {
+                    player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
+                }
+            }else if (event.getSlot() == 17){
+                event.setCancelled(true);
+            }
         }
     }
 }

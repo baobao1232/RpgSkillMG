@@ -10,6 +10,7 @@ import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
+import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
@@ -21,6 +22,7 @@ import org.bukkit.util.Vector;
 import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.text.DecimalFormat;
 import java.util.*;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
@@ -34,6 +36,8 @@ public class PlayerDataManager {
     private static final float BASE_SPEED = 0.2f;
     public static String rpgprefix = "§6RPG > §r";
     private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn
+    public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
+    private static PlayerPoints playerPoints = Main.getPlayerPoints();
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -598,4 +602,30 @@ public class PlayerDataManager {
         return color.toString() + level;
     }
 
+    public static double getPlayerMoney(Player player) {
+        return Main.getEconomy().getBalance(player);
+    }
+
+    public static String formatBalance(double balance) {
+        return decimalFormat.format(balance);
+    }
+
+    public static int getPlayerPoints(Player player) {
+        if (playerPoints != null) {
+            return playerPoints.getAPI().look(player.getUniqueId());
+        }
+        return 0;
+    }
+
+    public static void setPlayerPoints(Player player, int amount) {
+        if (playerPoints != null) {
+            playerPoints.getAPI().set(player.getUniqueId(), amount);
+        }
+    }
+
+    public static void takePlayerPoints(Player player, int amount) {
+        if (playerPoints != null) {
+            playerPoints.getAPI().take(player.getUniqueId(), amount);
+        }
+    }
 }
