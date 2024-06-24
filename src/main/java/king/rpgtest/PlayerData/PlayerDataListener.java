@@ -7,6 +7,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyGui;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
+import king.rpgtest.QuestsSystem.QuestsGui;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -384,6 +385,7 @@ public class PlayerDataListener implements Listener {
 
     public static void checkAndPlaceItem(Inventory inventory, int slot, Player player) {
         ItemStack currentItem = inventory.getItem(slot);
+        String warn = "Vui lòng không cầm item rồi ấn vào";
         if (slot == 13) {
             String formattedBalance = PlayerDataManager.formatBalance(PlayerDataManager.getPlayerMoney(player));
             if (currentItem == null || currentItem.getType() == Material.AIR) {
@@ -394,6 +396,8 @@ public class PlayerDataListener implements Listener {
                     meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
                     List<String> lore = new ArrayList<>();
                     lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    lore.add("");
+                    lore.add(warn);
                     meta.setLore(lore);
                     item.setItemMeta(meta);
                 }
@@ -404,6 +408,8 @@ public class PlayerDataListener implements Listener {
                     meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
                     List<String> lore = new ArrayList<>();
                     lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    lore.add("");
+                    lore.add(warn);
                     meta.setLore(lore);
                     currentItem.setItemMeta(meta);
                 }
@@ -415,6 +421,10 @@ public class PlayerDataListener implements Listener {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.setDisplayName("Thông tin cá nhân");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("");
+                    lore.add(warn);
+                    meta.setLore(lore);
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(slot, item);
@@ -426,6 +436,10 @@ public class PlayerDataListener implements Listener {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.setDisplayName("Nhiệm vụ");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("");
+                    lore.add(warn);
+                    meta.setLore(lore);
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(slot, item);
@@ -437,6 +451,10 @@ public class PlayerDataListener implements Listener {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.setDisplayName("Party");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("");
+                    lore.add(warn);
+                    meta.setLore(lore);
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(slot, item);
@@ -448,6 +466,10 @@ public class PlayerDataListener implements Listener {
                 ItemMeta meta = item.getItemMeta();
                 if (meta != null) {
                     meta.setDisplayName("Bang hội");
+                    List<String> lore = new ArrayList<>();
+                    lore.add("");
+                    lore.add(warn);
+                    meta.setLore(lore);
                     item.setItemMeta(meta);
                 }
                 inventory.setItem(slot, item);
@@ -457,17 +479,34 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler
     public void onClickInventoryCuaPlayer(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        if (player.getInventory().getType() == InventoryType.PLAYER) {
-            if (event.getSlot() == 13) {
-                event.setCancelled(true);
-            }else if (event.getSlot() == 14){
-                PlayerGuiStats.openStatsGUI(player, player);
-                event.setCancelled(true);
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
 
-            }else if (event.getSlot() == 15){
+        Player player = (Player) event.getWhoClicked();
+
+        if (player.getInventory().getType() == InventoryType.PLAYER) {
+            int slot = event.getSlot();
+
+            if (slot == 13 || slot == 17) {
                 event.setCancelled(true);
-            }else if (event.getSlot() == 16){
+            }
+
+            if(slot == 14){
+                event.setCancelled(true);
+                player.setItemOnCursor(null);
+                player.closeInventory();
+                PlayerGuiStats.openStatsGUI(player, player);
+            }
+
+            if(slot == 15){
+                event.setCancelled(true);
+                player.setItemOnCursor(null);
+                player.closeInventory();
+                QuestsGui.openQuestGUI(player);
+            }
+
+            if(slot == 16){
                 event.setCancelled(true);
                 if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
@@ -476,15 +515,20 @@ public class PlayerDataListener implements Listener {
 
                 UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
                 if (leaderUUID != null) {
-                    List<Player> partyMembers = partyManager.getPartyLeader(Bukkit.getPlayer(leaderUUID));
-                    // Mở GUI party để hiển thị thông tin nhóm
-                    PartyGui.openPartyGui(player, partyMembers);
+                    Player leader = Bukkit.getPlayer(leaderUUID);
+                    if (leader != null) {
+                        List<Player> partyMembers = partyManager.getPartyLeader(leader);
+                        player.setItemOnCursor(null);
+                        player.closeInventory();
+                        PartyGui.openPartyGui(player, partyMembers);
+                    } else {
+                        player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
+                    }
                 } else {
                     player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
                 }
-            }else if (event.getSlot() == 17){
-                event.setCancelled(true);
             }
+
         }
     }
 }

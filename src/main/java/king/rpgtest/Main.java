@@ -15,6 +15,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
+import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import net.milkbowl.vault.chat.Chat;
@@ -118,6 +119,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new FaEListener(), this);
+        getServer().getPluginManager().registerEvents(new QuestsGuiListener(), this);
 
     }
 

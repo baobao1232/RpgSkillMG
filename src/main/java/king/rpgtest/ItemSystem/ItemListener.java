@@ -19,6 +19,7 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -27,6 +28,8 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -117,128 +120,6 @@ public class ItemListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
     }
 
-    @EventHandler
-    public void onSuDungBinhThuoc(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = event.getItem();
-        Action action = event.getAction();
-
-        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-            if (item != null) {
-                UUID playerUUID = player.getUniqueId();
-
-                // Kiểm tra nếu người chơi đã có một task đang chạy
-                if (activePotionTasks.containsKey(playerUUID)) {
-                    // Hủy task đang chạy
-                    activePotionTasks.get(playerUUID).cancel();
-                    activePotionTasks.remove(playerUUID);
-                    player.sendMessage("Đã hủy việc sử dụng bình thuốc.");
-                    return;
-                }
-
-                if (itemManager.isBinhThuocHP(item)) {
-                    // Kiểm tra xem máu của người chơi có đủ thấp không
-                    double currentHealth = player.getHealth();
-                    double maxHealth = player.getMaxHealth();
-                    if (currentHealth >= maxHealth) {
-                        player.sendMessage("Máu của bạn đã đầy.");
-                        return;
-                    }
-
-                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
-
-                    BukkitRunnable task = new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            player.sendMessage("Đã phát hiện bình thuốc HP.");
-                            int healthValue = getHealthFromBinhThuoc(item);
-                            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                            int currentHP = (int) player.getHealth();
-                            int maxHP = playerData.getMAXHP();
-                            int newHP = currentHP + healthValue;
-
-                            if (currentHP < maxHP) {
-                                if (newHP > maxHP) {
-                                    newHP = maxHP;
-                                }
-
-                                player.setHealth(newHP);
-                                playerData.setCURRENTHP(newHP);
-                                //playerData.setCURRENTMP(newHP);
-                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc máu
-                                PlayerDataManager.showHologram(player, "§a+" + healthValue);
-
-                                // Giảm số lượng item đi 1
-                                item.setAmount(item.getAmount() - 1);
-                                if (item.getAmount() == 0) {
-                                    player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
-                                }
-                            } else {
-                                player.sendMessage("Ủa đang đầy bình máu mà?");
-                            }
-
-                            // Xóa task khỏi HashMap sau khi hoàn thành
-                            activePotionTasks.remove(playerUUID);
-                        }
-                    };
-
-                    // Đặt task vào HashMap và chạy sau 3 giây
-                    activePotionTasks.put(playerUUID, task);
-                    task.runTaskLater(Main.getPlugin(), 60L); // 60 ticks = 3 giây
-
-                } else if (itemManager.isBinhThuocMana(item)) {
-                    // Kiểm tra xem mana của người chơi có đủ thấp không
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                    int currentMP = playerData.getCURRENTMP();
-                    int maxMP = playerData.getMAXMP();
-                    if (currentMP >= maxMP) {
-                        player.sendMessage("Mana của bạn đã đầy.");
-                        return;
-                    }
-
-                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
-
-                    BukkitRunnable task = new BukkitRunnable() {
-                        @Override
-                        public void run() {
-                            player.sendMessage("Đã phát hiện bình thuốc Mana.");
-                            int manaValue = getManaFromBinhThuoc(item);
-                            int currentMP = playerData.getCURRENTMP();
-                            int maxMP = playerData.getMAXMP();
-                            int newMP = currentMP + manaValue;
-
-                            if (currentMP < maxMP) {
-                                if (newMP > maxMP) {
-                                    newMP = maxMP;
-                                }
-
-                                playerData.setCURRENTMP(newMP);
-                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f); // Thêm âm thanh khi uống bình thuốc mana
-                                PlayerDataManager.showHologram(player, "§9+" + manaValue);
-
-                                // Giảm số lượng item đi 1
-                                item.setAmount(item.getAmount() - 1);
-                                if (item.getAmount() == 0) {
-                                    player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
-                                }
-                            } else {
-                                player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
-                            }
-
-                            // Xóa task khỏi HashMap sau khi hoàn thành
-                            activePotionTasks.remove(playerUUID);
-                        }
-                    };
-
-                    // Đặt task vào HashMap và chạy sau 3 giây
-                    activePotionTasks.put(playerUUID, task);
-                    task.runTaskLater(Main.getPlugin(), 60L); // 60 ticks = 3 giây
-                }
-            }
-        }
-    }
-
-
     public static void clearhash(Player player) {
         UUID playerUUID = player.getUniqueId();
         removePlayerStats(playerUUID);
@@ -301,7 +182,6 @@ public class ItemListener implements Listener {
             }
         }
     }
-
 
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {
 
@@ -524,6 +404,156 @@ public class ItemListener implements Listener {
             }
         }
     }
+    //Binh thuoc
+    @EventHandler
+    public void onSuDungBinhThuoc(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = event.getItem();
+        Action action = event.getAction();
+
+        if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
+            if (item != null) {
+                UUID playerUUID = player.getUniqueId();
+
+                // Kiểm tra nếu người chơi đã có một task đang chạy
+                if (activePotionTasks.containsKey(playerUUID)) {
+                    // Hủy task đang chạy
+                    activePotionTasks.get(playerUUID).cancel();
+                    activePotionTasks.remove(playerUUID);
+                    player.sendMessage("Đã hủy việc sử dụng bình thuốc.");
+                    return;
+                }
+
+                if (itemManager.isBinhThuocHP(item)) {
+                    // Kiểm tra xem máu của người chơi có đủ thấp không
+                    double currentHealth = player.getHealth();
+                    double maxHealth = player.getMaxHealth();
+                    if (currentHealth >= maxHealth) {
+                        player.sendMessage("Máu của bạn đã đầy.");
+                        return;
+                    }
+
+                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 3, false, false, true));
+                    BukkitRunnable task = new BukkitRunnable() {
+                        int countdown = 3;
+
+                        @Override
+                        public void run() {
+                            if (countdown > 0) {
+                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f);
+                                countdown--;
+                            } else {
+                                player.sendMessage("Đã phát hiện bình thuốc HP.");
+                                int healthValue = getHealthFromBinhThuoc(item);
+                                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                                int currentHP = (int) player.getHealth();
+                                int maxHP = playerData.getMAXHP();
+                                int newHP = currentHP + healthValue;
+
+                                if (currentHP < maxHP) {
+                                    if (newHP > maxHP) {
+                                        newHP = maxHP;
+                                    }
+
+                                    player.setHealth(newHP);
+                                    playerData.setCURRENTHP(newHP);
+                                    PlayerDataManager.showHologram(player, "§a+" + healthValue);
+
+                                    // Giảm số lượng item đi 1
+                                    item.setAmount(item.getAmount() - 1);
+                                    if (item.getAmount() == 0) {
+                                        player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
+                                    }
+                                } else {
+                                    player.sendMessage("Ủa đang đầy bình máu mà?");
+                                }
+
+                                // Xóa task khỏi HashMap sau khi hoàn thành
+                                activePotionTasks.remove(playerUUID);
+                                cancel(); // Hủy task sau khi hoàn thành
+                            }
+                        }
+                    };
+
+                    // Đặt task vào HashMap và chạy mỗi giây trong 3 giây
+                    activePotionTasks.put(playerUUID, task);
+                    task.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
+
+                } else if (itemManager.isBinhThuocMana(item)) {
+                    // Kiểm tra xem mana của người chơi có đủ thấp không
+                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    int currentMP = playerData.getCURRENTMP();
+                    int maxMP = playerData.getMAXMP();
+                    if (currentMP >= maxMP) {
+                        player.sendMessage("Mana của bạn đã đầy.");
+                        return;
+                    }
+
+                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 3, false, false, true));
+
+                    BukkitRunnable task = new BukkitRunnable() {
+                        int countdown = 3;
+
+                        @Override
+                        public void run() {
+                            if (countdown > 0) {
+                                player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_DRINK, 1.0f, 1.0f);
+                                countdown--;
+                            } else {
+                                player.sendMessage("Đã phát hiện bình thuốc Mana.");
+                                int manaValue = getManaFromBinhThuoc(item);
+                                int currentMP = playerData.getCURRENTMP();
+                                int maxMP = playerData.getMAXMP();
+                                int newMP = currentMP + manaValue;
+
+                                if (currentMP < maxMP) {
+                                    if (newMP > maxMP) {
+                                        newMP = maxMP;
+                                    }
+
+                                    playerData.setCURRENTMP(newMP);
+                                    PlayerDataManager.showHologram(player, "§9+" + manaValue);
+
+                                    // Giảm số lượng item đi 1
+                                    item.setAmount(item.getAmount() - 1);
+                                    if (item.getAmount() == 0) {
+                                        player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
+                                    }
+                                } else {
+                                    player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
+                                }
+
+                                // Xóa task khỏi HashMap sau khi hoàn thành
+                                activePotionTasks.remove(playerUUID);
+                                cancel(); // Hủy task sau khi hoàn thành
+                            }
+                        }
+                    };
+
+                    // Đặt task vào HashMap và chạy mỗi giây trong 3 giây
+                    activePotionTasks.put(playerUUID, task);
+                    task.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onPlayerItemHeld(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        UUID playerUUID = player.getUniqueId();
+
+        // Kiểm tra nếu người chơi có task đang chạy
+        if (activePotionTasks.containsKey(playerUUID)) {
+            // Hủy task đang chạy
+            activePotionTasks.get(playerUUID).cancel();
+            activePotionTasks.remove(playerUUID);
+            player.sendMessage("Đã hủy việc sử dụng bình thuốc vì bạn đã đổi item trên tay.");
+        }
+    }
+
 
     private int getHealthFromBinhThuoc(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
@@ -549,7 +579,7 @@ public class ItemListener implements Listener {
         return 0;
     }
 
-    //mythicmobs event
+    //mythicmobs event drop
     @EventHandler
     public void onMythicMobDeath(MythicMobDeathEvent event){
         String mobName = event.getMobType().getInternalName();
@@ -607,7 +637,7 @@ public class ItemListener implements Listener {
 
         return dropsConfig;
     }
-
+    //Giam dinh
     @EventHandler
     public void onGiamDinh(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
@@ -736,7 +766,6 @@ public class ItemListener implements Listener {
             }
         }
     }
-
 
     private boolean ClickSlotGiamDinh(int rawSlot){
         return rawSlot == 10 || rawSlot == 12;
