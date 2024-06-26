@@ -26,10 +26,11 @@ public class PlayerData {
     private List<String> FRIENDSLIST;
     private List<String> FPENDING;
     private List<String> FINVITE;
-
+    private List<String> ENEMIESLIST;
+    private int currentFriendPage;
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE) {
+    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, int currentFriendPage) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.CLASS = CLASS;
@@ -45,6 +46,8 @@ public class PlayerData {
         this.FRIENDSLIST = FRIENDSLIST;
         this.FPENDING = FPENDING;
         this.FINVITE = FINVITE;
+        this.ENEMIESLIST = ENEMIESLIST;
+        this.currentFriendPage = currentFriendPage;
     }
 
     // Getters and setters
@@ -177,11 +180,6 @@ public class PlayerData {
         this.SLOTSKILL.clear();
     }
 
-    public static PlayerData fromJson(String json) {
-        Gson gson = new Gson();
-        return gson.fromJson(json, PlayerData.class);
-    }
-
     //Friends list
 
     public List<String> getFriendsList() {
@@ -213,21 +211,31 @@ public class PlayerData {
             FRIENDSLIST.add(newFriend);
         }
     }
-    /* public String toJSON() {
-        return "{\n" +
-                "  \"UUID\": \"" + UUID.toString() + "\",\n" +
-                "  \"NAME\": \"" + NAME + "\",\n" +
-                "  \"CLASS\": \"" + CLASS + "\",\n" +
-                "  \"LEVEL\": " + LEVEL + ",\n" +
-                "  \"EXP\": " + EXP + ",\n" +
-                "  \"EXP_REQUIRED_FOR_NEXT_LEVEL\": " + EXP_REQUIRED_FOR_NEXT_LEVEL + ",\n" +
-                "  \"STATS\": " + STATS.toJSON() + ",\n" +
-                "  \"SLOTSKILL\": " + SLOTSKILL + ",\n" +
-                "  \"CURRENTHP\": " + CURRENTHP + ",\n" +
-                "  \"CURRENTMP\": " + CURRENTMP + ",\n" +
-                "  \"MAXHP\": " + getMAXHP() + ",\n" +
-                "  \"MAXMP\": " + getMAXMP() + "\n" +
-                "}";
-    } */
 
+    public boolean removeFriend(String friendName) {
+        return FRIENDSLIST.remove(friendName);
+    }
+
+    public void addEnemy(String newEnemy) {
+        if (!ENEMIESLIST.contains(newEnemy)) {
+            ENEMIESLIST.add(newEnemy);
+        }
+    }
+
+    public void removeEnemy(String enemyName) {
+        ENEMIESLIST.remove(enemyName);
+    }
+
+    public int getCurrentFriendPage() {
+        return currentFriendPage;
+    }
+
+    public void setCurrentFriendPage(int currentFriendPage) {
+        this.currentFriendPage = currentFriendPage;
+    }
+
+    public static PlayerData fromJson(String json) {
+        Gson gson = new Gson();
+        return gson.fromJson(json, PlayerData.class);
+    }
 }

@@ -21,45 +21,55 @@ public class FaECommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
-
         if (!(sender instanceof Player)) {
             sender.sendMessage("Only players can use this command.");
-            return false;
+            return true; // Return true instead of false when command cannot be executed by console
         }
 
         Player player = (Player) sender;
 
         if (args.length == 0) {
             player.sendMessage("Usage: /banbe help");
-            return false;
+            return true; // Return true instead of false for command usage instructions
         }
 
-        if (args.length == 1 || args[1].equalsIgnoreCase("gui")) {
+        String subCommand = args[0].toLowerCase();
+
+        // Handle GUI command
+        if (subCommand.equals("gui")) {
             FaEGUI.openFriendsGui(player);
-            return false;
+            return true;
         }
 
-        if (args.length == 2) {
-            String subCommand = args[0].toLowerCase();
-            String targetName = args[1];
-
-            if (subCommand.equals("add")) {
-                FaEGUI.processFriendRequest(player, targetName);
-            } else if (subCommand.equals("remove")) {
-                FaEGUI.removeFriend(player, targetName);
-            } else if (subCommand.equals("dongy")) {
-                FaEGUI.acceptFriendRequest(player, targetName);
-            } else if (subCommand.equals("tuchoi")) {
-                FaEGUI.rejectFriendRequest(player, targetName);
-            } else {
-                player.sendMessage("Invalid sub-command. Usage: /banbe <add|remove|dongy|tuchoi|gui> <ten>");
-            }
-        } else {
+        // Ensure there are enough arguments for sub-commands
+        if (args.length < 2) {
             player.sendMessage("Usage: /banbe <add|remove|dongy|tuchoi|gui> <ten>");
+            return true;
         }
 
+        String targetName = args[1];
 
-        return false;
+        // Handle sub-commands with two arguments
+        switch (subCommand) {
+            case "add":
+                FaEGUI.processFriendRequest(player, targetName);
+                break;
+            case "remove":
+                FaEGUI.removeFriend(player, targetName);
+                break;
+            case "dongy":
+                FaEGUI.acceptFriendRequest(player, targetName);
+                break;
+            case "tuchoi":
+                FaEGUI.rejectFriendRequest(player, targetName);
+                break;
+            default:
+                player.sendMessage("Invalid sub-command. Usage: /banbe <add|remove|dongy|tuchoi|gui> <ten>");
+                break;
+        }
+
+        return true; // Return true for command execution success
     }
+
 
 }

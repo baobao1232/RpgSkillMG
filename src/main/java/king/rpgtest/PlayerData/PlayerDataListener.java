@@ -8,12 +8,14 @@ import king.rpgtest.PartySystem.PartyGui;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.QuestsSystem.QuestsGui;
+import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -107,6 +109,7 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
+        QuestsGuiListener.removeScoreboard(player);
         ItemListener.clearhash(player);
 
         // Kiểm tra xem PlayerData của người chơi đã được tải lên hay không
@@ -128,9 +131,6 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler
     public void onPlayerDeath(PlayerDeathEvent event) {
-        // Đặt số lượng item rơi về 0
-        //event.setKeepInventory(true);
-
         Player player = event.getEntity();
         UUID playerUUID = player.getUniqueId();
 
@@ -138,9 +138,17 @@ public class PlayerDataListener implements Listener {
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
 
-            int currentExp = playerData.getEXP();
+            // Lấy người giết
+            Entity killerEntity = player.getKiller();
+            if (killerEntity instanceof Player) {
+                Player killer = (Player) killerEntity;
 
-            // Trừ 10% exp
+                // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
+                playerData.addEnemy(killer.getName());
+            }
+
+            // Trừ exp khi chết
+            int currentExp = playerData.getEXP();
             int expToSubtract = (int) (currentExp * 0.1);
             int newExp = currentExp - expToSubtract;
 
@@ -156,9 +164,9 @@ public class PlayerDataListener implements Listener {
             PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
 
             // Thông báo cho người chơi về việc mất exp
-
             player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
 
+            // Xử lý sự kiện chết
             event.setKeepInventory(true);
             event.getDrops().clear();
             event.setDroppedExp(0);
@@ -167,6 +175,7 @@ public class PlayerDataListener implements Listener {
             System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
         }
     }
+
 
 
     // Phương thức cập nhật action bar với thông tin về máu và mana
@@ -485,28 +494,29 @@ public class PlayerDataListener implements Listener {
 
         Player player = (Player) event.getWhoClicked();
 
-        if (player.getInventory().getType() == InventoryType.PLAYER) {
+        // Kiểm tra xem inventory đang được click có phải là inventory chính của người chơi hay không
+        if (event.getClickedInventory() != null && event.getClickedInventory().equals(player.getInventory())) {
             int slot = event.getSlot();
 
             if (slot == 13 || slot == 17) {
                 event.setCancelled(true);
             }
 
-            if(slot == 14){
+            if (slot == 14) {
                 event.setCancelled(true);
                 player.setItemOnCursor(null);
                 player.closeInventory();
                 PlayerGuiStats.openStatsGUI(player, player);
             }
 
-            if(slot == 15){
+            if (slot == 15) {
                 event.setCancelled(true);
                 player.setItemOnCursor(null);
                 player.closeInventory();
                 QuestsGui.openQuestGUI(player);
             }
 
-            if(slot == 16){
+            if (slot == 16) {
                 event.setCancelled(true);
                 if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
@@ -528,7 +538,7 @@ public class PlayerDataListener implements Listener {
                     player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
                 }
             }
-
         }
     }
+
 }

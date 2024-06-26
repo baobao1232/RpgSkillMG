@@ -1,5 +1,6 @@
 package king.rpgtest.PlayerGUI;
 
+import king.rpgtest.FriendAndEnemySystem.FaEGUI;
 import king.rpgtest.PartySystem.PartyManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -43,11 +44,13 @@ public class PlayerGuiStatsListener implements Listener {
         if(inventory != null && event.getView().getTitle().contains("profile")){
             event.setCancelled(true);
             ItemMeta meta = clickedItem.getItemMeta();
+            String targetName = playerGuiMap.get(playerUUID);
+            Player targetPlayer = Bukkit.getServer().getPlayer(targetName);
+
             if(event.getRawSlot() == 8 && meta.getDisplayName().contains("Kết bạn")){
-                player.sendMessage("Ket ban");
+                FaEGUI.processFriendRequest(player, targetName);
+                //player.sendMessage("Bạn đã gửi yêu cầu kết bạn cho đối phương");
             }else if(event .getRawSlot() == 17 && meta.getDisplayName().contains("Mời vào nhóm")){
-                String targetName = playerGuiMap.get(playerUUID);
-                Player targetPlayer = Bukkit.getServer().getPlayer(targetName);
                 if (!partyManager.isPlayerInAnyParty(player)) {
                     player.sendMessage(partyManager.prefix + "Bạn không ở trong party nào cả!");
                     return;

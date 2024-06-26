@@ -81,7 +81,7 @@ public class PlayerDataManager {
                 defaultFriendsList.add("KingCiC");
 
                 // Tạo đối tượng PlayerData với thông tin mới
-                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills,10, 5, defaultMAXHP, defaultMAXMP,defaultFriendsList, new ArrayList<>(), new ArrayList<>());
+                PlayerData playerData = new PlayerData(playerUUID, player.getName(), "NEWBIE", 1, 0, 100, defaultStats, defaultSlotSkills,10, 5, defaultMAXHP, defaultMAXMP,defaultFriendsList, new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), 1);
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
                 sendPlayerStats(player, playerData);

@@ -13,6 +13,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -23,50 +24,57 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class QuestsGuiListener implements Listener {
-    private Map<Player, Integer> taskMap = new HashMap<>();
+    public static Map<Player, Integer> taskMap = new HashMap<>();
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        // Handle clicks in the GUI here
+        if (!(event.getWhoClicked() instanceof Player)) {
+            return;
+        }
+
+        Player player = (Player) event.getWhoClicked();
+
+        // Chỉ xử lý khi người chơi đang tương tác với inventory của họ
         if (event.getView().getTitle().contains("Your Quests")) {
-            event.setCancelled(true); // Prevent taking items from the GUI
+            event.setCancelled(true); // Ngăn chặn việc lấy vật phẩm từ GUI
+
             if (event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) {
-                Player player = (Player) event.getWhoClicked();
                 ItemStack clickedItem = event.getCurrentItem();
                 ItemMeta meta = clickedItem.getItemMeta();
                 if (meta != null && meta.getDisplayName() != null) {
                     String questName = meta.getDisplayName();
-                    player.sendMessage("You clicked on the quest: " + questName);
+                    player.sendMessage("Bạn đã click vào nhiệm vụ: " + questName);
 
-                    // Left click to set scoreboard for the quest
-                    if (event.isLeftClick()) {
+                    // Kiểm tra click loại nào
+                    ClickType clickType = event.getClick();
+
+                    // Left click để đặt scoreboard cho nhiệm vụ
+                    if (clickType == ClickType.LEFT) {
                         Quest quest = getQuestByName(questName);
                         if (quest != null) {
                             setScoreboardForQuest(player, quest);
                         } else {
-                            player.sendMessage(ChatColor.RED + "Quest not found!");
+                            player.sendMessage(ChatColor.RED + "Không tìm thấy nhiệm vụ!");
                         }
                         return;
                     }
 
-                    // Shift + left click to remove scoreboard
-                    if (event.isShiftClick() && event.isLeftClick()) {
-                        Scoreboard scoreboard = player.getScoreboard();
-                        scoreboard.clearSlot(DisplaySlot.SIDEBAR); // Clear the scoreboard
-                        player.setScoreboard(scoreboard);
-                        player.sendMessage(ChatColor.RED + "Scoreboard removed!");
+                    // Shift + left click để xóa scoreboard
+                    if (clickType == ClickType.SHIFT_LEFT) {
+                        player.sendMessage("Bạn đã shift click để xóa scoreboard");
+                        removeScoreboard(player);
                         return;
                     }
 
-                    // Shift + right click to cancel quest and update GUI
-                    if (event.isShiftClick() && event.isRightClick()) {
+                    // Shift + right click để hủy nhiệm vụ và cập nhật GUI
+                    if (clickType == ClickType.SHIFT_RIGHT) {
                         Quest quest = getQuestByName(questName);
                         if (quest != null) {
                             cancelQuest(player, quest);
                             player.closeInventory();
                             QuestsGui.openQuestGUI(player);
                         } else {
-                            player.sendMessage(ChatColor.RED + "Quest not found!");
+                            player.sendMessage(ChatColor.RED + "Không tìm thấy nhiệm vụ!");
                         }
                         return;
                     }
@@ -74,6 +82,7 @@ public class QuestsGuiListener implements Listener {
             }
         }
     }
+
 
     private Quest getQuestByName(String questName) {
         return QuestsAPI.getAPI().getQuestsManager().getQuests().stream()
@@ -153,33 +162,54 @@ public class QuestsGuiListener implements Listener {
                     if (currentBranch != null) {
                         String progress = currentBranch.getDescriptionLine(playerAccount, DescriptionSource.SCOREBOARD);
 
-                        // Check if the score already exists
-                        Score score = objective.getScore(ChatColor.WHITE + progress);
-                        if (score.isScoreSet()) {
-                            // Update existing score
-                            score.setScore(3);
-                        } else {
-                            // Add new score
-                            score.setScore(3);
-                        }
-                    } else {
+                        // Xóa toàn bộ scoreboard trước khi cập nhật
                         Scoreboard scoreboard = player.getScoreboard();
-                        scoreboard.clearSlot(DisplaySlot.SIDEBAR); // Clear the scoreboard
+                        for (String entry : scoreboard.getEntries()) {
+                            scoreboard.resetScores(entry);
+                        }
+
+                        // Tạo lại các điểm số
+                        objective.getScore(ChatColor.GREEN + "Tên: " + ChatColor.WHITE + quest.getName()).setScore(4);
+                        objective.getScore(ChatColor.GREEN + "Tiến trình: " + ChatColor.WHITE).setScore(3);
+                        objective.getScore(ChatColor.WHITE + progress).setScore(2);
+                        objective.getScore(ChatColor.GREEN + "Mô tả: " + ChatColor.WHITE + quest.getDescription()).setScore(1);
+
+                        player.setScoreboard(scoreboard); // Đảm bảo rằng scoreboard mới được áp dụng
+                    } else {
+                        // Xóa scoreboard nếu currentBranch null
+                        Scoreboard scoreboard = player.getScoreboard();
+                        scoreboard.clearSlot(DisplaySlot.SIDEBAR);
                         player.setScoreboard(scoreboard);
-                        player.sendMessage(ChatColor.RED + "Scoreboard removed!");
+                        //player.sendMessage(ChatColor.RED + "Scoreboard removed!");
+                        cancel();
                     }
                 } else {
-                    // Cancel the task if player account is not found (usually player logged out)
+                    // Hủy task nếu không tìm thấy tài khoản người chơi (thường là người chơi đã đăng xuất)
                     cancel();
                     taskMap.remove(player);
                 }
             }
         };
 
-        // Run the task every second (20 ticks)
+        // Chạy task mỗi giây (20 ticks)
         int taskId = task.runTaskTimer(QuestsPlugin.getPlugin(), 0L, 20L).getTaskId();
-        taskMap.put(player, taskId); // Store task ID in map for cancellation later
+        taskMap.put(player, taskId); // Lưu task ID vào map để hủy sau này
     }
 
+    public static void removeScoreboard(Player player) {
+        // Clear the scoreboard
+        Scoreboard scoreboard = player.getScoreboard();
+        scoreboard.clearSlot(DisplaySlot.SIDEBAR); // Clear the sidebar slot
+        player.setScoreboard(scoreboard);
+
+        // Cancel the updating task if exists
+        Integer taskId = taskMap.get(player);
+        if (taskId != null) {
+            Bukkit.getScheduler().cancelTask(taskId);
+            taskMap.remove(player);
+        }
+
+        player.sendMessage(ChatColor.RED + "Scoreboard removed!");
+    }
 
 }

@@ -13,6 +13,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class QuestsGui {
@@ -43,7 +44,13 @@ public class QuestsGui {
                         String currentBranchDescription = currentBranch.getDescriptionLine(playerAccount, DescriptionSource.MENU);
                         String questDescription = quest.getDescription();
                         // Prepare lore
-                        List<String> lore = List.of(questDescription, "", currentBranchDescription);
+                        List<String> lore = new ArrayList<>();
+                        lore.add(questDescription);
+                        lore.add("");
+                        lore.add("Left click to bind quest");
+                        lore.add("Shift + left click to unbind");
+                        lore.add("Shift + right click to delete quest");
+
                         meta.setLore(lore);
                     } else {
                         // Handle case where currentBranch is null (optional)
