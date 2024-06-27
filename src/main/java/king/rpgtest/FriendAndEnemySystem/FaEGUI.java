@@ -53,7 +53,7 @@ public class FaEGUI {
         // Populate inventory with friend items for the current page
         for (int i = startIndex; i < endIndex; i++) {
             String friend = sortedFriendsList.get(i);
-            ItemStack friendItem = createFriendItem(friend);
+            ItemStack friendItem = createFriendItem(friend, "", "Shift + right click để xoá bạn");
             friendListGUI.setItem(i - startIndex, friendItem); // Set item in GUI inventory
         }
 
@@ -81,9 +81,8 @@ public class FaEGUI {
 
         int slot = 0;
         for (String inviteList : inviteLists){
-            ItemStack inviteItem = createFriendItem(inviteList);
-            LoiMoiKetBan.setItem(slot, inviteItem);
-            slot++;
+            ItemStack inviteItem = createFriendItem(inviteList, "", "Left click để đồng ý", "Right click để từ chối");
+            LoiMoiKetBan.setItem(slot++, inviteItem);
         }
 
         LoiMoiKetBan.setItem(50, createMenuItem("Danh sách bạn bè"));
@@ -101,7 +100,7 @@ public class FaEGUI {
 
         int slot = 0;
         for (String pendingFriend : pendingFriends) {
-            ItemStack friendItem = createFriendItem(pendingFriend);
+            ItemStack friendItem = createFriendItem(pendingFriend, "", "Right Click để huỷ yêu cầu kết bạn");
             DoiDongY.setItem(slot, friendItem);
             slot++;
         }
@@ -115,34 +114,39 @@ public class FaEGUI {
     }
 
 
-    public static void processFriendRequest(Player requester, String recipient) {
-        Player recipientPlayer = Bukkit.getServer().getPlayer(recipient);
-        PlayerData requesterData = PlayerDataManager.getPlayerDataCache().get(requester.getUniqueId());
-        PlayerData recipientData = PlayerDataManager.getPlayerDataCache().get(recipientPlayer.getUniqueId());
+    public static void processFriendRequest(Player player, String target) {
+        Player targetPlayer = Bukkit.getServer().getPlayer(target);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
 
-        if(requester.getName() == recipientPlayer.getName()){
-            requester.sendMessage("Bạn bị khùng à ?");
+        if(player.getName() == targetPlayer.getName()){
+            player.sendMessage("Bạn bị khùng à ?");
             return;
         }
 
-        // Kiểm tra xem recipient đã có trong danh sách bạn bè hay chưa
-        if (requesterData.getFriendsList().contains(recipientPlayer.getName())) {
-            requester.sendMessage(ChatColor.RED + "Người này đã là bạn của bạn.");
+        // Kiểm tra xem player đã có đối phương trong danh sách bạn bè hay chưa
+        if (playerData.getFriendsList().contains(targetPlayer.getName())) {
+            player.sendMessage(ChatColor.RED + "Người này đã là bạn của bạn.");
             return;
         }
 
-        // Kiểm tra xem recipient đã có lời mời từ requester hay chưa
-        if (recipientData.getPendingFriends().contains(requester.getName())) {
-            requester.sendMessage(ChatColor.RED + "Bạn đã gửi lời mời kết bạn cho người này rồi.");
+        // Kiểm tra xem đối phương đã có lời mời từ bạn hay chưa
+        if (targetData.getPendingFriends().contains(player.getName())) {
+            player.sendMessage(ChatColor.RED + "Bạn đã gửi lời mời kết bạn cho người này rồi 1.");
             return;
         }
 
-        // Thêm recipient vào danh sách lời mời chờ đợi của requester
-        requesterData.getPendingFriends().add(recipientPlayer.getName());
-        recipientData.getFriendInvites().add(requester.getName());
-        requester.sendMessage(ChatColor.GREEN + "Đã gửi lời mời kết bạn đến " + recipientPlayer.getName());
-        recipientPlayer.sendMessage(ChatColor.GREEN + "Bạn đã nhận được một lời mời kết bạn từ " + requester.getName());
-        recipientPlayer.sendMessage("sSử dụng /banbe dongy <"+ requester.getName() +"> để đồng ý kết bạn");
+//        if (requesterData.getPendingFriends().contains(requester.getName())){
+//            requester.sendMessage("Bạn đã gửi lời mời kết bạn cho người này rồi 2");
+//            return;
+//        }
+
+        // Thêm đối phương vào danh sách lời mời chờ đợi của player
+        playerData.getPendingFriends().add(targetPlayer.getName());
+        targetData.getFriendInvites().add(playerData.getName());
+        player.sendMessage(ChatColor.GREEN + "Đã gửi lời mời kết bạn đến " + targetPlayer.getName());
+        targetPlayer.sendMessage(ChatColor.GREEN + "Bạn đã nhận được một lời mời kết bạn từ " + player.getName());
+        targetPlayer.sendMessage("sSử dụng /banbe dongy <"+ player.getName() +"> để đồng ý kết bạn");
     }
 
     public static void acceptFriendRequest(Player accepter, String requesterName) {
@@ -191,7 +195,7 @@ public class FaEGUI {
     }
 
 
-    private static ItemStack createFriendItem(String friendName) {
+    private static ItemStack createFriendItem(String friendName, String... lores) {
         // Tạo ItemStack từ loại vật phẩm là PLAYER_HEAD
         ItemStack headItem = new ItemStack(Material.PLAYER_HEAD);
 
@@ -209,15 +213,20 @@ public class FaEGUI {
             loreColor = ChatColor.GREEN;
         }
 
-        // Tạo lore với màu tương ứng và thêm vào SkullMeta
-        List<String> lore = Arrays.asList(loreColor + (player != null && player.isOnline() ? "Đang online" : "Đang offline"));
-        skullMeta.setLore(lore);
+        // Tạo danh sách lore với màu tương ứng
+        List<String> loreList = new ArrayList<>();
+        loreList.add(loreColor + (player != null && player.isOnline() ? "Đang online" : "Đang offline"));
+        for (String lore : lores) {
+            loreList.add(loreColor + lore);
+        }
+        skullMeta.setLore(loreList);
 
         // Áp dụng các cài đặt mới cho ItemStack
         headItem.setItemMeta(skullMeta);
 
         return headItem;
     }
+
 
 
     private static ItemStack createMenuItem(String itemName) {

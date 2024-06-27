@@ -38,6 +38,8 @@ import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -139,12 +141,11 @@ public class PlayerDataListener implements Listener {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
 
             // Lấy người giết
-            Entity killerEntity = player.getKiller();
-            if (killerEntity instanceof Player) {
-                Player killer = (Player) killerEntity;
-
+            Player killer = player.getKiller();
+            if (killer != null) {
                 // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
                 playerData.addEnemy(killer.getName());
+                killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
             }
 
             // Trừ exp khi chết
@@ -175,6 +176,7 @@ public class PlayerDataListener implements Listener {
             System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
         }
     }
+
 
 
 
@@ -369,7 +371,12 @@ public class PlayerDataListener implements Listener {
             Player player = (Player) event.getEntity();
             // Xử lý khi player nhận sát thương
             double damage = event.getFinalDamage(); // Lấy lượng sát thương cuối cùng
-            PlayerDataManager.showHologram(player, "§c-" + damage);
+
+            // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
+            BigDecimal bdDamage = BigDecimal.valueOf(damage);
+            bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
+
+            PlayerDataManager.showHologram(player, "§c-" + bdDamage.toString());
             // Thực hiện các xử lý khác ở đây...
         }
     }

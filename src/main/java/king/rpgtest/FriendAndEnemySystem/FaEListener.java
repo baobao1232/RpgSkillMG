@@ -13,7 +13,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import static king.rpgtest.FriendAndEnemySystem.FaEGUI.openFriendsGui;
+import static king.rpgtest.FriendAndEnemySystem.FaEGUI.*;
 
 
 public class FaEListener implements Listener {
@@ -60,51 +60,142 @@ public class FaEListener implements Listener {
             }
 
             if (event.getRawSlot() == 51){
-                player.closeInventory();
-                FaEGUI.openLoiMoiKetBan(player);
+                openLoiMoiKetBan(player);
             }
 
             if (event.getRawSlot() == 52){
-                player.closeInventory();
-                FaEGUI.openDaGuiKetBan(player);
+                openDaGuiKetBan(player);
             }
         }
     }
 
     @EventHandler
-    public void onClickGuiLoiMoi(InventoryClickEvent event){
+    public void onClickGuiLoiMoi(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+        String title = event.getView().getTitle();
 
+        if (clickedInventory != null && title.contains("Lời mời kết bạn")) {
+            event.setCancelled(true); // Prevent moving items out of the GUI
 
-        if (event.getRawSlot() == 50){
-            player.closeInventory();
-            FaEGUI.openFriendsGui(player);
+            int clickedSlot = event.getRawSlot();
+
+            // Check if the clicked slot is within the range of friend invites
+            if (clickedSlot >= 0 && clickedSlot < 45) {
+                ItemStack clickedItem = event.getCurrentItem();
+                if (clickedItem != null && clickedItem.getType() != Material.AIR) {
+                    ItemMeta meta = clickedItem.getItemMeta();
+                    if (meta != null && meta.hasDisplayName()) {
+                        String friendName = ChatColor.stripColor(meta.getDisplayName()); // Strip color to get friend name
+
+                        // Retrieve player data
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+
+                        // Perform actions based on left or right click
+                        if (event.isLeftClick()) {
+                            Player targetPlayer = Bukkit.getPlayerExact(friendName);
+
+                            if (targetPlayer != null && targetPlayer.isOnline()) {
+                                PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
+                                //Xử lý ở bản thân trước
+                                playerData.getFriendInvites().remove(friendName);
+                                playerData.getFriendsList().add(friendName);
+                                player.sendMessage("Bạn đã đồng ý lời mời kết bạn ra " + friendName);
+
+                                // Xử lý ở dối phouwng
+                                targetData.getPendingFriends().remove(player.getName());
+                                targetData.getFriendsList().add(player.getName());
+                                targetPlayer.sendMessage(player.getName() + " đã đồng ý kết bạn");
+
+                                openLoiMoiKetBan(player);
+                            } else {
+                                player.sendMessage(ChatColor.RED + "Đối phương không online.");
+                            }
+                        }
+
+                        if (event.isRightClick()) {
+                            Player targetPlayer = Bukkit.getPlayerExact(friendName);
+
+                            if (targetPlayer != null && targetPlayer.isOnline()) {
+                                PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
+                                // Xử lý ở bản thân
+                                playerData.getFriendInvites().remove(friendName);
+                                player.sendMessage("Bạn đã từ chối lời mời của " + friendName);
+
+                                // Xử lý ở đối phương
+                                targetData.getPendingFriends().remove(player.getName());
+                                targetPlayer.sendMessage(player.getName() + " đã từ chối lời mời kết bạn");
+
+                                // cập nhật lại gui
+                                openLoiMoiKetBan(player);
+
+                            } else {
+                                player.sendMessage(ChatColor.RED + "Đối phương không online.");
+                            }
+                        }
+                    }
+                }
+            } else if (clickedSlot == 50) {
+                // Open Friends List GUI
+                openFriendsGui(player);
+            } else if (clickedSlot == 52) {
+                // Open Sent Requests GUI
+                openDaGuiKetBan(player);
+            }
         }
-
-        if (event.getRawSlot() == 52){
-            player.closeInventory();
-            FaEGUI.openDaGuiKetBan(player);
-        }
-
     }
+
 
     @EventHandler
     public void onClickGuiDaGui(InventoryClickEvent event){
         Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+        String title = event.getView().getTitle();
 
+        if (clickedInventory != null && title.contains("Lời mời đã gửi")) {
+            event.setCancelled(true); // Prevent moving items out of the GUI
 
-        if (event.getRawSlot() == 50){
-            player.closeInventory();
-            FaEGUI.openFriendsGui(player);
-        }
+            int clickedSlot = event.getRawSlot();
 
-        if (event.getRawSlot() == 51){
-            player.closeInventory();
-            FaEGUI.openLoiMoiKetBan(player);
+            // Check if the clicked slot is within the range of friend invites
+            if (clickedSlot >= 0 && clickedSlot < 45) {
+                ItemStack clickedItem = event.getCurrentItem();
+                if (clickedItem != null && clickedItem.getType() != Material.AIR) {
+                    ItemMeta meta = clickedItem.getItemMeta();
+                    if (meta != null && meta.hasDisplayName()) {
+                        String friendName = ChatColor.stripColor(meta.getDisplayName()); // Strip color to get friend name
+
+                        // Retrieve player data
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+
+                        if (event.isRightClick()) {
+                            Player targetPlayer = Bukkit.getPlayerExact(friendName);
+                            if (targetPlayer != null && targetPlayer.isOnline()) {
+                                PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
+                                // Xử lý ở bản thân
+                                playerData.getPendingFriends().remove(friendName);
+                                player.sendMessage("Bạn huỷ lời mời kết bạn tới " + friendName);
+
+                                // Xử lý ở đối phương
+                                targetData.getFriendInvites().remove(player.getName());
+                                targetPlayer.sendMessage(player.getName() + " đã từ huỷ lời mời kết bạn");
+
+                                // cập nhật lại gui
+                                openDaGuiKetBan(player);
+
+                            } else {
+                                player.sendMessage(ChatColor.RED + "Đối phương không online.");
+                            }
+                        }
+                    }
+                }
+            } else if (clickedSlot == 50) {
+                // Open Friends List GUI
+                openFriendsGui(player);
+            } else if (clickedSlot == 51) {
+                // Open Sent Requests GUI
+                openLoiMoiKetBan(player);
+            }
         }
     }
-
-
-
-
 }
