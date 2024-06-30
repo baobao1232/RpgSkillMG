@@ -239,7 +239,6 @@ public class PlayerDataListener implements Listener {
         // Tính toán tỷ lệ exp cần chia cho mỗi thành viên trong nhóm
         double expPercentage = 0.10; // 2% exp
         int expToShare = (int) (totalExpChange * expPercentage); // Tính exp cần chia sẻ
-        PlayerDataManager.showHologram(player, "§a+" + totalExpChange + " exp");
         for (Player member : partyManager.getPartyMembers(player)) {
             // Loại bỏ việc chia sẻ exp cho chính người gửi
             if (member.equals(player)) {
@@ -257,7 +256,20 @@ public class PlayerDataListener implements Listener {
                 //member.sendMessage(ChatColor.RED + "Bạn đang ở quá xa để nhận được exp từ thành viên " + player.getName());
             }
         }
-        PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int xpBonus = playerData.getStats().getXPBONUS();
+        if (xpBonus > 0){
+            double xpBonusPercentage = xpBonus * 0.10 / 100.0;
+            int bonusExp = (int) (totalExpChange * xpBonusPercentage);
+            totalExpChange += bonusExp;
+            PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
+            player.sendMessage("a");
+            player.sendMessage("Bonus: " + bonusExp);
+        }else{
+            PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
+            player.sendMessage("b");
+        }
+        PlayerDataManager.showHologram(player, "§a+" + totalExpChange + " exp");
     }
 
     @EventHandler

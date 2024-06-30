@@ -27,10 +27,11 @@ public class PlayerData {
     private List<String> FPENDING;
     private List<String> FINVITE;
     private List<String> ENEMIESLIST;
+    private Map<String, Integer> ELEMENTS;
     private int currentFriendPage;
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, int currentFriendPage) {
+    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, Map<String, Integer> ELEMENTS, int currentFriendPage) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.CLASS = CLASS;
@@ -47,10 +48,20 @@ public class PlayerData {
         this.FPENDING = FPENDING;
         this.FINVITE = FINVITE;
         this.ENEMIESLIST = ENEMIESLIST;
+        this.ELEMENTS = ELEMENTS;
         this.currentFriendPage = currentFriendPage;
     }
 
     // Getters and setters
+
+    public Map<String, Integer> getElements() {
+        return ELEMENTS;
+    }
+
+    public void setElements(Map<String, Integer> ELEMENTS) {
+        this.ELEMENTS = ELEMENTS;
+    }
+
     public UUID getUUID() {
         return UUID;
     }

@@ -62,6 +62,7 @@ public class ItemListener implements Listener {
             public void run() {
 
                 for (Player player : Bukkit.getOnlinePlayers()) {
+
                     ItemStack mainHandItem = player.getInventory().getItemInMainHand();
                     if (mainHandItem != null) {
                         if (itemManager.isWeapon(mainHandItem)) {
@@ -73,19 +74,17 @@ public class ItemListener implements Listener {
                                 if(!onCheckStatsRequierdWeap(player, mainHandItem)){
                                     return;
                                 }
-
                                 if(itemManager.isItemUnidentified(mainHandItem)){
                                     return;
                                 }
-
                                 if (container.has(uuidKey, PersistentDataType.STRING)) {
                                     String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
                                     UUID itemUUID = UUID.fromString(itemUUIDString);
                                     UUID playerUUID = player.getUniqueId();
 
                                     if (playerWeapon.containsKey(playerUUID) && playerWeapon.get(playerUUID).equals(itemUUID)) {
-                                        //player.sendMessage("UUID của vũ khí đang cầm đã có lưu.");
-                                        //player.sendMessage("UUID: " + itemUUIDString);
+//                                        player.sendMessage("UUID của vũ khí đang cầm đã có lưu.");
+//                                        player.sendMessage("UUID: " + itemUUIDString);
                                         return;
                                     } else {
                                         playerWeapon.remove(playerUUID);
@@ -340,8 +339,10 @@ public class ItemListener implements Listener {
         UUID playerUUID = player.getUniqueId();
 
         int str = itemManager.getStatFromRings(item, "STR");
+        int xp = itemManager.getStatFromRings(item, "XPBONUS");
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
+        PlayerDataManager.modifyStat(playerUUID, "XPBONUS", xp, true);
     }
 
     private static void ThaoThoiTrang(Player player, HashMap<String, Integer> previousItemStatsRing) {

@@ -555,21 +555,22 @@ public class ItemManager {
                 String line = lore.get(i);
 
                 // Xử lý placeholder cho stats trong lore
-                line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found in item metadata.");
-                line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found in item metadata.");
-                line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found in item metadata.");
+                line = replacePlaceholder(line, "%stats_str%", container, new NamespacedKey(plugin, "STR"), PersistentDataType.INTEGER, "N/A", "STR value not found.");
+                line = replacePlaceholder(line, "%stats_hp%", container, new NamespacedKey(plugin, "HP"), PersistentDataType.INTEGER, "N/A", "HP value not found.");
+                line = replacePlaceholder(line, "%stats_def%", container, new NamespacedKey(plugin, "DEF"), PersistentDataType.INTEGER, "N/A", "DEF value not found.");
+                line = replacePlaceholder(line, "%stats_dex%", container, new NamespacedKey(plugin, "DEX"), PersistentDataType.INTEGER, "N/A", "DEX value not found.");
+                line = replacePlaceholder(line, "%stats_mp%", container, new NamespacedKey(plugin, "MP"), PersistentDataType.INTEGER, "N/A", "MP value not found.");
+                line = replacePlaceholder(line, "%stats_ap%", container, new NamespacedKey(plugin, "AP"), PersistentDataType.INTEGER, "N/A", "AP value not found.");
+                line = replacePlaceholder(line, "%stats_spd%", container, new NamespacedKey(plugin, "SPD"), PersistentDataType.INTEGER, "N/A", "SPD value not found.");
+                line = replacePlaceholder(line, "%stats_xp%", container, new NamespacedKey(plugin, "XPBONUS"), PersistentDataType.INTEGER, "N/A", "XPBONUS value not found");
+                line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found");
+                line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found.");
 
-                line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found in item metadata.");
-                line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found in item metadata.");
-                line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found in item metadata.");
-                line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found in item metadata.");
-                line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found in item metadata.");
+                line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found");
+                line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found");
+                line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found");
+                line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found");
+                line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found");
 
                 line = ChatColor.translateAlternateColorCodes('&', line);
                 coloredLore.set(i, line);
@@ -954,6 +955,7 @@ public class ItemManager {
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
                 NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
+                NamespacedKey xpKey = new NamespacedKey(Main.getPlugin(), "XPBONUS");
 
                 NamespacedKey strKey_up = new NamespacedKey(Main.getPlugin(), "STR_UP");
                 NamespacedKey dexKey_up = new NamespacedKey(Main.getPlugin(), "DEX_UP");
@@ -983,6 +985,10 @@ public class ItemManager {
                         ap += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
                     }
                     itemStats.put("AP", ap);
+                }
+                if (container.has(xpKey, PersistentDataType.INTEGER)) {
+                    int xp = container.get(xpKey, PersistentDataType.INTEGER);
+                    itemStats.put("XPBONUS", xp);
                 }
                 return itemStats;
             }
@@ -1133,9 +1139,17 @@ public class ItemManager {
                     double dexRatio = dexValue * 0.30; // Tính toán tỉ lệ phần trăm
                     String dexPlaceholder = String.format("%.2f", dexRatio);
                     line = line.replace("%stats_dex%", dexPlaceholder);
-                } else {
-                    line = line.replace(placeholder, String.valueOf(value)); // Thay thế bình thường nếu không phải là stats là dex
                 }
+
+                if (key.equals(new NamespacedKey(plugin, "XPBONUS"))){
+                    double xpBonusPercentage = Double.parseDouble(String.valueOf(value));
+                    double xpBons = xpBonusPercentage * 0.10;
+                    String xpPlaceholder = String.format("%.2f", xpBons);
+                    line = line.replace("%stats_xp%", xpPlaceholder);
+                }
+
+                line = line.replace(placeholder, String.valueOf(value)); // Thay thế bình thường nếu không phải là stats là dex
+
             } else {
                 line = line.replace(placeholder, defaultValue);
                 plugin.getLogger().warning(warningMessage);
@@ -1313,5 +1327,4 @@ public class ItemManager {
             player.removeMetadata("countdownTask", Main.getPlugin());
         }
     }
-
 }

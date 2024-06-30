@@ -9,9 +9,10 @@ public class Stats {
     private int AP;
     private int SPD;
     private int DEF;
+    private int XPBONUS;
     private int totalPoints;
 
-    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int totalPoints) {
+    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int totalPoints) {
         this.HP = HP;
         this.MP = MP;
         this.STR = STR;
@@ -19,6 +20,7 @@ public class Stats {
         this.AP = AP;
         this.SPD = SPD;
         this.DEF = DEF;
+        this.XPBONUS = XPBONUS;
         this.totalPoints = totalPoints;
 
     }
@@ -80,6 +82,15 @@ public class Stats {
         this.DEF = DEF;
     }
 
+    public int getXPBONUS() {
+        return XPBONUS;
+    }
+
+    public void setXPBONUS(int XPBONUS) {
+        this.XPBONUS = XPBONUS;
+    }
+
+
     public int gettotalPoints() {
         return totalPoints;
     }
@@ -89,6 +100,6 @@ public class Stats {
     }
 
     public String toJSON() {
-        return "{\"HP\":" + HP + ",\"MP\":" + MP + ",\"STR\":" + STR + ",\"DEX\":" + DEX + ",\"AP\":" + AP + ",\"SPD\":" + SPD + ",\"DEF\":" + DEF + ",\"totalPoints\":" + totalPoints + "}";
+        return "{\"HP\":" + HP + ",\"MP\":" + MP + ",\"STR\":" + STR + ",\"DEX\":" + DEX + ",\"AP\":" + AP + ",\"SPD\":" + SPD + ",\"DEF\":" + DEF + ",\"XPBONUS\":" + XPBONUS + ",\"totalPoints\":" + totalPoints + "}";
     }
 }
