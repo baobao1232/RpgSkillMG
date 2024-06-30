@@ -302,6 +302,8 @@ public class ItemUpdateListener implements Listener {
 
                 // Cập nhật lore của stats đã nâng cấp
                 updateItemLore(player, itemToUpgrade, selectedStat, newStatValue);
+                player.sendMessage("SelectStat la " + selectedStat);
+                player.sendMessage("Stat convert la " + convertStatname(selectedStat));
             }
 
             // Tăng lvcuonghoa lên 1
@@ -378,6 +380,7 @@ public class ItemUpdateListener implements Listener {
 
     private void updateItemLore(Player player, ItemStack itemStack, String statName, int newValue) {
         ItemMeta meta = itemStack.getItemMeta();
+        String newStatName = convertStatname(statName);
         if (meta != null) {
             PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
             NamespacedKey upkey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
@@ -389,9 +392,15 @@ public class ItemUpdateListener implements Listener {
                 for (int i = 0; i < lore.size(); i++) {
                     String line = lore.get(i);
                     // Kiểm tra nếu dòng lore chứa tên stats đã nâng cấp
-                    if (line.contains(statName)) {
-                        // Đè lên dòng lore cũ với giá trị mới
-                        lore.set(i, ChatColor.translateAlternateColorCodes('&', "&f  • " + statName + ": &e" + oldValue + " &f(&a+" + oldUpValue + "&f)"));
+                    if (line.contains(newStatName)) {
+                        if (statName.equals("DEX")) {
+                            String formattedPercentValue = convertDexToPercentage(oldUpValue);
+                            String formattedOldValue = convertDexToPercentage(oldValue);
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + formattedOldValue + " &f(&a+" + formattedPercentValue + "%f)"));
+                        } else {
+                            // Đè lên dòng lore cũ với giá trị mới cho các stat khác
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + oldValue + " &f(&a+" + oldUpValue + "&f)"));
+                        }
                         break; // Thoát khỏi vòng lặp sau khi cập nhật dòng lore
                     }
                 }
@@ -401,7 +410,6 @@ public class ItemUpdateListener implements Listener {
             }
         }
     }
-
 
     private void addOrUpdateItemStat(ItemStack itemStack, String statName, int newValue) {
         ItemMeta meta = itemStack.getItemMeta();
@@ -563,4 +571,21 @@ public class ItemUpdateListener implements Listener {
                 return 1.0; // Mặc định 100%
         }
     }
+
+    private String convertStatname(String statName){
+        switch (statName){
+            case "STR":
+                return "Sát thương";
+            case "DEX":
+                return "Chí mạng";
+            default:
+                return "N/A";
+        }
+    }
+
+    private String convertDexToPercentage(int oldUpValue) {
+        double percentValue = oldUpValue * 0.30;
+        return String.format("%.2f%%", percentValue);
+    }
+
 }

@@ -1,0 +1,157 @@
+package king.rpgtest.PlayerDeathSystem;
+
+import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.scheduler.BukkitRunnable;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+public class PlayerDeathListener implements Listener {
+    private final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
+
+    @EventHandler
+    public void onEntityDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player) {
+            Player player = (Player) event.getEntity();
+            Player killer = player.getKiller();
+            double finalHealth = player.getHealth() - event.getFinalDamage();
+            if (finalHealth <= 0) {
+                event.setCancelled(true); // Hủy bỏ sự kiện chết
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
+                handlePlayerDeath(player, killer);
+            }
+        }
+    }
+
+//    @EventHandler
+//    public void onPlayerMove(PlayerMoveEvent event) {
+//        Player player = event.getPlayer();
+//        if (player.getGameMode() == GameMode.SPECTATOR) {
+//            event.setCancelled(true); // Ngăn chặn di chuyển khi đang ở chế độ SPECTATOR
+//        }
+//    }
+
+    private void handlePlayerDeath(Player player, Player killer) {
+        Location deathLocation = player.getLocation();
+
+        // Set player to spectator mode
+        player.setGameMode(GameMode.SPECTATOR);
+        player.setFlying(false);
+
+        // Spawn armor stand at the death location
+        ArmorStand armorStand = (ArmorStand) deathLocation.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
+        armorStand.setCustomName(player.getName());
+        armorStand.setCustomNameVisible(true);
+        armorStand.setInvulnerable(true);
+        armorStand.setGravity(false);
+        armorStand.setVisible(false); // Make the armor stand invisible
+        armorStand.setSmall(true);
+
+        setArmorStandPlayerHead(armorStand, player);
+
+        // Give the armor stand an item
+        ItemStack item = new ItemStack(Material.DIAMOND_SWORD); // This can be any item you want
+        armorStand.getEquipment().setItemInMainHand(item);
+
+        // Save the ArmorStand to the map
+        armorStandMap.put(player.getUniqueId(), armorStand);
+
+        // Schedule a task to check if the player has been revived
+        new BukkitRunnable() {
+            private int countdown = 15;
+
+            @Override
+            public void run() {
+                if (countdown > 0) {
+                    player.sendTitle(ChatColor.RED + "You are dead!", ChatColor.YELLOW + "Respawning in " + countdown + " seconds...", 10, 20, 10);
+                    countdown--;
+                } else {
+                    if (player.getGameMode() == GameMode.SPECTATOR) {
+                        // If still in spectator mode after 10 seconds, teleport to the designated safe location
+                        Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723); // Replace with your safe location
+                        player.teleport(safeLocation);
+                        player.setGameMode(GameMode.SURVIVAL);
+                        double maxHealth = player.getMaxHealth();
+                        player.setHealth(maxHealth / 2.0);
+                        TakePlayerExp(player, killer);
+                        player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
+
+                        // Remove the ArmorStand
+                        ArmorStand stand = armorStandMap.remove(player.getUniqueId());
+                        if (stand != null) {
+                            stand.remove();
+                        }
+                    }
+                    cancel(); // Stop the task
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Schedule to run every second (20 ticks)
+    }
+
+    public static void setArmorStandPlayerHead(ArmorStand armorStand, Player player) {
+        ItemStack playerHead = getPlayerHead(player);
+        armorStand.getEquipment().setHelmet(playerHead);
+    }
+
+    private static ItemStack getPlayerHead(Player player) {
+        ItemStack head = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta meta = (SkullMeta) head.getItemMeta();
+        if (meta != null) {
+            meta.setOwningPlayer(player);
+            head.setItemMeta(meta);
+        }
+        return head;
+    }
+
+    private static void TakePlayerExp(Player player, Player killer){
+        UUID playerUUID = player.getUniqueId();
+        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
+            if(killer instanceof Player){
+                if (killer != null) {
+                    // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
+                    playerData.addEnemy(killer.getName());
+                    killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
+                }
+            }
+
+            // Trừ exp khi chết
+            int currentExp = playerData.getEXP();
+            int expToSubtract = (int) (currentExp * 0.1);
+            int newExp = currentExp - expToSubtract;
+
+            // Đảm bảo exp không âm
+            if (newExp < 0) {
+                newExp = 0;
+            }
+
+            // Cập nhật exp mới cho người chơi
+            playerData.setEXP(newExp);
+
+            // Cập nhật lại cache
+            PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
+
+            // Thông báo cho người chơi về việc mất exp
+            player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
+        } else {
+            // Người chơi không có trong cache
+            System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
+        }
+    }
+}

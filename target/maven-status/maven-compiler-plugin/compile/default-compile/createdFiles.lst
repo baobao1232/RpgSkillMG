@@ -2,6 +2,7 @@ king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\Main.class
 king\rpgtest\QuestsSystem\QuestsGui.class
 king\rpgtest\SkillSystem\SkillManager$1.class
+king\rpgtest\PlayerDeathSystem\PlayerDeathListener$1.class
 king\rpgtest\SkillSystem\SkillGui.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
 king\rpgtest\effect\LamCham.class
@@ -60,6 +61,7 @@ king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
 king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\HiepKhach\Skills\DamLiemChop.class
+king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\PlayerUntil.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\Commands.class

@@ -129,57 +129,6 @@ public class PlayerDataListener implements Listener {
 
     }
 
-
-
-    @EventHandler
-    public void onPlayerDeath(PlayerDeathEvent event) {
-        Player player = event.getEntity();
-        UUID playerUUID = player.getUniqueId();
-
-        // Kiểm tra xem cache của người chơi có tồn tại không
-        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-
-            // Lấy người giết
-            Player killer = player.getKiller();
-            if (killer != null) {
-                // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
-                playerData.addEnemy(killer.getName());
-                killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
-            }
-
-            // Trừ exp khi chết
-            int currentExp = playerData.getEXP();
-            int expToSubtract = (int) (currentExp * 0.1);
-            int newExp = currentExp - expToSubtract;
-
-            // Đảm bảo exp không âm
-            if (newExp < 0) {
-                newExp = 0;
-            }
-
-            // Cập nhật exp mới cho người chơi
-            playerData.setEXP(newExp);
-
-            // Cập nhật lại cache
-            PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
-
-            // Thông báo cho người chơi về việc mất exp
-            player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
-
-            // Xử lý sự kiện chết
-            event.setKeepInventory(true);
-            event.getDrops().clear();
-            event.setDroppedExp(0);
-        } else {
-            // Người chơi không có trong cache
-            System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
-        }
-    }
-
-
-
-
     // Phương thức cập nhật action bar với thông tin về máu và mana
     private void updateActionBar(Player player) {
         // Lấy thông tin từ cache của người chơi

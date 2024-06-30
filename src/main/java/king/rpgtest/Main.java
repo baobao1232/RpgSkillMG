@@ -14,6 +14,7 @@ import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SkillSystem.SkillListener;
@@ -120,6 +121,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new FaEListener(), this);
         getServer().getPluginManager().registerEvents(new QuestsGuiListener(), this);
+        getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
 
     }
 
