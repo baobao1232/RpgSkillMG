@@ -16,6 +16,41 @@ import java.util.Map;
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
 public class SkillGui {
+    public static Inventory createSkillTree(Player player, List<Skill> skillList) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        String className = playerData.getCLASS();
+        int playerLevel = playerData.getLEVEL();
+        Inventory skillTree = Bukkit.createInventory(player, 54, "Cây Kỹ Năng: " + className);
+
+        // Các vị trí mong muốn cho các skill
+        int[] desiredSlots = {0,1,2,3,4,5,6,9,10,11,12,13,14,15,18,19,20,21,22,23,24,27,28,29,30,31,32,33,36,37,38,39,40,41,42};
+
+        // Biến đếm để duyệt qua danh sách skill
+        int slot = 0;
+
+        // Duyệt qua danh sách skill và đặt chúng vào GUI
+        for (Skill skill : skillList) {
+            if (skill.getclassNAME().equals(className)) {
+                if (slot < desiredSlots.length) {
+                    int targetSlot = desiredSlots[slot];
+                    ItemStack skillItem = createSkillItem(skill.getName());
+                    skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                    skillTree.setItem(targetSlot, skillItem);
+                    slot++;
+                } else {
+                    break; // Đã điền đầy các slot cần thiết
+                }
+            }
+        }
+
+        // Các item cố định
+        skillTree.setItem(52, acceptSkillHotBar());
+        skillTree.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
+        skillTree.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
+
+        return skillTree;
+    }
+
 
     public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
@@ -55,6 +90,8 @@ public class SkillGui {
         ItemStack clearHotbarItem = createClearHotbarItem();
         gui.setItem(52, acceptSkillHotBar());
         gui.setItem(53, clearHotbarItem);
+        gui.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
+        gui.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
 
         return gui;
     }
@@ -71,11 +108,17 @@ public class SkillGui {
         return null;
     }
 
-
-
-
     private static ItemStack createSkillItem(String name) {
         ItemStack item = new ItemStack(Material.PAPER); // Sử dụng loại Material phù hợp
+        ItemMeta meta = item.getItemMeta();
+
+        meta.setDisplayName(name);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    private static ItemStack itemSet(Material material, String name){
+        ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
 
         meta.setDisplayName(name);

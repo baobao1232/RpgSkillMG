@@ -25,18 +25,19 @@ public class SkillManager {
         String hiepkhach = "HIEPKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
         String bacthayphaosung = "BACTHAYPHAOSUNG";
+
         // Chiến binh
-        skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach));
-        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 15,1, 10,10, hiepkhach));
-        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 10,1, hiepkhach));
+        skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach, getSkillLevel("Xiên Liên")));
+        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 15,1, 10,10, hiepkhach, getSkillLevel("Đâm Liên Chớp")));
+        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 10,1, hiepkhach, getSkillLevel("Ngân Quang Lạc Nhẫn")));
         // Mage
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, getSkillLevel("Vòng Quang Điện")));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, getSkillLevel("Hoả Diễm Bạo Đạn")));
+        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento, getSkillLevel("Băng Sương Tuyết Cầu")));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, getSkillLevel("Ám Dạ Phi Ảnh")));
 
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung));
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, getSkillLevel("Bạt Kích")));
         // Thêm các kỹ năng khác nếu cần
     }
 
@@ -204,6 +205,15 @@ public class SkillManager {
             }
         }
         return null; // Trả về null nếu không tìm thấy kỹ năng nào có tên tương ứng
+    }
+
+    public static int getSkillLevel(String skillName) {
+        for (Skill skill : skillsList) {
+            if (skill.getName().equals(skillName)) {
+                return skill.getLevel();
+            }
+        }
+        return -1; // Hoặc giá trị mặc định khác phù hợp nếu không tìm thấy kỹ năng
     }
 
 }

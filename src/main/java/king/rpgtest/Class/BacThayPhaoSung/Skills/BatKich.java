@@ -15,8 +15,8 @@ import java.util.UUID;
 
 public class BatKich extends Skill {
 
-    public BatKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission);
+    public BatKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
     }
     private final int damage = super.getDamage();
     private final int levelreq = super.getLevelRequired();
@@ -24,6 +24,7 @@ public class BatKich extends Skill {
     private final int mana = super.getMana();
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
+    private final int level = super.getLevel();
 
     private static Set<Arrow> batkichArrows = new HashSet<>();
     private static int batkichDamage;

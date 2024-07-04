@@ -10,14 +10,17 @@ public abstract class Skill {
     private final int cooldown;
     private final int mana;
     private final String getclassNAME;
+    private int level;
 
-    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME) {
+
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level) {
         this.name = name;
         this.levelRequired = levelRequired;
         this.damage = damage;
         this.cooldown = cooldown;
         this.mana = mana;
         this.getclassNAME = getclassNAME;
+        this.level = level;
     }
 
     public String getclassNAME(){
@@ -43,6 +46,8 @@ public abstract class Skill {
     public int getCooldown() {
         return cooldown;
     }
+
+    public int getLevel() { return level; }
 
     public abstract void use(Player player);
 }

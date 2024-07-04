@@ -17,6 +17,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
+import king.rpgtest.SkillSystem.SkillCommand;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import net.milkbowl.vault.chat.Chat;
@@ -107,6 +108,7 @@ public class Main extends JavaPlugin  {
         getCommand("items").setExecutor(new ItemCommand(this, itemManager));
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
         getCommand("banbe").setExecutor(new FaECommand(this));
+        getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {

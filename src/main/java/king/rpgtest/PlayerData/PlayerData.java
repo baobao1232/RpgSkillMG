@@ -28,10 +28,11 @@ public class PlayerData {
     private List<String> FINVITE;
     private List<String> ENEMIESLIST;
     private Map<String, Integer> ELEMENTS;
+    private Map<String, Integer> SKILLS;
     private int currentFriendPage;
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, Map<String, Integer> ELEMENTS, int currentFriendPage) {
+    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.CLASS = CLASS;
@@ -49,10 +50,31 @@ public class PlayerData {
         this.FINVITE = FINVITE;
         this.ENEMIESLIST = ENEMIESLIST;
         this.ELEMENTS = ELEMENTS;
+        this.SKILLS = SKILLS;
         this.currentFriendPage = currentFriendPage;
     }
 
     // Getters and setters
+
+    public Map<String, Integer> getSkills() {
+        return SKILLS;
+    }
+
+    public void setSkills(Map<String, Integer> SKILLS) {
+        this.SKILLS = SKILLS;
+    }
+
+    public void learnSkill(String skillName, int level) {
+        this.SKILLS.put(skillName, level);
+    }
+
+    public Integer getSkillLevel(String skillName) {
+        return this.SKILLS.get(skillName);
+    }
+
+    public void removeSkill(String skillName) {
+        this.SKILLS.remove(skillName);
+    }
 
     public Map<String, Integer> getElements() {
         return ELEMENTS;

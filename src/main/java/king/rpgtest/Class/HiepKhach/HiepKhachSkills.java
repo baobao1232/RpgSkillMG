@@ -8,8 +8,8 @@ import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 
 public class HiepKhachSkills extends Skill {
-    public HiepKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission);
+    public HiepKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
     }
 
     private final int damage = getDamage();
@@ -18,22 +18,21 @@ public class HiepKhachSkills extends Skill {
     private final int mana = getMana();
     private final String getclass = getclassNAME();
     private final String name = getName();
+    private final int level = getLevel();
 
     @Override
     public void use(Player player) {
-        // Thực hiện logic cụ thể cho kỹ năng chiến binh ở đây
         switch (name) {
             case "Xiên Liên":
-                new XienLien(name, levelreq, damage, cooldown, mana, getclass).use(player);
+                new XienLien(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
                 break;
             case "Đâm Liên Chớp":
-                new DamLiemChop(name,levelreq, damage, cooldown, mana, getclass).use(player);
+                new DamLiemChop(name,levelreq, damage, cooldown, mana, getclass, level).use(player);
                 break;
             case "Ngân Quang Lạc Nhẫn":
-                new NganQuangLacNhan(name,levelreq, damage, cooldown, mana, getclass).use(player);
+                new NganQuangLacNhan(name,levelreq, damage, cooldown, mana, getclass, level).use(player);
                 break;
             default:
-                // Xử lý nếu tên kỹ năng không khớp với bất kỳ phương thức nào
                 break;
         }
     }

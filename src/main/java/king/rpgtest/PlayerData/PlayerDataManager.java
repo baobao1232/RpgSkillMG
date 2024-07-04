@@ -64,7 +64,7 @@ public class PlayerDataManager {
                 }
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
                 int defaultMAXHP = defaultStats.getHP() * 10;
                 int defaultMAXMP = defaultStats.getMP() * 5;
 
@@ -84,6 +84,7 @@ public class PlayerDataManager {
                 defaultElements.put("FIRE", 0);
                 defaultElements.put("WATER", 0);
 
+                Map<String, Integer> defaultSkills = new HashMap<>();
 
                 // Tạo đối tượng PlayerData với thông tin mới
                 PlayerData playerData = new PlayerData(
@@ -104,6 +105,7 @@ public class PlayerDataManager {
                         new ArrayList<>(),
                         new ArrayList<>(),
                         defaultElements, // Thêm ELEMENTS mặc định
+                        defaultSkills,
                         1
                 );
                 playerDataCache.put(playerUUID, playerData);
@@ -458,7 +460,7 @@ public class PlayerDataManager {
             PlayerData playerData = playerDataCache.get(playerUUID);
 
             // Thiết lập lại stats về giá trị mặc định
-            Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0); // Stats mặc định
+            Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
             int defaultMAXHP = defaultStats.getHP() * 10;
             int defaultMAXMP = defaultStats.getMP() * 5;
             playerData.setStats(defaultStats);

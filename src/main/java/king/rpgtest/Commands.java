@@ -123,6 +123,7 @@ public class Commands implements CommandExecutor {
                     }
                 }
             }
+
             if (args[0].equalsIgnoreCase("level")) {
                 if(player.hasPermission("rpgtest.rpg.admin")) {
                     if (args.length < 3) {

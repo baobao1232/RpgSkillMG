@@ -40,6 +40,29 @@ public class SkillListener implements Listener {
                 event.setCancelled(true);
                 return;
             }
+
+            if (slotClicked == 17) {
+                player.openInventory(SkillGui.createSkillTree(player, skillManager.getSkillsList()));
+                return;
+            }
+        }
+    }
+
+    @EventHandler
+    public void clickSkillTre(InventoryClickEvent event){
+        Player player = (Player) event.getWhoClicked();
+        String title = event.getView().getTitle();
+        PlayerData playerdata = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if(title.contains("Cây Kỹ Năng: " + playerdata.getCLASS())){
+            event.setCancelled(true);
+
+            int clickedSlot = event.getRawSlot();
+
+            // Nếu người chơi click vào slot 8 (vị trí danh sách kỹ năng), mở GUI kỹ năng
+            if (clickedSlot == 8) {
+                player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
+
+            }
         }
     }
 

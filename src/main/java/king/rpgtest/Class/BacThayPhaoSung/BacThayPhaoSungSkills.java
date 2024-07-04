@@ -16,8 +16,8 @@ import java.util.UUID;
 
 public class BacThayPhaoSungSkills extends Skill {
 
-    public BacThayPhaoSungSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission);
+    public BacThayPhaoSungSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level);
     }
 
     private final int damage = super.getDamage();
@@ -26,12 +26,13 @@ public class BacThayPhaoSungSkills extends Skill {
     private final int mana = super.getMana();
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
+    private final int level = super.getLevel();
 
     @Override
     public void use(Player player) {
         switch (name) {
             case "Bạt Kích":
-                new BatKich(name, levelreq, damage, cooldown, mana, getclass).use(player);
+                new BatKich(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
                 break;
             default:
                 break;

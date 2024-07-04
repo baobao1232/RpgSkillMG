@@ -13,8 +13,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HoaDiemBaoDan extends Skill {
 
-    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission);
+    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
     }
     private final int damage = super.getDamage();
     private final int levelreq = super.getLevelRequired();
@@ -22,6 +22,7 @@ public class HoaDiemBaoDan extends Skill {
     private final int mana = super.getMana();
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
+    private final int level = super.getLevel();
 
     public void use(Player player) {
         Location eyeLocation = player.getEyeLocation();

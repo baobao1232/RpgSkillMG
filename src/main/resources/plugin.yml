@@ -35,3 +35,8 @@ commands:
     usage: /banbe
     permission: rpgtest.member.banbe
     aliases: [bb]
+  skill:
+    description: lệnh gui skill
+    usage: /skill
+    permission: rpgtest.skill.player
+    aliases: [sk]
