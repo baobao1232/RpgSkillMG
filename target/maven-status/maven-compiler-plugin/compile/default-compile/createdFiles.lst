@@ -41,6 +41,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
+king\rpgtest\SkillSystem\SkillCommand.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\ItemSystem\ItemListener$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungSkills.class
