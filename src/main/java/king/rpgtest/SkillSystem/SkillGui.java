@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -23,10 +24,17 @@ public class SkillGui {
         Inventory skillTree = Bukkit.createInventory(player, 54, "Cây Kỹ Năng: " + className);
 
         // Các vị trí mong muốn cho các skill
-        int[] desiredSlots = {0,1,2,3,4,5,6,9,10,11,12,13,14,15,18,19,20,21,22,23,24,27,28,29,30,31,32,33,36,37,38,39,40,41,42};
+        int[] desiredSlots = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40, 41, 42};
 
         // Biến đếm để duyệt qua danh sách skill
         int slot = 0;
+
+        // Lấy danh sách kỹ năng đã học của người chơi, nếu null thì khởi tạo một HashMap mới
+        Map<String, Integer> playerSkills = playerData.getSkills();
+        if (playerSkills == null) {
+            playerSkills = new HashMap<>();
+            playerData.setSkills(playerSkills); // Cập nhật lại vào PlayerData
+        }
 
         // Duyệt qua danh sách skill và đặt chúng vào GUI
         for (Skill skill : skillList) {
@@ -34,7 +42,20 @@ public class SkillGui {
                 if (slot < desiredSlots.length) {
                     int targetSlot = desiredSlots[slot];
                     ItemStack skillItem = createSkillItem(skill.getName());
-                    skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                    skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel());
+
+                    // Kiểm tra xem người chơi đã học kỹ năng này chưa
+                    if (!playerSkills.containsKey(skill.getName())) {
+                        // Thêm dòng "CHƯA HỌC" vào lore
+                        ItemMeta meta = skillItem.getItemMeta();
+                        List<String> lore = meta.getLore();
+                        lore.add("§cCHƯA HỌC");
+                        lore.add("Tong diem ky nang: " + playerData.getStats().getSkillPoints());
+                        lore.add("Right click de tang diem vao ky nang");
+                        meta.setLore(lore);
+                        skillItem.setItemMeta(meta);
+                    }
+
                     skillTree.setItem(targetSlot, skillItem);
                     slot++;
                 } else {
@@ -44,13 +65,12 @@ public class SkillGui {
         }
 
         // Các item cố định
-        skillTree.setItem(52, acceptSkillHotBar());
+        skillTree.setItem(53, acceptSkillHotBar());
         skillTree.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
         skillTree.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
 
         return skillTree;
     }
-
 
     public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
@@ -64,7 +84,7 @@ public class SkillGui {
             if (player.hasPermission(skill.getclassNAME()) && skill.getclassNAME().equals(className) && playerLevel >= skill.getLevelRequired()) {
                 ItemStack skillItem = createSkillItem(skill.getName());
                 // Thêm lore cho item
-                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel());
                 gui.setItem(slot, skillItem);
                 slot++;
             }
@@ -81,15 +101,15 @@ public class SkillGui {
                 if (skill != null && playerLevel >= skill.getLevelRequired()) {
                     ItemStack skillItem = createSkillItem(skillName);
                     // Thêm lore cho item
-                    skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                    skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel());
                     gui.setItem(cacheSlot, skillItem);
                 }
             }
         }
         // Thêm một item vào slot cuối cùng
         ItemStack clearHotbarItem = createClearHotbarItem();
-        gui.setItem(52, acceptSkillHotBar());
-        gui.setItem(53, clearHotbarItem);
+        gui.setItem(53, acceptSkillHotBar());
+        gui.setItem(44, clearHotbarItem);
         gui.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
         gui.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
 

@@ -9,6 +9,9 @@ import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
+import king.rpgtest.MarketPlaceSystem.MarketPlaceCommand;
+import king.rpgtest.MarketPlaceSystem.ShopEditorListener;
+import king.rpgtest.MarketPlaceSystem.ShopManager;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
@@ -36,7 +39,7 @@ public class Main extends JavaPlugin  {
     private static Permission perms = null;
     private static Chat chat = null;
     private static PlayerPoints playerPoints;
-
+    private static ShopManager shopManager;
     @Override
     public void onEnable() {
         if (!setupEconomy() ) {
@@ -57,10 +60,11 @@ public class Main extends JavaPlugin  {
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
+        ShopManager shopManager = new ShopManager(this);
         getLogger().info("RPGTEST đã được kích hoạt");
 
-        registerCommands(skillManager, partyManager, itemManager);
-        registerEvents(skillManager, partyManager, itemManager);
+        registerCommands(skillManager, partyManager, itemManager, shopManager);
+        registerEvents(skillManager, partyManager, itemManager, shopManager);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerUUID = player.getUniqueId();
@@ -76,6 +80,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startInventoryCheckTask();
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
+        shopManager.loadShops();
         //ItemListener.startInventoryCheckTask();
         if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
             getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
@@ -90,7 +95,7 @@ public class Main extends JavaPlugin  {
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemListener.clearhash(player);
         }
-
+        shopManager.saveShops();
         PlayerDataManager.saveAllPlayerDataToJson();
         getLogger().info("RPGTEST đã được tắt");
         getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
@@ -101,7 +106,7 @@ public class Main extends JavaPlugin  {
         return JavaPlugin.getPlugin(Main.class);
     }
 
-    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
+    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
@@ -109,9 +114,10 @@ public class Main extends JavaPlugin  {
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
         getCommand("banbe").setExecutor(new FaECommand(this));
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
+        getCommand("market").setExecutor(new MarketPlaceCommand(shopManager));
     }
 
-    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager) {
+    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
@@ -124,7 +130,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new FaEListener(), this);
         getServer().getPluginManager().registerEvents(new QuestsGuiListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
-
+        getServer().getPluginManager().registerEvents(new ShopEditorListener(this, shopManager), this);
     }
 
     private boolean setupEconomy() {

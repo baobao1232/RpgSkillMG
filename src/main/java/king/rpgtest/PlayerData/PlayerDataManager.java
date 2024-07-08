@@ -434,6 +434,18 @@ public class PlayerDataManager {
                         }
                     }
                     break;
+                case "skillpoints":
+                    if (isAddition){
+                        stats.setSkillPoints(stats.getSkillPoints() + value);
+                    } else {
+                        int currentSkillPoints = stats.getSkillPoints();
+                        if (currentSkillPoints >= value) {
+                            stats.setSkillPoints(currentSkillPoints - value);
+                        } else{
+                            stats.setSkillPoints(0);
+                        }
+                    }
+                    break;
                 default:
                     System.out.println("Loại chỉ số không hợp lệ.");
                     return;
@@ -513,7 +525,7 @@ public class PlayerDataManager {
                         if (skill != null) {
                             // Tạo ItemStack để đặt vào hotbar
                             ItemStack skillItem = createSkillItem(skillName);
-                            skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired());
+                            skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel());
                             hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                             player.sendMessage(skillName);
                         } else {

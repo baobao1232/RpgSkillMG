@@ -282,6 +282,8 @@ public class PlayerDataListener implements Listener {
             int currentEXP = playerData.getEXP();
             int nextLevelExp = playerData.getEXPRequiredForNextLevel();
 
+            int skillP = playerData.getStats().getSkillPoints();
+            playerData.getStats().setSkillPoints(skillP + 1);
             player.setLevel(newLevel);
             player.setExp((float) currentEXP / nextLevelExp);
             PlayerDataManager.showHologram(player, "§eTăng cấp");

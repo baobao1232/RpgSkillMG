@@ -40,3 +40,8 @@ commands:
     usage: /skill
     permission: rpgtest.skill.player
     aliases: [sk]
+  market:
+    description: mở gian hàng
+    usage: /market
+    permission: rpgtest.market.player
+    aliases: [mk]

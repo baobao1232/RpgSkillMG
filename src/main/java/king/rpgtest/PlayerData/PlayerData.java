@@ -64,6 +64,11 @@ public class PlayerData {
         this.SKILLS = SKILLS;
     }
 
+    public void setSkillLevel(String skillName, int level) {
+        this.SKILLS.put(skillName, level);
+    }
+
+
     public void learnSkill(String skillName, int level) {
         this.SKILLS.put(skillName, level);
     }
