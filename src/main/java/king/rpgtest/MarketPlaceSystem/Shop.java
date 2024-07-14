@@ -40,6 +40,26 @@ public class Shop {
         }
     }
 
+    // Constructor mới nhận Location và ConfigurationSection
+    public Shop(Location location, ConfigurationSection config, ArmorStand armorStand) {
+        this.location = location;
+        this.owner = config.getString("owner");
+        this.price = config.getDouble("price", 0.0);
+
+        this.items = new ArrayList<>();
+        ConfigurationSection itemsSection = config.getConfigurationSection("items");
+        if (itemsSection != null) {
+            for (String key : itemsSection.getKeys(false)) {
+                ItemStack item = itemsSection.getItemStack(key);
+                if (item != null) {
+                    items.add(item);
+                }
+            }
+        }
+
+        this.armorStand = armorStand;
+    }
+
     public Location getLocation() {
         return location;
     }

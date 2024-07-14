@@ -1,179 +1,189 @@
 package king.rpgtest.MarketPlaceSystem;
 
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import king.rpgtest.Main;
+import org.bukkit.*;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class ShopManager {
     private JavaPlugin plugin;
-    private FileConfiguration shopsConfig;
-    private File shopsFile;
+    private File marketplaceDir;
 
     public ShopManager(JavaPlugin plugin) {
         this.plugin = plugin;
 
         // Tạo thư mục marketplace nếu chưa tồn tại
-        File marketplaceDir = new File(plugin.getDataFolder(), "marketplace");
+        this.marketplaceDir = new File(plugin.getDataFolder(), "marketplace");
         if (!marketplaceDir.exists()) {
             marketplaceDir.mkdirs();
         }
+    }
 
-        // Đặt đường dẫn đến file shops.yml trong thư mục marketplace
-        this.shopsFile = new File(marketplaceDir, "shops.yml");
-        this.shopsConfig = YamlConfiguration.loadConfiguration(shopsFile);
+    public boolean createShop(Player player, String shopName) {
+        // Kiểm tra xem người chơi đã có shop hay chưa
+        if (hasShop(player)) {
+            player.sendMessage("You already have a shop!");
+            return false;
+        }
+
+        String playerShopName = player.getName() + ": " + shopName;
+        Location location = player.getLocation();
+
+        // Create ArmorStand
+        World world = location.getWorld();
+        ArmorStand armorStand = world.spawn(location, ArmorStand.class);
+        armorStand.setCustomName(playerShopName);
+        armorStand.setCustomNameVisible(true);
+        armorStand.setVisible(false);
+
+        // Đặt một cái Paper lên đầu ArmorStand
+        ItemStack paper = new ItemStack(Material.PAPER);
+        armorStand.setHelmet(paper);
+
+        // Đặt metadata để giữ Paper trên đầu ArmorStand
+        // Sử dụng một key duy nhất, ví dụ "shop-identifier"
+        NamespacedKey key = new NamespacedKey(Main.getPlugin(), "shop-identifier");
+        PersistentDataContainer container = ((Entity) armorStand).getPersistentDataContainer();
+        container.set(key, PersistentDataType.STRING, "shop-identifier-value");
+
+        // Lưu thông tin cửa hàng vào file YAML
+        saveShopInfo(player, playerShopName, location, armorStand.getUniqueId());
+
+        return true;
     }
 
 
-    public void createShop(Player player, Location location, ArmorStand armorStand) {
-        String shopKey = getLocationKey(location);
+    private boolean hasShop(Player player) {
+        // Load player's YAML file
+        File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
-        if (shopsConfig.contains("shops." + shopKey)) {
-            player.sendMessage(ChatColor.RED + "There is already a shop at this location!");
-            return;
-        }
-
-        shopsConfig.set("shops." + shopKey + ".owner", player.getUniqueId().toString());
-        saveShops();
+        // Check if the player has any shops
+        ConfigurationSection shopsSection = config.getConfigurationSection("shops");
+        return shopsSection != null && !shopsSection.getKeys(false).isEmpty();
     }
 
-    public void removeShop(Location location) {
-        String shopKey = getLocationKey(location);
-
-        if (!shopsConfig.contains("shops." + shopKey)) {
-            return;
+    private void saveShopInfo(Player player, String shopName, Location location, UUID armorStandUUID) {
+        // Load player's YAML file
+        File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
+        UUID playerUUID = player.getUniqueId();
+        // Add shop info to YAML
+        ConfigurationSection shopsSection = config.getConfigurationSection("shops");
+        if (shopsSection == null) {
+            shopsSection = config.createSection("shops");
         }
 
-        // Xóa ArmorStand nếu có
-        Shop shop = getShop(location);
-        if (shop != null && shop.getArmorStand() != null) {
-            shop.getArmorStand().remove();
-        }
+        ConfigurationSection shopSection = shopsSection.createSection(armorStandUUID.toString());
+        shopSection.set("name", shopName);
+        shopSection.set("owner", playerUUID.toString());
+        shopSection.set("UUIDArmorstand", armorStandUUID.toString()); // Lưu UUID của ArmorStand
+        shopSection.set("location.world", location.getWorld().getName());
+        shopSection.set("location.x", location.getX());
+        shopSection.set("location.y", location.getY());
+        shopSection.set("location.z", location.getZ());
+        shopSection.set("location.yaw", location.getYaw());
+        shopSection.set("location.pitch", location.getPitch());
 
-        shopsConfig.set("shops." + shopKey, null);
-        saveShops();
-    }
-
-    public boolean isShopOwner(Player player, Location location) {
-        Shop shop = getShop(location);
-        if (shop != null && shop.getOwner().equals(player.getUniqueId())) {
-            return true;
-        }
-        return false;
-    }
-
-
-    public void updatePrice(Player player, ItemStack itemStack, boolean shiftClick, boolean rightClick) {
-        // Lấy shop tại vị trí người chơi
-        Shop shop = getShop(player.getLocation());
-
-        if (shop == null) {
-            player.sendMessage(ChatColor.RED + "You are not in a shop!");
-            return;
-        }
-
-        double currentPrice = shop.getPrice();
-        double newPrice = currentPrice;
-
-        if (shiftClick) {
-            newPrice += 10.0;
-        } else if (rightClick) {
-            newPrice += 0.5;
-        } else {
-            newPrice += 1.0;
-        }
-
-        shop.setPrice(newPrice);
-        updateItemPriceInGUI(player, itemStack, newPrice);
-        saveShops();
-    }
-
-    public void removeItem(Player player, ItemStack itemStack) {
-        // Lấy shop tại vị trí người chơi
-        Shop shop = getShop(player.getLocation());
-
-        if (shop == null) {
-            player.sendMessage(ChatColor.RED + "You are not in a shop!");
-            return;
-        }
-
-        shop.removeItem(itemStack);
-        saveShops();
-    }
-
-    public void saveShopItems(Player player, Inventory inventory) {
-        // Lấy shop tại vị trí người chơi
-        Shop shop = getShop(player.getLocation());
-
-        if (shop == null) {
-            return;
-        }
-
-        List<ItemStack> items = new ArrayList<>();
-        for (ItemStack item : inventory.getContents()) {
-            if (item != null && item.getType() != Material.AIR) {
-                items.add(item);
-            }
-        }
-
-        shop.setItems(items);
-        saveShops();
-    }
-
-    public void loadShops() {
-        if (!shopsFile.exists()) {
-            plugin.saveResource("shops.yml", false);
-        }
+        // Save YAML file
         try {
-            shopsConfig.load(shopsFile);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public void saveShops() {
-        try {
-            shopsConfig.save(shopsFile);
+            config.save(playerFile);
         } catch (IOException e) {
             e.printStackTrace();
         }
     }
 
-    private void updateItemPriceInGUI(Player player, ItemStack itemStack, double newPrice) {
-        ItemMeta meta = itemStack.getItemMeta();
-        List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.GRAY + "Price: $" + newPrice);
-        meta.setLore(lore);
-        itemStack.setItemMeta(meta);
-        player.sendMessage(ChatColor.GREEN + "Price updated to $" + newPrice);
-    }
+    public void deletePlayerShop(Player player) {
+        // Load player's YAML file
+        File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
-    private String getLocationKey(Location location) {
-        return String.format("world_%d_%d_%d",
-                location.getBlockX(), location.getBlockY(), location.getBlockZ());
-    }
-
-    public Shop getShop(Location location) {
-        String shopKey = getLocationKey(location);
-        if (shopsConfig.contains("shops." + shopKey)) {
-            ConfigurationSection shopSection = shopsConfig.getConfigurationSection("shops." + shopKey);
-            if (shopSection != null) {
-                return new Shop(location, shopSection);
+        // Lấy section "shops" từ YAML của người chơi
+        ConfigurationSection shopsSection = config.getConfigurationSection("shops");
+        if (shopsSection != null) {
+            // Lặp qua tất cả các shop của người chơi và xoá chúng
+            for (String shopUUID : shopsSection.getKeys(false)) {
+                String armorStandUUIDStr = config.getString("shops." + shopUUID + ".UUIDArmorstand");
+                if (armorStandUUIDStr != null) {
+                    UUID armorStandUUID = UUID.fromString(armorStandUUIDStr);
+                    Entity entity = Bukkit.getEntity(armorStandUUID);
+                    if (entity != null && entity instanceof ArmorStand) {
+                        ArmorStand armorStand = (ArmorStand) entity;
+                        String shopName = config.getString("shops." + shopUUID + ".name");
+                        if (shopName != null && armorStand.getCustomName().equals(shopName)) {
+                            armorStand.remove();
+                            plugin.getLogger().info("Removed ArmorStand with name: " + shopName);
+                        }
+                    } else {
+                        plugin.getLogger().warning("Entity not found or not an ArmorStand for UUID: " + armorStandUUIDStr);
+                    }
+                }
             }
         }
-        return null;
+
+        // Xoá tất cả shop data của người chơi từ YAML
+        config.set("shops", null);
+
+        // Save YAML file
+        try {
+            config.save(playerFile);
+            plugin.getLogger().info("Saved YAML file for player: " + player.getName());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
+
+    public boolean isOwner(Player player, ArmorStand armorStand) {
+        // Load shop data
+        File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
+
+        // Lấy UUID của ArmorStand
+        UUID armorStandUUID = armorStand.getUniqueId();
+
+        // Kiểm tra xem ArmorStand có trong file YAML của player không
+        if (config.contains("shops")) {
+            ConfigurationSection shopsSection = config.getConfigurationSection("shops");
+            if (shopsSection != null) {
+                for (String shopUUID : shopsSection.getKeys(false)) {
+                    String armorStandUUIDStr = config.getString("shops." + shopUUID + ".UUIDArmorstand");
+                    if (armorStandUUIDStr != null && !armorStandUUIDStr.isEmpty()) {
+                        try {
+                            UUID uuidFromStr = UUID.fromString(armorStandUUIDStr);
+                            if (uuidFromStr.equals(armorStandUUID)) {
+                                // Tìm thấy ArmorStand trong file YAML, kiểm tra xem người chơi có phải owner không
+                                String ownerUUIDStr = config.getString("shops." + shopUUID + ".owner");
+                                if (ownerUUIDStr != null && !ownerUUIDStr.isEmpty()) {
+                                    UUID ownerUUID = UUID.fromString(ownerUUIDStr);
+                                    return ownerUUID.equals(player.getUniqueId());
+                                }
+                            }
+                        } catch (IllegalArgumentException e) {
+                            // Xử lý ngoại lệ nếu chuỗi không hợp lệ thành UUID
+                            e.printStackTrace();
+                        }
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
 }

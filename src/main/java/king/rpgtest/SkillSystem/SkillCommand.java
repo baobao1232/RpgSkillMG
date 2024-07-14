@@ -9,6 +9,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 
+import static king.rpgtest.SkillSystem.SkillGui.createSkillGui;
 import static king.rpgtest.SkillSystem.SkillGui.createSkillTree;
 
 public class SkillCommand implements CommandExecutor {
@@ -37,9 +38,9 @@ public class SkillCommand implements CommandExecutor {
                 player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
                 return true;
             }
-
-            Inventory skillTree = createSkillTree(player, skillManager.getSkillsList());
-            player.openInventory(skillTree);
+            Inventory skill = createSkillGui(player, "Kỹ năng");
+            //Inventory skillTree = createSkillTree(player, skillManager.getSkillsList());
+            player.openInventory(skill);
             return true;
         }
 

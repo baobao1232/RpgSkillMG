@@ -118,7 +118,7 @@ public class Commands implements CommandExecutor {
                         player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
                         return true;
                     } else {
-                        player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
+                        player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
                         return true;
                     }
                 }

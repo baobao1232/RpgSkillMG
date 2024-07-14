@@ -57,25 +57,33 @@ public class SkillListener implements Listener {
                                             String line = lore.get(i);
                                             if (line.contains("Level:")) {
                                                 String[] parts = line.split(" ");
-                                                int currentLevel = 0;
-                                                int clickCount = 0;
-                                                try {
-                                                    currentLevel = Integer.parseInt(parts[1]); // Lấy số level hiện tại
-                                                    clickCount = Integer.parseInt(parts[2].substring(1)); // Lấy số lần click từ lore
-                                                } catch (NumberFormatException | IndexOutOfBoundsException e) {
-                                                    player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
-                                                    e.printStackTrace();
+                                                if (parts.length == 3) {
+                                                    try {
+                                                        int currentLevel = Integer.parseInt(parts[1]); // Lấy số level hiện tại
+                                                        int clickCount = Integer.parseInt(parts[2].substring(1)); // Lấy số lần click từ lore
+
+                                                        // Nếu kỹ năng không tồn tại, thêm vào
+                                                        if (!playerData.getSkills().containsKey(itemName)) {
+                                                            playerData.setSkillLevel(itemName, 0); // Hoặc giá trị mặc định khác
+                                                        }
+
+                                                        Integer skillLevel = playerData.getSkillLevel(itemName);
+                                                        if (skillLevel == null) {
+                                                            skillLevel = 0;
+                                                            playerData.setSkillLevel(itemName, skillLevel);
+
+                                                        }
+
+                                                        int newlevel = currentLevel + clickCount;
+                                                        playerData.setSkillLevel(itemName, newlevel);
+                                                        playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
+                                                        // Gửi tin nhắn cho người chơi
+                                                        player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
+                                                    } catch (NumberFormatException e) {
+                                                        player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
+                                                        e.printStackTrace();
+                                                    }
                                                 }
-
-                                                // Nếu kỹ năng không tồn tại, thêm vào
-                                                if (!playerData.getSkills().containsKey(itemName)) {
-                                                    playerData.setSkillLevel(itemName, clickCount); // Hoặc giá trị mặc định khác
-                                                }
-
-                                                playerData.setSkillLevel(itemName, currentLevel);
-
-                                                // Gửi tin nhắn cho người chơi
-                                                player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
                                                 break;
                                             }
                                         }
@@ -89,10 +97,24 @@ public class SkillListener implements Listener {
                             player.sendMessage(ChatColor.RED + "Không thể tìm thấy dữ liệu của bạn trong cache. Vui lòng thử lại sau.");
                         }
                     }
-                    // Xử lý khi click vào các item kỹ năng chưa học
-                    if (itemMeta.getLore() != null && itemMeta.getLore().contains("§cCHƯA HỌC")) {
-                        incrementSkillPoint(player);
-                        updateSkillItemLore(clickedItem, playerData);
+
+                    int skillClicked = event.getRawSlot();
+                    Set<Integer> validSlots = new HashSet<>(Arrays.asList(0,1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,27,28,29,30,31,32,33,34,36,37,38,39,40,41,42,43));
+
+                    if (itemMeta.getLore() != null && validSlots.contains(skillClicked)) {
+                        // Retrieve the skill from the clicked item
+                        Skill skill = SkillManager.getSkillFromItem(clickedItem);
+
+                        if (skill != null) {
+                            if (player.getLevel() >= skill.getLevelRequired()) {
+                                incrementSkillPoint(player);
+                                updateSkillItemLore(clickedItem, player);
+                            } else {
+                                player.sendMessage("Bạn chưa đủ cấp độ để nâng cấp kỹ năng này!");
+                            }
+                        } else {
+                            player.sendMessage("Đây không phải là một item kỹ năng hợp lệ!");
+                        }
                     }
                 }
             }
@@ -100,10 +122,11 @@ public class SkillListener implements Listener {
             // Xử lý khi click vào slot mở lại GUI
             int slotClicked = event.getRawSlot();
             if (slotClicked == 8) {
-                player.openInventory(SkillGui.createSkillGui(player, skillManager.getSkillsList(), "Kỹ năng"));
+                player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
             }
         }
     }
+
 
     @EventHandler
     public void clickGuiSkills(InventoryClickEvent event) {
@@ -260,7 +283,7 @@ public class SkillListener implements Listener {
                     playerData.clearSkills();
 
                     // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
-                    Inventory newSkillGui = SkillGui.createSkillGui(player, SkillManager.getSkillsList(), "Kỹ năng");
+                    Inventory newSkillGui = SkillGui.createSkillGui(player, "Kỹ năng");
                     player.openInventory(newSkillGui);
 
                     // Hiển thị lại các kỹ năng trong hotbar sau khi đã clear
@@ -396,7 +419,8 @@ public class SkillListener implements Listener {
         tempSkillPointsMap.put(playerUUID, currentSkillPoints + 1);
     }
 
-    private void updateSkillItemLore(ItemStack item, PlayerData playerData) {
+    private void updateSkillItemLore(ItemStack item, Player player) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             List<String> lore = meta.getLore();
@@ -413,13 +437,20 @@ public class SkillListener implements Listener {
                             int incrementLevel = Integer.parseInt(parts[2].substring(1)); // Lấy số lần tăng hiện tại
                             newLevel = currentLevel + incrementLevel + 1; // Cập nhật newLevel
                         }
+                        int cclevel = newLevel - currentLevel;
+                        int totalskillP = getTotalSkillPointsFromLore(player);
+
+                        if (totalskillP == 0){
+                            player.sendMessage(ChatColor.RED + "Bạn không đủ điểm kỹ năng để thực hiện tăng cấp!");
+                            return;
+                        }
 
                         lore.set(i, "Level: " + currentLevel + " +" + (newLevel - currentLevel));
                         meta.setLore(lore);
                         item.setItemMeta(meta);
-
+                        decreaseTotalSkillPointsLore(player, cclevel);
                         // Lưu level skill vào PlayerData (nếu cần)
-                        String itemName = ChatColor.stripColor(item.getItemMeta().getDisplayName());
+                        //String itemName = ChatColor.stripColor(item.getItemMeta().getDisplayName());
                         //playerData.getSkills().setSkillLevel(itemName, newLevel);
                         break;
                     }
@@ -428,4 +459,55 @@ public class SkillListener implements Listener {
         }
     }
 
+    private void decreaseTotalSkillPointsLore(Player player, int decreaseAmount) {
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && item.hasItemMeta()) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null && meta.hasLore()) {
+                    List<String> lore = new ArrayList<>(meta.getLore()); // Lấy một bản sao của lore để tránh thay đổi trực tiếp
+                    boolean updated = false;
+                    for (int i = 0; i < lore.size(); i++) {
+                        String line = lore.get(i);
+                        if (line.contains("Tong diem ky nang:")) {
+                            String[] parts = line.split(": ");
+                            int currentPoints = Integer.parseInt(parts[1]);
+
+                            int newPoints = currentPoints - 1;
+                            lore.set(i, "Tong diem ky nang: " + newPoints); // Chỉ cập nhật lại số điểm kỹ năng
+                            meta.setLore(lore);
+                            item.setItemMeta(meta);
+                            updated = true;
+                            break; // Đảm bảo chỉ cập nhật một lần cho mỗi item
+                        }
+                    }
+                    if (updated) {
+                        // Cập nhật lại item trong GUI
+                        inventory.setItem(slot, item);
+                    }
+                }
+            }
+        }
+    }
+
+    private int getTotalSkillPointsFromLore(Player player) {
+        Inventory inventory = player.getOpenInventory().getTopInventory();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && item.hasItemMeta()) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null && meta.hasLore()) {
+                    List<String> lore = meta.getLore();
+                    for (String line : lore) {
+                        if (line.contains("Tong diem ky nang:")) {
+                            String[] parts = line.split(": ");
+                            return Integer.parseInt(parts[1]);
+                        }
+                    }
+                }
+            }
+        }
+        return 0; // Trả về 0 nếu không tìm thấy lore "Tong diem ky nang"
+    }
 }
