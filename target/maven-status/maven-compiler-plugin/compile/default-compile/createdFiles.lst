@@ -9,6 +9,7 @@ king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
 king\rpgtest\effect\LamCham.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\BangSuongTuyetCau.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateGUI.class
+king\rpgtest\MarketPlaceSystem\ShopListener.class
 king\rpgtest\SkillSystem\SkillManager.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BatKich.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
@@ -17,7 +18,6 @@ king\rpgtest\ItemSystem\ItemListener$3.class
 king\rpgtest\ClassListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
-king\rpgtest\MarketPlaceSystem\ShopEditorListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\FriendAndEnemySystem\FaEGUI.class
@@ -29,6 +29,7 @@ king\rpgtest\PlayerData\Stats.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\SkillSystem\SkillListener.class
 king\rpgtest\ItemSystem\ItemListener$1.class
+king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\PlayerData\PlayerDataListener$3.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
 king\rpgtest\PartySystem\PartyListener.class

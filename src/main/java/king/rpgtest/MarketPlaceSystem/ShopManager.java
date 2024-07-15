@@ -80,17 +80,15 @@ public class ShopManager {
     }
 
     private void saveShopInfo(Player player, String shopName, Location location, UUID armorStandUUID) {
-        // Load player's YAML file
         File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
         UUID playerUUID = player.getUniqueId();
-        // Add shop info to YAML
-        ConfigurationSection shopsSection = config.getConfigurationSection("shops");
-        if (shopsSection == null) {
-            shopsSection = config.createSection("shops");
+
+        ConfigurationSection shopSection = config.getConfigurationSection("shops");
+        if (shopSection == null) {
+            shopSection = config.createSection("shops");
         }
 
-        ConfigurationSection shopSection = shopsSection.createSection(armorStandUUID.toString());
         shopSection.set("name", shopName);
         shopSection.set("owner", playerUUID.toString());
         shopSection.set("UUIDArmorstand", armorStandUUID.toString()); // Lưu UUID của ArmorStand
@@ -101,7 +99,6 @@ public class ShopManager {
         shopSection.set("location.yaw", location.getYaw());
         shopSection.set("location.pitch", location.getPitch());
 
-        // Save YAML file
         try {
             config.save(playerFile);
         } catch (IOException e) {
@@ -109,30 +106,28 @@ public class ShopManager {
         }
     }
 
+
     public void deletePlayerShop(Player player) {
         // Load player's YAML file
         File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
-        // Lấy section "shops" từ YAML của người chơi
-        ConfigurationSection shopsSection = config.getConfigurationSection("shops");
-        if (shopsSection != null) {
-            // Lặp qua tất cả các shop của người chơi và xoá chúng
-            for (String shopUUID : shopsSection.getKeys(false)) {
-                String armorStandUUIDStr = config.getString("shops." + shopUUID + ".UUIDArmorstand");
-                if (armorStandUUIDStr != null) {
-                    UUID armorStandUUID = UUID.fromString(armorStandUUIDStr);
-                    Entity entity = Bukkit.getEntity(armorStandUUID);
-                    if (entity != null && entity instanceof ArmorStand) {
-                        ArmorStand armorStand = (ArmorStand) entity;
-                        String shopName = config.getString("shops." + shopUUID + ".name");
-                        if (shopName != null && armorStand.getCustomName().equals(shopName)) {
-                            armorStand.remove();
-                            plugin.getLogger().info("Removed ArmorStand with name: " + shopName);
-                        }
-                    } else {
-                        plugin.getLogger().warning("Entity not found or not an ArmorStand for UUID: " + armorStandUUIDStr);
+        // Lấy section "shop" từ YAML của người chơi
+        ConfigurationSection shopSection = config.getConfigurationSection("shops");
+        if (shopSection != null) {
+            String armorStandUUIDStr = shopSection.getString("UUIDArmorstand");
+            if (armorStandUUIDStr != null) {
+                UUID armorStandUUID = UUID.fromString(armorStandUUIDStr);
+                Entity entity = Bukkit.getEntity(armorStandUUID);
+                if (entity != null && entity instanceof ArmorStand) {
+                    ArmorStand armorStand = (ArmorStand) entity;
+                    String shopName = shopSection.getString("name");
+                    if (shopName != null && armorStand.getCustomName().equals(shopName)) {
+                        armorStand.remove();
+                        plugin.getLogger().info("Removed ArmorStand with name: " + shopName);
                     }
+                } else {
+                    plugin.getLogger().warning("Entity not found or not an ArmorStand for UUID: " + armorStandUUIDStr);
                 }
             }
         }
@@ -149,6 +144,7 @@ public class ShopManager {
         }
     }
 
+
     public boolean isOwner(Player player, ArmorStand armorStand) {
         // Load shop data
         File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
@@ -159,31 +155,30 @@ public class ShopManager {
 
         // Kiểm tra xem ArmorStand có trong file YAML của player không
         if (config.contains("shops")) {
-            ConfigurationSection shopsSection = config.getConfigurationSection("shops");
-            if (shopsSection != null) {
-                for (String shopUUID : shopsSection.getKeys(false)) {
-                    String armorStandUUIDStr = config.getString("shops." + shopUUID + ".UUIDArmorstand");
-                    if (armorStandUUIDStr != null && !armorStandUUIDStr.isEmpty()) {
-                        try {
-                            UUID uuidFromStr = UUID.fromString(armorStandUUIDStr);
-                            if (uuidFromStr.equals(armorStandUUID)) {
-                                // Tìm thấy ArmorStand trong file YAML, kiểm tra xem người chơi có phải owner không
-                                String ownerUUIDStr = config.getString("shops." + shopUUID + ".owner");
-                                if (ownerUUIDStr != null && !ownerUUIDStr.isEmpty()) {
-                                    UUID ownerUUID = UUID.fromString(ownerUUIDStr);
-                                    return ownerUUID.equals(player.getUniqueId());
-                                }
-                            }
-                        } catch (IllegalArgumentException e) {
-                            // Xử lý ngoại lệ nếu chuỗi không hợp lệ thành UUID
-                            e.printStackTrace();
+            String armorStandUUIDStr = config.getString("shops.UUIDArmorstand");
+            if (armorStandUUIDStr != null && !armorStandUUIDStr.isEmpty()) {
+                try {
+                    UUID uuidFromStr = UUID.fromString(armorStandUUIDStr);
+                    if (uuidFromStr.equals(armorStandUUID)) {
+                        // Tìm thấy ArmorStand trong file YAML, kiểm tra xem người chơi có phải owner không
+                        String ownerUUIDStr = config.getString("shops.owner");
+                        if (ownerUUIDStr != null && !ownerUUIDStr.isEmpty()) {
+                            UUID ownerUUID = UUID.fromString(ownerUUIDStr);
+                            return ownerUUID.equals(player.getUniqueId());
                         }
                     }
+                } catch (IllegalArgumentException e) {
+                    // Xử lý ngoại lệ nếu chuỗi không hợp lệ thành UUID
+                    e.printStackTrace();
                 }
             }
         }
 
         return false;
+    }
+
+    public File getMarketPlaceDir() {
+        return marketplaceDir;
     }
 
 }

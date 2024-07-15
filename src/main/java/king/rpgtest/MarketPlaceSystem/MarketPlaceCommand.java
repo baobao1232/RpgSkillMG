@@ -1,10 +1,20 @@
 package king.rpgtest.MarketPlaceSystem;
 
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.UUID;
+import java.util.logging.Level;
 
 public class MarketPlaceCommand implements CommandExecutor {
 
@@ -52,7 +62,11 @@ public class MarketPlaceCommand implements CommandExecutor {
         }
 
 
+        if (args[0].equalsIgnoreCase("test")){
+            ShopGui.guiTest(player);
 
+            return true;
+        }
         // Command: /marketplace delete
         if (args[0].equalsIgnoreCase("delete")) {
             if (args.length != 1) {
@@ -65,7 +79,73 @@ public class MarketPlaceCommand implements CommandExecutor {
             return true;
         }
 
-        // Invalid command
+
+        if (args[0].equalsIgnoreCase("add")) {
+            if (args.length != 2) {
+                player.sendMessage(ChatColor.RED + "Usage: /mk add <gia tien>");
+                return true;
+            }
+
+            double giaTien;
+            try {
+                giaTien = Double.parseDouble(args[1]);
+            } catch (NumberFormatException e) {
+                player.sendMessage(ChatColor.RED + "Giá tiền phải là một số.");
+                return true;
+            }
+
+            ItemStack itemInHand = player.getInventory().getItemInMainHand();
+
+            if (itemInHand == null || itemInHand.getType() == Material.AIR) {
+                player.sendMessage(ChatColor.RED + "Bạn phải cầm một item trên tay.");
+                return true;
+            }
+
+            UUID playerUUID = player.getUniqueId();
+            File playerFile = new File(shopManager.getMarketPlaceDir(), playerUUID.toString() + ".yml");
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
+
+            String pathToItems = "shops.items";
+
+            boolean added = false;
+            for (int slot = 10; slot <= 15; slot++) {
+                if (!config.contains(pathToItems + "." + slot)) {
+                    // Lưu item stack và giá tiền vào slot
+                    config.set(pathToItems + "." + slot + ".item", itemInHand);
+                    config.set(pathToItems + "." + slot + ".price", giaTien);
+                    added = true;
+                    break;
+                }
+            }
+            if (!added) {
+                for (int slot = 19; slot <= 24; slot++) {
+                    if (!config.contains(pathToItems + "." + slot)) {
+                        // Lưu item stack và giá tiền vào slot
+                        config.set(pathToItems + "." + slot + ".item", itemInHand);
+                        config.set(pathToItems + "." + slot + ".price", giaTien);
+                        added = true;
+                        break;
+                    }
+                }
+            }
+
+            if (added) {
+                try {
+                    config.save(playerFile);
+                    player.sendMessage(ChatColor.GREEN + "Item đã được thêm vào shop với giá: " + giaTien);
+                    player.getInventory().setItemInMainHand(null); // Xóa item trên tay
+                } catch (IOException e) {
+                    player.sendMessage(ChatColor.RED + "Không thể lưu shop.");
+                    Bukkit.getLogger().log(Level.SEVERE, "Không thể lưu shop cho người chơi: " + player.getName(), e);
+                }
+            } else {
+                player.sendMessage(ChatColor.RED + "Shop đã đầy, không thể thêm item.");
+            }
+
+            return true;
+        }
+
         return false;
     }
+
 }
