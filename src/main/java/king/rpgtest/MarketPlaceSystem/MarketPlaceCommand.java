@@ -1,8 +1,6 @@
 package king.rpgtest.MarketPlaceSystem;
 
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -74,6 +72,46 @@ public class MarketPlaceCommand implements CommandExecutor {
                 return true;
             }
 
+            UUID playerUUID = player.getUniqueId();
+            File playerFile = new File(shopManager.getMarketPlaceDir(), playerUUID.toString() + ".yml");
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
+
+            String pathToShop = "shops.location";
+
+            if (!config.contains(pathToShop)) {
+                player.sendMessage(ChatColor.RED + "Không tìm thấy vị trí shop.");
+                return true;
+            }
+
+            String worldName = config.getString(pathToShop + ".world");
+            double shopX = config.getDouble(pathToShop + ".x");
+            double shopY = config.getDouble(pathToShop + ".y");
+            double shopZ = config.getDouble(pathToShop + ".z");
+
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) {
+                player.sendMessage(ChatColor.RED + "Không tìm thấy thế giới của shop.");
+                return true;
+            }
+
+            Location shopLocation = new Location(world, shopX, shopY, shopZ);
+            if (player.getLocation().distance(shopLocation) > 5) {
+                player.sendMessage(ChatColor.RED + "Bạn đang ở quá xa shop để xóa.");
+                return true;
+            }
+
+            String pathToItems = "shops.items";
+
+            if (config.contains(pathToItems)) {
+                for (String key : config.getConfigurationSection(pathToItems).getKeys(false)) {
+                    ItemStack item = config.getItemStack(pathToItems + "." + key + ".item");
+                    if (item != null && item.getType() != Material.AIR) {
+                        player.sendMessage(ChatColor.RED + "Shop của bạn vẫn còn items, không thể xóa.");
+                        return true;
+                    }
+                }
+            }
+
             shopManager.deletePlayerShop(player);
             player.sendMessage(ChatColor.GREEN + "Deleted all shops successfully!");
             return true;
@@ -94,16 +132,39 @@ public class MarketPlaceCommand implements CommandExecutor {
                 return true;
             }
 
-            ItemStack itemInHand = player.getInventory().getItemInMainHand();
+            UUID playerUUID = player.getUniqueId();
+            File playerFile = new File(shopManager.getMarketPlaceDir(), playerUUID.toString() + ".yml");
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
+            String pathToShop = "shops.location";
+
+            if (!config.contains(pathToShop)) {
+                player.sendMessage(ChatColor.RED + "Không tìm thấy vị trí shop.");
+                return true;
+            }
+
+            String worldName = config.getString(pathToShop + ".world");
+            double shopX = config.getDouble(pathToShop + ".x");
+            double shopY = config.getDouble(pathToShop + ".y");
+            double shopZ = config.getDouble(pathToShop + ".z");
+
+            World world = Bukkit.getWorld(worldName);
+            if (world == null) {
+                player.sendMessage(ChatColor.RED + "Không tìm thấy thế giới của shop.");
+                return true;
+            }
+
+            Location shopLocation = new Location(world, shopX, shopY, shopZ);
+            if (player.getLocation().distance(shopLocation) > 5) {
+                player.sendMessage(ChatColor.RED + "Bạn đang ở quá xa shop để thêm item.");
+                return true;
+            }
+
+            ItemStack itemInHand = player.getInventory().getItemInMainHand();
             if (itemInHand == null || itemInHand.getType() == Material.AIR) {
                 player.sendMessage(ChatColor.RED + "Bạn phải cầm một item trên tay.");
                 return true;
             }
-
-            UUID playerUUID = player.getUniqueId();
-            File playerFile = new File(shopManager.getMarketPlaceDir(), playerUUID.toString() + ".yml");
-            YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
             String pathToItems = "shops.items";
 
@@ -144,6 +205,7 @@ public class MarketPlaceCommand implements CommandExecutor {
 
             return true;
         }
+
 
         return false;
     }

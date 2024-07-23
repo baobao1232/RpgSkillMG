@@ -115,8 +115,6 @@ public class ItemManager {
         return itemStack;
     }
 
-
-
     private void setSpecialItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file) {
         // Set item metadata based on itemSection
         String fileNameWithExtension = file.getName();
@@ -146,6 +144,27 @@ public class ItemManager {
                 int levelReq = itemSection.getInt("level_required");
                 NamespacedKey levelreqKey = new NamespacedKey(plugin, "level_required");
                 meta.getPersistentDataContainer().set(levelreqKey, PersistentDataType.INTEGER, levelReq);
+            }
+        }
+
+        // Item Flags
+        if (itemSection.contains("flags")) {
+            ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
+            if (flagsSection != null) {
+                for (String key : flagsSection.getKeys(false)) {
+                    try {
+                        // Đọc giá trị của flag từ config
+                        boolean flagValue = flagsSection.getBoolean(key);
+
+                        // Kiểm tra và thêm các ItemFlag tương ứng
+                        if (flagValue) {
+                            ItemFlag itemFlag = ItemFlag.valueOf(key);
+                            meta.addItemFlags(itemFlag);
+                        }
+                    } catch (IllegalArgumentException e) {
+                        plugin.getLogger().warning("Invalid ItemFlag '" + key + "' specified in file: " + file.getName());
+                    }
+                }
             }
         }
 
@@ -198,28 +217,7 @@ public class ItemManager {
                 }
             }
         }
-
         meta.setLore(coloredLore);
-
-        if (itemSection.contains("enchants")){
-            ConfigurationSection enchantsSection = itemSection.getConfigurationSection("enchants");
-            if (enchantsSection != null){
-                for(String key : enchantsSection.getKeys(false)){
-                    int level = enchantsSection.getInt(key);
-                    meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
-                }
-            }
-        }
-
-        // Item Flags
-        if (itemSection.contains("flags")) {
-            ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
-            if (flagsSection != null) {
-                for (String key : flagsSection.getKeys(false)) {
-                    meta.addItemFlags(ItemFlag.valueOf(key));
-                }
-            }
-        }
 
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
             // Thiết lập dữ liệu metadata cho vũ khí
@@ -238,8 +236,7 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
-            }
-            else if(itemStack.getType() == Material.FLINT_AND_STEEL){
+            } else if(itemStack.getType() == Material.FLINT_AND_STEEL){
                 container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
@@ -249,6 +246,7 @@ public class ItemManager {
 
         itemStack.setItemMeta(meta);
     }
+
 
     private void setGeneralItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file){
         if (itemSection.contains("name")) {
@@ -569,6 +567,7 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found");
                 line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found");
                 line = replacePlaceholder(line, "%required_stats_dex%", container, new NamespacedKey(plugin, "required_DEX"), PersistentDataType.INTEGER, "N/A", "Required DEX value not found");
+                line = replacePlaceholder(line, "%required_stats_hp%", container, new NamespacedKey(plugin, "required_HP"), PersistentDataType.INTEGER, "N/A", "Required HP value not found");
                 line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found");
                 line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found");
 
@@ -591,9 +590,15 @@ public class ItemManager {
         ConfigurationSection flagsSection = config.getConfigurationSection("flags");
         if (flagsSection != null) {
             for (String key : flagsSection.getKeys(false)) {
-                meta.addItemFlags(ItemFlag.valueOf(key));
+                try {
+                    ItemFlag flag = ItemFlag.valueOf(key);
+                    meta.addItemFlags(flag);
+                } catch (IllegalArgumentException e) {
+                    plugin.getLogger().warning("Invalid ItemFlag '" + key + "'. Skipping...");
+                }
             }
         }
+
 
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
             // Thiết lập dữ liệu metadata cho vũ khí
@@ -838,7 +843,10 @@ public class ItemManager {
                 itemType == Material.STONE_AXE ||
                 itemType == Material.IRON_AXE ||
                 itemType == Material.DIAMOND_AXE ||
-                itemType == Material.NETHERITE_AXE;
+                itemType == Material.NETHERITE_AXE ||
+                itemType == Material.WOODEN_SHOVEL ||
+                itemType == Material.SHIELD ||
+                itemType == Material.BOW;
     }
 
     public String isDaCuongHa(ItemStack item){
@@ -861,24 +869,28 @@ public class ItemManager {
 
     public boolean isBinhThuocHP(ItemStack item) {
         if (item != null && item.hasItemMeta()) {
-            ItemMeta meta = item.getItemMeta();
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey key = new NamespacedKey(plugin, "hp_regen");
-            boolean hasKey = container.has(key, PersistentDataType.INTEGER);
-            Bukkit.getLogger().info("isBinhThuocHP: " + hasKey);
-            return hasKey;
+            if(item.getType() == Material.PAPER){
+                ItemMeta meta = item.getItemMeta();
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey key = new NamespacedKey(plugin, "hp_regen");
+                boolean hasKey = container.has(key, PersistentDataType.INTEGER);
+                Bukkit.getLogger().info("isBinhThuocHP: " + hasKey);
+                return hasKey;
+            }
         }
         return false;
     }
 
     public boolean isBinhThuocMana(ItemStack item){
         if (item != null && item.hasItemMeta()) {
-            ItemMeta meta = item.getItemMeta();
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey keyMana = new NamespacedKey(plugin, "mana_regen");
-            boolean hasKey = container.has(keyMana, PersistentDataType.INTEGER);
-            Bukkit.getLogger().info("isBinhThuocMana: " + hasKey);
-            return hasKey;
+            if(item.getType() == Material.PAPER){
+                ItemMeta meta = item.getItemMeta();
+                PersistentDataContainer container = meta.getPersistentDataContainer();
+                NamespacedKey keyMana = new NamespacedKey(plugin, "mana_regen");
+                boolean hasKey = container.has(keyMana, PersistentDataType.INTEGER);
+                Bukkit.getLogger().info("isBinhThuocMana: " + hasKey);
+                return hasKey;
+            }
         }
         return false;
     }

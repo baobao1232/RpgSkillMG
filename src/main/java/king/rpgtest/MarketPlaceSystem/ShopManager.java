@@ -58,9 +58,9 @@ public class ShopManager {
 
         // Đặt metadata để giữ Paper trên đầu ArmorStand
         // Sử dụng một key duy nhất, ví dụ "shop-identifier"
-        NamespacedKey key = new NamespacedKey(Main.getPlugin(), "shop-identifier");
+        NamespacedKey ownerKey = new NamespacedKey(Main.getPlugin(), "shop-owner-uuid");
         PersistentDataContainer container = ((Entity) armorStand).getPersistentDataContainer();
-        container.set(key, PersistentDataType.STRING, "shop-identifier-value");
+        container.set(ownerKey, PersistentDataType.STRING, player.getUniqueId().toString());
 
         // Lưu thông tin cửa hàng vào file YAML
         saveShopInfo(player, playerShopName, location, armorStand.getUniqueId());
@@ -90,7 +90,10 @@ public class ShopManager {
         }
 
         shopSection.set("name", shopName);
+        shopSection.set("owmer_name", player.getName());
         shopSection.set("owner", playerUUID.toString());
+        shopSection.set("open", false);
+        shopSection.set("bank", 0.0);
         shopSection.set("UUIDArmorstand", armorStandUUID.toString()); // Lưu UUID của ArmorStand
         shopSection.set("location.world", location.getWorld().getName());
         shopSection.set("location.x", location.getX());
@@ -122,9 +125,10 @@ public class ShopManager {
                 if (entity != null && entity instanceof ArmorStand) {
                     ArmorStand armorStand = (ArmorStand) entity;
                     String shopName = shopSection.getString("name");
+                    String ownerShop = shopSection.getString("owmer_name");
                     if (shopName != null && armorStand.getCustomName().equals(shopName)) {
                         armorStand.remove();
-                        plugin.getLogger().info("Removed ArmorStand with name: " + shopName);
+                        plugin.getLogger().info("Đã xoá cửa hàng: " + shopName + " của người chơi " + ownerShop);
                     }
                 } else {
                     plugin.getLogger().warning("Entity not found or not an ArmorStand for UUID: " + armorStandUUIDStr);
@@ -132,15 +136,14 @@ public class ShopManager {
             }
         }
 
-        // Xoá tất cả shop data của người chơi từ YAML
-        config.set("shops", null);
-
-        // Save YAML file
-        try {
-            config.save(playerFile);
-            plugin.getLogger().info("Saved YAML file for player: " + player.getName());
-        } catch (IOException e) {
-            e.printStackTrace();
+        if (playerFile.exists()) {
+            if (playerFile.delete()) {
+                //plugin.getLogger().info("Deleted YAML file for player: " + player.getName());
+            } else {
+                plugin.getLogger().warning("Failed to delete YAML file for player: " + player.getName());
+            }
+        } else {
+            plugin.getLogger().warning("YAML file does not exist for player: " + player.getName());
         }
     }
 
@@ -177,8 +180,46 @@ public class ShopManager {
         return false;
     }
 
+    public UUID getOwnerUUID(ArmorStand armorStand) {
+        // Lấy UUID của người sở hữu từ metadata của ArmorStand
+        NamespacedKey ownerKey = new NamespacedKey(Main.getPlugin(), "shop-owner-uuid");
+        PersistentDataContainer container = armorStand.getPersistentDataContainer();
+        String ownerUUIDString = container.get(ownerKey, PersistentDataType.STRING);
+
+        if (ownerUUIDString != null) {
+            try {
+                return UUID.fromString(ownerUUIDString);
+            } catch (IllegalArgumentException e) {
+                e.printStackTrace();
+            }
+        }
+        return null; // Trả về null nếu không tìm thấy hoặc có lỗi
+    }
+
     public File getMarketPlaceDir() {
         return marketplaceDir;
+    }
+
+    public YamlConfiguration loadShopConfig(UUID playerUUID) {
+        File shopFile = new File(marketplaceDir, playerUUID.toString() + ".yml");
+
+        if (!shopFile.exists()) {
+            // Nếu file không tồn tại, gửi thông báo và trả về null
+            Bukkit.getLogger().warning("Shop file not found for owner UUID: " + playerUUID);
+            return null;
+        }
+
+        // Đọc cấu hình từ file YAML
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+        return config;
+    }
+
+    private void saveShopConfig(YamlConfiguration config, File file) {
+        try {
+            config.save(file);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 }

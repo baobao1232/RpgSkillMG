@@ -1,19 +1,25 @@
 package king.rpgtest.MarketPlaceSystem;
 
+import net.md_5.bungee.chat.ComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataAdapterContext;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.yaml.snakeyaml.Yaml;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Arrays;
+import java.awt.*;
+import java.io.*;
+import java.util.*;
 import java.util.List;
 
 public class ShopGui {
@@ -21,6 +27,54 @@ public class ShopGui {
         Inventory gui = Bukkit.createInventory(player, 54, "tét");
         player.openInventory(gui);
     }
+
+    public static void openPlayerShop(Player player, File marketplaceDir, UUID ownerUUID) {
+        File ownerFile = new File(marketplaceDir, ownerUUID.toString() + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(ownerFile);
+
+        if(config.contains("shops.items")){
+            String ownerName = config.getString("shops.owmer_name");
+            Inventory gui = Bukkit.createInventory(player, 54, "Shop của " + ownerName);
+
+            for(String slotString : config.getConfigurationSection("shops.items").getKeys(false)){
+                int slot = Integer.parseInt(slotString);
+                ItemStack item = config.getItemStack("shops.items." + slot + ".item");
+                double price = config.getDouble("shops.items." + slot + ".price", 0.0);
+
+                if (item != null){
+                    ItemStack displayItem = item.clone();
+                    ItemMeta meta = displayItem.getItemMeta();
+                    List<String> lore = meta.getLore();
+                    if (lore == null){
+                        lore = new ArrayList<>();
+                    }
+
+                    lore.add(" ");
+                    lore.add(ChatColor.GRAY + "Price: " + price); // Thêm giá tiền vào lore
+                    lore.add(ChatColor.RED + "Right click để mua item");
+                    meta.setLore(lore);
+                    displayItem.setItemMeta(meta);
+
+                    gui.setItem(slot, displayItem);
+
+                    // item khac
+
+                    addStats(gui, 17, Material.SKELETON_SKULL, ChatColor.GREEN + "Chủ shop: " + ownerName, Arrays.asList(
+                            ChatColor.GRAY + ownerUUID.toString()
+                    ));
+
+                    player.openInventory(gui);
+                } else {
+                    player.sendMessage(ChatColor.RED + "Item in slot " + slot + " is null.");
+                }
+            }
+        } else {
+            player.sendMessage(ChatColor.RED + "No items found in your shop.");
+        }
+
+
+    }
+
     public static void openShopGui(Player player, File marketplaceDir) {
         Inventory gui = Bukkit.createInventory(player, 54, player.getName() + "'s Shop Editor");
 
@@ -36,8 +90,9 @@ public class ShopGui {
                 double price = config.getDouble("shops.items." + slot + ".price", 0.0); // Lấy giá tiền từ config
 
                 if (item != null) {
-                    // Thêm giá tiền vào lore của item
-                    ItemMeta meta = item.getItemMeta();
+                    // Tạo bản sao của item để thêm giá tiền vào lore của nó
+                    ItemStack displayItem = item.clone();
+                    ItemMeta meta = displayItem.getItemMeta();
                     List<String> lore = meta.getLore();
                     if (lore == null) {
                         lore = new ArrayList<>();
@@ -45,9 +100,9 @@ public class ShopGui {
                     lore.add(" ");
                     lore.add(ChatColor.GRAY + "Price: " + price); // Thêm giá tiền vào lore
                     meta.setLore(lore);
-                    item.setItemMeta(meta);
+                    displayItem.setItemMeta(meta);
 
-                    gui.setItem(slot, item);
+                    gui.setItem(slot, displayItem);
                 } else {
                     player.sendMessage(ChatColor.RED + "Item in slot " + slot + " is null.");
                 }
@@ -55,7 +110,6 @@ public class ShopGui {
         } else {
             player.sendMessage(ChatColor.RED + "No items found in your shop.");
         }
-
 
         ItemStack playerHead = getPlayerHead(player);
         ItemMeta headMeta = playerHead.getItemMeta();
@@ -71,11 +125,22 @@ public class ShopGui {
 
         gui.setItem(17, playerHead);
 
-
-
         addStats(gui, 26, Material.DIAMOND, ChatColor.GREEN + "New Item", Arrays.asList(
                 ChatColor.GRAY + "This is a new item in your shop.",
                 ChatColor.GRAY + "You can customize its lore here."
+        ));
+
+        // Display bank balance in slot 35
+        double bankBalance = config.getDouble("shops.bank", 0.0);
+        addStats(gui, 35, Material.PAPER, ChatColor.GOLD + "Bank Balance", Arrays.asList(
+                ChatColor.GRAY + "Current balance: " + bankBalance
+        ));
+
+        // Display shop open/close status in slot 44
+        boolean isOpen = config.getBoolean("shops.open", false);
+        String status = isOpen ? ChatColor.GREEN + "Mở" : ChatColor.RED + "Đóng";
+        addStats(gui, 44, Material.REDSTONE_TORCH, ChatColor.GREEN + "Shop Status", Arrays.asList(
+                ChatColor.GRAY + "Trạng thái shop: " + status
         ));
 
         player.openInventory(gui);
