@@ -114,10 +114,9 @@ public class ItemCommand implements CommandExecutor {
             }
 
             // Mở GUI chính với danh sách các tệp và thư mục
-            AdminItemsGUI.openSubfolderGui(player, itemsFolder);
+            AdminItemsGUI.openSubfolderGui(player, itemsFolder, null); // Truyền null cho parentFolder
             return true;
         }
-
 
         return true;
     }
