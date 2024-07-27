@@ -1,5 +1,6 @@
 package king.rpgtest.MarketPlaceSystem;
 
+import king.rpgtest.Main;
 import net.md_5.bungee.chat.ComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -19,16 +20,68 @@ import org.yaml.snakeyaml.Yaml;
 
 import java.awt.*;
 import java.io.*;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
 
 public class ShopGui {
-    public static void guiTest(Player player){
-        Inventory gui = Bukkit.createInventory(player, 54, "tét");
+    private static final File ADmarketplaceDir = new File(Main.getPlugin().getDataFolder(), "marketplace");
+
+    public static void openAdminGui(Player player) {
+
+        Inventory gui = Bukkit.createInventory(player, 54, "Admin Gui Shops");
+
+        File[] shopFiles = ADmarketplaceDir.listFiles((dir, name) -> name.endsWith(".yml"));
+        if (shopFiles != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
+            Date currentDate = new Date();
+            player.sendMessage("Ngay hien tai la: " + currentDate.toString());
+            int slot = 0;
+            for (File shopFile : shopFiles) {
+                YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+
+                String createDateString = config.getString("shops.create_date");
+
+                if (createDateString != null) {
+                    try {
+                        Date createDate = sdf.parse(createDateString);
+                        // So sánh ngày tạo với ngày hiện tại
+                        if (createDate.before(currentDate)) {
+                            // Thêm shop vào GUI
+                            ItemStack item = new ItemStack(Material.PAPER); // Thay đổi Material nếu cần
+                            ItemMeta meta = item.getItemMeta();
+                            if (meta != null) {
+                                String shopName = config.getString("name", "Unknown Shop");
+                                meta.setDisplayName(ChatColor.GREEN + shopName);
+
+                                // Thêm thông tin thêm vào lore nếu cần
+                                meta.setLore(Arrays.asList(
+                                        ChatColor.GRAY + "Created on: " + createDateString
+                                ));
+                                item.setItemMeta(meta);
+
+                                // Đảm bảo không vượt quá số lượng slot
+                                if (slot < gui.getSize()) {
+                                    gui.setItem(slot, item);
+                                    slot++;
+                                } else {
+                                    player.sendMessage(ChatColor.RED + "GUI is full, not all shops are displayed.");
+                                    break;
+                                }
+                            }
+                        }
+                    } catch (ParseException e) {
+                        player.sendMessage(ChatColor.RED + "Error parsing create_date for shop: " + shopFile.getName());
+                    }
+                }
+            }
+        }
+
         player.openInventory(gui);
     }
 
-    public static void openPlayerShop(Player player, File marketplaceDir, UUID ownerUUID) {
+    public static void openPlayerShop(Player player, File marketplaceDir, String ownerUUID) {
         File ownerFile = new File(marketplaceDir, ownerUUID.toString() + ".yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(ownerFile);
 
@@ -113,11 +166,18 @@ public class ShopGui {
 
         ItemStack playerHead = getPlayerHead(player);
         ItemMeta headMeta = playerHead.getItemMeta();
-        headMeta.setDisplayName(player.getName());
+        headMeta.setDisplayName(player.getName() + " §7(§fHướng dẫn sử dụng§7)");
 
         List<String> lore = new ArrayList<>();
-        lore.add(ChatColor.GRAY + "Hello, this is " + player.getName() + "'s head.");
-        lore.add(ChatColor.GRAY + "This is a player head.");
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&a/mk add <giá tiền> &fkhi cầm item để add item vào shop"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&a/mk delete &fđể xoá shop"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&aRight Click &fvào item để lấy item về"));
+        lore.add("");
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&7- Chỉ có thể xoá shop khi lấy hết tiền, item ra"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&7- Mua sẽ mua nguyên stack, nên vui lòng tách item ra"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&7- Không đặt tên shop bậy bạ"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&7- Shop treo quá 1 ngày không bán gì Admin sẽ xoá"));
+        lore.add(ChatColor.translateAlternateColorCodes('&', "&7- Mọi tổn thất Admin không chịu trách nhiệm khi bị xoá"));
 
         headMeta.setLore(lore);
 
@@ -125,10 +185,8 @@ public class ShopGui {
 
         gui.setItem(17, playerHead);
 
-        addStats(gui, 26, Material.DIAMOND, ChatColor.GREEN + "New Item", Arrays.asList(
-                ChatColor.GRAY + "This is a new item in your shop.",
-                ChatColor.GRAY + "You can customize its lore here."
-        ));
+        displayPurchaseHistory(gui, 26, playerFile);
+
 
         // Display bank balance in slot 35
         double bankBalance = config.getDouble("shops.bank", 0.0);
@@ -146,7 +204,7 @@ public class ShopGui {
         player.openInventory(gui);
     }
 
-    private static void addStats(Inventory inventory, int slot, Material material, String displayName, List<String> lore) {
+    public static void addStats(Inventory inventory, int slot, Material material, String displayName, List<String> lore) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(displayName);
@@ -163,4 +221,19 @@ public class ShopGui {
         return head;
     }
 
+    public static void displayPurchaseHistory(Inventory gui, int slot, File shopFile) {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+        List<String> lore = new ArrayList<>();
+
+        if (config.contains("shops.logs.entries")) {
+            List<String> entries = config.getStringList("shops.logs.entries");
+            for (String entry : entries) {
+                lore.add(ChatColor.GRAY + entry);
+            }
+        } else {
+            lore.add(ChatColor.GRAY + "Chưa có lịch sử mua bán.");
+        }
+
+        addStats(gui, slot, Material.DIAMOND, ChatColor.GREEN + "Lịch sử bán hàng", lore);
+    }
 }

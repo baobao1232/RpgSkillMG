@@ -656,6 +656,28 @@ public class PlayerDataManager {
         return Main.getEconomy().getBalance(player);
     }
 
+    public static boolean takePlayerMoney(Player player, double amount) {
+        if (getPlayerMoney(player) >= amount) {
+            Main.getEconomy().withdrawPlayer(player, amount);
+            return true; // Trừ tiền thành công
+        } else {
+            return false; // Không đủ tiền
+        }
+    }
+
+    public static boolean setPlayerMoney(Player player, double amount) {
+        // Rút hết tiền hiện có của người chơi
+        double currentBalance = getPlayerMoney(player);
+        Main.getEconomy().withdrawPlayer(player, currentBalance);
+
+        // Đặt số tiền mới cho người chơi
+        Main.getEconomy().depositPlayer(player, amount);
+
+        // Kiểm tra xem số tiền đã được đặt đúng chưa
+        return getPlayerMoney(player) == amount;
+    }
+
+
     public static String formatBalance(double balance) {
         return decimalFormat.format(balance);
     }
@@ -678,4 +700,5 @@ public class PlayerDataManager {
             playerPoints.getAPI().take(player.getUniqueId(), amount);
         }
     }
+
 }

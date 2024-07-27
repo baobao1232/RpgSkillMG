@@ -50,8 +50,6 @@ public class ItemListener implements Listener {
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
     private final HashMap<UUID, BukkitRunnable> activePotionTasks = new HashMap<>();
 
-
-
     public ItemListener(ItemManager itemManager) {
         this.itemManager = itemManager;
     }
@@ -1166,5 +1164,4 @@ public class ItemListener implements Listener {
         }
 
     }
-
 }

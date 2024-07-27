@@ -34,6 +34,7 @@ king\rpgtest\PlayerData\PlayerDataListener$3.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
 king\rpgtest\PartySystem\PartyListener.class
 king\rpgtest\PlayerData\PlayerDataListener.class
+king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener.class
@@ -69,6 +70,7 @@ king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\HiepKhach\Skills\DamLiemChop.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\PlayerUntil.class
+king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\Commands.class
 king\rpgtest\ItemSystem\ItemIdentifyGUI.class

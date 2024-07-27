@@ -4,6 +4,8 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.FriendAndEnemySystem.FaECommand;
 import king.rpgtest.FriendAndEnemySystem.FaEListener;
+import king.rpgtest.ItemSystem.AdminItems.AdminItemListener;
+import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -32,6 +34,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.UUID;
 
 public class Main extends JavaPlugin  {
@@ -40,6 +43,8 @@ public class Main extends JavaPlugin  {
     private static Chat chat = null;
     private static PlayerPoints playerPoints;
     private static ShopManager shopManager;
+    private AdminItemsGUI adminItemsGUI;
+
     @Override
     public void onEnable() {
         if (!setupEconomy() ) {
@@ -55,6 +60,14 @@ public class Main extends JavaPlugin  {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
+        File itemsFolder = new File(getDataFolder(), "items");
+        if (!itemsFolder.exists()) {
+            itemsFolder.mkdirs();
+        }
+
+        // Initialize ItemAdminGUI with the items folder
+        adminItemsGUI = new AdminItemsGUI(itemsFolder);
 
         //ArmorEquipEvent.registerListener(this);
         SkillManager skillManager = new SkillManager(this);
@@ -131,6 +144,8 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new QuestsGuiListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
         getServer().getPluginManager().registerEvents(new ShopListener(this, shopManager), this);
+        getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items")), this);
+
     }
 
     private boolean setupEconomy() {

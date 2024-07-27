@@ -8,6 +8,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.File;
 import java.io.IOException;
@@ -44,7 +45,10 @@ public class MarketPlaceCommand implements CommandExecutor {
                 shopNameBuilder.append(args[i]).append(" ");
             }
             String shopName = shopNameBuilder.toString().trim(); // Trim to remove trailing space
-
+            if (shopName.isEmpty()) {
+                player.sendMessage("Vui lòng đặt tên cho shop của bạn");
+                return true;
+            }
             // Thêm màu vào tên shop
             shopName = ChatColor.translateAlternateColorCodes('&', shopName);
 
@@ -52,19 +56,20 @@ public class MarketPlaceCommand implements CommandExecutor {
             boolean created = shopManager.createShop(player, shopName);
 
             if (created) {
-                player.sendMessage(ChatColor.GREEN + "Created shop '" + shopName + "' successfully!");
+                player.sendMessage(ChatColor.GREEN + "Tạo shop thành công: '" + shopName);
             } else {
-                player.sendMessage(ChatColor.RED + "Failed to create shop. Shop name might already exist or invalid format.");
+                player.sendMessage(ChatColor.RED + "Khởi tạo shop thất bại, vui lòng kiểm tra lại.");
             }
             return true;
         }
 
 
-        if (args[0].equalsIgnoreCase("test")){
-            ShopGui.guiTest(player);
+        if (args[0].equalsIgnoreCase("admingui")){
+            ShopGui.openAdminGui(player);
 
             return true;
         }
+
         // Command: /marketplace delete
         if (args[0].equalsIgnoreCase("delete")) {
             if (args.length != 1) {
@@ -110,6 +115,12 @@ public class MarketPlaceCommand implements CommandExecutor {
                         return true;
                     }
                 }
+            }
+
+            double bank = config.getDouble("shops.bank", 00);
+            if (bank > 0){
+                player.sendMessage("Shop vẫn còn tiền trong bank, vui lòng rút ra hết mới xoá được");
+                return true;
             }
 
             shopManager.deletePlayerShop(player);
@@ -161,17 +172,26 @@ public class MarketPlaceCommand implements CommandExecutor {
             }
 
             ItemStack itemInHand = player.getInventory().getItemInMainHand();
+            ItemMeta meta = itemInHand.getItemMeta();
+            String itemName = meta.getDisplayName();
+
+            if (itemName == null) {
+                player.sendMessage("Bạn đã cầm item gì trên tay chưa?");
+                return true;
+            }
+
             if (itemInHand == null || itemInHand.getType() == Material.AIR) {
                 player.sendMessage(ChatColor.RED + "Bạn phải cầm một item trên tay.");
                 return true;
             }
-
+            String namewithoutColor = shopManager.getDisplayNameWithoutColor(itemInHand);
             String pathToItems = "shops.items";
 
             boolean added = false;
             for (int slot = 10; slot <= 15; slot++) {
                 if (!config.contains(pathToItems + "." + slot)) {
                     // Lưu item stack và giá tiền vào slot
+                    config.set(pathToItems + "." + slot + ".display" , namewithoutColor);
                     config.set(pathToItems + "." + slot + ".item", itemInHand);
                     config.set(pathToItems + "." + slot + ".price", giaTien);
                     added = true;
@@ -182,6 +202,7 @@ public class MarketPlaceCommand implements CommandExecutor {
                 for (int slot = 19; slot <= 24; slot++) {
                     if (!config.contains(pathToItems + "." + slot)) {
                         // Lưu item stack và giá tiền vào slot
+                        config.set(pathToItems + "." + slot + ".display" , namewithoutColor);
                         config.set(pathToItems + "." + slot + ".item", itemInHand);
                         config.set(pathToItems + "." + slot + ".price", giaTien);
                         added = true;

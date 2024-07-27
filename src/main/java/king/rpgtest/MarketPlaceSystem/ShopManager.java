@@ -17,9 +17,12 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class ShopManager {
     private JavaPlugin plugin;
@@ -42,9 +45,14 @@ public class ShopManager {
             return false;
         }
 
-        String playerShopName = player.getName() + ": " + shopName;
         Location location = player.getLocation();
+        // Kiểm tra xem có ArmorStand nào xung quanh trong bán kính 3m với namespace shop-owner-uuid chưa
+        if (isShopNearby(location)) {
+            player.sendMessage("Xung quanh khu vực này đã có shop. Vui lòng chọn vị trí khác.");
+            return false;
+        }
 
+        String playerShopName = player.getName() + ": " + shopName;
         // Create ArmorStand
         World world = location.getWorld();
         ArmorStand armorStand = world.spawn(location, ArmorStand.class);
@@ -54,6 +62,12 @@ public class ShopManager {
 
         // Đặt một cái Paper lên đầu ArmorStand
         ItemStack paper = new ItemStack(Material.PAPER);
+        ItemMeta meta = paper.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(10);
+            paper.setItemMeta(meta);
+        }
+
         armorStand.setHelmet(paper);
 
         // Đặt metadata để giữ Paper trên đầu ArmorStand
@@ -83,6 +97,8 @@ public class ShopManager {
         File playerFile = new File(marketplaceDir, player.getUniqueId().toString() + ".yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
         UUID playerUUID = player.getUniqueId();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+        String creationDate = LocalDateTime.now().format(formatter);
 
         ConfigurationSection shopSection = config.getConfigurationSection("shops");
         if (shopSection == null) {
@@ -90,6 +106,7 @@ public class ShopManager {
         }
 
         shopSection.set("name", shopName);
+        shopSection.set("create_date", creationDate);
         shopSection.set("owmer_name", player.getName());
         shopSection.set("owner", playerUUID.toString());
         shopSection.set("open", false);
@@ -222,4 +239,97 @@ public class ShopManager {
         }
     }
 
+    public void logPurchase(Player buyer, String ownerUUID, String itemName, double price) {
+        File playerFile = new File(marketplaceDir, ownerUUID + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
+
+        ConfigurationSection logsSection = config.getConfigurationSection("shops.logs");
+        if (logsSection == null) {
+            logsSection = config.createSection("shops.logs");
+        }
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+        String currentDate = LocalDateTime.now().format(formatter);
+        String logEntry = currentDate + ": " + buyer.getName() + " mua" + itemName + " với giá " + price + "$";
+
+        List<String> logs = logsSection.getStringList("entries");
+        logs.add(logEntry);
+        logsSection.set("entries", logs);
+
+        try {
+            config.save(playerFile);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    public void resetBankalance(String ownerUUID, double price){
+        File shopFile = new File(marketplaceDir, ownerUUID + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+
+        config.set("shops.bank", price);
+    }
+
+    public void updateBankBalance(Player player, String ownerUUID, double price) {
+        // Load the configuration file for the shop
+        File shopFile = new File(marketplaceDir, ownerUUID + ".yml");
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+
+        // Check if the bank field exists and get its current value
+        double currentBank = config.getDouble("shops.bank", 0.0);
+
+        // Update the bank value
+        double newBank = currentBank + price;
+        config.set("shops.bank", newBank);
+
+        // Save the configuration file
+        try {
+            config.save(shopFile);
+            player.sendMessage("Cập nhật thành công: " + newBank);
+        } catch (IOException e) {
+            e.printStackTrace();
+            player.sendMessage("Không thể lưu file cấu hình cho shop.");
+        }
+    }
+
+    public boolean hasItemsInShop(File shopFile) {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+        return config.contains("shops.items") && !config.getConfigurationSection("shops.items").getKeys(false).isEmpty();
+    }
+
+    public String getDisplayNameWithoutColor(ItemStack itemInHand) {
+        ItemMeta meta = itemInHand.getItemMeta();
+        if (meta != null) {
+            String displayName = meta.getDisplayName();
+            // Loại bỏ mã màu Minecraft
+            String plainText = ChatColor.stripColor(displayName);
+            // Loại bỏ ký tự đặc biệt
+            return removeSpecialCharacters(plainText);
+        }
+        return "No Display Name";
+    }
+
+    // Phương thức loại bỏ ký tự đặc biệt khỏi chuỗi
+    private String removeSpecialCharacters(String text) {
+        // Xóa tất cả các ký tự không phải là chữ cái hoặc chữ số và khoảng trắng
+        return text.replaceAll("[^a-zA-Z0-9\\s]", "");
+    }
+
+    private boolean isShopNearby(Location location) {
+        World world = location.getWorld();
+        List<Entity> nearbyEntities = world.getNearbyEntities(location, 3, 3, 3).stream()
+                .filter(entity -> entity instanceof ArmorStand)
+                .collect(Collectors.toList());
+
+        NamespacedKey ownerKey = new NamespacedKey(Main.getPlugin(), "shop-owner-uuid");
+
+        for (Entity entity : nearbyEntities) {
+            ArmorStand armorStand = (ArmorStand) entity;
+            PersistentDataContainer container = armorStand.getPersistentDataContainer();
+            if (container.has(ownerKey, PersistentDataType.STRING)) {
+                return true; // Có ArmorStand với namespace shop-owner-uuid xung quanh
+            }
+        }
+
+        return false; // Không có ArmorStand với namespace shop-owner-uuid xung quanh
+    }
 }

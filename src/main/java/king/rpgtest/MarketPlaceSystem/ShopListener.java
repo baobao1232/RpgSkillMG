@@ -1,17 +1,20 @@
 package king.rpgtest.MarketPlaceSystem;
 
 import king.rpgtest.ItemSystem.ItemManager;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.*;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -54,17 +57,28 @@ public class ShopListener implements Listener {
             //Bukkit.getLogger().info("ArmorStand UUID: " + armorStand.getUniqueId());
 
             if (shopManager.isOwner(player, armorStand)) {
+                e.setCancelled(true);
                 ShopGui.openShopGui(player, marketplaceDir);
                 // player.sendMessage(ChatColor.GREEN + "You are the owner of this shop!");
             } else {
                 // Lấy metadata shop-owner-uuid của ArmorStand
                 PersistentDataContainer container = armorStand.getPersistentDataContainer();
                 if (container.has(new NamespacedKey(plugin, "shop-owner-uuid"), PersistentDataType.STRING)) {
+                    e.setCancelled(true);
                     String ownerUUIDStr = container.get(new NamespacedKey(plugin, "shop-owner-uuid"), PersistentDataType.STRING);
                     UUID ownerUUID = UUID.fromString(ownerUUIDStr); // Convert String to UUID
 
-                    ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID);
-                    player.sendMessage(ChatColor.RED + "This shop belongs to: " + ownerUUID);
+                    File shopFile = new File(marketplaceDir, ownerUUIDStr + ".yml");
+                    FileConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+
+                    if (config.getBoolean("shops.open", false)) {
+                        ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID.toString());
+                    }else{
+                        player.sendMessage(ChatColor.RED + "Cửa hàng này hiện đang đóng.");
+
+                    }
+
+                    //player.sendMessage(ChatColor.RED + "This shop belongs to: " + ownerUUID);
                 }
                 else {
                     player.sendMessage(ChatColor.RED + "This shop does not have an owner.");
@@ -76,6 +90,7 @@ public class ShopListener implements Listener {
     @EventHandler
     public void ClickGuiShop(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
+        UUID playerUUID = player.getUniqueId();
         String title = e.getView().getTitle();
         Inventory inventoryClick = e.getClickedInventory();
 
@@ -104,6 +119,26 @@ public class ShopListener implements Listener {
 
                             if (config.contains("shops.items." + slot + ".price")) {
                                 double price = config.getDouble("shops.items." + slot + ".price", 0.0);
+                                double playerBalance = PlayerDataManager.getPlayerMoney(player);
+                                if (playerBalance < price){
+                                    player.sendMessage("Bạn không đủ tiền để mua món đồ này");
+                                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                                    return;
+                                }
+                                String itemBuy = "shops.items." + slot + ".item";
+                                String itemName = config.getString("shops.items." + slot + ".display");
+                                moveItemToPlayerInventory(player, ownerFile, itemBuy);
+                                PlayerDataManager.takePlayerMoney(player, price);
+
+                                shopManager.updateBankBalance(player, loreUUID, price);
+
+                                removeSlotFromConfig(loreUUID, slot);
+                                if (shopManager.hasItemsInShop(ownerFile)) {
+                                    ShopGui.openPlayerShop(player, marketplaceDir, loreUUID);
+                                } else {
+                                    player.closeInventory();
+                                }
+                                shopManager.logPurchase(player, loreUUID, itemName, price);
                                 player.sendMessage("Gia tien cua item la: " + price);
                             } else {
                                 player.sendMessage("Không tìm thấy item trong slot này.");
@@ -135,10 +170,12 @@ public class ShopListener implements Listener {
         if (title.equals(player.getName() + "'s Shop Editor")) {
             e.setCancelled(true); // Ngăn không cho người chơi di chuyển item trong GUI
             int slot = e.getRawSlot();
+            int[] validSlots = {10, 11, 12, 13, 14, 15, 19, 20, 21, 22, 23, 24};
+            boolean isValidSlot = Arrays.stream(validSlots).anyMatch(s -> s == slot);
             player.sendMessage("Slot: " + slot);
 
             // Xử lý chỉ khi là right click và trong khoảng slot 10 đến 15 hoặc slot 44
-            if ((e.getClick().isRightClick() && slot >= 10 && slot <= 15) || slot == 44) {
+            if (e.getClick().isRightClick() && isValidSlot || slot == 44 || slot == 35) {
                 ItemStack clickedItem = inventoryClick.getItem(slot);
                 if (clickedItem != null && !clickedItem.getType().equals(Material.AIR)) {
                     // Lấy UUID của player
@@ -146,10 +183,9 @@ public class ShopListener implements Listener {
 
                     // Tạo đường dẫn đến file YAML
                     File playerFile = new File(marketplaceDir, playerUUID.toString() + ".yml");
-
+                    YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
                     if (slot == 44) {
                         // Đọc và cập nhật trạng thái "open" trong file YAML
-                        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
                         boolean isOpen = config.getBoolean("shops.open", false); // Mặc định là false
                         config.set("shops.open", !isOpen); // Đảo ngược trạng thái open
                         try {
@@ -178,7 +214,25 @@ public class ShopListener implements Listener {
                         inventoryClick.setItem(slot, clickedItem);
 
                         //player.sendMessage(ChatColor.GREEN + "Updated shop status to " + (isOpen ? "Mở" : "Đóng") + ".");
-                    } else {
+                    }
+
+                    if (slot == 35){
+                        double playerMoney = PlayerDataManager.getPlayerMoney(player);
+                        double bankPrice = config.getDouble("shops.bank", 0.0);
+                        double tongTien = playerMoney + bankPrice;
+
+                        PlayerDataManager.setPlayerMoney(player, tongTien);
+                        config.set("shops.bank", 0);
+                        try {
+                            config.save(playerFile);
+                        } catch (IOException ex) {
+                            ex.printStackTrace();
+                        }
+                        ShopGui.openShopGui(player, marketplaceDir);
+                        player.sendMessage("Bạn đã rút " + bankPrice + "$ về tài khoản cá nhân của bạn");
+                    }
+
+                    if (slot >= 10 && slot <= 15){
                         // Gọi hàm để chuyển item từ file YAML vào kho chứa của người chơi
                         String itemPath = "shops.items." + slot + ".item";
                         moveItemToPlayerInventory(player, playerFile, itemPath);
@@ -215,7 +269,7 @@ public class ShopListener implements Listener {
                     saveItemToConfig(player, slot, itemToSave);
                 } else {
                     // Xóa thông tin của slot khỏi file YAML
-                    removeSlotFromConfig(player, slot);
+                    removeSlotFromConfig(player.getUniqueId().toString(), slot);
                 }
             }
         }
@@ -235,9 +289,9 @@ public class ShopListener implements Listener {
         updateConfigFile(playerFile, config);
     }
 
-    private void removeSlotFromConfig(Player player, int slot) {
-        UUID playerUUID = player.getUniqueId();
-        File playerFile = new File(marketplaceDir, playerUUID.toString() + ".yml");
+
+    private void removeSlotFromConfig(String UUID, int slot) {
+        File playerFile = new File(marketplaceDir, UUID + ".yml");
         YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
 
         config.set("shops.items." + slot, null); // Sử dụng đường dẫn đúng
@@ -287,30 +341,6 @@ public class ShopListener implements Listener {
         }
 
         return item;
-    }
-
-    private void logPurchase(Player buyer, String itemName, double price) {
-        File playerFile = new File(marketplaceDir, buyer.getUniqueId().toString() + ".yml");
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
-        UUID buyerUUID = buyer.getUniqueId();
-
-        ConfigurationSection logsSection = config.getConfigurationSection("logs");
-        if (logsSection == null) {
-            logsSection = config.createSection("logs");
-        }
-
-        String currentDate = java.time.LocalDateTime.now().toString(); // Lấy thời gian hiện tại
-        String logEntry = currentDate + " - " + buyer.getName() + " mua " + itemName + " với giá " + price;
-
-        List<String> logs = logsSection.getStringList("entries");
-        logs.add(logEntry);
-        logsSection.set("entries", logs);
-
-        try {
-            config.save(playerFile);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
     }
 
 }

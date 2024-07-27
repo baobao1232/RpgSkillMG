@@ -1,5 +1,6 @@
 package king.rpgtest.ItemSystem;
 
+import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.Main;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -37,7 +38,10 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("Usage: /items give <player_name> <file_name>");
             player.sendMessage("Usage: /items load");
             player.sendMessage("Usage: /items reload");
-            player.sendMessage("úage: /items giamdinh");
+            player.sendMessage("Usage: /items giamdinh");
+            if(player.isOp()) {
+                player.sendMessage("Usage: /items admingui");
+            }
             return false;
         }
 
@@ -102,7 +106,20 @@ public class ItemCommand implements CommandExecutor {
             return true;
         }
 
-        return false;
+        if (args[0].equalsIgnoreCase("admingui")) {
+            File itemsFolder = new File(plugin.getDataFolder(), "items");
+            if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
+                player.sendMessage("Items folder not found.");
+                return false;
+            }
+
+            // Mở GUI chính với danh sách các tệp và thư mục
+            AdminItemsGUI.openSubfolderGui(player, itemsFolder);
+            return true;
+        }
+
+
+        return true;
     }
 
     private boolean checkItemsFolder(File itemsFolder, Player player) {
