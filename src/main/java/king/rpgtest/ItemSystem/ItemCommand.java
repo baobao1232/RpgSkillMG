@@ -2,6 +2,7 @@ package king.rpgtest.ItemSystem;
 
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.Main;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -110,7 +111,7 @@ public class ItemCommand implements CommandExecutor {
             File itemsFolder = new File(plugin.getDataFolder(), "items");
             if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
                 player.sendMessage("Items folder not found.");
-                return false;
+                return true;
             }
 
             // Mở GUI chính với danh sách các tệp và thư mục
@@ -118,6 +119,18 @@ public class ItemCommand implements CommandExecutor {
             return true;
         }
 
+        if (args[0].equalsIgnoreCase("price")){
+            ItemStack itemInHand = player.getInventory().getItemInMainHand();
+            if (itemInHand == null || itemInHand.getType() == Material.AIR) {
+                player.sendMessage("Bạn phải cầm một item trên tay.");
+                return true;
+            }
+
+            double price = itemManager.calculateItemValue(itemInHand, plugin);
+            player.sendMessage("Giá trị của item này là: " + price);
+
+            return true;
+        }
         return true;
     }
 

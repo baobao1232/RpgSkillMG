@@ -402,17 +402,44 @@ public class SkillListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
         int clickedSlot = event.getRawSlot();
+        Inventory inventory = player.getInventory();
 
-        if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
-            if (clickedSlot >= 39) {
-                if(player.getGameMode() != GameMode.CREATIVE){
+        if (inventory.getType() == InventoryType.PLAYER) {
+            if (clickedSlot >= 39 && clickedSlot <= 44) {
+                if (player.getGameMode() != GameMode.CREATIVE) {
                     event.setCancelled(true);
-                    //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
-                    //player.sendMessage("Slot : " + clickedSlot);
+//                    player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+//                    player.sendMessage("Slot : " + clickedSlot);
+                }
+            }
+        }
+
+        if (clickedInventory != null && event.getView().getTitle().endsWith("Chest")) {
+            player.sendMessage("slot: " + clickedSlot);
+            if(clickedSlot >= 84 && clickedSlot <= 89){
+                if (player.getGameMode() != GameMode.CREATIVE) {
+                    event.setCancelled(true);
                 }
             }
         }
     }
+
+//    @EventHandler
+//    public void onClickSlot49(InventoryClickEvent event) {
+//        Player player = (Player) event.getWhoClicked();
+//        Inventory clickedInventory = event.getClickedInventory();
+//        int clickedSlot = event.getRawSlot();
+//
+//        if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
+//            if (clickedSlot >= 39) {
+//                if(player.getGameMode() != GameMode.CREATIVE){
+//                    event.setCancelled(true);
+//                    //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
+//                    //player.sendMessage("Slot : " + clickedSlot);
+//                }
+//            }
+//        }
+//    }
 
     private void incrementSkillPoint(Player player) {
         UUID playerUUID = player.getUniqueId();

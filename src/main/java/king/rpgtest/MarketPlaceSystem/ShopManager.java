@@ -64,7 +64,7 @@ public class ShopManager {
         ItemStack paper = new ItemStack(Material.PAPER);
         ItemMeta meta = paper.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(10);
+            meta.setCustomModelData(12345);
             paper.setItemMeta(meta);
         }
 

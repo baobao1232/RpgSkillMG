@@ -1340,4 +1340,50 @@ public class ItemManager {
         }
     }
 
+
+    //test price item
+
+    private static final int STR_WEIGHT = 10;
+    private static final int DEX_WEIGHT = 8;
+    private static final int AP_WEIGHT = 12;
+    private static final int HP_WEIGHT = 15;
+    private static final int DEF_WEIGHT = 10;
+    private static final int MP_WEIGHT = 5;
+    private static final int SPD_WEIGHT = 7;
+
+    public double calculateItemValue(ItemStack itemStack, JavaPlugin plugin) {
+        PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();
+
+        int str = getOrDefault(container, new NamespacedKey(plugin, "STR"), 0);
+        int dex = getOrDefault(container, new NamespacedKey(plugin, "DEX"), 0);
+        int ap = getOrDefault(container, new NamespacedKey(plugin, "AP"), 0);
+        int hp = getOrDefault(container, new NamespacedKey(plugin, "HP"), 0);
+        int def = getOrDefault(container, new NamespacedKey(plugin, "DEF"), 0);
+        int mp = getOrDefault(container, new NamespacedKey(plugin, "MP"), 0);
+        int spd = getOrDefault(container, new NamespacedKey(plugin, "SPD"), 0);
+
+        int strUp = getOrDefault(container, new NamespacedKey(Main.getPlugin(), "STR_UP"), 0);
+        int dexUp = getOrDefault(container, new NamespacedKey(plugin, "DEX_UP"), 0);
+        int apUp = getOrDefault(container, new NamespacedKey(plugin, "AP_UP"), 0);
+        int hpUp = getOrDefault(container, new NamespacedKey(plugin, "HP_UP"), 0);
+        int defUp = getOrDefault(container, new NamespacedKey(plugin, "DEF_UP"), 0);
+        int mpUp = getOrDefault(container, new NamespacedKey(plugin, "MP_UP"), 0);
+        int spdUp = getOrDefault(container, new NamespacedKey(plugin, "SPD_UP"), 0);
+
+        // Tính toán giá trị dựa trên trọng số và các chỉ số
+        double value = (str * STR_WEIGHT + strUp * STR_WEIGHT) +
+                (dex * DEX_WEIGHT + dexUp * DEX_WEIGHT) +
+                (ap * AP_WEIGHT + apUp * AP_WEIGHT) +
+                (hp * HP_WEIGHT + hpUp * HP_WEIGHT) +
+                (def * DEF_WEIGHT + defUp * DEF_WEIGHT) +
+                (mp * MP_WEIGHT + mpUp * MP_WEIGHT) +
+                (spd * SPD_WEIGHT + spdUp * SPD_WEIGHT);
+
+        return value;
+    }
+
+    // Hàm trợ giúp để lấy giá trị từ PersistentDataContainer
+    private int getOrDefault(PersistentDataContainer container, NamespacedKey key, int defaultValue) {
+        return container.has(key, PersistentDataType.INTEGER) ? container.get(key, PersistentDataType.INTEGER) : defaultValue;
+    }
 }

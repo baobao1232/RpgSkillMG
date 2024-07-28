@@ -1,6 +1,7 @@
 package king.rpgtest.ItemSystem.ItemUpdate;
 
 import com.google.gson.Gson;
+import king.rpgtest.ItemSystem.ItemIdentifyGUI;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import org.bukkit.Bukkit;
@@ -46,12 +47,25 @@ public class ItemUpdateListener implements Listener {
         if (inventoryClick != null && title.contains("Cường Hoá")) {
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
+            player.sendMessage("slot: " + rawSlot);
             ItemStack clickedItem = event.getCurrentItem();
-            ItemStack itemInSlot2 = event.getView().getItem(2);
-            ItemStack itemInSlot8 = event.getView().getItem(8);
-            ItemStack itemInSlot4 = event.getView().getItem(4);
-            ItemStack itemInSlot6 = event.getView().getItem(6);
-            ItemStack itemInSlot19 = event.getView().getItem(19);
+            ItemStack itemInSlot2 = event.getView().getItem(18); //item cường hoá 2
+            ItemStack itemInSlot8 = event.getView().getItem(20); // đá cường hoá 8
+            ItemStack itemInSlot4 = event.getView().getItem(13); // bùa bảo vệ item 4
+            ItemStack itemInSlot6 = event.getView().getItem(31); //item tăng rate 6
+            ItemStack itemInSlot19 = event.getView().getItem(24);  // đồng ý cường hoá 19
+
+            if (rawSlot == 0){
+                player.closeInventory();
+                return;
+            }
+            if (rawSlot == 1 || rawSlot == 2){
+                return;
+            }
+            if (rawSlot == 3 || rawSlot == 4){
+                player.openInventory(ItemIdentifyGUI.createIdentifyGUI());
+                return;
+            }
 
             if (cuongHoaTask != null && !cuongHoaTask.isCancelled()) {
                 // Hiển thị thông báo "Vui lòng đợi" ở subtitle
@@ -60,7 +74,7 @@ public class ItemUpdateListener implements Listener {
                 return; // Kết thúc xử lý sự kiện
             }
 
-            if (rawSlot == 19) { // Nếu người chơi click vào slot đồng ý cường hoá
+            if (rawSlot == 24) { // Nếu người chơi click vào slot đồng ý cường hoá
                 if (cuongHoaTask != null) {
                     cuongHoaTask.cancel();
                 }
@@ -81,13 +95,13 @@ public class ItemUpdateListener implements Listener {
                             return;
                         }
                         if (itemInSlot2 == null) {
-                            player.getOpenInventory().setItem(2, clickedItem);
+                            player.getOpenInventory().setItem(18, clickedItem);
                             event.setCurrentItem(null);
                             double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
                             weapconchance(chance,itemInSlot19);
                         } else {
                             itemManager.moveItemToPlayerInventory(player, itemInSlot2);
-                            player.getOpenInventory().setItem(2, clickedItem);
+                            player.getOpenInventory().setItem(18, clickedItem);
                             event.setCurrentItem(null);
                             double chance = getSuccessRate(getCurrentCuongHoaLevel(clickedItem));
                             weapconchance(chance,itemInSlot19);
@@ -100,11 +114,11 @@ public class ItemUpdateListener implements Listener {
                             if (itemManager.isWeapon(itemInSlot2) || itemManager.isArmor(itemInSlot2) || itemManager.isTrangSuc(itemInSlot2)) {
                                 if (isDaCuongHoa.equals("weapon") || isDaCuongHoa.equals("armor") || isDaCuongHoa.equals("trangsuc")) {
                                     if (itemInSlot8 == null) {
-                                        player.getOpenInventory().setItem(8, clickedItem);
+                                        player.getOpenInventory().setItem(20, clickedItem);
                                         event.setCurrentItem(null);
                                     } else {
                                         itemManager.moveItemToPlayerInventory(player, itemInSlot8);
-                                        player.getOpenInventory().setItem(8, clickedItem);
+                                        player.getOpenInventory().setItem(20, clickedItem);
                                         event.setCurrentItem(null);
                                     }
                                 } else {
@@ -122,7 +136,7 @@ public class ItemUpdateListener implements Listener {
                     ItemMeta clickedItemMeta = clickedItem.getItemMeta();
                     if (clickedItemMeta != null && clickedItemMeta.hasDisplayName() && clickedItemMeta.getDisplayName().contains("Guardian Angel Tear")) {
                         // Đặt item vào slot 4
-                        player.getOpenInventory().setItem(4, clickedItem);
+                        player.getOpenInventory().setItem(13, clickedItem);
                         event.setCurrentItem(null);
                     }
                 }
@@ -139,7 +153,7 @@ public class ItemUpdateListener implements Listener {
                             double chanceUP = itemManager.getBuaTangChance(clickedItemMeta);
                             if (chanceUP > 0.0) {
                                 // Xử lý logic khi item có chanceUP
-                                player.getOpenInventory().setItem(6, clickedItem);
+                                player.getOpenInventory().setItem(31, clickedItem);
                                 event.setCurrentItem(null);
                                 buaTangChance(itemInSlot2, chanceUP, itemInSlot19);
                             } else {
@@ -161,7 +175,7 @@ public class ItemUpdateListener implements Listener {
         if (title.contains("Cường Hoá")) {
             itemManager.cancelCountdownTask(player);
 
-            int[] slotsToCheck = {2, 4, 6, 8, 23};
+            int[] slotsToCheck = {18, 20, 13, 31, 26};
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
                 if (item != null && item.getType() != Material.AIR) {
@@ -209,10 +223,10 @@ public class ItemUpdateListener implements Listener {
             public void run() {
                 if (count > 0) {
                     // Cập nhật số lượng item trong slot 19
-                    ItemStack slot19 = player.getOpenInventory().getItem(19);
+                    ItemStack slot19 = player.getOpenInventory().getItem(24);
                     if (slot19 != null) {
                         slot19.setAmount(count);
-                        player.getOpenInventory().setItem(19, slot19);
+                        player.getOpenInventory().setItem(24, slot19);
                     }
                     count--;
                 } else {
@@ -293,7 +307,7 @@ public class ItemUpdateListener implements Listener {
             }
 
             // Kiểm tra xem dòng stats được chọn có giá trị ban đầu lớn hơn 0 và giá trị tăng phải lớn hơn 0
-            if (currentValue > 0 && newStatValue > 0) {
+            if (currentValue >= 0 && newStatValue > 0) {
                 // Cộng vào chỉ số tương ứng của item
                 addOrUpdateItemStat(itemToUpgrade, selectedStat, newStatValue);
 
@@ -309,10 +323,10 @@ public class ItemUpdateListener implements Listener {
             // Tăng lvcuonghoa lên 1
             increaseCuongHoaLevel(itemToUpgrade);
             // Xoá các item ở slot 10, 12, 14
-            player.getOpenInventory().setItem(2, null);
-            player.getOpenInventory().setItem(4, null);
-            player.getOpenInventory().setItem(6, null);
-            player.getOpenInventory().setItem(8, null);
+            player.getOpenInventory().setItem(18, null);
+            player.getOpenInventory().setItem(20, null);
+            player.getOpenInventory().setItem(13, null);
+            player.getOpenInventory().setItem(31, null);
 
             // Thêm item mới đã được cường hoá vào inventory của người chơi
             ItemStack newItem = itemToUpgrade.clone();
@@ -345,34 +359,34 @@ public class ItemUpdateListener implements Listener {
                 }*/
 
                 newItem.setItemMeta(meta);
-                player.getOpenInventory().setItem(23, newItem);
+                player.getOpenInventory().setItem(26, newItem);
             }
 
             player.sendMessage("Vật phẩm đã được cường hoá thành công!");
         }else{
             if (getCurrentCuongHoaLevel(itemToUpgrade) >= 4) {
                 if(buaBaoHo != null){
-                    player.getOpenInventory().setItem(2, null);
-                    player.getOpenInventory().setItem(4, null);
-                    player.getOpenInventory().setItem(6, null);
-                    player.getOpenInventory().setItem(8, null);
-                    player.getOpenInventory().setItem(23, itemToUpgrade);
+                    player.getOpenInventory().setItem(18, null);
+                    player.getOpenInventory().setItem(20, null);
+                    player.getOpenInventory().setItem(13, null);
+                    player.getOpenInventory().setItem(31, null);
+                    player.getOpenInventory().setItem(26, itemToUpgrade);
                     player.sendMessage("Cường hoá thất bại! Vật phẩm đã được bảo vệ không mất");
                 }else{
                     // Nếu cường hóa ở cấp độ +4 trở lên, xóa mất vật phẩm được cường hóa
-                    player.getOpenInventory().setItem(2, null);
-                    player.getOpenInventory().setItem(4, null);
-                    player.getOpenInventory().setItem(6, null);
-                    player.getOpenInventory().setItem(8, null);
+                    player.getOpenInventory().setItem(18, null);
+                    player.getOpenInventory().setItem(20, null);
+                    player.getOpenInventory().setItem(13, null);
+                    player.getOpenInventory().setItem(31, null);
                     player.sendMessage("Cường hoá thất bại! Vật phẩm đã mất.");
                 }
             } else {
                 // Nếu cường hóa ở cấp độ dưới +4, thông báo cường hoá thất bại
-                player.getOpenInventory().setItem(2, null);
-                player.getOpenInventory().setItem(4, null);
-                player.getOpenInventory().setItem(6, null);
-                player.getOpenInventory().setItem(8, null);
-                player.getOpenInventory().setItem(23, itemToUpgrade);
+                player.getOpenInventory().setItem(18, null);
+                player.getOpenInventory().setItem(20, null);
+                player.getOpenInventory().setItem(13, null);
+                player.getOpenInventory().setItem(31, null);
+                player.getOpenInventory().setItem(26, itemToUpgrade);
                 player.sendMessage("Cường hoá thất bại!");
             }
         }
@@ -396,7 +410,7 @@ public class ItemUpdateListener implements Listener {
                         if (statName.equals("DEX")) {
                             String formattedPercentValue = convertDexToPercentage(oldUpValue);
                             String formattedOldValue = convertDexToPercentage(oldValue);
-                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + formattedOldValue + " &f(&a+" + formattedPercentValue + "%f)"));
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + formattedOldValue + " &f(&a+" + formattedPercentValue + "&f)"));
                         } else {
                             // Đè lên dòng lore cũ với giá trị mới cho các stat khác
                             lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + oldValue + " &f(&a+" + oldUpValue + "&f)"));
@@ -479,7 +493,7 @@ public class ItemUpdateListener implements Listener {
     }
 
     private boolean ClickSlotCuongHoa(int rawSlot){
-        return rawSlot == 2 || rawSlot == 4 || rawSlot == 6 || rawSlot == 8 || rawSlot == 23;
+        return rawSlot == 18 || rawSlot == 20|| rawSlot == 13 || rawSlot == 31 || rawSlot == 26;
     }
 
     private void weapconchance(double chance, ItemStack itemInSlot19) {

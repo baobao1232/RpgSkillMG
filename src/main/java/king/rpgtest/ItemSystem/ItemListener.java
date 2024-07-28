@@ -3,6 +3,7 @@ package king.rpgtest.ItemSystem;
 import com.codingforcookies.armorequip.ArmorEquipEvent;
 import com.codingforcookies.armorequip.ArmorType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
+import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -636,6 +637,7 @@ public class ItemListener implements Listener {
 
         return dropsConfig;
     }
+
     //Giam dinh
     @EventHandler
     public void onGiamDinh(InventoryClickEvent event) {
@@ -648,18 +650,45 @@ public class ItemListener implements Listener {
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
             ItemStack clickedItem = event.getCurrentItem();
-            ItemStack itemInSlot10 = event.getView().getItem(10);
+            ItemStack itemInSlot19 = event.getView().getItem(19);
+            ItemStack itemInSlot25 = event.getView().getItem(25); // Lấy item ở slot 25
 
             // Debug messages to track the flow
             player.sendMessage("Slot clicked: " + rawSlot);
-            if(!itemManager.isItemUnidentified(clickedItem) && rawSlot != 14 && rawSlot != 10){
+            if (!itemManager.isItemUnidentified(clickedItem) && rawSlot != 19 && rawSlot != 22 && rawSlot != 25 && rawSlot != 0 && rawSlot != 1 && rawSlot != 2 && rawSlot != 3 && rawSlot != 4) {
                 return;
             }
 
-            if (rawSlot == 14) { // Nếu người chơi click vào slot đồng ý giám định
-                player.sendMessage("Slot đồng ý giám định được click.");
+            if (rawSlot == 0){
+                player.closeInventory();
+                return;
+            }
+
+            if (rawSlot == 1 || rawSlot == 2){
+                ItemUpdateGUI.openGUICuongHoa(player, null);
+                return;
+            }
+
+            if (rawSlot == 3 || rawSlot == 4){
+                return;
+            }
+
+            if (rawSlot == 22) { // Nếu người chơi click vào slot đồng ý giám định
+                //player.sendMessage("Slot đồng ý giám định được click.");
                 event.setCancelled(true);
 
+                if (itemInSlot19 == null){
+                   player.sendMessage("Vui lòng bỏ item muốn giám định vào");
+                   return;
+                }
+                double price = 1;
+                double playerBalance = PlayerDataManager.getPlayerMoney(player);
+                if (playerBalance < price){
+                    player.sendMessage("Bạn không đủ tiền để giám định món đồ này");
+                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+                    return;
+                }
+                PlayerDataManager.takePlayerMoney(player, price);
                 itemManager.cancelCountdownTask(player);
 
                 // Đếm ngược từ 3 đến 0
@@ -669,17 +698,17 @@ public class ItemListener implements Listener {
                     @Override
                     public void run() {
                         if (count > 0) {
-                            // Cập nhật số lượng item trong slot 14
-                            ItemStack slot14Item = player.getOpenInventory().getItem(14);
-                            if (slot14Item != null) {
-                                slot14Item.setAmount(count);
-                                player.getOpenInventory().setItem(14, slot14Item);
+                            // Cập nhật số lượng item trong slot 22
+                            ItemStack slot22Item = player.getOpenInventory().getItem(22);
+                            if (slot22Item != null) {
+                                slot22Item.setAmount(count);
+                                player.getOpenInventory().setItem(22, slot22Item);
                             }
                             count--;
                         } else {
                             // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
                             if (player.getOpenInventory().getTitle().contains("Giám định")) {
-                                DongyGiamDinh(player, itemInSlot10);
+                                DongyGiamDinh(player, itemInSlot19);
                             } else {
                                 player.sendMessage("Giám định bị huỷ do bạn đã thực hiện hành động khác.");
                             }
@@ -688,36 +717,47 @@ public class ItemListener implements Listener {
                     }
                 }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
                 player.setMetadata("countdownTask", new FixedMetadataValue(Main.getPlugin(), countdownTask));
-
-            } else {
-                player.sendMessage("Slot khác được click.");
-                if (clickedItem != null) {
-                    if (itemInSlot10 == null) {
-                        player.getOpenInventory().setItem(10, clickedItem);
-                        event.setCurrentItem(null);
-                    } else {
-                        itemManager.moveItemToPlayerInventory(player, itemInSlot10);
-                        player.getOpenInventory().setItem(10, clickedItem);
-                        event.setCurrentItem(null);
-                    }
-                }
+                return;
             }
+
+            player.sendMessage("Slot khác được click.");
+            if (clickedItem != null) {
+                if (itemInSlot19 == null && itemInSlot25 == null) {
+                    player.getOpenInventory().setItem(19, clickedItem);
+                    event.setCurrentItem(null);
+                    return;
+                }
+
+                // Di chuyển item ở slot 25 về inventory của người chơi
+                if (itemInSlot25 != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemInSlot25);
+                    event.setCurrentItem(null);
+                    return;
+                }
+
+                itemManager.moveItemToPlayerInventory(player, itemInSlot19);
+                //player.getOpenInventory().setItem(19, clickedItem);
+                event.setCurrentItem(null);
+                return;
+            }
+
         }
     }
 
-    private void DongyGiamDinh(Player player, ItemStack itemInSlot10) {
-        if (itemInSlot10 == null) {
+
+    private void DongyGiamDinh(Player player, ItemStack itemInSlot19) {
+        if (itemInSlot19 == null) {
             player.sendMessage("Vui lòng bỏ vật phẩm muốn giám định vào.");
             return;
         }
 
-        if (!itemManager.isItemUnidentified(itemInSlot10)) {
+        if (!itemManager.isItemUnidentified(itemInSlot19)) {
             player.sendMessage("Vui lòng bỏ item chưa giám định vào");
             return;
         }
 
-        // Lấy metadata từ itemInSlot10
-        ItemMeta meta = itemInSlot10.getItemMeta();
+        // Lấy metadata từ itemInSlot19
+        ItemMeta meta = itemInSlot19.getItemMeta();
         if (meta == null) {
             player.sendMessage("Vật phẩm không hợp lệ.");
             return;
@@ -739,8 +779,8 @@ public class ItemListener implements Listener {
             player.sendMessage("Không tìm thấy tệp cấu hình cho vật phẩm này.");
             return;
         }
-
-        player.getOpenInventory().setItem(10, itemFromFile);
+        player.getOpenInventory().setItem(19, null);
+        player.getOpenInventory().setItem(25, itemFromFile);
 
         player.sendMessage("Đã giám định thành công vật phẩm.");
     }
@@ -755,7 +795,7 @@ public class ItemListener implements Listener {
 
             // Danh sách các slot cần kiểm tra khi đóng GUI
             //player.sendMessage("2 ne");
-            int[] slotsToCheck = {10};
+            int[] slotsToCheck = {19, 25};
 
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
@@ -767,7 +807,7 @@ public class ItemListener implements Listener {
     }
 
     private boolean ClickSlotGiamDinh(int rawSlot){
-        return rawSlot == 10 || rawSlot == 12;
+        return rawSlot == 19 || rawSlot == 12;
     }
     //Ring
     public static void startcheckRingSlots(ItemManager itemManager) {
