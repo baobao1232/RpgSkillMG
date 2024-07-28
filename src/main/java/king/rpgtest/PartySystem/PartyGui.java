@@ -18,8 +18,8 @@ public class PartyGui {
 
     public static void openPartyGui(Player player, List<Player> partyMembers) {
         int partySize = partyMembers.size();
-        String guiTitle = ChatColor.RED + "Party Info (" + partySize + "/6)";
-        Inventory gui = Bukkit.createInventory(null, 9, guiTitle);
+        String guiTitle = ChatColor.RED + "Party Info (" + partySize + "/5)";
+        Inventory gui = Bukkit.createInventory(null, 36, guiTitle);
 
         // Add leader's head to the GUI
         Player leader = partyMembers.get(0); // Lãnh đạo là thành viên đầu tiên trong danh sách
@@ -37,9 +37,10 @@ public class PartyGui {
         leaderMeta.setLore(leaderLore);
 
         leaderHead.setItemMeta(leaderMeta);
-        gui.setItem(0, leaderHead);
+        gui.setItem(20, leaderHead);
 
         // Add members' heads to the GUI
+        int[] memberSlots = {21, 22, 23, 24}; // Các slot cho các thành viên
         for (int i = 1; i < partyMembers.size(); i++) {
             Player member = partyMembers.get(i);
             ItemStack memberHead = PartyManager.getPlayerHead(member);
@@ -62,14 +63,44 @@ public class PartyGui {
             memberMeta.setLore(memberLore);
 
             memberHead.setItemMeta(memberMeta);
-            gui.setItem(i, memberHead);
+            gui.setItem(memberSlots[i - 1], memberHead); // Đặt đầu của thành viên vào các slot 29-33
         }
+
+        // Add chat item to slot 6
+        ItemStack chatItem = new ItemStack(Material.PAPER); // Bạn có thể thay đổi loại vật liệu cho phù hợp
+        ItemMeta chatMeta = chatItem.getItemMeta();
+        chatMeta.setDisplayName(ChatColor.GREEN + "Chats");
+        List<String> chatLore = new ArrayList<>();
+        chatLore.add(ChatColor.GRAY + "/pt chats <nội dung> để chat trong team");
+        chatMeta.setLore(chatLore);
+        chatItem.setItemMeta(chatMeta);
+        gui.setItem(6, chatItem);
+
+        // Add guide item to slot 7
+        ItemStack guideItem = new ItemStack(Material.BOOK); // Bạn có thể thay đổi loại vật liệu cho phù hợp
+        ItemMeta guideMeta = guideItem.getItemMeta();
+        guideMeta.setDisplayName(ChatColor.YELLOW + "Hướng dẫn sử dụng PT");
+        // Thêm lore nếu cần
+        List<String> guideLore = new ArrayList<>();
+        guideLore.add(ChatColor.GRAY + "Sử dụng PT như sau: ..."); // Thêm hướng dẫn cụ thể của bạn
+        guideMeta.setLore(guideLore);
+        guideItem.setItemMeta(guideMeta);
+        gui.setItem(7, guideItem);
+
+        // Add close GUI item to slot 8
+        ItemStack closeItem = new ItemStack(Material.BARRIER); // Bạn có thể thay đổi loại vật liệu cho phù hợp
+        ItemMeta closeMeta = closeItem.getItemMeta();
+        closeMeta.setDisplayName(ChatColor.RED + "Đóng GUI");
+        // Thêm lore nếu cần
+        closeItem.setItemMeta(closeMeta);
+        gui.setItem(8, closeItem);
 
         player.openInventory(gui);
 
         // Lập lịch cho việc cập nhật GUI
         scheduleGuiUpdate(player, partyMembers, gui);
     }
+
 
     private static void scheduleGuiUpdate(Player player, List<Player> partyMembers, Inventory gui) {
         BukkitScheduler scheduler = Bukkit.getServer().getScheduler();

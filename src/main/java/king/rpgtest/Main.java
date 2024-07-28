@@ -144,7 +144,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new QuestsGuiListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
         getServer().getPluginManager().registerEvents(new ShopListener(this, shopManager), this);
-        getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items")), this);
+        getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items"), itemManager), this);
 
     }
 

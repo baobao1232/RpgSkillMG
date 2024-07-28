@@ -102,7 +102,7 @@ public class ShopListener implements Listener {
             }
 
             int slot = e.getRawSlot();
-            ItemStack slotOwner = e.getView().getItem(17);
+            ItemStack slotOwner = e.getView().getItem(13);
 
             if (slotOwner != null && slotOwner.hasItemMeta()) {
                 ItemMeta meta = slotOwner.getItemMeta();
@@ -156,7 +156,7 @@ public class ShopListener implements Listener {
                     player.sendMessage("Item không có lore.");
                 }
             } else {
-                player.sendMessage("Slot 17 không có item hoặc item không có metadata.");
+                player.sendMessage("Slot 13 không có item hoặc item không có metadata.");
             }
         }
     }
@@ -170,12 +170,12 @@ public class ShopListener implements Listener {
         if (title.equals(player.getName() + "'s Shop Editor")) {
             e.setCancelled(true); // Ngăn không cho người chơi di chuyển item trong GUI
             int slot = e.getRawSlot();
-            int[] validSlots = {10, 11, 12, 13, 14, 15, 19, 20, 21, 22, 23, 24};
+            int[] validSlots = {27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53};
             boolean isValidSlot = Arrays.stream(validSlots).anyMatch(s -> s == slot);
             player.sendMessage("Slot: " + slot);
 
             // Xử lý chỉ khi là right click và trong khoảng slot 10 đến 15 hoặc slot 44
-            if (e.getClick().isRightClick() && isValidSlot || slot == 44 || slot == 35) {
+            if (e.getClick().isRightClick() && isValidSlot || slot == 22 || slot == 23) {
                 ItemStack clickedItem = inventoryClick.getItem(slot);
                 if (clickedItem != null && !clickedItem.getType().equals(Material.AIR)) {
                     // Lấy UUID của player
@@ -184,7 +184,7 @@ public class ShopListener implements Listener {
                     // Tạo đường dẫn đến file YAML
                     File playerFile = new File(marketplaceDir, playerUUID.toString() + ".yml");
                     YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
-                    if (slot == 44) {
+                    if (slot == 23) {
                         // Đọc và cập nhật trạng thái "open" trong file YAML
                         boolean isOpen = config.getBoolean("shops.open", false); // Mặc định là false
                         config.set("shops.open", !isOpen); // Đảo ngược trạng thái open
@@ -216,7 +216,7 @@ public class ShopListener implements Listener {
                         //player.sendMessage(ChatColor.GREEN + "Updated shop status to " + (isOpen ? "Mở" : "Đóng") + ".");
                     }
 
-                    if (slot == 35){
+                    if (slot == 22){
                         double playerMoney = PlayerDataManager.getPlayerMoney(player);
                         double bankPrice = config.getDouble("shops.bank", 0.0);
                         double tongTien = playerMoney + bankPrice;
@@ -232,7 +232,7 @@ public class ShopListener implements Listener {
                         player.sendMessage("Bạn đã rút " + bankPrice + "$ về tài khoản cá nhân của bạn");
                     }
 
-                    if (slot >= 10 && slot <= 15){
+                    if (isValidSlot){
                         // Gọi hàm để chuyển item từ file YAML vào kho chứa của người chơi
                         String itemPath = "shops.items." + slot + ".item";
                         moveItemToPlayerInventory(player, playerFile, itemPath);
@@ -258,7 +258,7 @@ public class ShopListener implements Listener {
         // Chỉ xử lý nếu inventory đóng là của Shop Editor của player
         if (title.equals(player.getName() + "'s Shop Editor")) {
             // Lặp qua các slot cần lưu
-            List<Integer> slotsToSave = Arrays.asList(10, 11, 12, 13, 14, 15, 19, 20, 21, 22, 23, 24);
+            List<Integer> slotsToSave = Arrays.asList(27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53);
             for (int slot : slotsToSave) {
                 ItemStack item = inventory.getItem(slot);
 

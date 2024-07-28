@@ -188,7 +188,7 @@ public class MarketPlaceCommand implements CommandExecutor {
             String pathToItems = "shops.items";
 
             boolean added = false;
-            for (int slot = 10; slot <= 15; slot++) {
+            for (int slot = 27; slot <= 35; slot++) {
                 if (!config.contains(pathToItems + "." + slot)) {
                     // Lưu item stack và giá tiền vào slot
                     config.set(pathToItems + "." + slot + ".display" , namewithoutColor);
@@ -199,7 +199,20 @@ public class MarketPlaceCommand implements CommandExecutor {
                 }
             }
             if (!added) {
-                for (int slot = 19; slot <= 24; slot++) {
+                for (int slot = 36; slot <= 44; slot++) {
+                    if (!config.contains(pathToItems + "." + slot)) {
+                        // Lưu item stack và giá tiền vào slot
+                        config.set(pathToItems + "." + slot + ".display" , namewithoutColor);
+                        config.set(pathToItems + "." + slot + ".item", itemInHand);
+                        config.set(pathToItems + "." + slot + ".price", giaTien);
+                        added = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!added) {
+                for (int slot = 45; slot <= 53; slot++) {
                     if (!config.contains(pathToItems + "." + slot)) {
                         // Lưu item stack và giá tiền vào slot
                         config.set(pathToItems + "." + slot + ".display" , namewithoutColor);

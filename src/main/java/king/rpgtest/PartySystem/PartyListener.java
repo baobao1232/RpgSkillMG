@@ -51,6 +51,10 @@ public class PartyListener implements Listener {
                     }
                 }
             }
+
+            if(event.getRawSlot() == 8){
+                player.closeInventory();
+            }
         }
 
         if (clickedInventory != null && title.contains("Party List")) {

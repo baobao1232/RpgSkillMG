@@ -112,7 +112,7 @@ public class ShopGui {
 
                     // item khac
 
-                    addStats(gui, 17, Material.SKELETON_SKULL, ChatColor.GREEN + "Chủ shop: " + ownerName, Arrays.asList(
+                    addStats(gui, 13, Material.SKELETON_SKULL, ChatColor.GREEN + "Chủ shop: " + ownerName, Arrays.asList(
                             ChatColor.GRAY + ownerUUID.toString()
                     ));
 
@@ -183,21 +183,21 @@ public class ShopGui {
 
         playerHead.setItemMeta(headMeta);
 
-        gui.setItem(17, playerHead);
+        gui.setItem(13, playerHead);
 
-        displayPurchaseHistory(gui, 26, playerFile);
+        displayPurchaseHistory(gui, 21, playerFile);
 
 
         // Display bank balance in slot 35
         double bankBalance = config.getDouble("shops.bank", 0.0);
-        addStats(gui, 35, Material.PAPER, ChatColor.GOLD + "Bank Balance", Arrays.asList(
+        addStats(gui, 22, Material.PAPER, ChatColor.GOLD + "Bank Balance", Arrays.asList(
                 ChatColor.GRAY + "Current balance: " + bankBalance
         ));
 
         // Display shop open/close status in slot 44
         boolean isOpen = config.getBoolean("shops.open", false);
         String status = isOpen ? ChatColor.GREEN + "Mở" : ChatColor.RED + "Đóng";
-        addStats(gui, 44, Material.REDSTONE_TORCH, ChatColor.GREEN + "Shop Status", Arrays.asList(
+        addStats(gui, 23, Material.REDSTONE_TORCH, ChatColor.GREEN + "Shop Status", Arrays.asList(
                 ChatColor.GRAY + "Trạng thái shop: " + status
         ));
 
