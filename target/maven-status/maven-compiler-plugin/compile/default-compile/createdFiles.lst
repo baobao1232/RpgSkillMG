@@ -19,6 +19,7 @@ king\rpgtest\ClassListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
+king\rpgtest\HorseSystem\HorseManager.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\FriendAndEnemySystem\FaEGUI.class
 king\rpgtest\Class\HiepKhach\HiepKhachSkills.class
@@ -37,6 +38,7 @@ king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
+king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener.class
 king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class
@@ -48,6 +50,7 @@ king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\SkillSystem\SkillCommand.class
+king\rpgtest\HorseSystem\HorseCommand.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\ItemSystem\ItemListener$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungSkills.class
@@ -73,6 +76,7 @@ king\rpgtest\PlayerUntil.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\Commands.class
+king\rpgtest\HorseSystem\HorseTaskClear.class
 king\rpgtest\ItemSystem\ItemIdentifyGUI.class
 king\rpgtest\PlayerData\PlayerDataListener$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien.class

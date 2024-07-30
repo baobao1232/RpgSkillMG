@@ -45,3 +45,8 @@ commands:
     usage: /market
     permission: rpgtest.market.player
     aliases: [mk]
+  horse:
+    description: Horse
+    usage: /horse
+    permission: rpgtest.horse.admin
+    aliases: [hr]
