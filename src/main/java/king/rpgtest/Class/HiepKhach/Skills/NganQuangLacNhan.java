@@ -12,8 +12,8 @@ import java.util.List;
 
 public class NganQuangLacNhan extends Skill {
 
-    public NganQuangLacNhan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
+    public NganQuangLacNhan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
     private final int levelreq = super.getLevelRequired();
@@ -22,6 +22,7 @@ public class NganQuangLacNhan extends Skill {
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
     private final int level = super.getLevel();
+    private final int maxlevel = super.getmaxLevel();
 
     @Override
     public void use(Player player){

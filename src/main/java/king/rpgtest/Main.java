@@ -4,6 +4,10 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.FriendAndEnemySystem.FaECommand;
 import king.rpgtest.FriendAndEnemySystem.FaEListener;
+import king.rpgtest.HorseSystem.HorseCommand;
+import king.rpgtest.HorseSystem.HorseListener;
+import king.rpgtest.HorseSystem.HorseManager;
+import king.rpgtest.HorseSystem.HorseTaskClear;
 import king.rpgtest.ItemSystem.AdminItems.AdminItemListener;
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemCommand;
@@ -74,10 +78,11 @@ public class Main extends JavaPlugin  {
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
         shopManager = new ShopManager(this);
+        HorseManager horseManager = new HorseManager(this);
         getLogger().info("RPGTEST đã được kích hoạt");
 
-        registerCommands(skillManager, partyManager, itemManager, shopManager);
-        registerEvents(skillManager, partyManager, itemManager, shopManager);
+        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager);
+        registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
 
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerUUID = player.getUniqueId();
@@ -93,6 +98,7 @@ public class Main extends JavaPlugin  {
         PlayerDataListener.startInventoryCheckTask();
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
+        new HorseTaskClear(this, horseManager).runTaskTimer(this, 0L, 20L * 60);
 
         //ItemListener.startInventoryCheckTask();
         if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
@@ -119,7 +125,7 @@ public class Main extends JavaPlugin  {
         return JavaPlugin.getPlugin(Main.class);
     }
 
-    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager) {
+    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
@@ -128,9 +134,10 @@ public class Main extends JavaPlugin  {
         getCommand("banbe").setExecutor(new FaECommand(this));
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
         getCommand("market").setExecutor(new MarketPlaceCommand(shopManager));
+        getCommand("horse").setExecutor(new HorseCommand(horseManager));
     }
 
-    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager) {
+    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
@@ -145,6 +152,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PlayerDeathListener(), this);
         getServer().getPluginManager().registerEvents(new ShopListener(this, shopManager), this);
         getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items"), itemManager), this);
+        getServer().getPluginManager().registerEvents(new HorseListener(horseManager), this);
 
     }
 

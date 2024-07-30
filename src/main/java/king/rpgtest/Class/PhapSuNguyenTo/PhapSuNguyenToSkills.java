@@ -18,9 +18,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PhapSuNguyenToSkills extends Skill {
 
-    public PhapSuNguyenToSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
+    public PhapSuNguyenToSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
+
     private final int damage = super.getDamage();
     private final int levelreq = super.getLevelRequired();
     private final int cooldown = super.getCooldown();
@@ -28,21 +29,22 @@ public class PhapSuNguyenToSkills extends Skill {
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
     private final int level = super.getLevel();
+    private final int maxlevel = super.getmaxLevel();
 
     @Override
     public void use(Player player) {
         switch (name) {
             case "Vòng Quang Điện":
-                new VongQuangDien(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
+                new VongQuangDien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Hoả Diễm Bạo Đạn":
-                new HoaDiemBaoDan(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
+                new HoaDiemBaoDan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Băng Sương Tuyết Cầu":
-                new BangSuongTuyetCau(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
+                new BangSuongTuyetCau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Ám Dạ Phi Ảnh":
-                new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level).use(player);
+                new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

@@ -30,7 +30,7 @@ public class SkillLore {
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 
-    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, Player player) {
+    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player) {
         if (item != null && item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
             List<String> lore = new ArrayList<>();
@@ -67,9 +67,14 @@ public class SkillLore {
                             } else {
                                 playerLevel = playerLevel;
                             }
+
+                            if (playerLevel == maxlevel){
+                                lore.add("Level: MAX");
+                            }else {
+                                lore.add("Level: " + playerLevel);
+                            }
 //                            Bukkit.getLogger().info("Skill Name: " + skillName);
 //                            Bukkit.getLogger().info("Player Level: " + playerLevel);
-                            lore.add("Level: " + playerLevel);
                             break;
                     }
                 }

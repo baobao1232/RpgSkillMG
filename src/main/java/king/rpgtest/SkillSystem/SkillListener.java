@@ -128,7 +128,6 @@ public class SkillListener implements Listener {
         }
     }
 
-
     @EventHandler
     public void clickGuiSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();

@@ -18,9 +18,10 @@ import java.util.Set;
 
 public class AmDaPhiAnh extends Skill {
 
-    public AmDaPhiAnh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level);
+    public AmDaPhiAnh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
+
     private final int damage = super.getDamage();
     private final int levelreq = super.getLevelRequired();
     private final int cooldown = super.getCooldown();
@@ -28,6 +29,7 @@ public class AmDaPhiAnh extends Skill {
     private final String getclass = super.getclassNAME();
     private final String name = super.getName();
     private final int level = super.getLevel();
+    private final int maxlevel = super.getmaxLevel();
 
     public void use(Player caster) {
         // Lấy vị trí và hướng nhìn của người chơi

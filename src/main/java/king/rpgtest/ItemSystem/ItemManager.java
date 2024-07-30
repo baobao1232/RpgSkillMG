@@ -1343,13 +1343,13 @@ public class ItemManager {
 
     //test price item
 
-    private static final int STR_WEIGHT = 10;
-    private static final int DEX_WEIGHT = 8;
-    private static final int AP_WEIGHT = 12;
-    private static final int HP_WEIGHT = 15;
-    private static final int DEF_WEIGHT = 10;
-    private static final int MP_WEIGHT = 5;
-    private static final int SPD_WEIGHT = 7;
+    private static final double STR_WEIGHT = 0.1;
+    private static final double DEX_WEIGHT = 0.4;
+    private static final double AP_WEIGHT = 0.2;
+    private static final double HP_WEIGHT = 0.1;
+    private static final double DEF_WEIGHT = 0.1;
+    private static final double MP_WEIGHT = 0.2;
+    private static final double SPD_WEIGHT = 0.3;
 
     public double calculateItemValue(ItemStack itemStack, JavaPlugin plugin) {
         PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();

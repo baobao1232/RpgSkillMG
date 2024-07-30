@@ -11,9 +11,10 @@ public abstract class Skill {
     private final int mana;
     private final String getclassNAME;
     private int level;
+    private int maxlevel;
 
 
-    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level) {
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel) {
         this.name = name;
         this.levelRequired = levelRequired;
         this.damage = damage;
@@ -21,6 +22,7 @@ public abstract class Skill {
         this.mana = mana;
         this.getclassNAME = getclassNAME;
         this.level = level;
+        this.maxlevel = maxlevel;
     }
 
     public String getclassNAME(){
@@ -48,6 +50,8 @@ public abstract class Skill {
     }
 
     public int getLevel() { return level; }
+
+    public int getmaxLevel() { return maxlevel; }
 
     public abstract void use(Player player);
 }

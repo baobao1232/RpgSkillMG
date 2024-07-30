@@ -193,7 +193,7 @@ public class Commands implements CommandExecutor {
                         // Nếu có một đối số thứ hai, mở GUI stats của người chơi có tên được chỉ định
                         Player targetPlayer = Bukkit.getPlayer(args[1]);
                         if (targetPlayer != null) {
-                            PlayerGuiStats.openStatsGUI(player, targetPlayer);
+                            PlayerGuiStats.openOtherPlayerGui(player, targetPlayer);
                         } else {
                             player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi không tồn tại hoặc không trực tuyến!");
                         }
