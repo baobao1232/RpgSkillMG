@@ -1,22 +1,27 @@
 package king.rpgtest.HorseSystem;
 
+import io.lumine.mythic.api.exceptions.InvalidMobTypeException;
+import io.lumine.mythic.api.mobs.MythicMob;
+import io.lumine.mythic.bukkit.MythicBukkit;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Horse;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.util.HashMap;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 public class HorseManager {
     private JavaPlugin plugin;
@@ -37,68 +42,149 @@ public class HorseManager {
     }
 
     public void summonHorse(Player player, ItemStack item, String horseKey) {
+        // Kiểm tra xem MythicMob với key có tồn tại không
+        MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
+        if (mythicMob == null) {
+            player.sendMessage("Con ngựa với key " + horseKey + " không tồn tại.");
+            return;
+        }
 
         if (hasSpawnedHorse(player)) {
             player.sendMessage("Bạn đã có một con ngựa, không thể spawn thêm!");
             return;
         }
 
-        if (!horseConfig.contains("horses." + horseKey)) {
-            player.sendMessage("Loại ngựa không hợp lệ!");
+        // Lấy vị trí của người chơi
+        Location spawnLocation = player.getLocation();
+
+        // Spawn MythicMob và lưu trữ đối tượng Entity trả về
+        Entity spawnedEntity = null;
+        try {
+            spawnedEntity = MythicBukkit.inst().getAPIHelper().spawnMythicMob(mythicMob.getInternalName(), spawnLocation);
+        } catch (InvalidMobTypeException e) {
+            player.sendMessage("Lỗi: Không thể spawn con ngựa với key " + horseKey + ". " + e.getMessage());
             return;
         }
 
-        String horseType = horseConfig.getString("horses." + horseKey + ".type");
-        String horseColor = horseConfig.getString("horses." + horseKey + ".color");
-        String horseStyle = horseConfig.getString("horses." + horseKey + ".style");
-        double speed = horseConfig.getDouble("horses." + horseKey + ".speed");
-        double jumpStrength = horseConfig.getDouble("horses." + horseKey + ".jump_strength");
-        double hp = horseConfig.getDouble("horses." + horseKey + ".hp");
-        int level = horseConfig.getInt("horses." + horseKey + ".level");
-        String horseName = horseConfig.getString("horses." + horseKey + ".name"); // Thêm tên ngựa nếu có
+        if (spawnedEntity instanceof Horse) {
+            Horse horse = (Horse) spawnedEntity;
 
-        if (horseType == null || horseColor == null || horseStyle == null) {
-            player.sendMessage("Cấu hình ngựa không hợp lệ!");
-            return;
+            ItemMeta meta = item.getItemMeta();
+            if (meta == null || !meta.getPersistentDataContainer().has(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING)) {
+                player.sendMessage("Item ngựa không hợp lệ!");
+                return;
+            }
+            String horseUUIDString = meta.getPersistentDataContainer().get(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING);
+            UUID horseUUID = UUID.fromString(horseUUIDString);
+
+            horse.setOwner(player);
+            horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
+            horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, player.getUniqueId().toString());
+            horse.setTamed(true);
+            // Tạo item stack cho yên ngựa
+            ItemStack saddle = new ItemStack(org.bukkit.Material.SADDLE);
+
+            // Thêm yên ngựa cho con ngựa
+            horse.getInventory().setSaddle(saddle);
+            registerHorse(player, horse);
+            // Tùy chọn: gửi thông báo cho người chơi
+            player.sendMessage("Con ngựa đã được summon và đã được trang bị yên ngựa.");
+        } else {
+            player.sendMessage("Không thể thêm yên ngựa vì đối tượng không phải là con ngựa.");
         }
-
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.getPersistentDataContainer().has(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING)) {
-            player.sendMessage("Item ngựa không hợp lệ!");
-            return;
-        }
-
-        String horseUUIDString = meta.getPersistentDataContainer().get(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING);
-        UUID horseUUID = UUID.fromString(horseUUIDString);
-
-        Horse horse = (Horse) player.getWorld().spawnEntity(player.getLocation(), EntityType.valueOf(horseType));
-        horse.setOwner(player);
-        horse.setColor(Horse.Color.valueOf(horseColor));
-        horse.setStyle(Horse.Style.valueOf(horseStyle));
-        horse.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
-        horse.setJumpStrength(jumpStrength);
-        horse.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(hp);
-        horse.setHealth(hp);
-        horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
-        horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, player.getUniqueId().toString());
-        horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseLevel"), PersistentDataType.INTEGER, level);
-
-        // Thiết lập tên cho ngựa nếu có
-        if (horseName != null && !horseName.isEmpty()) {
-            horse.setCustomName(horseName);
-            horse.setCustomNameVisible(true);
-        }
-        horse.setTamed(true);
-        horse.getInventory().setSaddle(new ItemStack(Material.SADDLE));
-        // Gán yên ngựa lên ngựa
-        registerHorse(player, horse);
-        //player.sendMessage("Ngựa đã được triệu hồi và gắn yên!");
     }
 
+//    public ItemStack createHorseItem(String horseKey, UUID playerUUID) {
+//        // Lấy MythicMob với horseKey
+//
+//        MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
+//
+//        if (mythicMob == null) {
+//            return null; // Nếu không tìm thấy MythicMob, trả về null
+//        }
+//
+//        // Tạo ItemStack loại SADDLE
+//        ItemStack saddle = new ItemStack(Material.SADDLE);
+//        ItemMeta meta = saddle.getItemMeta();
+//
+//        if (meta == null) {
+//            return null; // Nếu không thể lấy ItemMeta, trả về null
+//        }
+//
+//        // Lấy UUID mới cho con ngựa
+//        UUID horseUUID = UUID.randomUUID();
+//
+//        // Thiết lập PersistentDataContainer cho ItemStack
+//        PersistentDataContainer container = meta.getPersistentDataContainer();
+//        container.set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
+//        container.set(new NamespacedKey(plugin, "horseKey"), PersistentDataType.STRING, horseKey);
+//        container.set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
+//
+//        // Lấy tên của ngựa từ MythicMob
+//        String horseName = mythicMob.getDisplayName().toString();
+//        if (horseName != null) {
+//            meta.setDisplayName(horseName);
+//        }
+//
+//        // Lấy lore từ MythicMob (cần cấu hình thêm trong MythicMobs)
+//        // Ví dụ này chỉ đơn giản là sử dụng một lore mặc định
+//        List<String> lore = new ArrayList<>();
+//        lore.add("§7Đây là ngựa huyền thoại!");
+//
+//        meta.setLore(lore);
+//
+//        // Áp dụng meta cho item
+//        saddle.setItemMeta(meta);
+//
+//        // Debug messages (có thể bỏ qua hoặc giữ lại để kiểm tra)
+//        // plugin.getLogger().info("Created horse item with horseKey: " + horseKey);
+//        // plugin.getLogger().info("Generated UUID: " + horseUUID);
+//
+//        return saddle;
+//    }
+
     public ItemStack createHorseItem(String horseKey, UUID playerUUID) {
-        // Kiểm tra nếu horseKey tồn tại trong cấu hình
-        if (!horseConfig.contains("horses." + horseKey)) {
-            return null;
+        // Lấy MythicMob với horseKey
+        MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
+
+        if (mythicMob == null) {
+            return null; // Nếu không tìm thấy MythicMob, trả về null
+        }
+
+        // Đọc thông tin từ file horse.yml
+        File horseFile = new File(MythicBukkit.inst().getDataFolder(), "Mobs/horse.yml");
+        YamlConfiguration horseConfig = YamlConfiguration.loadConfiguration(horseFile);
+
+        double speed = 0.0; // Giá trị mặc định
+        double jumpStrength = 0.0; // Giá trị mặc định
+        double maxHealth = 0.0; // Giá trị mặc định
+
+        // Kiểm tra nếu cấu hình chứa khóa horseKey
+        if (horseConfig.contains(horseKey)) {
+            // Lấy cấu hình Options
+            List<Map<?, ?>> options = horseConfig.getConfigurationSection(horseKey).getMapList("Options");
+
+            // Duyệt qua danh sách Options để tìm các thuộc tính
+            for (Map<?, ?> option : options) {
+                if (option.containsKey("Speed")) {
+                    Object speedValue = option.get("Speed");
+                    if (speedValue instanceof Number) {
+                        speed = ((Number) speedValue).doubleValue();
+                    }
+                }
+                if (option.containsKey("JumpStrength")) {
+                    Object jumpStrengthValue = option.get("JumpStrength");
+                    if (jumpStrengthValue instanceof Number) {
+                        jumpStrength = ((Number) jumpStrengthValue).doubleValue();
+                    }
+                }
+                if (option.containsKey("MaxHealth")) {
+                    Object maxHealthValue = option.get("MaxHealth");
+                    if (maxHealthValue instanceof Number) {
+                        maxHealth = ((Number) maxHealthValue).doubleValue();
+                    }
+                }
+            }
         }
 
         // Tạo ItemStack loại SADDLE
@@ -113,33 +199,36 @@ public class HorseManager {
         UUID horseUUID = UUID.randomUUID();
 
         // Thiết lập PersistentDataContainer cho ItemStack
-        meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
-        meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseKey"), PersistentDataType.STRING, horseKey);
-        meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        container.set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
+        container.set(new NamespacedKey(plugin, "horseKey"), PersistentDataType.STRING, horseKey);
+        container.set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
 
-        // Lấy tên của ngựa từ cấu hình
-        String horseName = horseConfig.getString("horses." + horseKey + ".name");
+        // Lấy tên của ngựa từ MythicMob
+        String horseName = mythicMob.getDisplayName().toString();
         if (horseName != null) {
             meta.setDisplayName(horseName);
         }
+        Player player = Bukkit.getPlayer(playerUUID);
+        // Thêm thông tin tốc độ, JumpStrength, và MaxHealth vào lore
+        List<String> lore = new ArrayList<>();
+        lore.add("");
+        lore.add("§7Tốc độ: " + speed);
+        lore.add("§7Jump Strength: " + jumpStrength);
+        lore.add("§7Max Health: " + maxHealth);
+        lore.add("§7Owner: " + player.getName());
 
-        // Lấy lore từ cấu hình
-        List<String> lore = horseConfig.getStringList("items.lore");
-        if (lore != null) {
-            meta.setLore(lore);
-        }
+        meta.setLore(lore);
 
         // Áp dụng meta cho item
         saddle.setItemMeta(meta);
 
         // Debug messages (có thể bỏ qua hoặc giữ lại để kiểm tra)
-//        plugin.getLogger().info("Created horse item with horseKey: " + horseKey);
-//        plugin.getLogger().info("Generated UUID: " + horseUUID);
+        // plugin.getLogger().info("Created horse item with horseKey: " + horseKey);
+        // plugin.getLogger().info("Generated UUID: " + horseUUID);
 
         return saddle;
     }
-
-
 
     public void upgradeHorseLevel(Horse horse) {
         int currentLevel = horse.getPersistentDataContainer().getOrDefault(new NamespacedKey(plugin, "horseLevel"), PersistentDataType.INTEGER, 1);

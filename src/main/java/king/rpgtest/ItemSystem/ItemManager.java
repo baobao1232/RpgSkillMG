@@ -20,6 +20,8 @@ import org.bukkit.scheduler.BukkitTask;
 
 import javax.naming.Name;
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
@@ -176,6 +178,16 @@ public class ItemManager {
                     int level = enchantsSection.getInt(key);
                     meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
                 }
+            }
+        }
+
+        if (itemSection.contains("slot_rune")) {
+            int slotRuneCount = itemSection.getInt("slot_rune");
+            for (int i = 1; i <= slotRuneCount; i++) {
+                NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
+
+                // Đảm bảo rằng giá trị là null không được phép
+                meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Hoặc sử dụng giá trị hợp lệ khác
             }
         }
 
@@ -1362,7 +1374,7 @@ public class ItemManager {
         int mp = getOrDefault(container, new NamespacedKey(plugin, "MP"), 0);
         int spd = getOrDefault(container, new NamespacedKey(plugin, "SPD"), 0);
 
-        int strUp = getOrDefault(container, new NamespacedKey(Main.getPlugin(), "STR_UP"), 0);
+        int strUp = getOrDefault(container, new NamespacedKey(plugin, "STR_UP"), 0);
         int dexUp = getOrDefault(container, new NamespacedKey(plugin, "DEX_UP"), 0);
         int apUp = getOrDefault(container, new NamespacedKey(plugin, "AP_UP"), 0);
         int hpUp = getOrDefault(container, new NamespacedKey(plugin, "HP_UP"), 0);
@@ -1370,16 +1382,31 @@ public class ItemManager {
         int mpUp = getOrDefault(container, new NamespacedKey(plugin, "MP_UP"), 0);
         int spdUp = getOrDefault(container, new NamespacedKey(plugin, "SPD_UP"), 0);
 
-        // Tính toán giá trị dựa trên trọng số và các chỉ số
-        double value = (str * STR_WEIGHT + strUp * STR_WEIGHT) +
-                (dex * DEX_WEIGHT + dexUp * DEX_WEIGHT) +
-                (ap * AP_WEIGHT + apUp * AP_WEIGHT) +
-                (hp * HP_WEIGHT + hpUp * HP_WEIGHT) +
-                (def * DEF_WEIGHT + defUp * DEF_WEIGHT) +
-                (mp * MP_WEIGHT + mpUp * MP_WEIGHT) +
-                (spd * SPD_WEIGHT + spdUp * SPD_WEIGHT);
+        BigDecimal strVal = BigDecimal.valueOf(str).multiply(BigDecimal.valueOf(STR_WEIGHT));
+        BigDecimal strUpVal = BigDecimal.valueOf(strUp).multiply(BigDecimal.valueOf(STR_WEIGHT));
+        BigDecimal dexVal = BigDecimal.valueOf(dex).multiply(BigDecimal.valueOf(DEX_WEIGHT));
+        BigDecimal dexUpVal = BigDecimal.valueOf(dexUp).multiply(BigDecimal.valueOf(DEX_WEIGHT));
+        BigDecimal apVal = BigDecimal.valueOf(ap).multiply(BigDecimal.valueOf(AP_WEIGHT));
+        BigDecimal apUpVal = BigDecimal.valueOf(apUp).multiply(BigDecimal.valueOf(AP_WEIGHT));
+        BigDecimal hpVal = BigDecimal.valueOf(hp).multiply(BigDecimal.valueOf(HP_WEIGHT));
+        BigDecimal hpUpVal = BigDecimal.valueOf(hpUp).multiply(BigDecimal.valueOf(HP_WEIGHT));
+        BigDecimal defVal = BigDecimal.valueOf(def).multiply(BigDecimal.valueOf(DEF_WEIGHT));
+        BigDecimal defUpVal = BigDecimal.valueOf(defUp).multiply(BigDecimal.valueOf(DEF_WEIGHT));
+        BigDecimal mpVal = BigDecimal.valueOf(mp).multiply(BigDecimal.valueOf(MP_WEIGHT));
+        BigDecimal mpUpVal = BigDecimal.valueOf(mpUp).multiply(BigDecimal.valueOf(MP_WEIGHT));
+        BigDecimal spdVal = BigDecimal.valueOf(spd).multiply(BigDecimal.valueOf(SPD_WEIGHT));
+        BigDecimal spdUpVal = BigDecimal.valueOf(spdUp).multiply(BigDecimal.valueOf(SPD_WEIGHT));
 
-        return value;
+        BigDecimal value = strVal.add(strUpVal)
+                .add(dexVal.add(dexUpVal))
+                .add(apVal.add(apUpVal))
+                .add(hpVal.add(hpUpVal))
+                .add(defVal.add(defUpVal))
+                .add(mpVal.add(mpUpVal))
+                .add(spdVal.add(spdUpVal));
+
+        BigDecimal roundedValue = value.setScale(2, RoundingMode.HALF_UP);
+        return roundedValue.doubleValue();
     }
 
     // Hàm trợ giúp để lấy giá trị từ PersistentDataContainer

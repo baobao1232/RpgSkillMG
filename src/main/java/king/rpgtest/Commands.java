@@ -9,11 +9,15 @@ import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.UUID;
 
@@ -351,9 +355,36 @@ public class Commands implements CommandExecutor {
                 }
             }
 
+            if(args[0].equalsIgnoreCase("test")){
+                if (sender instanceof Player) {
+                    giveItemPlayer(player);
+                    player.sendMessage("Đã cấp cho bạn một thanh kiếm với enchantment Unbreaking!");
+                } else {
+                    sender.sendMessage("Lệnh này chỉ có thể được thực hiện bởi người chơi!");
+                }
+                return true;
+            }
+
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
+    }
+
+    private void giveItemPlayer(Player player) {
+        // Tạo một ItemStack cho thanh kiếm
+        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
+        ItemMeta meta = sword.getItemMeta();
+
+        if (meta != null) {
+            // Thêm enchantment Unbreaking với mức độ 10
+            meta.addEnchant(Enchantment.DURABILITY, 10, true);
+
+            // Tạo một danh sách các enchantments đã được thêm vào item để giữ cho việc hiển thị glow không xảy ra
+            sword.setItemMeta(meta);
+        }
+
+        // Cấp item cho người chơi
+        player.getInventory().addItem(sword);
     }
 
 }

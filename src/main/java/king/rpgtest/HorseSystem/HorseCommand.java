@@ -1,5 +1,7 @@
 package king.rpgtest.HorseSystem;
 
+import io.lumine.mythic.api.mobs.MythicMob;
+import io.lumine.mythic.bukkit.MythicBukkit;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -21,11 +23,20 @@ public class HorseCommand implements CommandExecutor {
             Player targetPlayer = Bukkit.getPlayer(args[2]);
 
             if (targetPlayer != null) {
-                ItemStack horseItem = horseManager.createHorseItem(horseKey, targetPlayer.getUniqueId());
-                if (horseItem != null) {
-                    targetPlayer.getInventory().addItem(horseItem);
-                    sender.sendMessage("Đã cấp item ngựa cho " + targetPlayer.getName() + "!");
-                    return true;
+                // Kiểm tra xem MythicMob với horseKey có hợp lệ không
+                MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
+                if (mythicMob != null) {
+                    // Tạo item ngựa dựa trên horseKey
+                    ItemStack horseItem = horseManager.createHorseItem(horseKey, targetPlayer.getUniqueId());
+
+                    if (horseItem != null) {
+                        // Thêm item ngựa vào kho đồ của người chơi
+                        targetPlayer.getInventory().addItem(horseItem);
+                        sender.sendMessage("Đã cấp item ngựa cho " + targetPlayer.getName() + "!");
+                        return true;
+                    } else {
+                        sender.sendMessage("Không thể tạo item ngựa từ loại ngựa: " + horseKey);
+                    }
                 } else {
                     sender.sendMessage("Loại ngựa không hợp lệ!");
                 }
