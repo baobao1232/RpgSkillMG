@@ -2,6 +2,7 @@ king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\Main.class
 king\rpgtest\QuestsSystem\QuestsGui.class
 king\rpgtest\SkillSystem\SkillManager$1.class
+king\rpgtest\ItemSystem\ItemSeller\SellerGui.class
 king\rpgtest\MarketPlaceSystem\MarketPlaceCommand.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener$1.class
 king\rpgtest\SkillSystem\SkillGui.class
@@ -67,6 +68,7 @@ king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\PlayerData\PlayerDataListener$1.class
 king\rpgtest\ItemSystem\ItemListener$5.class
+king\rpgtest\Commands$1.class
 king\rpgtest\SkillSystem\SkillLore.class
 king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class

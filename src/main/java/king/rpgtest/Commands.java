@@ -8,18 +8,22 @@ import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import net.md_5.bungee.api.ChatColor;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
+import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.util.UUID;
+
+import static io.lumine.mythic.core.utils.RandomUtil.random;
 
 public class Commands implements CommandExecutor {
     private final SkillManager skillManager;
@@ -365,6 +369,11 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if(args[0].equalsIgnoreCase("phaobong")){
+                launchFireworks(player, 100, 20);
+                return true;
+            }
+
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
@@ -387,4 +396,61 @@ public class Commands implements CommandExecutor {
         player.getInventory().addItem(sword);
     }
 
+    private void launchFireworks(Player player, int totalCount, int rounds) {
+        new BukkitRunnable() {
+            int count = 0;
+            int round = 0;
+
+            @Override
+            public void run() {
+                if (round >= rounds || count >= totalCount) {
+                    cancel(); // Dừng lại khi đã bắn đủ số đợt hoặc đủ số pháo bông
+                    return;
+                }
+
+                for (int i = 0; i < totalCount / rounds; i++) {
+                    // Tính toán vị trí để bắn pháo bông xung quanh người chơi
+                    Vector offset = getRandomOffset();
+                    // Tạo một pháo bông mới tại vị trí tính toán
+                    Firework firework = player.getWorld().spawn(player.getLocation().add(offset), Firework.class);
+
+                    // Tạo và thiết lập meta cho pháo bông
+                    FireworkMeta meta = firework.getFireworkMeta();
+                    meta.addEffect(getRandomFireworkEffect()); // Thêm hiệu ứng pháo bông ngẫu nhiên
+                    meta.setPower(random.nextInt(3) + 1); // Cường độ của pháo bông từ 1 đến 3
+
+                    firework.setFireworkMeta(meta);
+                }
+
+                count += totalCount / rounds;
+                round++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Thực hiện hàm mỗi 20 ticks (1 giây)
+    }
+
+    private Vector getRandomOffset() {
+        // Tạo một vector ngẫu nhiên để xác định vị trí bắn pháo bông
+        double x = (random.nextDouble() - 0.5) * 10; // Thay đổi giá trị để điều chỉnh khoảng cách
+        double y = (random.nextDouble() - 0.5) * 5;  // Thay đổi giá trị để điều chỉnh độ cao
+        double z = (random.nextDouble() - 0.5) * 10; // Thay đổi giá trị để điều chỉnh khoảng cách
+
+        return new Vector(x, y, z);
+    }
+
+    private FireworkEffect getRandomFireworkEffect() {
+        // Tạo hiệu ứng pháo bông ngẫu nhiên
+        FireworkEffect.Type[] types = FireworkEffect.Type.values();
+        Color[] colors = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.PURPLE, Color.ORANGE};
+        Color[] fadeColors = {Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW, Color.PURPLE, Color.ORANGE};
+
+        FireworkEffect.Type type = types[random.nextInt(types.length)];
+        Color color = colors[random.nextInt(colors.length)];
+        Color fadeColor = fadeColors[random.nextInt(fadeColors.length)];
+
+        return FireworkEffect.builder()
+                .with(type)
+                .withColor(color)
+                .withFade(fadeColor)
+                .build();
+    }
 }

@@ -1,6 +1,7 @@
 package king.rpgtest.ItemSystem;
 
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
+import king.rpgtest.ItemSystem.ItemSeller.SellerGui;
 import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
 import king.rpgtest.Main;
 import org.bukkit.Material;
@@ -118,6 +119,12 @@ public class ItemCommand implements CommandExecutor {
 
             // Mở GUI chính với danh sách các tệp và thư mục
             AdminItemsGUI.openSubfolderGui(player, itemsFolder, null); // Truyền null cho parentFolder
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("seller")){
+            Inventory gui = SellerGui.SellerGui();
+            player.openInventory(gui);
             return true;
         }
 

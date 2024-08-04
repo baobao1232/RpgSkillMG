@@ -22,6 +22,7 @@ import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -1437,5 +1438,92 @@ public class ItemListener implements Listener {
             item.setItemMeta(meta);
         }
     }
+
+    //seller gui
+    @EventHandler
+    public void onSeller(InventoryClickEvent e) {
+        if (!(e.getWhoClicked() instanceof Player)) {
+            return;
+        }
+
+        Player player = (Player) e.getWhoClicked();
+        Inventory clickedInventory = e.getInventory();
+        InventoryView view = e.getView();
+        String title = view.getTitle();
+
+        // Debug: Xác minh inventory và tiêu đề
+        //player.sendMessage("Inventory Title: " + title);
+
+        if (clickedInventory != null && title.contains("Seller")) {
+            int clickedSlot = e.getSlot();
+            e.setCancelled(true);
+            ItemStack clickedItem = e.getCurrentItem();
+            int[] SLOT_ORDER = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+            //player.sendMessage("Item Clicked: " + (clickedItem != null ? clickedItem.getType() : "null"));
+            if (clickedItem != null && clickedItem.getType() != Material.AIR) {
+
+                //player.sendMessage("Item Type: " + clickedItem.getType());
+                // Kiểm tra nếu item có phải là vũ khí, áo giáp hoặc trang sức
+                if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem) || itemManager.isTrangSuc(clickedItem)) {
+                    //player.sendMessage("Item is valid weapon/armor/jewelry");
+
+                    boolean itemPlaced = false; // Cờ để kiểm tra xem item đã được đặt chưa
+
+                    if (Arrays.stream(SLOT_ORDER).anyMatch(slot -> slot == clickedSlot)) {
+                        ItemStack currentItemInSlot = clickedInventory.getItem(clickedSlot);
+
+                        if (currentItemInSlot != null && currentItemInSlot.getType() != Material.AIR) {
+                            // Gọi hàm moveItem nếu slot có item
+                            itemManager.moveItemToPlayerInventory(player, currentItemInSlot);
+                            e.setCurrentItem(null);
+                            return;
+                        }
+                    }
+
+                    for (int slot : SLOT_ORDER) {
+                        ItemStack currentItem = clickedInventory.getItem(slot);
+                        //player.sendMessage("Checking slot: " + slot + ", Current Item: " + (currentItem != null ? currentItem.getType() : "null"));
+
+                        if (currentItem == null || currentItem.getType() == Material.AIR) {
+                            // Nếu slot trống, đặt item vào slot và đánh dấu item đã được đặt
+                            clickedInventory.setItem(slot, clickedItem);
+                            e.setCurrentItem(null);
+                            itemPlaced = true;
+                            //player.sendMessage("Item placed in slot: " + slot);
+                            break;
+                        }
+                    }
+
+                    if (!itemPlaced) {
+                        player.sendMessage("Không có slot trống để đặt item.");
+                    }
+                } else {
+                    player.sendMessage("Item is not a valid weapon/armor/jewelry");
+                }
+            }
+
+            if (clickedSlot == 49){
+                player.sendMessage("A du duoc do");
+                return;
+            }
+        }
+    }
+
+    @EventHandler
+    public void closeGuiSeller(InventoryCloseEvent e){
+        Player player = (Player) e.getPlayer();
+        Inventory inventory = e.getInventory();
+        String title = e.getView().getTitle();
+        int[] SLOT_ORDER = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+        // Kiểm tra tiêu đề của GUI
+        if (title.contains("Seller")) {
+            for(int slots : SLOT_ORDER){
+                ItemStack currentItem = inventory.getItem(slots);
+                itemManager.moveItemToPlayerInventory(player, currentItem);
+                break;
+            }
+        }
+    }
+
 
 }
