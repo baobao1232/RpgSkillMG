@@ -6,6 +6,7 @@ king\rpgtest\MarketPlaceSystem\MarketPlaceCommand.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener$1.class
 king\rpgtest\SkillSystem\SkillGui.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
+king\rpgtest\ItemSystem\RuneSystem\RuneGUI.class
 king\rpgtest\effect\LamCham.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\BangSuongTuyetCau.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateGUI.class

@@ -554,7 +554,6 @@ public class ItemListener implements Listener {
         }
     }
 
-
     private int getHealthFromBinhThuoc(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
@@ -654,7 +653,7 @@ public class ItemListener implements Listener {
             ItemStack itemInSlot25 = event.getView().getItem(25); // Lấy item ở slot 25
 
             // Debug messages to track the flow
-            player.sendMessage("Slot clicked: " + rawSlot);
+            //player.sendMessage("Slot clicked: " + rawSlot);
             if (!itemManager.isItemUnidentified(clickedItem) && rawSlot != 19 && rawSlot != 22 && rawSlot != 25 && rawSlot != 0 && rawSlot != 1 && rawSlot != 2 && rawSlot != 3 && rawSlot != 4) {
                 return;
             }
@@ -743,7 +742,6 @@ public class ItemListener implements Listener {
 
         }
     }
-
 
     private void DongyGiamDinh(Player player, ItemStack itemInSlot19) {
         if (itemInSlot19 == null) {
@@ -1204,4 +1202,240 @@ public class ItemListener implements Listener {
         }
 
     }
+
+    //rune
+    @EventHandler
+    public void ClickGuiRune(InventoryClickEvent e) {
+        // Kiểm tra nếu event là từ Player
+        if (!(e.getWhoClicked() instanceof Player)) {
+            return;
+        }
+
+        Player player = (Player) e.getWhoClicked();
+        Inventory inventoryClick = e.getClickedInventory();
+        String title = e.getView().getTitle();
+
+        // Kiểm tra tiêu đề để chắc chắn là GUI Khảm Rune
+        if (inventoryClick != null && title.contains("Khảm Rune")) {
+            e.setCancelled(true);
+            int slot = e.getRawSlot();
+            player.sendMessage("slot: " + slot);
+
+            // Lấy item từ slot
+            ItemStack clickedItem = e.getCurrentItem();
+            ItemStack itemInSlot19 = e.getView().getItem(19);
+            ItemStack itemRune = e.getView().getItem(21);
+            ItemStack itemInSlot25 = e.getView().getItem(25);
+
+            if (slot == 0) {
+                player.closeInventory();
+                return;
+            }
+
+            if (slot == 23) {
+                if (itemInSlot19 == null || itemRune == null) {
+                    player.sendMessage("Vui lòng bỏ item vào trước");
+                    return;
+                }
+
+                player.sendMessage("Tiep tuc kham ne");
+                ItemStack newItem = transferRuneMetadata(itemRune, itemInSlot19);
+                player.getOpenInventory().setItem(25, newItem);
+                player.getOpenInventory().setItem(19, null); // Xóa item cũ ở slot 19
+                player.getOpenInventory().setItem(21, null);
+                return;
+            }
+
+            if (slot == 19) {
+                // Di chuyển item từ slot 19 vào inventory của người chơi
+                if (itemInSlot19 != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemInSlot19);
+                    player.getOpenInventory().setItem(19, null); // Xóa item ở slot 19
+                    e.setCurrentItem(null); // Xóa item đã nhấp
+                    return;
+                }
+            }
+
+            if (slot == 21) {
+                // Di chuyển item từ slot 21 vào inventory của người chơi
+                if (itemRune != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemRune);
+                    player.getOpenInventory().setItem(21, null); // Xóa item ở slot 21
+                    e.setCurrentItem(null); // Xóa item đã nhấp
+                    return;
+                }
+            }
+
+            if (slot == 25) {
+                // Di chuyển item từ slot 25 vào inventory của người chơi
+                if (itemInSlot25 != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemInSlot25);
+                    player.getOpenInventory().setItem(25, null); // Xóa item ở slot 25
+                    e.setCurrentItem(null); // Xóa item đã nhấp
+                    return;
+                }
+            }
+
+            if (itemInSlot19 == null) {
+                if (clickedItem != null && (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem))) {
+                    if (itemManager.hasNoneSlot(clickedItem)) {
+                        player.getOpenInventory().setItem(19, clickedItem);
+                        e.setCurrentItem(null);
+                        return;
+                    } else {
+                        player.sendMessage("Item đã đầy đủ slot rune.");
+                        return;
+                    }
+                }
+            }
+
+            if (itemRune == null) {
+                if (clickedItem != null && itemManager.hasRuneMetadata(clickedItem)) {
+                    player.getOpenInventory().setItem(21, clickedItem);
+                    e.setCurrentItem(null);
+                    return;
+                }
+            }
+
+            if (clickedItem != null) {
+                // Nếu item rune không tồn tại, di chuyển item từ slot 25 về inventory của người chơi
+                if (itemRune != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemRune);
+                    e.setCurrentItem(null);
+                    return;
+                }
+
+                // Di chuyển item ở slot 25 về inventory của người chơi
+                if (itemInSlot25 != null) {
+                    itemManager.moveItemToPlayerInventory(player, itemInSlot25);
+                    e.setCurrentItem(null);
+                    return;
+                }
+
+                // Di chuyển item ở slot 19 về inventory của người chơi và đặt item mới vào slot 19
+                if (itemInSlot19 != null && slot != 25) {
+                    if (clickedItem != null && (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem))) {
+                        itemManager.moveItemToPlayerInventory(player, itemInSlot19);
+                        player.getOpenInventory().setItem(19, clickedItem);
+                        e.setCurrentItem(null);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void dongGuiRune(InventoryCloseEvent e) {
+        // Lấy đối tượng inventory từ sự kiện
+        Player player = (Player) e.getPlayer();
+        Inventory inventory = e.getInventory();
+        String title = e.getView().getTitle();
+
+        // Kiểm tra tiêu đề của GUI
+        if (title.contains("Khảm Rune")) {
+            // Lấy các item từ các slot 19 và 25
+            ItemStack itemAtSlot19 = inventory.getItem(19);
+            ItemStack itemAtSlot21 = inventory.getItem(21);
+            ItemStack itemAtSlot25 = inventory.getItem(25);
+
+            // Kiểm tra nếu slot có item
+            if (itemAtSlot19 != null && !itemAtSlot19.getType().equals(Material.AIR)) {
+                // Di chuyển item từ slot 19 đến kho đồ của người chơi
+                itemManager.moveItemToPlayerInventory(player, itemAtSlot19);
+                inventory.setItem(19, null); // Xóa item khỏi slot 19
+            }
+
+            if (itemAtSlot21 != null && !itemAtSlot21.getType().equals(Material.AIR)){
+                itemManager.moveItemToPlayerInventory(player, itemAtSlot21);
+                inventory.setItem(21, null); // Xóa item khỏi slot 19
+            }
+
+            if (itemAtSlot25 != null && !itemAtSlot25.getType().equals(Material.AIR)) {
+                // Di chuyển item từ slot 25 đến kho đồ của người chơi
+                itemManager.moveItemToPlayerInventory(player, itemAtSlot25);
+                inventory.setItem(25, null); // Xóa item khỏi slot 25
+            }
+        }
+    }
+
+    public ItemStack transferRuneMetadata(ItemStack itemRune, ItemStack itemInSlot19) {
+        // Định nghĩa các key metadata cho các slot rune
+        NamespacedKey key1 = new NamespacedKey(Main.getPlugin(), "slot_rune_1");
+        NamespacedKey key2 = new NamespacedKey(Main.getPlugin(), "slot_rune_2");
+        NamespacedKey key3 = new NamespacedKey(Main.getPlugin(), "slot_rune_3");
+
+        // Lấy PersistentDataContainer của itemRune
+        ItemMeta metaRune = itemRune.getItemMeta();
+        if (metaRune == null) {
+            return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
+        }
+        var containerRune = metaRune.getPersistentDataContainer();
+
+        // Lấy giá trị từ metadata của itemRune
+        String runeType = null;
+        for (NamespacedKey key : containerRune.getKeys()) {
+            if (key.getKey().startsWith("rune_")) {
+                runeType = containerRune.get(key, PersistentDataType.STRING);
+                break;
+            }
+        }
+
+        if (runeType == null) {
+            return itemInSlot19; // Không tìm thấy metadata rune nào trong itemRune, trả về itemInSlot19 không thay đổi
+        }
+
+        ItemMeta metaSlot19 = itemInSlot19.getItemMeta();
+        if (metaSlot19 == null) {
+            return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
+        }
+        var containerSlot19 = metaSlot19.getPersistentDataContainer();
+
+        // Tìm slot trống đầu tiên từ 1 đến 3 và thêm metadata rune vào slot đó
+        NamespacedKey[] keys = {key1, key2, key3};
+        for (NamespacedKey key : keys) {
+            if (!containerSlot19.has(key, PersistentDataType.STRING) || "NONE".equals(containerSlot19.get(key, PersistentDataType.STRING))) {
+                // Thêm metadata rune vào slot trống
+                containerSlot19.set(key, PersistentDataType.STRING, runeType); // Lưu giá trị metadata nguyên bản
+                break; // Đã thêm metadata vào slot trống đầu tiên, không cần kiểm tra tiếp
+            }
+        }
+
+        // Cập nhật itemInSlot19 với metadata mới
+        itemInSlot19.setItemMeta(metaSlot19); // Cập nhật ItemMeta cho ItemStack
+        updateLore(itemInSlot19, runeType);
+
+        return itemInSlot19; // Trả về itemInSlot19 với metadata đã được cập nhật
+    }
+
+    public void updateLore(ItemStack item, String runeType) {
+        // Lấy ItemMeta từ ItemStack
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+
+        List<String> lore = meta.getLore();
+        if (lore == null) {
+            lore = new ArrayList<>();
+        }
+
+        // Tìm dòng lore chứa "<> rune slot"
+        int lowestIndex = -1;
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i);
+            if (line.contains("<> rune slot")) {
+                lowestIndex = i;
+                System.out.println("Co slot");
+            }
+        }
+
+        // Cập nhật dòng lore thấp nhất nếu tìm thấy
+        if (lowestIndex != -1) {
+            lore.set(lowestIndex, lore.get(lowestIndex).replace("<> rune slot", runeType));
+            meta.setLore(lore);
+            item.setItemMeta(meta);
+        }
+    }
+
 }

@@ -1,6 +1,7 @@
 package king.rpgtest.ItemSystem;
 
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
+import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
 import king.rpgtest.Main;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -8,6 +9,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -129,6 +131,12 @@ public class ItemCommand implements CommandExecutor {
             double price = itemManager.calculateItemValue(itemInHand, plugin);
             player.sendMessage("Giá trị của item này là: " + price);
 
+            return true;
+        }
+
+        if (args[0].equalsIgnoreCase("rune")){
+            Inventory gui = RuneGUI.createRuneGUI();
+            player.openInventory(gui);
             return true;
         }
         return true;

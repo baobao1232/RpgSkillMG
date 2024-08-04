@@ -25,6 +25,7 @@ import java.math.RoundingMode;
 import java.util.*;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
+import static org.bukkit.Bukkit.getLogger;
 
 public class ItemManager {
     private final JavaPlugin plugin;
@@ -181,16 +182,6 @@ public class ItemManager {
             }
         }
 
-        if (itemSection.contains("slot_rune")) {
-            int slotRuneCount = itemSection.getInt("slot_rune");
-            for (int i = 1; i <= slotRuneCount; i++) {
-                NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
-
-                // Đảm bảo rằng giá trị là null không được phép
-                meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Hoặc sử dụng giá trị hợp lệ khác
-            }
-        }
-
         PersistentDataContainer container = meta.getPersistentDataContainer();
         // Set unidentified status for weapons and armor
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
@@ -258,7 +249,6 @@ public class ItemManager {
 
         itemStack.setItemMeta(meta);
     }
-
 
     private void setGeneralItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file){
         if (itemSection.contains("name")) {
@@ -340,9 +330,39 @@ public class ItemManager {
                 }
             }
         }
+
+        if (itemSection.contains("rune")) {
+            ConfigurationSection runeSection = itemSection.getConfigurationSection("rune");
+            if (runeSection != null) {
+                for (String key : runeSection.getKeys(false)) {
+                    String value = runeSection.getString(key);
+                    if (value != null && value.contains("-")) {
+                        // Handle random value range like "5-10"
+                        String[] parts = value.split("-");
+                        if (parts.length == 2) {
+                            try {
+                                int min = Integer.parseInt(parts[0].trim());
+                                int max = Integer.parseInt(parts[1].trim());
+                                if (min < max) {
+                                    Random random = new Random();
+                                    int randomValue = random.nextInt(max - min + 1) + min;
+                                    value = Integer.toString(randomValue);
+                                }
+                            } catch (NumberFormatException e) {
+                                e.printStackTrace();
+                            }
+                        }
+                    }
+                    NamespacedKey runeKey = new NamespacedKey(plugin, "rune_" + key);
+                    meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, value + "_" + key);
+                }
+            }
+        }
+
+
+        replaceRunePlaceholders(coloredLore, meta);
         meta.setLore(coloredLore);
         itemStack.setItemMeta(meta);
-
     }
 
     public ItemStack loadLoreGiamDinh(File file) {
@@ -468,6 +488,16 @@ public class ItemManager {
             int durability = config.getInt("durability");
             NamespacedKey durability_key = new NamespacedKey(plugin, "durability");
             container.set(durability_key, PersistentDataType.INTEGER, durability);
+        }
+
+        if (config.contains("slot_rune")) {
+            int slotRuneCount = config.getInt("slot_rune");
+            for (int i = 1; i <= slotRuneCount; i++) {
+                NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
+
+                // Đảm bảo rằng giá trị là null không được phép
+                meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Hoặc sử dụng giá trị hợp lệ khác
+            }
         }
 
         UUID itemUUID = UUID.randomUUID();
@@ -886,7 +916,7 @@ public class ItemManager {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey key = new NamespacedKey(plugin, "hp_regen");
                 boolean hasKey = container.has(key, PersistentDataType.INTEGER);
-                Bukkit.getLogger().info("isBinhThuocHP: " + hasKey);
+                getLogger().info("isBinhThuocHP: " + hasKey);
                 return hasKey;
             }
         }
@@ -900,7 +930,7 @@ public class ItemManager {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey keyMana = new NamespacedKey(plugin, "mana_regen");
                 boolean hasKey = container.has(keyMana, PersistentDataType.INTEGER);
-                Bukkit.getLogger().info("isBinhThuocMana: " + hasKey);
+                getLogger().info("isBinhThuocMana: " + hasKey);
                 return hasKey;
             }
         }
@@ -1352,9 +1382,7 @@ public class ItemManager {
         }
     }
 
-
     //test price item
-
     private static final double STR_WEIGHT = 0.1;
     private static final double DEX_WEIGHT = 0.4;
     private static final double AP_WEIGHT = 0.2;
@@ -1413,4 +1441,121 @@ public class ItemManager {
     private int getOrDefault(PersistentDataContainer container, NamespacedKey key, int defaultValue) {
         return container.has(key, PersistentDataType.INTEGER) ? container.get(key, PersistentDataType.INTEGER) : defaultValue;
     }
+
+    private void replaceRunePlaceholders(List<String> lore, ItemMeta meta) {
+        if (lore == null || meta == null) return;
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i);
+
+            // Xử lý placeholder cho rune trong lore
+            line = replaceRunePlaceholder(line, "%rune_hp%", container, new NamespacedKey(plugin, "rune_hp"), PersistentDataType.STRING, "N/A", "HP rune value not found.");
+            line = replaceRunePlaceholder(line, "%rune_mp%", container, new NamespacedKey(plugin, "rune_mp"), PersistentDataType.STRING, "N/A", "MP rune value not found.");
+            line = replaceRunePlaceholder(line, "%rune_ap%", container, new NamespacedKey(plugin, "rune_ap"), PersistentDataType.STRING, "N/A", "AP rune value not found.");
+            line = replaceRunePlaceholder(line, "%rune_def%", container, new NamespacedKey(plugin, "rune_def"), PersistentDataType.STRING, "N/A", "DEF rune value not found.");
+            line = replaceRunePlaceholder(line, "%rune_dex%", container, new NamespacedKey(plugin, "rune_dex"), PersistentDataType.STRING, "N/A", "DEX rune value not found.");
+            line = replaceRunePlaceholder(line, "%rune_str%", container, new NamespacedKey(plugin, "rune_str"), PersistentDataType.STRING, "N/A", "STR rune value not found.");
+
+            line = ChatColor.translateAlternateColorCodes('&', line);
+            lore.set(i, line);
+        }
+    }
+
+    private String replaceRunePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<String, String> type, String defaultValue, String notFoundMessage) {
+        if (line.contains(placeholder)) {
+            String value = container.has(key, type) ? container.get(key, type) : defaultValue;
+            line = line.replace(placeholder, value != null ? value : defaultValue);
+            if (value.equals(defaultValue)) {
+                getLogger().warning(notFoundMessage);
+            }
+        }
+        return line;
+    }
+
+    public boolean hasRuneMetadata(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return false;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return false;
+        }
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        // Duyệt qua tất cả các key trong PersistentDataContainer
+        for (NamespacedKey key : container.getKeys()) {
+            // Kiểm tra nếu key bắt đầu bằng "rune_"
+            if (key.getKey().startsWith("rune_")) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public String getNoneSlotKey(ItemStack item) {
+        // Định nghĩa các key metadata cho các slot rune
+        NamespacedKey key1 = new NamespacedKey(plugin, "slot_rune_1");
+        NamespacedKey key2 = new NamespacedKey(plugin, "slot_rune_2");
+        NamespacedKey key3 = new NamespacedKey(plugin, "slot_rune_3");
+
+        // Lấy PersistentDataContainer của item
+        var container = item.getItemMeta().getPersistentDataContainer();
+
+        // Kiểm tra giá trị của các slot và trả về key nếu giá trị là NONE
+        if (container.has(key1, PersistentDataType.STRING) && "NONE".equals(container.get(key1, PersistentDataType.STRING))) {
+            return key1.toString(); // Trả về key dưới dạng chuỗi
+        }
+
+        if (container.has(key2, PersistentDataType.STRING) && "NONE".equals(container.get(key2, PersistentDataType.STRING))) {
+            return key2.toString(); // Trả về key dưới dạng chuỗi
+        }
+
+        if (container.has(key3, PersistentDataType.STRING) && "NONE".equals(container.get(key3, PersistentDataType.STRING))) {
+            return key3.toString(); // Trả về key dưới dạng chuỗi
+        }
+
+        // Nếu không tìm thấy giá trị NONE trong các slot rune, trả về null
+        return null;
+    }
+
+    public boolean hasNoneSlot(ItemStack item) {
+        // Định nghĩa các key metadata cho các slot rune
+        NamespacedKey key1 = new NamespacedKey(plugin, "slot_rune_1");
+        NamespacedKey key2 = new NamespacedKey(plugin, "slot_rune_2");
+        NamespacedKey key3 = new NamespacedKey(plugin, "slot_rune_3");
+
+        // Lấy ItemMeta từ ItemStack
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return false; // Không có ItemMeta
+        }
+
+        // Lấy PersistentDataContainer của item
+        var container = meta.getPersistentDataContainer();
+
+        // Kiểm tra và in giá trị metadata
+        String value1 = container.get(key1, PersistentDataType.STRING);
+        String value2 = container.get(key2, PersistentDataType.STRING);
+        String value3 = container.get(key3, PersistentDataType.STRING);
+
+        // Debug thông báo giá trị metadata
+        Bukkit.getLogger().info("slot_rune_1: " + value1);
+        Bukkit.getLogger().info("slot_rune_2: " + value2);
+        Bukkit.getLogger().info("slot_rune_3: " + value3);
+
+        // Kiểm tra nếu bất kỳ slot nào có giá trị là NONE
+        if ("NONE".equals(value1) || "NONE".equals(value2) || "NONE".equals(value3)) {
+            return true;
+        }
+
+        // Trả về false nếu không có slot nào có giá trị NONE
+        return false;
+    }
+
+
 }
