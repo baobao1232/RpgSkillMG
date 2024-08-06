@@ -38,6 +38,7 @@ public class PlayerDataManager {
     private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn
     public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
+    private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -49,7 +50,8 @@ public class PlayerDataManager {
             displaySkills(player);
         } else {
             // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc tạo mới
-            File playerFile = new File(Main.getPlugin().getDataFolder(), playerUUID + ".json");
+            File playerFile = new File(playerFolder, playerUUID + ".json");
+
 
             if (playerFile.exists()) {
                 // Nếu có tệp JSON, đọc dữ liệu từ tệp
@@ -123,11 +125,10 @@ public class PlayerDataManager {
 
     public static void savePlayerData(PlayerData playerData) {
         UUID playerUUID = playerData.getUUID();
-        File dataFolder = Main.getPlugin().getDataFolder();
-        if (!dataFolder.exists()) {
-            dataFolder.mkdirs(); // Tạo thư mục nếu chưa tồn tại
+        if (!playerFolder.exists()) {
+            playerFolder.mkdirs(); // Tạo thư mục nếu chưa tồn tại
         }
-        File playerFile = new File(dataFolder, playerUUID + ".json");
+        File playerFile = new File(playerFolder, playerUUID + ".json");
 
         try {
             if (!playerFile.exists()) {
@@ -195,7 +196,8 @@ public class PlayerDataManager {
 
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
-            File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+            File playerFile = new File(playerFolder, fileName);
+
 
             // Ghi dữ liệu người chơi vào tệp JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
@@ -232,7 +234,8 @@ public class PlayerDataManager {
 
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
-            File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+            File playerFile = new File(playerFolder, fileName);
+
 
             // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
             String jsonData = gson.toJson(playerData);
@@ -289,7 +292,8 @@ public class PlayerDataManager {
 
         // Tạo tên tệp dựa trên UUID của người chơi
         String fileName = playerUUID.toString() + ".json";
-        File playerFile = new File(Main.getPlugin().getDataFolder(), fileName);
+        File playerFile = new File(playerFolder, fileName);
+
 
         // Kiểm tra xem tệp JSON có tồn tại không
         if (playerFile.exists()) {

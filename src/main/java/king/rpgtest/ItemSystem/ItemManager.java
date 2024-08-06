@@ -6,6 +6,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -185,15 +186,31 @@ public class ItemManager {
         PersistentDataContainer container = meta.getPersistentDataContainer();
         // Set unidentified status for weapons and armor
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
+            // Tạo đối tượng File trỏ đến file cấu hình
+            File configFile = new File(plugin.getDataFolder(), "config.yml");
+
+            // Nạp cấu hình từ file
+            YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
+
             NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
             container.set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
             coloredLore.clear(); // Clear lore for unidentified items
-            String levelRequired = itemSection.getString("level_required");
-            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
-            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Level: &c" + levelRequired));
-            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C       &7Chưa giám định"));
-            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C"));
-            coloredLore.add(ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀎 &f\uEA72\uEA6F\uEA6E\uEA6C"));
+
+            // Lấy danh sách các dòng lore từ cấu hình
+            List<String> loreLines = config.getStringList("item_lore.lore");
+
+            // Xử lý từng dòng lore
+            for (String line : loreLines) {
+                // Thay thế placeholder
+                if (line.contains("%level%")) {
+                    String levelRequired = itemSection.getString("level_required");
+                    line = line.replace("%level%", levelRequired);
+                }
+                // Dịch mã màu
+                line = ChatColor.translateAlternateColorCodes('&', line);
+                // Thêm vào lore
+                coloredLore.add(line);
+            }
         } else {
             ConfigurationSection statsSection = itemSection.getConfigurationSection("stats");
             if (statsSection != null) {
@@ -1557,5 +1574,36 @@ public class ItemManager {
         return false;
     }
 
+    public static String convertStatString(String input) {
+        // Tách phần số và phần loại bằng cách chia chuỗi tại dấu gạch dưới
+        String[] parts = input.split("_");
+        if (parts.length != 2) {
+            throw new IllegalArgumentException("Chuỗi đầu vào phải có định dạng 'số_LOẠI'.");
+        }
 
+        // Phần số và phần loại
+        String numberPart = parts[0];
+        String typePart = parts[1];
+
+        // Chuyển đổi phần loại thành từ tương ứng
+        String typeTranslated;
+        switch (typePart) {
+            case "HP":
+                typeTranslated = "&fᎏ &3Sinh lực &f+";
+                break;
+            case "DEF":
+                typeTranslated = "&fᎎ &3Giáp &f+";
+                break;
+            case "MP":
+                typeTranslated = "&fᎤ &3Năng lượng &f+";
+                break;
+            // Thêm các loại khác tại đây nếu cần
+            default:
+                typeTranslated = typePart; // Nếu không có ánh xạ, sử dụng loại gốc
+                break;
+        }
+
+        // Kết hợp lại thành chuỗi kết quả
+        return typeTranslated + numberPart;
+    }
 }

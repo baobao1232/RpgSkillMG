@@ -30,12 +30,15 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.*;
 
 public class ItemListener implements Listener {
@@ -720,25 +723,38 @@ public class ItemListener implements Listener {
                 return;
             }
 
-            player.sendMessage("Slot khác được click.");
+            player.sendMessage("Slot khác được click. " + rawSlot);
             if (clickedItem != null) {
+                // nếu 2 slot điều trống
                 if (itemInSlot19 == null && itemInSlot25 == null) {
-                    player.getOpenInventory().setItem(19, clickedItem);
+                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
                     event.setCurrentItem(null);
                     return;
                 }
 
-                // Di chuyển item ở slot 25 về inventory của người chơi
-                if (itemInSlot25 != null) {
+                // Nếu slot 19 trống và slot 25 có item
+                if (itemInSlot19 == null && itemInSlot25 != null) {
+                    if (rawSlot == 25){
+                        player.sendMessage("Click 25");
+                        itemManager.moveItemToPlayerInventory(player, itemInSlot25);
+                        player.getOpenInventory().getTopInventory().setItem(25, null);
+                        return;
+                    }
+                    player.sendMessage("Click 19");
+                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
                     itemManager.moveItemToPlayerInventory(player, itemInSlot25);
+                    player.getOpenInventory().getTopInventory().setItem(25, null);
                     event.setCurrentItem(null);
                     return;
                 }
 
-                itemManager.moveItemToPlayerInventory(player, itemInSlot19);
-                //player.getOpenInventory().setItem(19, clickedItem);
-                event.setCurrentItem(null);
-                return;
+                // Nếu có item ở slot 19
+                if (itemInSlot19 != null && itemInSlot25 == null) {
+                    itemManager.moveItemToPlayerInventory(player, itemInSlot19);
+                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
+                    event.setCurrentItem(null);
+                    return;
+                }
             }
 
         }
@@ -1425,7 +1441,7 @@ public class ItemListener implements Listener {
         int lowestIndex = -1;
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i);
-            if (line.contains("<> rune slot")) {
+            if (line.contains("<Rune Slot>")) {
                 lowestIndex = i;
                 System.out.println("Co slot");
             }
@@ -1433,7 +1449,8 @@ public class ItemListener implements Listener {
 
         // Cập nhật dòng lore thấp nhất nếu tìm thấy
         if (lowestIndex != -1) {
-            lore.set(lowestIndex, lore.get(lowestIndex).replace("<> rune slot", runeType));
+            String newlore = itemManager.convertStatString(runeType);
+            lore.set(lowestIndex, ChatColor.translateAlternateColorCodes('&', lore.get(lowestIndex).replace("<Rune Slot>", newlore)));
             meta.setLore(lore);
             item.setItemMeta(meta);
         }
@@ -1503,7 +1520,7 @@ public class ItemListener implements Listener {
             }
 
             if (clickedSlot == 49){
-                player.sendMessage("A du duoc do");
+                player.closeInventory();
                 return;
             }
         }
@@ -1515,15 +1532,28 @@ public class ItemListener implements Listener {
         Inventory inventory = e.getInventory();
         String title = e.getView().getTitle();
         int[] SLOT_ORDER = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
+
         // Kiểm tra tiêu đề của GUI
         if (title.contains("Seller")) {
-            for(int slots : SLOT_ORDER){
-                ItemStack currentItem = inventory.getItem(slots);
-                itemManager.moveItemToPlayerInventory(player, currentItem);
-                break;
+            BigDecimal totalValue = BigDecimal.ZERO;
+
+            // Duyệt qua các slot đã chỉ định
+            for (int slot : SLOT_ORDER) {
+                ItemStack item = inventory.getItem(slot);
+
+                if (item != null && !item.getType().isAir()) {
+                    // Tính giá của item và cộng vào tổng giá
+                    double itemValue = itemManager.calculateItemValue(item, Main.getPlugin());
+                    totalValue = totalValue.add(BigDecimal.valueOf(itemValue));
+                }
             }
+
+            // Làm tròn giá tổng
+            BigDecimal roundedTotalValue = totalValue.setScale(2, RoundingMode.HALF_UP);
+            Main.getEconomy().depositPlayer(player, roundedTotalValue.doubleValue());
+            // Gửi thông báo cho người chơi
+            player.sendMessage("Tổng giá của tất cả các item trong GUI là: " + roundedTotalValue.doubleValue() + " vàng");
         }
     }
-
 
 }
