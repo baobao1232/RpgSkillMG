@@ -3,6 +3,7 @@ package king.rpgtest.HorseSystem;
 import io.lumine.mythic.api.exceptions.InvalidMobTypeException;
 import io.lumine.mythic.api.mobs.MythicMob;
 import io.lumine.mythic.bukkit.MythicBukkit;
+import king.rpgtest.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,20 +26,12 @@ import java.util.*;
 
 public class HorseManager {
     private JavaPlugin plugin;
-    private FileConfiguration horseConfig;
+    private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
+    private static final YamlConfiguration hrconfig = YamlConfiguration.loadConfiguration(configFile);
     private final HashMap<UUID, UUID> playerHorseMap = new HashMap<>();
 
     public HorseManager(JavaPlugin plugin) {
         this.plugin = plugin;
-        loadHorseConfig();
-    }
-
-    private void loadHorseConfig() {
-        File horseConfigFile = new File(plugin.getDataFolder(), "horse/horse_config.yml");
-        if (!horseConfigFile.exists()) {
-            plugin.saveResource("horse/horse_config.yml", false);
-        }
-        horseConfig = YamlConfiguration.loadConfiguration(horseConfigFile);
     }
 
     public void summonHorse(Player player, ItemStack item, String horseKey) {
@@ -211,12 +204,16 @@ public class HorseManager {
         }
         Player player = Bukkit.getPlayer(playerUUID);
         // Thêm thông tin tốc độ, JumpStrength, và MaxHealth vào lore
+        List<String> configLore = hrconfig.getStringList("item_horse.lore");
+
         List<String> lore = new ArrayList<>();
-        lore.add("");
-        lore.add("§7Tốc độ: " + speed);
-        lore.add("§7Jump Strength: " + jumpStrength);
-        lore.add("§7Max Health: " + maxHealth);
-        lore.add("§7Owner: " + player.getName());
+        for (String line : configLore) {
+            line = line.replace("%hr_speed%", String.valueOf(speed));
+            line = line.replace("%hr_jump%", String.valueOf(jumpStrength));
+            line = line.replace("%hr_health%", String.valueOf(maxHealth));
+            line = line.replace("%hr_owner%", player.getName());
+            lore.add(line);
+        }
 
         meta.setLore(lore);
 

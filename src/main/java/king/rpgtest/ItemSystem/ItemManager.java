@@ -196,6 +196,10 @@ public class ItemManager {
             container.set(unidentifiedKey, PersistentDataType.BYTE, (byte) 1);
             coloredLore.clear(); // Clear lore for unidentified items
 
+            NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
+            String itemType = checkItemType(itemStack); // Sử dụng hàm checkItemType để lấy giá trị
+            container.set(classRequiredKey, PersistentDataType.STRING, itemType);
+
             // Lấy danh sách các dòng lore từ cấu hình
             List<String> loreLines = config.getStringList("item_lore.lore");
 
@@ -205,6 +209,10 @@ public class ItemManager {
                 if (line.contains("%level%")) {
                     String levelRequired = itemSection.getString("level_required");
                     line = line.replace("%level%", levelRequired);
+                }
+                if (line.contains("%class_required%")) {
+                    // Thay thế placeholder %class_required% bằng giá trị của class_required
+                    line = line.replace("%class_required%", convertTypeToLore(itemType));
                 }
                 // Dịch mã màu
                 line = ChatColor.translateAlternateColorCodes('&', line);
@@ -459,7 +467,7 @@ public class ItemManager {
     private void setItemMetaGiamDinh(ConfigurationSection config, ItemMeta meta, ItemStack itemStack, File file) {
         List<String> lore = config.getStringList("lore");
         List<String> coloredLore = new ArrayList<>();
-
+        String itemType = checkItemType(itemStack);
         for (String line : lore) {
             coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
         }
@@ -472,6 +480,7 @@ public class ItemManager {
             meta.setDisplayName(displayName);
         }
 
+
         if (config.contains("model_data")) {
             int modelData = config.getInt("model_data");
             meta.setCustomModelData(modelData);
@@ -481,6 +490,11 @@ public class ItemManager {
             double chanceUP = config.getDouble("chance_up", 0.0);
             NamespacedKey chanceUPKey = new NamespacedKey(plugin, "chance_up");
             container.set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
+        }
+
+        if(isWeapon(itemStack)){
+            NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
+            container.set(classRequiredKey, PersistentDataType.STRING, itemType);
         }
 
         if (config.contains("update")) {
@@ -511,11 +525,10 @@ public class ItemManager {
             int slotRuneCount = config.getInt("slot_rune");
             for (int i = 1; i <= slotRuneCount; i++) {
                 NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
-
-                // Đảm bảo rằng giá trị là null không được phép
                 meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Hoặc sử dụng giá trị hợp lệ khác
             }
         }
+
 
         UUID itemUUID = UUID.randomUUID();
         NamespacedKey uuidKey = new NamespacedKey(plugin, "uuid_item");
@@ -622,6 +635,7 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%stats_xp%", container, new NamespacedKey(plugin, "XPBONUS"), PersistentDataType.INTEGER, "N/A", "XPBONUS value not found");
                 line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found");
                 line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found.");
+                line = replacePlaceholder(line, "%class_required%", container, new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, "N/A", "Required level value not found.");
 
                 line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found");
                 line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found");
@@ -1073,38 +1087,92 @@ public class ItemManager {
             if (isWeapon(item)) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
+                NamespacedKey defKey = new NamespacedKey(Main.getPlugin(), "DEF");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
                 NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
+                NamespacedKey mpKey = new NamespacedKey(Main.getPlugin(), "MP");
+                NamespacedKey hpKey = new NamespacedKey(Main.getPlugin(), "HP");
 
                 NamespacedKey strKey_up = new NamespacedKey(Main.getPlugin(), "STR_UP");
+                NamespacedKey defKey_up = new NamespacedKey(Main.getPlugin(), "DEF_UP");
                 NamespacedKey dexKey_up = new NamespacedKey(Main.getPlugin(), "DEX_UP");
                 NamespacedKey apKey_up = new NamespacedKey(Main.getPlugin(), "AP_UP");
+                NamespacedKey mpKey_up = new NamespacedKey(Main.getPlugin(), "MP_UP");
+                NamespacedKey hpKey_up = new NamespacedKey(Main.getPlugin(), "HP_UP");
 
                 HashMap<String, Integer> itemStats = new HashMap<>();
+                int totalStr = 0;
+                int totalDef = 0;
+                int totalDex = 0;
+                int totalAp = 0;
+                int totalMp = 0;
+                int totalHp = 0;
+
                 if (container.has(strKey, PersistentDataType.INTEGER)) {
-                    int str = container.get(strKey, PersistentDataType.INTEGER);
+                    totalStr = container.get(strKey, PersistentDataType.INTEGER);
                     if (container.has(strKey_up, PersistentDataType.INTEGER)) {
                         int str_up = container.get(strKey_up, PersistentDataType.INTEGER);
-                        str += str_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                        totalStr += str_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
                     }
-                    itemStats.put("STR", str);
+                }
+                if (container.has(defKey, PersistentDataType.INTEGER)) {
+                    totalDef = container.get(defKey, PersistentDataType.INTEGER);
+                    if (container.has(defKey_up, PersistentDataType.INTEGER)) {
+                        int def_up = container.get(defKey_up, PersistentDataType.INTEGER);
+                        totalDef += def_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                    }
                 }
                 if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
+                    totalDex = container.get(dexKey, PersistentDataType.INTEGER);
                     if (container.has(dexKey_up, PersistentDataType.INTEGER)) {
                         int dex_up = container.get(dexKey_up, PersistentDataType.INTEGER);
-                        dex += dex_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                        totalDex += dex_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
                     }
-                    itemStats.put("DEX", dex);
                 }
                 if (container.has(apKey, PersistentDataType.INTEGER)) {
-                    int ap = container.get(apKey, PersistentDataType.INTEGER);
+                    totalAp = container.get(apKey, PersistentDataType.INTEGER);
                     if (container.has(apKey_up, PersistentDataType.INTEGER)) {
                         int ap_up = container.get(apKey_up, PersistentDataType.INTEGER);
-                        ap += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
+                        totalAp += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
                     }
-                    itemStats.put("AP", ap);
                 }
+                if (container.has(mpKey, PersistentDataType.INTEGER)) {
+                    totalMp = container.get(mpKey, PersistentDataType.INTEGER);
+                    if (container.has(mpKey_up, PersistentDataType.INTEGER)){
+                        int mp_up = container.get(mpKey_up, PersistentDataType.INTEGER);
+                        totalMp += mp_up;
+                    }
+                }
+                if (container.has(hpKey, PersistentDataType.INTEGER)) {
+                    totalHp = container.get(hpKey, PersistentDataType.INTEGER);
+                    if (container.has(hpKey_up, PersistentDataType.INTEGER)){
+                        int hp_up = container.get(hpKey_up, PersistentDataType.INTEGER);
+                        totalHp += hp_up;
+                    }
+                }
+
+                // Xử lý rune
+                for (int i = 1; i <= 3; i++) {
+                    NamespacedKey runeKey = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
+                    if (container.has(runeKey, PersistentDataType.STRING)) {
+                        String runeData = container.get(runeKey, PersistentDataType.STRING);
+                        int[] runeValues = processRuneData(runeData);
+                        totalStr += runeValues[0];
+                        totalDex += runeValues[1];
+                        totalAp += runeValues[2];
+                        totalHp += runeValues[3];
+                        totalMp += runeValues[4];
+                        totalDef += runeValues[5];
+                    }
+                }
+
+                itemStats.put("STR", totalStr);
+                itemStats.put("DEF", totalDef);
+                itemStats.put("DEX", totalDex);
+                itemStats.put("AP", totalAp);
+                itemStats.put("MP", totalMp);
+                itemStats.put("HP", totalHp);
+
                 return itemStats;
             }
         }
@@ -1203,31 +1271,45 @@ public class ItemManager {
 
     private String replacePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> dataType, String defaultValue, String warningMessage) {
         if (line.contains(placeholder)) {
+            // Lấy giá trị từ PersistentDataContainer
             Object value = container.get(key, dataType);
             if (value != null) {
-                if (key.equals(new NamespacedKey(plugin, "DEX"))) { // Kiểm tra xem key có phải là DEX không
-                    double dexValue = Double.parseDouble(String.valueOf(value)); // Chuyển đổi giá trị thành số thực
-                    double dexRatio = dexValue * 0.30; // Tính toán tỉ lệ phần trăm
-                    String dexPlaceholder = String.format("%.2f", dexRatio);
-                    line = line.replace("%stats_dex%", dexPlaceholder);
+                String valueString = value.toString(); // Chuyển giá trị thành String
+
+                // Xử lý giá trị dựa trên key
+                if (key.equals(new NamespacedKey(plugin, "DEX"))) {
+                    try {
+                        double dexValue = Double.parseDouble(valueString);
+                        double dexRatio = dexValue * 0.30;
+                        String dexPlaceholder = String.format("%.2f", dexRatio);
+                        line = line.replace("%stats_dex%", dexPlaceholder);
+                    } catch (NumberFormatException e) {
+                        plugin.getLogger().warning("Invalid DEX value: " + valueString);
+                    }
+                } else if (key.equals(new NamespacedKey(plugin, "XPBONUS"))) {
+                    try {
+                        double xpBonusPercentage = Double.parseDouble(valueString);
+                        double xpBons = xpBonusPercentage * 0.10;
+                        String xpPlaceholder = String.format("%.2f", xpBons);
+                        line = line.replace("%stats_xp%", xpPlaceholder);
+                    } catch (NumberFormatException e) {
+                        plugin.getLogger().warning("Invalid XPBONUS value: " + valueString);
+                    }
+                } else if (key.equals(new NamespacedKey(plugin, "CLASS_REQUIRED"))){
+                    line = line.replace(placeholder, convertTypeToLore(valueString));
+                } else {
+                    // Thay thế placeholder với giá trị bình thường
+                    line = line.replace(placeholder, valueString);
                 }
-
-                if (key.equals(new NamespacedKey(plugin, "XPBONUS"))){
-                    double xpBonusPercentage = Double.parseDouble(String.valueOf(value));
-                    double xpBons = xpBonusPercentage * 0.10;
-                    String xpPlaceholder = String.format("%.2f", xpBons);
-                    line = line.replace("%stats_xp%", xpPlaceholder);
-                }
-
-                line = line.replace(placeholder, String.valueOf(value)); // Thay thế bình thường nếu không phải là stats là dex
-
             } else {
+                // Nếu không có giá trị, thay thế bằng giá trị mặc định và log cảnh báo
                 line = line.replace(placeholder, defaultValue);
                 plugin.getLogger().warning(warningMessage);
             }
         }
         return line;
     }
+
 
     public boolean isBuaTangChance(ItemStack item) {
         // Kiểm tra xem item có tồn tại không và có meta không
@@ -1605,5 +1687,80 @@ public class ItemManager {
 
         // Kết hợp lại thành chuỗi kết quả
         return typeTranslated + numberPart;
+    }
+
+    public static String checkItemType(ItemStack itemStack) {
+        if (itemStack != null) {
+            switch (itemStack.getType()) {
+                case WOODEN_SWORD:
+                    return "PHAPSUNGUYENTO";
+                case IRON_SWORD:
+                    return "HIEPKHACH";
+                case BOW:
+                    return "BACTHAYPHAOSUNG";
+                default:
+                    return "Khác";
+            }
+        }
+        return "Khác";
+    }
+
+    public static String convertTypeToLore(String type){
+        switch(type){
+            case "PHAPSUNGUYENTO":
+                return "Pháp Sư Nguyên Tố";
+            case "HIEPKHACH":
+                return "Hiệp Khách";
+            case "BACTHAYPHAOSUNG":
+                return "Bậc Thầy Pháo Súng";
+            default:
+                return "Khách";
+        }
+    }
+
+    public static int[] processRuneData(String runeData) {
+        int str = 0;
+        int dex = 0;
+        int ap = 0;
+        int hp = 0;
+        int mp = 0;
+        int def = 0;
+
+        if (runeData == null || runeData.isEmpty()) return new int[]{str, dex, ap, hp, mp, def};
+
+        // Chia dữ liệu rune thành giá trị và loại stat
+        String[] parts = runeData.split("_");
+        if (parts.length != 2) return new int[]{str, dex, ap, hp, mp, def}; // Kiểm tra định dạng
+
+        int value;
+        try {
+            value = Integer.parseInt(parts[0]); // Giá trị của rune
+        } catch (NumberFormatException e) {
+            return new int[]{str, dex, ap, hp, mp, def}; // Nếu giá trị không hợp lệ, trả về mảng giá trị mặc định
+        }
+
+        String statType = parts[1]; // Loại stat từ rune
+
+        // Xác định loại stat và gán giá trị
+        switch (statType) {
+            case "STR":
+                str = value;
+                break;
+            case "DEX":
+                dex = value;
+                break;
+            case "AP":
+                ap = value;
+                break;
+            case "HP":
+                hp = value;
+            case "MP":
+                mp = value;
+            case "DEF":
+                def = value;
+                break;
+        }
+
+        return new int[]{str, dex, ap, hp, mp, def};
     }
 }
