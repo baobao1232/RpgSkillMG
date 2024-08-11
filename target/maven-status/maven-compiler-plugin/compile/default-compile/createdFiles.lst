@@ -1,3 +1,4 @@
+king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$2.class
 king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\Main.class
 king\rpgtest\QuestsSystem\QuestsGui.class
@@ -46,6 +47,7 @@ king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh.class
 king\rpgtest\ItemSystem\ItemCommand.class
+king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class

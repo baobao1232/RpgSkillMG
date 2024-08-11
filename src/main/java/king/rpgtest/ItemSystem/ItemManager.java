@@ -1295,6 +1295,22 @@ public class ItemManager {
                     } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid XPBONUS value: " + valueString);
                     }
+                } else if (key.equals(new NamespacedKey(plugin, "HP"))) {
+                    try {
+                        int hpValue = Integer.parseInt(valueString);
+                        int hpRatio = hpValue * 10;
+
+                        // Chuyển đổi số nguyên thành chuỗi
+                        String hpPlaceholder = Integer.toString(hpRatio);
+
+                        // Debugging output
+                        System.out.println("hpPlaceholder: " + hpPlaceholder); // Kiểm tra giá trị sau khi chuyển đổi
+
+                        // Thay thế placeholder trong dòng
+                        line = line.replace("%stats_hp%", hpPlaceholder);
+                    } catch (NumberFormatException e) {
+                        plugin.getLogger().warning("Invalid HP value: " + valueString);
+                    }
                 } else if (key.equals(new NamespacedKey(plugin, "CLASS_REQUIRED"))){
                     line = line.replace(placeholder, convertTypeToLore(valueString));
                 } else {
@@ -1565,7 +1581,38 @@ public class ItemManager {
     private String replaceRunePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<String, String> type, String defaultValue, String notFoundMessage) {
         if (line.contains(placeholder)) {
             String value = container.has(key, type) ? container.get(key, type) : defaultValue;
-            line = line.replace(placeholder, value != null ? value : defaultValue);
+
+            // Nếu giá trị không phải là defaultValue, tách thành số và stringKey
+            if (value != null && !value.equals(defaultValue)) {
+                String[] parts = value.split("_");
+                if (parts.length == 2) {
+                    String numberPart = parts[0]; // Phần số
+                    String stringKeyPart = parts[1]; // Phần stringKey
+
+                    // Xử lý dựa trên stringKeyPart
+                    if ("HP".equalsIgnoreCase(stringKeyPart)) {
+                        try {
+                            int number = Integer.parseInt(numberPart);
+                            int hpValue = number * 10; // Ví dụ: nhân số với 10 cho HP
+                            line = line.replace(placeholder, String.valueOf(hpValue));
+                        } catch (NumberFormatException e) {
+                            getLogger().warning("Invalid number format: " + numberPart);
+                            line = line.replace(placeholder, defaultValue);
+                        }
+                    } else {
+                        // Nếu không phải là HP, chỉ giữ phần số
+                        line = line.replace(placeholder, numberPart);
+                    }
+                } else {
+                    // Nếu định dạng không khớp, sử dụng defaultValue
+                    line = line.replace(placeholder, defaultValue);
+                }
+            } else {
+                // Nếu không có metadata, sử dụng defaultValue
+                line = line.replace(placeholder, defaultValue);
+            }
+
+            // Cảnh báo nếu sử dụng defaultValue
             if (value.equals(defaultValue)) {
                 getLogger().warning(notFoundMessage);
             }
@@ -1667,6 +1714,8 @@ public class ItemManager {
         String numberPart = parts[0];
         String typePart = parts[1];
 
+        String numberConvert = convertRuneLore(typePart, numberPart);
+
         // Chuyển đổi phần loại thành từ tương ứng
         String typeTranslated;
         switch (typePart) {
@@ -1686,7 +1735,7 @@ public class ItemManager {
         }
 
         // Kết hợp lại thành chuỗi kết quả
-        return typeTranslated + numberPart;
+        return typeTranslated + numberConvert;
     }
 
     public static String checkItemType(ItemStack itemStack) {
@@ -1763,4 +1812,34 @@ public class ItemManager {
 
         return new int[]{str, dex, ap, hp, mp, def};
     }
+
+    public static String convertRuneLore(String type, String number) {
+        try {
+            // Chuyển đổi number từ String sang double
+            double numericValue = Double.parseDouble(number);
+
+            switch (type.toUpperCase()) {
+                case "HP":
+                    // Nhân số với 10 nếu type là "HP"
+                    numericValue *= 10;
+                    // Chuyển đổi giá trị thành số nguyên
+                    return Integer.toString((int) numericValue);
+                case "DEX":
+                    // Thêm 5 nếu type là "DEX"
+                    numericValue += 5;
+                    break;
+                // Thêm các loại rune khác nếu cần
+                default:
+                    // Không thay đổi số nếu type không khớp
+                    break;
+            }
+
+            // Trả về giá trị dưới dạng chuỗi với phần thập phân nếu có
+            return String.valueOf(numericValue);
+        } catch (NumberFormatException e) {
+            // Xử lý trường hợp không thể chuyển đổi number thành double
+            return "Invalid number format";
+        }
+    }
+
 }

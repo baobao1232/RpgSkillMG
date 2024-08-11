@@ -1,6 +1,7 @@
 package king.rpgtest.Class.PhapSuNguyenTo;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -14,10 +15,14 @@ import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class PhapSuNguyenToListener implements Listener {
     private static final int BASE_DAMAGE = 5;
     private static final ItemStack WOODEN_SWORD = new ItemStack(Material.WOODEN_SWORD);
     private boolean canShoot = true;
+
 
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
@@ -51,41 +56,77 @@ public class PhapSuNguyenToListener implements Listener {
     }
 
     private void AttackMage(Player player) {
-        // Lấy vị trí và hướng nhìn của người chơi
         Location location = player.getEyeLocation();
-        Vector direction = location.getDirection().multiply(0.8); // Hướng di chuyển của cục lửa
+        Vector direction = location.getDirection().normalize();
 
-        // Tạo ra cục lửa di chuyển đi thẳng từ vị trí của người chơi
-        Fireball fireball = player.getWorld().spawn(location, Fireball.class);
-        fireball.setDirection(direction);
-        fireball.setShooter(player);
-        fireball.setYield(0); // Không gây nổ
-        fireball.setIsIncendiary(false); // Không tạo lửa
+        new BukkitRunnable() {
+            private int ticks = 0;
+            private final double speed = 0.8;
+            private final double distance = 10;
+            private final double basedamage = 1.0;
 
-        // Đặt sát thương tùy chỉnh
-        fireball.setMetadata("customDamage", new FixedMetadataValue(Main.getPlugin(), BASE_DAMAGE));
-    }
+            @Override
+            public void run() {
+                if (ticks * speed >= distance) {
+                    this.cancel();
+                    return;
+                }
 
-    @EventHandler
-    public void onProjectileHit(ProjectileHitEvent event) {
-        Projectile projectile = event.getEntity();
-        if (projectile instanceof Fireball) {
-            // Loại bỏ cục lửa khi va chạm với block hoặc entity
-            projectile.remove();
-        }
-    }
+                Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
 
-    @EventHandler
-    public void onEntityDamage(EntityDamageByEntityEvent event) {
-        Entity damager = event.getDamager();
-        if (damager instanceof Fireball && damager.hasMetadata("customDamage")) {
-            // Lấy sát thương tùy chỉnh từ metadata
-            int damage = damager.getMetadata("customDamage").get(0).asInt();
-            // Áp dụng sát thương tùy chỉnh vào entity
-            if (event.getEntity() instanceof LivingEntity) {
-                LivingEntity target = (LivingEntity) event.getEntity();
-                target.damage(damage);
+                // Spawn flame particles
+                player.getWorld().spawnParticle(Particle.FLAME, particleLocation, 0);
+
+                // Kiểm tra va chạm với block
+                if (particleLocation.getBlock().getType() != Material.AIR) {
+                    // Spawn explosion particles at collision point
+                    player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
+
+                    this.cancel();
+                    return;
+                }
+
+                // Kiểm tra va chạm với entity
+                for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
+                    if (entity instanceof LivingEntity && !entity.equals(player)) {
+                        double damage = PlayerDataManager.getPlayerDamage(player, basedamage);
+                        ((LivingEntity) entity).damage(damage);
+
+                        // Spawn explosion particles at collision point
+                        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
+                        BigDecimal bdDamage = BigDecimal.valueOf(damage);
+                        bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
+                        PlayerDataManager.showHologram(entity, "§c-" + bdDamage.toString());
+                        this.cancel();
+                        return;
+                    }
+                }
+
+                ticks++;
             }
-        }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
+
+//    @EventHandler
+//    public void onProjectileHit(ProjectileHitEvent event) {
+//        Projectile projectile = event.getEntity();
+//        if (projectile instanceof Fireball) {
+//            // Loại bỏ cục lửa khi va chạm với block hoặc entity
+//            projectile.remove();
+//        }
+//    }
+//
+//    @EventHandler
+//    public void onEntityDamage(EntityDamageByEntityEvent event) {
+//        Entity damager = event.getDamager();
+//        if (damager instanceof Fireball && damager.hasMetadata("customDamage")) {
+//            // Lấy sát thương tùy chỉnh từ metadata
+//            int damage = damager.getMetadata("customDamage").get(0).asInt();
+//            // Áp dụng sát thương tùy chỉnh vào entity
+//            if (event.getEntity() instanceof LivingEntity) {
+//                LivingEntity target = (LivingEntity) event.getEntity();
+//                target.damage(damage);
+//            }
+//        }
+//    }
 }

@@ -16,9 +16,11 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
@@ -263,11 +265,11 @@ public class PlayerDataListener implements Listener {
             int bonusExp = (int) (totalExpChange * xpBonusPercentage);
             totalExpChange += bonusExp;
             PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
-            player.sendMessage("a");
-            player.sendMessage("Bonus: " + bonusExp);
+//            player.sendMessage("a");
+//            player.sendMessage("Bonus: " + bonusExp);
         }else{
             PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
-            player.sendMessage("b");
+            //player.sendMessage("b");
         }
         PlayerDataManager.showHologram(player, "§a+" + totalExpChange + " exp");
     }
@@ -329,20 +331,34 @@ public class PlayerDataListener implements Listener {
     }
 
     @EventHandler
-    public void onEntityDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player) {
+    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player) {
+            // Xử lý khi thực thể gây ra sát thương là Player
+            Player player = (Player) event.getDamager();
+            LivingEntity entity = (LivingEntity) event.getEntity();
+            double damage = event.getDamage(); // Lấy lượng sát thương mà player gây ra
+            double damageFinal = PlayerDataManager.getPlayerDamage(player, damage);
+
+            // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
+            BigDecimal bdDamage = BigDecimal.valueOf(damageFinal);
+            bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
+
+            // Hiển thị hologram cho thực thể bị tấn công (mob)
+            PlayerDataManager.showHologram(entity, "§c-" + bdDamage.toString());
+        } else if (event.getEntity() instanceof Player) {
+            // Xử lý khi thực thể bị tấn công là Player
             Player player = (Player) event.getEntity();
-            // Xử lý khi player nhận sát thương
-            double damage = event.getFinalDamage(); // Lấy lượng sát thương cuối cùng
+            double damage = event.getDamage(); // Lấy lượng sát thương mà player nhận được
 
             // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
             BigDecimal bdDamage = BigDecimal.valueOf(damage);
             bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
 
+            // Hiển thị hologram cho player
             PlayerDataManager.showHologram(player, "§c-" + bdDamage.toString());
-            // Thực hiện các xử lý khác ở đây...
         }
     }
+
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

@@ -12,6 +12,7 @@ import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
@@ -611,13 +612,13 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
-    public static void showHologram(Player player, String message) {
-        // Lấy vị trí của người chơi
-        Location playerLocation = player.getLocation();
+    public static void showHologram(Entity entity, String message) {
+        // Lấy vị trí của thực thể
+        Location entityLocation = entity.getLocation();
         double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
         Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector có giá trị ngẫu nhiên từ -1 đến 1
         randomOffset.normalize(); // Chuẩn hóa vector để đảm bảo nó chỉ có độ dài 1
-        Location location = playerLocation.add(randomOffset).add(0, yOffset, 0);
+        Location location = entityLocation.add(randomOffset).add(0, yOffset, 0);
 
         // Tạo tên hologram dựa trên thời gian hiện tại
         String hologramName = "HOLOGRAM_" + System.currentTimeMillis();
@@ -703,6 +704,29 @@ public class PlayerDataManager {
         if (playerPoints != null) {
             playerPoints.getAPI().take(player.getUniqueId(), amount);
         }
+    }
+
+    public static double getPlayerDamage(Player player, double baseDmg) {
+        // Lấy UUID của người chơi
+        UUID playerUUID = player.getUniqueId();
+
+        // Lấy dữ liệu của người chơi từ PlayerDataManager
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
+        // Kiểm tra nếu playerData không phải là null
+        if (playerData == null) {
+            // Nếu không có dữ liệu của người chơi, trả về lượng sát thương cơ bản
+            return baseDmg;
+        }
+
+        // Lấy điểm STR của người chơi
+        int strength = playerData.getStats().getSTR();
+
+        // Tính toán lượng sát thương dựa trên điểm STR và lượng sát thương cơ bản
+        double finalDamage = baseDmg + strength;
+
+        // Trả về lượng sát thương cuối cùng
+        return finalDamage;
     }
 
 }
