@@ -79,6 +79,11 @@ public class ClassListener implements Listener {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
                         event.setCancelled(true);
                     }
+                } else if (className.equalsIgnoreCase("MUCSU") && itemManager.isWeapon(itemType)) {
+                    if (itemweap != Material.WOODEN_SWORD) {
+                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
+                        event.setCancelled(true);
+                    }
                 }
             }
         }

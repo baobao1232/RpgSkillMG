@@ -238,7 +238,7 @@ public class SkillGui {
     public static Inventory createClassSelectionGui() {
         Inventory gui = Bukkit.createInventory(null, 9, "Chọn Class");
 
-        String[] classNames = {"hiepkhach", "phapsunguyento", "bacthayphaosung"};
+        String[] classNames = {"hiepkhach", "phapsunguyento", "bacthayphaosung", "mucsu"};
         ItemStack[] classItems = new ItemStack[classNames.length];
 
         // Reset nextAvailableSlot về 0 khi tạo GUI mới
@@ -274,6 +274,9 @@ public class SkillGui {
                 break;
             case "bacthayphaosung":
                 item = new ItemStack(Material.BOW);
+                break;
+            case "mucsu":
+                item = new ItemStack(Material.WOODEN_SWORD);
                 break;
             default:
                 item = new ItemStack(Material.STONE);

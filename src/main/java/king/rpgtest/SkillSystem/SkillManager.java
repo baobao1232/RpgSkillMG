@@ -2,6 +2,7 @@ package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.Class.HiepKhach.HiepKhachSkills;
+import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -25,6 +26,7 @@ public class SkillManager {
         String hiepkhach = "HIEPKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
         String bacthayphaosung = "BACTHAYPHAOSUNG";
+        String mucsu = "MUCSU";
 
         // Chiến binh
         skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach, getSkillLevel("Xiên Liên"), 5));
@@ -39,6 +41,8 @@ public class SkillManager {
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, getSkillLevel("Bạt Kích"), 5));
         // Thêm các kỹ năng khác nếu cần
+        //mucsu
+        skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 5, 1, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
     }
 
     public static List<Skill> getSkillsList(){

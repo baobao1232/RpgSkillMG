@@ -603,6 +603,8 @@ public class PlayerDataManager {
                 return "§eHK";
             case "BACTHAYPHAOSUNG":
                 return "§aBT";
+            case "MUCSU":
+                return "§dMS";
             default:
                 return "§NEW"; // Màu xám cho lớp mặc định
         }
@@ -618,19 +620,29 @@ public class PlayerDataManager {
         double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
         Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector có giá trị ngẫu nhiên từ -1 đến 1
         randomOffset.normalize(); // Chuẩn hóa vector để đảm bảo nó chỉ có độ dài 1
-        Location location = entityLocation.add(randomOffset).add(0, yOffset, 0);
+        Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Sử dụng clone() để giữ nguyên entityLocation
 
-        // Tạo tên hologram dựa trên thời gian hiện tại
-        String hologramName = "HOLOGRAM_" + System.currentTimeMillis();
+        // Tạo tên hologram dựa trên thời gian hiện tại và một chuỗi ngẫu nhiên
+        String hologramName = "HOLOGRAM_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 1000);
 
-        // Tạo hologram và hiển thị
-        Hologram hologram = DHAPI.createHologram(hologramName, location);
-        DHAPI.addHologramLine(hologram, message);
+        try {
+            // Tạo hologram và hiển thị
+            Hologram hologram = DHAPI.createHologram(hologramName, location);
+            DHAPI.addHologramLine(hologram, message);
 
-        // Lên lịch loại bỏ hologram sau 2 giây
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            hologram.delete();
-        }, 40L);
+            // Lên lịch loại bỏ hologram sau 2 giây
+            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                try {
+                    if (hologram != null) {
+                        hologram.delete();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }, 40L); // 40 ticks tương ứng với 2 giây
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public static String ColorLevel(int level) {
@@ -719,14 +731,25 @@ public class PlayerDataManager {
             return baseDmg;
         }
 
-        // Lấy điểm STR của người chơi
-        int strength = playerData.getStats().getSTR();
+        // Lấy lớp của người chơi
+        String playerClass = playerData.getCLASS();
 
-        // Tính toán lượng sát thương dựa trên điểm STR và lượng sát thương cơ bản
-        double finalDamage = baseDmg + strength;
+        // Lấy điểm STR hoặc AP của người chơi dựa trên lớp của họ
+        double finalDamage = baseDmg;
+
+        if ("PHAPSUNGUYENTO".equals(playerClass)) {
+            // Nếu lớp là PHAPSUNGUYENTO, sử dụng điểm AP
+            int ap = playerData.getStats().getAP();
+            finalDamage += ap;
+        } else {
+            // Nếu lớp không phải PHAPSUNGUYENTO, sử dụng điểm STR
+            int strength = playerData.getStats().getSTR();
+            finalDamage += strength;
+        }
 
         // Trả về lượng sát thương cuối cùng
         return finalDamage;
     }
+
 
 }

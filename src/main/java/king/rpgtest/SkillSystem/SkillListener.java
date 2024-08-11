@@ -367,6 +367,8 @@ public class SkillListener implements Listener {
                     return "PHAPSUNGUYENTO";
                 case "BACTHAYPHAOSUNG":
                     return "BACTHAYPHAOSUNG";
+                case "MUCSU":
+                    return "MUCSU";
                 default:
                     return "NEWBIE";
             }
@@ -389,6 +391,8 @@ public class SkillListener implements Listener {
                         return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                     case "BACTHAYPHAOSUNG":
                         return heldItem != null && heldItem.getType() == Material.BOW;
+                    case "MUCSU":
+                        return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                 }
             }
         }

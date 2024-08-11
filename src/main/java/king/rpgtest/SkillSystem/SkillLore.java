@@ -27,6 +27,8 @@ public class SkillLore {
         skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level"});
         skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level"});
         skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level"});
+        //MUCSU
+        skillInfoMap.put("Thuật Hồi Máu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level"});
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 

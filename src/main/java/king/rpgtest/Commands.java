@@ -13,6 +13,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -374,6 +375,11 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if(args[0].equalsIgnoreCase("thor")){
+                summonThor(player);
+                return true;
+            }
+
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
@@ -452,5 +458,55 @@ public class Commands implements CommandExecutor {
                 .withColor(color)
                 .withFade(fadeColor)
                 .build();
+    }
+
+    public void summonThor(Player player) {
+        final double radius = 10.0; // Bán kính 10 mét
+        final int minHits = 10; // Số lần đánh tối thiểu
+        final int maxHits = 20; // Số lần đánh tối đa
+        final double particleRadius = 5.0; // Bán kính particles xoay tròn quanh người chơi
+
+        // Tính số lần đánh ngẫu nhiên trong khoảng từ minHits đến maxHits
+        final int hitCount = minHits + (int) (Math.random() * (maxHits - minHits + 1));
+
+        // Lấy vị trí của người chơi
+        Location playerLocation = player.getLocation();
+
+        // Tạo một BukkitRunnable để thực hiện hành động lặp đi lặp lại
+        new BukkitRunnable() {
+            private int hits = 0;
+            private int particleTick = 0; // Đếm ticks để tạo particles xoay tròn
+
+            @Override
+            public void run() {
+                if (hits >= hitCount) {
+                    cancel(); // Dừng nhiệm vụ sau khi đủ số lần đánh
+                    return;
+                }
+
+                // Tạo particles xoay tròn quanh người chơi
+                double angleStep = 2 * Math.PI / 20; // 20 particles trong một vòng tròn
+                for (int i = 0; i < 20; i++) {
+                    double angle = i * angleStep;
+                    double x = particleRadius * Math.cos(angle);
+                    double z = particleRadius * Math.sin(angle);
+                    Location particleLocation = playerLocation.clone().add(x, 2, z); // Thay đổi y theo ý muốn
+
+                    // Tạo particles
+                    player.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, particleLocation, 1);
+                }
+
+                // Tạo sét và nổ ngẫu nhiên xung quanh người chơi
+                for (int i = 0; i < 5; i++) {
+                    double x = Math.random() * radius * 2 - radius;
+                    double z = Math.random() * radius * 2 - radius;
+                    Location effectLocation = playerLocation.clone().add(x, 0, z);
+                    effectLocation.getWorld().strikeLightning(effectLocation); // Tạo sét tại vị trí
+                    effectLocation.getWorld().playSound(effectLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+                }
+
+                hits++; // Tăng số lần đánh đã thực hiện
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Chạy mỗi giây (20 ticks)
     }
 }

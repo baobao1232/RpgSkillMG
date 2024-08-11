@@ -19,38 +19,45 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class PhapSuNguyenToListener implements Listener {
-    private static final int BASE_DAMAGE = 5;
+    private static final int BASE_DAMAGE = 1;
     private static final ItemStack WOODEN_SWORD = new ItemStack(Material.WOODEN_SWORD);
     private boolean canShoot = true;
-
 
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
-        // Kiểm tra nếu người chơi đang cầm wooden sword và click chuột trái
-        if (itemInHand.isSimilar(WOODEN_SWORD) && event.getAction() == Action.LEFT_CLICK_AIR) {
-            // Kiểm tra quyền của người chơi
+        if (itemInHand.getType() == Material.WOODEN_SWORD && event.getAction() == Action.LEFT_CLICK_AIR) {
+
             if (!player.hasPermission("rpg.class.mage")) {
                 player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng kiếm này.");
-                return; // Dừng thực thi nếu không có quyền
+                return;
             }
 
-            // Kiểm tra xem có thể bắn hay không
             if (canShoot) {
-                // Gọi hàm để thực hiện đánh thường của phù thủy
                 AttackMage(player);
-                canShoot = false; // Đặt biến là false để ngăn không cho bắn liên tục
-                // Khởi động một nhiệm vụ đợi 2 giây trước khi cho phép bắn tiếp theo
+                canShoot = false;
+
                 new BukkitRunnable() {
                     @Override
                     public void run() {
-                        canShoot = true; // Sau 2 giây, đặt biến là true để cho phép bắn tiếp theo
+                        canShoot = true;
                     }
-                }.runTaskLater(Main.getPlugin(), 40L); // 40 ticks tương ứng với 2 giây
-            } else {
-                player.sendMessage(ChatColor.RED + "Vui lòng chờ trước khi bắn lại.");
+                }.runTaskLater(Main.getPlugin(), 40L);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player) {
+            Player player = (Player) event.getDamager();
+            if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_SWORD) {
+                if(player.hasPermission("rpg.class.mage")){
+                    // Hủy sự kiện
+                    event.setCancelled(true);
+                }
             }
         }
     }
@@ -61,9 +68,8 @@ public class PhapSuNguyenToListener implements Listener {
 
         new BukkitRunnable() {
             private int ticks = 0;
-            private final double speed = 0.8;
+            private final double speed = 1.0;
             private final double distance = 10;
-            private final double basedamage = 1.0;
 
             @Override
             public void run() {
@@ -89,7 +95,7 @@ public class PhapSuNguyenToListener implements Listener {
                 // Kiểm tra va chạm với entity
                 for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        double damage = PlayerDataManager.getPlayerDamage(player, basedamage);
+                        double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE);
                         ((LivingEntity) entity).damage(damage);
 
                         // Spawn explosion particles at collision point
