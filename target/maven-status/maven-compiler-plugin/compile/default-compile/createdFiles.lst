@@ -1,6 +1,7 @@
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$2.class
 king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\QuestsSystem\QuestsGui.class
+king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh.class
 king\rpgtest\SkillSystem\SkillManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
 king\rpgtest\SkillSystem\SkillManager.class
@@ -9,12 +10,14 @@ king\rpgtest\effect\FireBallEffect.class
 king\rpgtest\ClassListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
 king\rpgtest\HorseSystem\HorseManager.class
+king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1.class
 king\rpgtest\FriendAndEnemySystem\FaEGUI.class
 king\rpgtest\Class\HiepKhach\HiepKhachSkills.class
 king\rpgtest\PartySystem\PartyData.class
 king\rpgtest\QuestsSystem\QuestsGuiListener$1.class
 king\rpgtest\PlayerData\Stats.class
 king\rpgtest\SkillSystem\SkillListener.class
+king\rpgtest\Class\MucSu\Skills\ThuatTriLieuMini.class
 king\rpgtest\ItemSystem\ItemListener$1.class
 king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\PlayerData\PlayerDataListener$3.class
@@ -31,6 +34,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\SkillSystem\SkillCommand.class
+king\rpgtest\effect\HealParticles.class
 king\rpgtest\HorseSystem\HorseCommand.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\ItemSystem\ItemListener$2.class
@@ -39,8 +43,10 @@ king\rpgtest\Class\HiepKhach\Skills\NganQuangLacNhan.class
 king\rpgtest\PlayerData\PlayerDataListener$4.class
 king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
+king\rpgtest\Class\MucSu\Skills\ThuatTriLieuMini$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\PlayerData\PlayerData.class
+king\rpgtest\PlayerData\PlayerDataManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
@@ -76,6 +82,7 @@ king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\PartySystem\PartyGui.class
+king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$2.class
 king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\PartySystem\PartyCommands.class
 king\rpgtest\effect\HieuUngTest$1.class
