@@ -18,6 +18,9 @@ import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.io.*;
@@ -752,4 +755,70 @@ public class PlayerDataManager {
     }
 
 
+    public static void sendCountdownTitle(Player player, int countdownTime) {
+        // Tạo chuỗi tiêu đề với các ký tự '=' có màu xám
+        String initialTitle = "";
+        for (int i = 0; i < countdownTime; i++) {
+            initialTitle += ChatColor.GRAY + "=";
+        }
+
+        // Gửi tiêu đề ban đầu
+        player.sendTitle("§r", initialTitle, 10, 70, 20);
+
+        // Thêm hiệu ứng Slow cho player
+        PotionEffect slowEffect = new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 1); // 1 level, thời gian tính bằng ticks
+        player.addPotionEffect(slowEffect);
+
+        // Tạo một BukkitRunnable để gửi tiêu đề cập nhật và hiển thị particle
+        new BukkitRunnable() {
+            int secondsLeft = countdownTime;
+            double angle = 0;
+
+            @Override
+            public void run() {
+                if (secondsLeft <= 0) {
+                    cancel(); // Hủy công việc khi đếm ngược xong
+
+                    // Loại bỏ hiệu ứng Slow khi kết thúc đếm ngược
+                    player.removePotionEffect(PotionEffectType.SLOW);
+
+                    // Dừng particle khi countdown kết thúc
+                    return;
+                }
+
+                // Tạo chuỗi tiêu đề với các ký tự '=' có màu xanh và xám
+                String title = "";
+                for (int i = 0; i < countdownTime; i++) {
+                    if (i < countdownTime - secondsLeft + 1) {
+                        title += ChatColor.BLUE + "="; // Ký tự '=' màu xanh
+                    } else {
+                        title += ChatColor.GRAY + "="; // Ký tự '=' màu xám
+                    }
+                }
+
+                // Gửi tiêu đề cập nhật
+                player.sendTitle("§r", title, 10, 70, 20);
+
+                // Hiển thị particles quanh player
+                double radius = 1.0; // Bán kính vòng tròn
+                int numParticles = 40; // Số lượng particles
+
+                for (int i = 0; i < numParticles; i++) {
+                    double x = radius * Math.cos(angle + (2 * Math.PI / numParticles) * i);
+                    double z = radius * Math.sin(angle + (2 * Math.PI / numParticles) * i);
+                    double y = 0.5; // Đặt ở dưới chân player
+
+                    player.getWorld().spawnParticle(
+                            Particle.REDSTONE,
+                            player.getLocation().add(x, y, z),
+                            1,
+                            new Particle.DustOptions(Color.RED, 1.0f)
+                    );
+                }
+
+                angle += Math.PI / 10; // Thay đổi góc để tạo chuyển động xoay
+                secondsLeft--;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây
+    }
 }

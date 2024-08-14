@@ -11,11 +11,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SkillManager {
     private final JavaPlugin plugin;
     private static final List<Skill> skillsList = new ArrayList<>();
     private static final Map<Player, Map<String, Long>> cooldowns = new HashMap<>(); // Lưu trữ cooldown của mỗi kỹ năng cho mỗi người chơi
+    private static final Map<Player, Set<String>> lockedSkills = new ConcurrentHashMap<>();
 
     public SkillManager(JavaPlugin plugin){
         this.plugin = plugin;
@@ -42,7 +44,9 @@ public class SkillManager {
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, getSkillLevel("Bạt Kích"), 5));
         // Thêm các kỹ năng khác nếu cần
         //mucsu
-        skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 5, 1, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
+        skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 3, 3, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
+        skillsList.add(new MucSuSkills("Thuật Trị Liệu Mini", 10, 0, 5, 4, mucsu, getSkillLevel("Thuật Trị Liệu Mini"), 5));
+        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 10, 0, 5, 4, mucsu, getSkillLevel("Ánh Sáng Phước Lành"), 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -55,6 +59,10 @@ public class SkillManager {
         }
 
         Skill skill = skillsList.get(skillIndex);
+
+        if (isSkillLocked(player, skill.getName())) {
+            return -1; // Trả về -1 nếu kỹ năng bị khóa
+        }
 
         if (!hasCooldown(player, skill.getName())) {
             // Sử dụng kỹ năng và đặt cooldown
@@ -230,5 +238,23 @@ public class SkillManager {
         return maxLevel;
     }
 
+    public void lockSkill(Player player, String skillName) {
+        lockedSkills.computeIfAbsent(player, k -> new HashSet<>()).add(skillName);
+    }
+
+    public void unlockSkill(Player player, String skillName) {
+        Set<String> playerLockedSkills = lockedSkills.get(player);
+        if (playerLockedSkills != null) {
+            playerLockedSkills.remove(skillName);
+            if (playerLockedSkills.isEmpty()) {
+                lockedSkills.remove(player);
+            }
+        }
+    }
+
+    public boolean isSkillLocked(Player player, String skillName) {
+        Set<String> playerLockedSkills = lockedSkills.get(player);
+        return playerLockedSkills != null && playerLockedSkills.contains(skillName);
+    }
 
 }

@@ -56,7 +56,7 @@ public class PartyManager {
         return false;
     }
 
-    public UUID getLeaderUUIDByPlayer(Player player) {
+    public static UUID getLeaderUUIDByPlayer(Player player) {
         for (Map.Entry<UUID, List<Player>> entry : parties.entrySet()) {
             UUID leaderUUID = entry.getKey();
             List<Player> partyMembers = entry.getValue();
@@ -173,7 +173,7 @@ public class PartyManager {
         return 1; // Nếu không tìm thấy party hoặc không có thành viên khác
     }
 
-    public List<Player> getPartyMembers(Player player) {
+    public static List<Player> getPartyMembers(Player player) {
         UUID leaderUUID = getLeaderUUIDByPlayer(player);
         if (leaderUUID != null) {
             return parties.get(leaderUUID);
