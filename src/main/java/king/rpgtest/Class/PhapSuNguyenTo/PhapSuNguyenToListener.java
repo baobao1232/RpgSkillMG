@@ -20,7 +20,6 @@ import java.math.RoundingMode;
 
 public class PhapSuNguyenToListener implements Listener {
     private static final int BASE_DAMAGE = 1;
-    private static final ItemStack WOODEN_SWORD = new ItemStack(Material.WOODEN_SWORD);
     private boolean canShoot = true;
 
     @EventHandler
@@ -28,7 +27,7 @@ public class PhapSuNguyenToListener implements Listener {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
-        if (itemInHand.getType() == Material.WOODEN_SWORD && event.getAction() == Action.LEFT_CLICK_AIR) {
+        if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.LEFT_CLICK_AIR) {
 
             if (!player.hasPermission("rpg.class.mage")) {
                 player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng kiếm này.");
@@ -95,7 +94,7 @@ public class PhapSuNguyenToListener implements Listener {
                 // Kiểm tra va chạm với entity
                 for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE);
+                        double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, entity);
                         ((LivingEntity) entity).damage(damage);
 
                         // Spawn explosion particles at collision point

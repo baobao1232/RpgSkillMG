@@ -337,7 +337,7 @@ public class PlayerDataListener implements Listener {
             Player player = (Player) event.getDamager();
             LivingEntity entity = (LivingEntity) event.getEntity();
             double damage = event.getDamage(); // Lấy lượng sát thương mà player gây ra
-            double damageFinal = PlayerDataManager.getPlayerDamage(player, damage);
+            double damageFinal = PlayerDataManager.getPlayerDamage(player, damage, entity);
 
             // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
             BigDecimal bdDamage = BigDecimal.valueOf(damageFinal);
@@ -524,6 +524,18 @@ public class PlayerDataListener implements Listener {
                     player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
                 }
             }
+        }
+    }
+
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        Hologram hologram = PlayerDataManager.getHologram(player);
+
+        if (hologram != null) {
+            // Cập nhật vị trí của hologram theo người chơi
+            Location newLocation = player.getLocation().clone().add(0, 1.5, 0); // Điều chỉnh vị trí nếu cần
+            hologram.setLocation(newLocation);
         }
     }
 

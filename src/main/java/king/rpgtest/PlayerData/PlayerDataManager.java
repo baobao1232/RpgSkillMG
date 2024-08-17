@@ -7,11 +7,14 @@ import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
+import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerLevelChangeEvent;
@@ -28,6 +31,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
@@ -43,6 +48,7 @@ public class PlayerDataManager {
     public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
+    private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -648,6 +654,73 @@ public class PlayerDataManager {
         }
     }
 
+    public static void showHologramSkill(Entity entity, ItemStack itemStack, int startModelId, int endModelId, int displayTimeSeconds) {
+        // Tạo một ArmorStand mới
+        ArmorStand armorStand = entity.getWorld().spawn(entity.getLocation().clone().add(0, 1.5, 0), ArmorStand.class);
+
+        // Cấu hình ArmorStand
+        armorStand.setInvisible(true); // Không hiển thị ArmorStand
+        armorStand.setGravity(false); // Ngừng tác động của trọng lực
+        armorStand.setMarker(true); // Đặt ArmorStand thành Marker để không bị nhìn thấy
+        armorStand.setSmall(true);
+        armorStand.setCustomNameVisible(false); // Không hiển thị tên
+
+        // Tạo một ItemStack với CustomModelData
+        ItemStack item = itemStack.clone();
+        ItemMeta itemMeta = item.getItemMeta();
+
+        if (itemMeta != null) {
+            itemMeta.setCustomModelData(startModelId); // Đặt Custom Model Data bắt đầu
+            item.setItemMeta(itemMeta);
+        }
+
+        armorStand.getEquipment().setHelmet(item);
+
+        // Đặt ArmorStand lên đầu Entity
+        entity.addPassenger(armorStand);
+
+        // Tạo một BukkitRunnable để thay đổi CustomModelData theo thời gian
+        new BukkitRunnable() {
+            private int currentModelId = startModelId;
+
+            @Override
+            public void run() {
+                if (armorStand.isValid() && armorStand.getEquipment().getHelmet() != null) {
+                    // Cập nhật CustomModelData của ItemStack
+                    ItemStack item = armorStand.getEquipment().getHelmet();
+                    ItemMeta itemMeta = item.getItemMeta();
+
+                    if (itemMeta != null) {
+                        itemMeta.setCustomModelData(currentModelId);
+                        item.setItemMeta(itemMeta);
+
+                        armorStand.getEquipment().setHelmet(item); // Đảm bảo ArmorStand nhận item mới
+                    }
+
+                    // Cập nhật Model ID cho lần lặp tiếp theo
+                    currentModelId++;
+                    if (currentModelId > endModelId) {
+                        currentModelId = startModelId;
+                    }
+                } else {
+                    this.cancel(); // Hủy tác vụ nếu ArmorStand đã bị xóa hoặc item không còn
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 ticks
+
+        // Đếm ngược thời gian và xóa ArmorStand
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                armorStand.remove();
+            }
+        }.runTaskLater(Main.getPlugin(), displayTimeSeconds * 20L); // 1 giây = 20 ticks
+    }
+
+    public static Hologram getHologram(Player player) {
+        return playerHolograms.get(player);
+    }
+
     public static String ColorLevel(int level) {
         ChatColor color;
 
@@ -721,7 +794,7 @@ public class PlayerDataManager {
         }
     }
 
-    public static double getPlayerDamage(Player player, double baseDmg) {
+    public static double getPlayerDamage(Player player, double baseDmg, Entity entity) {
         // Lấy UUID của người chơi
         UUID playerUUID = player.getUniqueId();
 
@@ -737,18 +810,20 @@ public class PlayerDataManager {
         // Lấy lớp của người chơi
         String playerClass = playerData.getCLASS();
 
-        // Lấy điểm STR hoặc AP của người chơi dựa trên lớp của họ
-        double finalDamage = baseDmg;
+        // Khai báo biến stats ở cấp độ cao hơn
+        int stats;
 
-        if ("PHAPSUNGUYENTO".equals(playerClass)) {
-            // Nếu lớp là PHAPSUNGUYENTO, sử dụng điểm AP
-            int ap = playerData.getStats().getAP();
-            finalDamage += ap;
+        if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass)) {
+            // Nếu lớp là PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm AP
+            stats = playerData.getStats().getAP();
         } else {
-            // Nếu lớp không phải PHAPSUNGUYENTO, sử dụng điểm STR
-            int strength = playerData.getStats().getSTR();
-            finalDamage += strength;
+            // Nếu lớp không phải PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm STR
+            stats = playerData.getStats().getSTR();
         }
+        int intBaseDmg = (int) baseDmg;
+
+        // Tính sát thương cuối cùng với khả năng chí mạng
+        double finalDamage = PlayerUntil.crit(stats, playerData.getStats().getDEX(), intBaseDmg, entity);
 
         // Trả về lượng sát thương cuối cùng
         return finalDamage;
@@ -800,25 +875,10 @@ public class PlayerDataManager {
                 player.sendTitle("§r", title, 10, 70, 20);
 
                 // Hiển thị particles quanh player
-                double radius = 1.0; // Bán kính vòng tròn
-                int numParticles = 40; // Số lượng particles
-
-                for (int i = 0; i < numParticles; i++) {
-                    double x = radius * Math.cos(angle + (2 * Math.PI / numParticles) * i);
-                    double z = radius * Math.sin(angle + (2 * Math.PI / numParticles) * i);
-                    double y = 0.5; // Đặt ở dưới chân player
-
-                    player.getWorld().spawnParticle(
-                            Particle.REDSTONE,
-                            player.getLocation().add(x, y, z),
-                            1,
-                            new Particle.DustOptions(Color.RED, 1.0f)
-                    );
-                }
-
-                angle += Math.PI / 10; // Thay đổi góc để tạo chuyển động xoay
+                CastSkillParticles.createCastSkill(player);
                 secondsLeft--;
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây
     }
+
 }

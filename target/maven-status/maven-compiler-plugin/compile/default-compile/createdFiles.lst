@@ -23,11 +23,13 @@ king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\PlayerData\PlayerDataListener$3.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
 king\rpgtest\PartySystem\PartyListener.class
+king\rpgtest\PlayerData\PlayerDataManager$3.class
 king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
 king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\ItemSystem\ItemListener$4.class
+king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$1.class
 king\rpgtest\Commands$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
@@ -52,6 +54,7 @@ king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\ItemSystem\ItemIdentifyGUI.class
+king\rpgtest\effect\CastSkillParticles.class
 king\rpgtest\ItemSystem\ItemListener.class
 king\rpgtest\PlayerData\PlayerDataManager.class
 king\rpgtest\FriendAndEnemySystem\FaECommand.class
@@ -73,6 +76,7 @@ king\rpgtest\ItemSystem\ItemListener$3.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
+king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\Class\HiepKhach\Skills\XienLien.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class

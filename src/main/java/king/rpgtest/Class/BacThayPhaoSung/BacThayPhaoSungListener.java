@@ -34,7 +34,7 @@ public class BacThayPhaoSungListener implements Listener {
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
         // Kiểm tra nếu người chơi cầm cung và click chuột trái
-        if (item.getType() == Material.BOW && event.getAction().name().contains("LEFT_CLICK")) {
+        if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
             String nameClass = playerData.getCLASS();
             if(nameClass.equalsIgnoreCase("BACTHAYPHAOSUNG")){
                 if (canShoot.getOrDefault(playerUUID, true)) {
@@ -126,29 +126,25 @@ public class BacThayPhaoSungListener implements Listener {
                     int playerSTR = playerData.getStats().getSTR();
                     int playerDEX = playerData.getStats().getDEX();
                     int damage = playerSTR * 2;
-                    int entityDEF = 0; // Giả sử DEF của mục tiêu là 0 ban đầu
+
+                    int totalDamage;
 
                     // Kiểm tra nếu đối tượng bị bắn là một người chơi
                     if (targetEntity instanceof Player) {
                         Player targetPlayer = (Player) targetEntity;
-                        PlayerData targetPlayerData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
-                        if (targetPlayerData != null) {
-                            entityDEF = targetPlayerData.getStats().getDEF();
-                        }
-                        int totalDamage = PlayerUntil.critPlayer(playerSTR, playerDEX, damage, entityDEF);
-                        shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối phương");
-                        ((LivingEntity) targetEntity).damage(totalDamage); // Thay đổi giá trị này thành sát thương mong muốn
+                        totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, targetPlayer);
                     } else if (targetEntity instanceof LivingEntity) {
-                        // Đối tượng không phải là người chơi, sử dụng hàm critMob
-                        int totalDamage = PlayerUntil.critMob(playerSTR, playerDEX, damage);
-                        shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối thủ");
-                        ((LivingEntity) targetEntity).damage(totalDamage); // Thay đổi giá trị này thành sát thương mong muốn
+                        totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, targetEntity);
+                    } else {
+                        return;
                     }
+
+                    shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối thủ");
+                    ((LivingEntity) targetEntity).damage(totalDamage); // Gây sát thương cho đối tượng
                 }
             }
         }
     }
-
 
     @EventHandler
     public void onBatKich(EntityDamageByEntityEvent event) {

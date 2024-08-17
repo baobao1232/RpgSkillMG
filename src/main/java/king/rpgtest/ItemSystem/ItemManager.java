@@ -919,7 +919,10 @@ public class ItemManager {
                 itemType == Material.NETHERITE_AXE ||
                 itemType == Material.WOODEN_SHOVEL ||
                 itemType == Material.SHIELD ||
-                itemType == Material.BOW;
+                itemType == Material.BOW ||
+                itemType == Material.CROSSBOW ||
+                itemType == Material.WOODEN_HOE ||
+                itemType == Material.IRON_HOE;
     }
 
     public String isDaCuongHa(ItemStack item){

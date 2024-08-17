@@ -386,13 +386,13 @@ public class SkillListener implements Listener {
                 ItemStack heldItem = player.getInventory().getItemInMainHand();
                 switch (playerClass) {
                     case "HIEPKHACH":
-                        return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
+                        return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                     case "PHAPSUNGUYENTO":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
+                        return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
                     case "BACTHAYPHAOSUNG":
-                        return heldItem != null && heldItem.getType() == Material.BOW;
+                        return heldItem != null && heldItem.getType() == Material.CROSSBOW;
                     case "MUCSU":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
+                        return heldItem != null && heldItem.getType() == Material.IRON_HOE;
                 }
             }
         }

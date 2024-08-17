@@ -267,16 +267,16 @@ public class SkillGui {
         ItemStack item;
         switch (className) {
             case "hiepkhach":
-                item = new ItemStack(Material.DIAMOND_SWORD);
+                item = new ItemStack(Material.WOODEN_SWORD);
                 break;
             case "phapsunguyento":
-                item = new ItemStack(Material.BLAZE_ROD);
+                item = new ItemStack(Material.WOODEN_HOE);
                 break;
             case "bacthayphaosung":
-                item = new ItemStack(Material.BOW);
+                item = new ItemStack(Material.CROSSBOW);
                 break;
             case "mucsu":
-                item = new ItemStack(Material.WOODEN_SWORD);
+                item = new ItemStack(Material.IRON_HOE);
                 break;
             default:
                 item = new ItemStack(Material.STONE);

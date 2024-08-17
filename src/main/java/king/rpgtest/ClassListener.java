@@ -30,24 +30,24 @@ public class ClassListener implements Listener {
         this.itemManager = itemManager;
     }
 
-    @EventHandler
-    public void onDamageByEntity(EntityDamageByEntityEvent event) {
-        // Kiểm tra nếu thực thể gây ra sát thương là Player
-        if (event.getDamager() instanceof Player) {
-            Player player = (Player) event.getDamager();
-
-            // Lấy lượng sát thương gốc
-            double baseDamage = event.getDamage();
-            double finalDamage = PlayerDataManager.getPlayerDamage(player, baseDamage);
-            // Tính toán sát thương thực tế bằng cách cộng thêm giá trị STR
-
-            // Cập nhật lượng sát thương cho sự kiện
-            event.setDamage(finalDamage);
-
-            // Gửi tin nhắn cho người chơi
-            player.sendMessage("Bạn đã gây ra " + finalDamage + " sát thương" );
-        }
-    }
+//    @EventHandler
+//    public void onDamageByEntity(EntityDamageByEntityEvent event) {
+//        // Kiểm tra nếu thực thể gây ra sát thương là Player
+//        if (event.getDamager() instanceof Player) {
+//            Player player = (Player) event.getDamager();
+//
+//            // Lấy lượng sát thương gốc
+//            double baseDamage = event.getDamage();
+//            double finalDamage = PlayerDataManager.getPlayerDamage(player, baseDamage);
+//            // Tính toán sát thương thực tế bằng cách cộng thêm giá trị STR
+//
+//            // Cập nhật lượng sát thương cho sự kiện
+//            event.setDamage(finalDamage);
+//
+//            // Gửi tin nhắn cho người chơi
+//            player.sendMessage("Bạn đã gây ra " + finalDamage + " sát thương" );
+//        }
+//    }
 
     @EventHandler
     public void onUseWeap(PlayerInteractEvent event) {
@@ -63,24 +63,24 @@ public class ClassListener implements Listener {
                 // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Hiệp Khách
                 if (className.equalsIgnoreCase("HIEPKHACH") && itemManager.isWeapon(itemType)) {
                     // Nếu là hiệp khách và đang cầm vũ khí khác iron sword
-                    if (itemweap != Material.IRON_SWORD) {
+                    if (itemweap != Material.WOODEN_SWORD) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho hiệp khách");
                         event.setCancelled(true);
                     }
                 } else if (className.equalsIgnoreCase("BACTHAYPHAOSUNG") && itemManager.isWeapon(itemType)) {
                     // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Bạch Thái Pháp Sư
-                    if (itemweap != Material.BOW) {
+                    if (itemweap != Material.CROSSBOW) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho bậc thầy pháo súng");
                         event.setCancelled(true);
                     }
                 } else if (className.equalsIgnoreCase("PHAPSUNGUYENTO") && itemManager.isWeapon(itemType)) {
                     // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Pháp Sư Nguyên Tố
-                    if (itemweap != Material.WOODEN_SWORD) {
+                    if (itemweap != Material.WOODEN_HOE) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
                         event.setCancelled(true);
                     }
                 } else if (className.equalsIgnoreCase("MUCSU") && itemManager.isWeapon(itemType)) {
-                    if (itemweap != Material.WOODEN_SWORD) {
+                    if (itemweap != Material.IRON_HOE) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
                         event.setCancelled(true);
                     }

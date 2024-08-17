@@ -32,12 +32,12 @@ public class XienLien extends Skill {
         UUID playerID = player.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
 
-        if(playerData == null){
+        if (playerData == null) {
             player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
             return;
         }
 
-        if(playerData.getCURRENTMP() >= getMana()){
+        if (playerData.getCURRENTMP() >= getMana()) {
             int playerSTR = playerData.getStats().getSTR();
             int playerDEX = playerData.getStats().getDEX();
 
@@ -65,52 +65,33 @@ public class XienLien extends Skill {
 
             // Kiểm tra xem có entity gần nhất nào không
             if (nearestEntity != null) {
-                if(nearestEntity instanceof Player){
-                    UUID enittyID = nearestEntity.getUniqueId();
-                    PlayerData entityData = PlayerDataManager.getPlayerDataCache().get(enittyID);
-                    int entityDEF = entityData.getStats().getDEF();
-                    int totalDamage = PlayerUntil.critPlayer(playerSTR, playerDEX, damage, entityDEF);
-                    // Hất tung entity lên
-                    Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 2 mét
-                    nearestEntity.teleport(liftedLocation);
-                    player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, liftedLocation, 5, 0, 0, 0, 0); // Giảm số lượng particles xuống còn 5
+                // Tính sát thương cho đối tượng gần nhất
+                int totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, nearestEntity);
 
-                    // Gây sát thương cho entity
-                    if (nearestEntity instanceof Damageable) {
-                        ((Damageable) nearestEntity).damage(totalDamage, player);
-                    }
+                // Hất tung entity lên
+                Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 4 mét
+                nearestEntity.teleport(liftedLocation);
+                player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, liftedLocation, 5, 0, 0, 0, 0); // Giảm số lượng particles xuống còn 5
 
-                    // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 2 mét!");
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Và gây " + totalDamage + " sát thương cho đối phương ");
-                    int newCurrentMana = playerData.getCURRENTMP() - mana;
-                    playerData.setCURRENTMP(newCurrentMana);
-                }else{
-
-                    int totalDamage = PlayerUntil.critMob(playerSTR,playerDEX,damage);
-                    // Hất tung entity lên
-                    Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 2 mét
-                    nearestEntity.teleport(liftedLocation);
-                    player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, liftedLocation, 5, 0, 0, 0, 0); // Giảm số lượng particles xuống còn 5
-
-                    // Gây sát thương cho entity
-                    if (nearestEntity instanceof Damageable) {
-                        ((Damageable) nearestEntity).damage(totalDamage, player);
-                    }
-
-                    // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 2 mét!");
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Và gây " + totalDamage + " sát thương cho đối phương ");
-                    int newCurrentMana = playerData.getCURRENTMP() - mana;
-                    playerData.setCURRENTMP(newCurrentMana);
+                // Gây sát thương cho entity
+                if (nearestEntity instanceof Damageable) {
+                    ((Damageable) nearestEntity).damage(totalDamage, player);
                 }
+
+                // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
+                player.sendMessage(PlayerDataManager.rpgprefix + "Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 4 mét!");
+                player.sendMessage(PlayerDataManager.rpgprefix + "Và gây " + totalDamage + " sát thương cho đối phương ");
+
+                // Cập nhật mana của người chơi
+                int newCurrentMana = playerData.getCURRENTMP() - getMana();
+                playerData.setCURRENTMP(newCurrentMana);
             } else {
                 // Nếu không tìm thấy entity gần nhất, gửi một tin nhắn cảnh báo
                 player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy đối tượng để hất tung hoặc đối tượng không ở đủ gần!");
             }
-        }else{
+        } else {
             player.sendMessage(PlayerDataManager.rpgprefix + "Bạn không đủ mana để sử dụng kỹ năng này");
         }
-
     }
+
 }

@@ -1,6 +1,7 @@
 package king.rpgtest;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.FriendAndEnemySystem.FaECommand;
 import king.rpgtest.FriendAndEnemySystem.FaEListener;
@@ -141,6 +142,7 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
+        getServer().getPluginManager().registerEvents(new MucSuListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this, partyManager), this);
@@ -153,7 +155,6 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new ShopListener(this, shopManager), this);
         getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items"), itemManager), this);
         getServer().getPluginManager().registerEvents(new HorseListener(horseManager), this);
-
     }
 
     private boolean setupEconomy() {
