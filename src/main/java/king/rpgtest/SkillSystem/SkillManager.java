@@ -4,6 +4,8 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.Class.HiepKhach.HiepKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -47,6 +49,7 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 3, 3, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
         skillsList.add(new MucSuSkills("Thuật Trị Liệu Mini", 10, 0, 5, 4, mucsu, getSkillLevel("Thuật Trị Liệu Mini"), 5));
         skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 10, 0, 5, 4, mucsu, getSkillLevel("Ánh Sáng Phước Lành"), 5));
+        skillsList.add(new MucSuSkills("Thánh Trừng", 10, 0, 5, 4, mucsu, getSkillLevel("Thánh Trừng"), 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -63,6 +66,16 @@ public class SkillManager {
         if (isSkillLocked(player, skill.getName())) {
             return -1; // Trả về -1 nếu kỹ năng bị khóa
         }
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int manaCost = skill.getMana();
+        int playerMana = playerData.getCURRENTMP();
+
+        if (playerMana < manaCost) {
+            player.sendMessage("Bạn không đủ mana để sử dụng kỹ năng này."); // Thông báo cho người chơi nếu không đủ mana
+            return -2; // Trả về -2 nếu không đủ mana
+        }
+
+        playerData.setCURRENTMP(playerMana - manaCost);
 
         if (!hasCooldown(player, skill.getName())) {
             // Sử dụng kỹ năng và đặt cooldown
@@ -257,4 +270,16 @@ public class SkillManager {
         return playerLockedSkills != null && playerLockedSkills.contains(skillName);
     }
 
+    public static int healAmout(Player player, int baseHeal, double Factor){
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int playerAP = playerData.getStats().getAP();
+
+        double sqrtAP = Math.sqrt(playerAP);
+        double additionalHeal = sqrtAP * Factor;
+
+        int addiotionalHealInt = (int) Math.floor(additionalHeal);
+        int totalHeal = baseHeal + addiotionalHealInt;
+
+        return totalHeal;
+    }
 }

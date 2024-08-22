@@ -27,6 +27,7 @@ king\rpgtest\PlayerData\PlayerDataManager$3.class
 king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$1.class
 king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$1.class
@@ -47,6 +48,7 @@ king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\Class\MucSu\Skills\ThuatTriLieuMini$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
+king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$2.class
 king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\PlayerData\PlayerDataManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
@@ -79,14 +81,17 @@ king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\Class\HiepKhach\Skills\XienLien.class
 king\rpgtest\ItemSystem\ItemManager.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$2$1.class
 king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$2.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$2.class
 king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\PartySystem\PartyCommands.class
 king\rpgtest\effect\HieuUngTest$1.class
@@ -95,6 +100,7 @@ king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class
 king\rpgtest\PlayerData\PlayerDataListener$1.class
 king\rpgtest\ItemSystem\ItemListener$5.class
 king\rpgtest\Commands$1.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$3.class
 king\rpgtest\SkillSystem\SkillLore.class
 king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\HiepKhach\Skills\DamLiemChop.class
@@ -102,6 +108,7 @@ king\rpgtest\PlayerUntil.class
 king\rpgtest\Class\MucSu\MucSuSkills.class
 king\rpgtest\Commands.class
 king\rpgtest\HorseSystem\HorseTaskClear.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$1.class
 king\rpgtest\PlayerData\PlayerDataListener$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien.class
 king\rpgtest\effect\ArcEffect.class

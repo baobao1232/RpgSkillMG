@@ -62,19 +62,19 @@ public class PartyListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onEntityDamage(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player && event.getEntity() instanceof Player) {
-            Player attacker = (Player) event.getDamager();
-            Player victim = (Player) event.getEntity();
-
-            // Kiểm tra xem cả hai người chơi đều là thành viên của cùng một nhóm
-            if (partyManager.arePlayersInSameParty(attacker, victim)) {
-                // Ngăn chặn việc tấn công nếu cả hai là thành viên của cùng một nhóm
-                event.setCancelled(true);
-                attacker.sendMessage(ChatColor.RED + "Bạn không thể tấn công thành viên của cùng một nhóm.");
-            }
-        }
-    }
+//    @EventHandler
+//    public void onEntityDamage(EntityDamageByEntityEvent event) {
+//        if (event.getDamager() instanceof Player && event.getEntity() instanceof Player) {
+//            Player attacker = (Player) event.getDamager();
+//            Player victim = (Player) event.getEntity();
+//
+//            // Kiểm tra xem cả hai người chơi đều là thành viên của cùng một nhóm
+//            if (partyManager.arePlayersInSameParty(attacker, victim)) {
+//                // Ngăn chặn việc tấn công nếu cả hai là thành viên của cùng một nhóm
+//                event.setCancelled(true);
+//                attacker.sendMessage(ChatColor.RED + "Bạn không thể tấn công thành viên của cùng một nhóm.");
+//            }
+//        }
+//    }
 
 }

@@ -334,19 +334,32 @@ public class PlayerDataListener implements Listener {
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player) {
             // Xử lý khi thực thể gây ra sát thương là Player
-            Player player = (Player) event.getDamager();
+            Player damager = (Player) event.getDamager();
             LivingEntity entity = (LivingEntity) event.getEntity();
             double damage = event.getDamage(); // Lấy lượng sát thương mà player gây ra
-            double damageFinal = PlayerDataManager.getPlayerDamage(player, damage, entity);
+            double damageFinal = PlayerDataManager.getPlayerDamage(damager, damage, entity);
 
             // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
             BigDecimal bdDamage = BigDecimal.valueOf(damageFinal);
             bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
 
-            // Hiển thị hologram cho thực thể bị tấn công (mob)
+            if (entity instanceof Player) {
+                // Xử lý khi thực thể bị tấn công là Player
+                Player victim = (Player) entity;
+
+                // Lấy danh sách các thành viên trong party của người gây sát thương
+                List<Player> partyMembers = PartyManager.getPartyMembers(damager);
+
+                // Kiểm tra nếu thực thể bị tấn công là thành viên trong party
+                if (partyMembers.contains(victim)) {
+                    event.setCancelled(true); // Ngăn không cho thực thể nhận sát thương
+                    return; // Kết thúc xử lý sự kiện
+                }
+            }
             PlayerDataManager.showHologram(entity, "§c-" + bdDamage.toString());
+            event.setDamage(bdDamage.doubleValue());
         } else if (event.getEntity() instanceof Player) {
-            // Xử lý khi thực thể bị tấn công là Player
+            // Xử lý khi thực thể bị tấn công là Player và người gây sát thương không phải là Player
             Player player = (Player) event.getEntity();
             double damage = event.getDamage(); // Lấy lượng sát thương mà player nhận được
 
@@ -358,6 +371,7 @@ public class PlayerDataListener implements Listener {
             PlayerDataManager.showHologram(player, "§c-" + bdDamage.toString());
         }
     }
+
 
 
     public static void startInventoryCheckTask() {

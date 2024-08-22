@@ -17,20 +17,21 @@ public class SkillLore {
 
     static {
         // BACTHAYPHAOSUNG
-        skillInfoMap.put("Bạt Kích", new String[]{"Damage", "Cooldown", "Mana", "Level"});
+        skillInfoMap.put("Bạt Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //HIEPKHACH
-        skillInfoMap.put("Xiên Liên", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Đâm Liên Chớp", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Ngân Quang Lạc Nhẫn", new String[]{"Damage", "Cooldown", "Mana", "Level"});
+        skillInfoMap.put("Xiên Liên", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Đâm Liên Chớp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Ngân Quang Lạc Nhẫn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //PHAPSUNGUYENTO
-        skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level"});
+        skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //MUCSU
-        skillInfoMap.put("Thuật Hồi Máu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Thuật Trị Liệu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level"});
-        skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level"});
+        skillInfoMap.put("Thuật Hồi Máu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thuật Trị Liệu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thánh Trừng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 
@@ -79,6 +80,9 @@ public class SkillLore {
                             }
 //                            Bukkit.getLogger().info("Skill Name: " + skillName);
 //                            Bukkit.getLogger().info("Player Level: " + playerLevel);
+                            break;
+                        case "Maxlevel":
+                            lore.add("MaxLevel: " + maxlevel);
                             break;
                     }
                 }

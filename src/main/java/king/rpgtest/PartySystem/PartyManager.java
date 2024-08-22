@@ -137,8 +137,6 @@ public class PartyManager {
         }
     }
 
-
-
     public void kickPlayerFromParty(Player leader, Player member) {
         UUID leaderUUID = leader.getUniqueId();
         List<Player> members = parties.get(leaderUUID);

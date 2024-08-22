@@ -76,6 +76,13 @@ public class SkillListener implements Listener {
                                                         }
 
                                                         int newlevel = currentLevel + clickCount;
+
+                                                        Integer maxlevel = SkillManager.getMaxSkillLevel(itemName);
+                                                        if (newlevel > maxlevel) {
+                                                            player.sendMessage(ChatColor.RED + "Bạn đã đạt mức tối đa cho kỹ năng này.");
+                                                            return; // Ngừng xử lý nếu level mới vượt quá maxLevel
+                                                        }
+
                                                         playerData.setSkillLevel(itemName, newlevel);
                                                         playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
                                                         // Gửi tin nhắn cho người chơi

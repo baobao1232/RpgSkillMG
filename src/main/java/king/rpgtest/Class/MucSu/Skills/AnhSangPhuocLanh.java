@@ -1,12 +1,17 @@
 package king.rpgtest.Class.MucSu.Skills;
 
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.*;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.entity.Player;
@@ -14,8 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-
-import java.util.regex.Pattern;
+import org.bukkit.scheduler.BukkitTask;
 
 public class AnhSangPhuocLanh extends Skill {
 
@@ -35,6 +39,8 @@ public class AnhSangPhuocLanh extends Skill {
     private final double radius = 1.5; // Bán kính vòng ánh sáng
     private final int initialDuration = 60; // Thời gian vòng tồn tại (giây)
     private Location skillLocation;
+    private BukkitTask lightCircleTask;
+    private BukkitTask healTask;
 
     @Override
     public void use(Player player) {
@@ -43,40 +49,66 @@ public class AnhSangPhuocLanh extends Skill {
         Integer skillLevel = playerData.getSkillLevel(name);
 
         double finalRadius = skillLevel * radius;
+        int totalHeal = SkillManager.healAmout(player, 3, 0.5);
+
         ItemStack paperitem = new ItemStack(Material.PAPER);
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 5 * 20, 1); // 1 = mức độ chậm
+        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 5 * 20, 5); // 1 = mức độ chậm
         player.addPotionEffect(slowness);
 
-        // Hiển thị hologram ngay lập tức và cập nhật mỗi giây
+        // Hiển thị hologram ngay lập tức
         PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 5);
 
         // Kích hoạt skill hồi máu sau 5 giây
         new BukkitRunnable() {
             @Override
             public void run() {
-                // Hồi máu cho party đứng trong vòng
-                new BukkitRunnable() {
+                // Tạo vòng ánh sáng và hồi máu
+                healTask = new BukkitRunnable() {
                     private int duration = initialDuration;
 
                     @Override
                     public void run() {
                         if (duration <= 0) {
                             cancel();
+                            if (lightCircleTask != null) {
+                                lightCircleTask.cancel(); // Hủy task ánh sáng khi thời gian kết thúc
+                            }
                             return;
                         }
 
                         createLightCircle(finalRadius);
-                        healPlayersInArea(player, finalRadius);
-
+                        healPlayersInArea(player, finalRadius, totalHeal);
                         duration--;
                     }
-                }.runTaskTimer(Main.getPlugin(), 0L, 60L); // Cập nhật mỗi giây (20L = 1 giây)
+                }.runTaskTimer(Main.getPlugin(), 0L, 60L); // Cập nhật mỗi giây
+
+                // Tạo vòng ánh sáng sau khi hồi máu đã được kích hoạt
+                lightCircleTask = new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        // Tạo vòng ánh sáng xung quanh vị trí
+                        int particlesPerCircle = 360 / 5; // Tăng độ phân giải vòng tròn
+                        for (int i = 0; i < particlesPerCircle; i++) {
+                            double angle = (i * 360.0 / particlesPerCircle) * Math.PI / 180;
+                            double x = finalRadius * Math.cos(angle);
+                            double z = finalRadius * Math.sin(angle);
+                            Location particleLocation = skillLocation.clone().add(x, 0, z);
+                            Color lightYellow = Color.fromRGB(54, 255, 148);
+
+                            particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1f));
+                        }
+                    }
+                }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng
             }
         }.runTaskLater(Main.getPlugin(), 100L); // 100L tương ứng với 5 giây
     }
 
     private void createLightCircle(double finalRadius) {
-        new BukkitRunnable() {
+        if (lightCircleTask != null) {
+            lightCircleTask.cancel(); // Hủy task ánh sáng nếu đã tồn tại
+        }
+
+        lightCircleTask = new BukkitRunnable() {
             @Override
             public void run() {
                 // Tạo vòng ánh sáng xung quanh vị trí
@@ -86,30 +118,23 @@ public class AnhSangPhuocLanh extends Skill {
                     double x = finalRadius * Math.cos(angle);
                     double z = finalRadius * Math.sin(angle);
                     Location particleLocation = skillLocation.clone().add(x, 0, z);
-                    Color lightYellow = Color.fromRGB(85, 242, 250);
+                    Color lightYellow = Color.fromRGB(54, 255, 148);
 
-                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1.0f));
+                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1f));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng
     }
 
-
-    private void healPlayersInArea(Player originPlayer, double finalRadius) {
+    private void healPlayersInArea(Player originPlayer, double finalRadius, int totalHeal) {
         for (Player partyMember : PartyManager.getPartyMembers(originPlayer)) {
             double distance = partyMember.getLocation().distance(skillLocation);
             if (distance <= finalRadius) {
-                double healAmount = 2.0; // Số máu hồi
-
-                // Ví dụ: Thông báo có màu sắc
-                PlayerDataManager.showHologram(partyMember, ChatColor.of("#55f2fa") + "+ " + healAmount);
-
-                // Hiển thị hologram với thông báo đã có màu sắc
+                PlayerDataManager.showHologram(partyMember, ChatColor.of("#36ff94") + "+ " + totalHeal);
                 HealParticles.createHealParticles(partyMember);
-                partyMember.setHealth(Math.min(partyMember.getHealth() + healAmount, partyMember.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
+                partyMember.setHealth(Math.min(partyMember.getHealth() + totalHeal, partyMember.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
             }
         }
     }
-
 
 }

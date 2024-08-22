@@ -12,7 +12,7 @@ public class HealParticles {
     public static void createHealParticles(Player player) {
         int particleCount = 25; // Số lượng particles
         double radius = 1.0; // Bán kính của hình cầu particles
-        Color lightYellow = Color.fromRGB(85, 242, 250);
+        Color lightYellow = Color.fromRGB(54, 255, 148);
 
         // Lấy vị trí của người chơi
         Location playerLocation = player.getLocation();
