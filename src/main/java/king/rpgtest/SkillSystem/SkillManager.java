@@ -20,6 +20,7 @@ public class SkillManager {
     private static final List<Skill> skillsList = new ArrayList<>();
     private static final Map<Player, Map<String, Long>> cooldowns = new HashMap<>(); // Lưu trữ cooldown của mỗi kỹ năng cho mỗi người chơi
     private static final Map<Player, Set<String>> lockedSkills = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> skillStatus = new HashMap<>();
 
     public SkillManager(JavaPlugin plugin){
         this.plugin = plugin;
@@ -49,7 +50,9 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 3, 3, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
         skillsList.add(new MucSuSkills("Thuật Trị Liệu Mini", 10, 0, 5, 4, mucsu, getSkillLevel("Thuật Trị Liệu Mini"), 5));
         skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 10, 0, 5, 4, mucsu, getSkillLevel("Ánh Sáng Phước Lành"), 5));
-        skillsList.add(new MucSuSkills("Thánh Trừng", 10, 0, 5, 4, mucsu, getSkillLevel("Thánh Trừng"), 5));
+        skillsList.add(new MucSuSkills("Thánh Trừng", 10, 2, 40, 4, mucsu, getSkillLevel("Thánh Trừng"), 5));
+        skillsList.add(new MucSuSkills("Lời Nguyện Cầu", 10, 0, 1, 4, mucsu, getSkillLevel("Lời Nguyện Cầu"), 5));
+        skillsList.add(new MucSuSkills("Thánh Giá Trảm",  10, 0, 1, 4, mucsu, getSkillLevel("Thah Giá Trảm"), 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -63,22 +66,32 @@ public class SkillManager {
 
         Skill skill = skillsList.get(skillIndex);
 
-        if (isSkillLocked(player, skill.getName())) {
-            return -1; // Trả về -1 nếu kỹ năng bị khóa
+        // Kiểm tra trạng thái kỹ năng
+        if (!skill.canActiveSkill(player)) {
+            //player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return -1;
         }
+
+        // Kiểm tra nếu kỹ năng bị khóa
+        if (isSkillLocked(player, skill.getName())) {
+            return -1;
+        }
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int manaCost = skill.getMana();
         int playerMana = playerData.getCURRENTMP();
 
+        // Kiểm tra nếu người chơi đủ mana
         if (playerMana < manaCost) {
             player.sendMessage("Bạn không đủ mana để sử dụng kỹ năng này."); // Thông báo cho người chơi nếu không đủ mana
-            return -2; // Trả về -2 nếu không đủ mana
+            return -1;
         }
 
+        // Trừ mana của người chơi
         playerData.setCURRENTMP(playerMana - manaCost);
 
+        // Nếu kỹ năng không có cooldown, thực hiện kỹ năng và đặt cooldown
         if (!hasCooldown(player, skill.getName())) {
-            // Sử dụng kỹ năng và đặt cooldown
             skill.use(player);
             long cooldown = skill.getCooldown();
             setCooldown(player, skill.getName(), cooldown);
@@ -100,19 +113,28 @@ public class SkillManager {
             };
             updateLoreTask.runTaskTimer(plugin, 20L, 20L); // Cập nhật sau mỗi giây
         } else {
-            return getRemainingCooldown(player, skill.getName()); // Trả về thời gian cooldown còn lại
+            // Trả về thời gian cooldown còn lại nếu kỹ năng đang cooldown
+            return getRemainingCooldown(player, skill.getName());
         }
 
-        return skill.getCooldown(); // Trả về thời gian cooldown của kỹ năng
+        // Trả về thời gian cooldown của kỹ năng
+        return skill.getCooldown();
     }
-
 
 
     private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
         ItemStack[] contents = player.getInventory().getContents();
         ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
 
+        if (skillItem == null || !skillItem.hasItemMeta()) {
+            return; // Nếu không có item hoặc không có metadata thì không làm gì cả
+        }
+
         ItemMeta meta = skillItem.getItemMeta();
+        if (meta == null) {
+            return; // Nếu không có item meta thì không làm gì cả
+        }
+
         meta.setDisplayName(skill.getName());
 
         // Lấy lore cũ
@@ -131,7 +153,7 @@ public class SkillManager {
 
         // Hiển thị lore dựa trên thời gian cooldown
         String cooldownLore;
-        if (cooldown == 1) {
+        if (cooldown <= 0) {
             cooldownLore = "Cooldown: Sẵn sàng";
         } else {
             cooldownLore = "Cooldown: " + cooldown + " giây";
@@ -144,12 +166,14 @@ public class SkillManager {
         meta.setLore(newLore);
         skillItem.setItemMeta(meta);
 
-        // Cập nhật item trong slot hotbar
-        player.getInventory().setItem(hotbarSlot, skillItem);
-
-        // Gán số lượng item trên hotbar bằng thời gian cooldown (đơn vị giây)
-        player.getInventory().getItem(hotbarSlot).setAmount((int) cooldown);
+        // Cập nhật số lượng item trong hotbar
+        // Chỉ cần cập nhật số lượng item nếu cooldown còn lại lớn hơn 0
+        if (cooldown > 0) {
+            skillItem.setAmount((int) cooldown);
+            player.getInventory().setItem(hotbarSlot, skillItem);
+        }
     }
+
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
@@ -281,5 +305,13 @@ public class SkillManager {
         int totalHeal = baseHeal + addiotionalHealInt;
 
         return totalHeal;
+    }
+
+    public static boolean isSkillActive(String skillName) {
+        return skillStatus.getOrDefault(skillName, false);
+    }
+
+    public static void setSkillActive(String skillName, boolean isActive) {
+        skillStatus.put(skillName, isActive);
     }
 }

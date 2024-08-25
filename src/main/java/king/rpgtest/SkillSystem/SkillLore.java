@@ -32,6 +32,8 @@ public class SkillLore {
         skillInfoMap.put("Thuật Trị Liệu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Thánh Trừng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Lời Nguyện Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thánh Giá Trảm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 

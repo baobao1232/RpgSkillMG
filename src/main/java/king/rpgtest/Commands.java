@@ -13,6 +13,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
@@ -20,6 +21,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.EulerAngle;
 import org.bukkit.util.Vector;
 
 import java.util.UUID;
@@ -361,12 +363,9 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
-                if (sender instanceof Player) {
-                    giveItemPlayer(player);
-                    player.sendMessage("Đã cấp cho bạn một thanh kiếm với enchantment Unbreaking!");
-                } else {
-                    sender.sendMessage("Lệnh này chỉ có thể được thực hiện bởi người chơi!");
-                }
+                ItemStack paperitem = new ItemStack(Material.PAPER);
+                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
+                //createAndRotateArmorStand(player);
                 return true;
             }
 
@@ -508,5 +507,47 @@ public class Commands implements CommandExecutor {
                 hits++; // Tăng số lần đánh đã thực hiện
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Chạy mỗi giây (20 ticks)
+    }
+
+    public void createAndRotateArmorStand(Player player) {
+        // Lấy vị trí của người chơi
+        Location location = player.getLocation();
+
+        // Tạo ArmorStand tại vị trí của người chơi
+        ArmorStand armorStand = player.getWorld().spawn(location, ArmorStand.class);
+
+        // Đặt UUID cho ArmorStand
+        UUID armorStandUUID = UUID.randomUUID();
+        armorStand.setCustomName("ArmorStand-" + armorStandUUID.toString());
+        armorStand.setCustomNameVisible(true);
+
+        // Đặt ArmorStand để không thể di chuyển
+        armorStand.setGravity(false);
+        armorStand.setBasePlate(false);
+        armorStand.setArms(false);
+        armorStand.setMarker(true);
+        //armorStand.setInvisible(true);
+
+        // Tạo một BukkitRunnable để xoay đầu ArmorStand liên tục trong 5 giây
+        new BukkitRunnable() {
+            private long startTime = System.currentTimeMillis();
+            private float yaw = 0;
+
+            @Override
+            public void run() {
+                // Tính thời gian đã trôi qua
+                long currentTime = System.currentTimeMillis();
+                long elapsedTime = currentTime - startTime;
+
+                if (elapsedTime >= 5000) {
+                    // Dừng lại sau 5 giây
+                    cancel();
+                } else {
+                    // Xoay đầu ArmorStand
+                    yaw += 1.0f; // Điều chỉnh tốc độ xoay tại đây
+                    armorStand.setHeadPose(new EulerAngle(0, Math.toRadians(yaw), 0));
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick (20 ticks = 1 giây)
     }
 }

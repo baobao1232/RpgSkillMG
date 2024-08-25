@@ -520,7 +520,7 @@ public class ItemListener implements Listener {
 
                                     player.setHealth(newHP);
                                     playerData.setCURRENTHP(newHP);
-                                    PlayerDataManager.showHologram(player, "§a+" + healthValue);
+                                    PlayerDataManager.showHologram(player, "buff", healthValue);
 
                                     // Giảm số lượng item đi 1
                                     item.setAmount(item.getAmount() - 1);
@@ -576,7 +576,7 @@ public class ItemListener implements Listener {
                                     }
 
                                     playerData.setCURRENTMP(newMP);
-                                    PlayerDataManager.showHologram(player, "§9+" + manaValue);
+                                    PlayerDataManager.showHologram(player, "buff", manaValue);
 
                                     // Giảm số lượng item đi 1
                                     item.setAmount(item.getAmount() - 1);

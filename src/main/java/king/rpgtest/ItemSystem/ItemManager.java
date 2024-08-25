@@ -463,7 +463,6 @@ public class ItemManager {
         return itemStack != null ? itemStack : new ItemStack(Material.PAPER);
     }
 
-
     private void setItemMetaGiamDinh(ConfigurationSection config, ItemMeta meta, ItemStack itemStack, File file) {
         List<String> lore = config.getStringList("lore");
         List<String> coloredLore = new ArrayList<>();
@@ -1328,7 +1327,6 @@ public class ItemManager {
         }
         return line;
     }
-
 
     public boolean isBuaTangChance(ItemStack item) {
         // Kiểm tra xem item có tồn tại không và có meta không

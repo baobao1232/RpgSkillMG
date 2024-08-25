@@ -10,6 +10,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.*;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -36,6 +37,11 @@ public class ThanhTrung extends Skill {
 
     @Override
     public void use(Player player) {
+        if (!canActiveSkill(player)) {
+            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Integer skillLevel = playerData.getSkillLevel(name);
 
@@ -159,13 +165,30 @@ public class ThanhTrung extends Skill {
             if (entity.getLocation().distance(center) <= radius && entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) entity;
 
-                // Kiểm tra nếu entity không phải là thành viên trong party
-                if (!(livingEntity instanceof Player && partyMembers.contains(livingEntity))) {
-                    livingEntity.damage(damage); // Gây sát thương
-                    //PlayerDataManager.showHologram(entity, "§c-" + damage);
+                // Kiểm tra nếu entity không phải là thành viên trong party và không phải là ArmorStand
+                if (!(livingEntity instanceof Player && partyMembers.contains(livingEntity))
+                        && !(livingEntity instanceof ArmorStand)) {
+
+                    // Kiểm tra nếu thực thể đã nhận sát thương trong lần lặp trước đó
+                    if (!livingEntity.hasMetadata("recentlyDamaged")) {
+                        livingEntity.damage(damage); // Gây sát thương
+                        PlayerDataManager.showHologram(livingEntity, "attack", damage);
+
+                        // Đặt metadata để ngăn việc hiển thị hologram nhiều lần
+                        livingEntity.setMetadata("recentlyDamaged", new FixedMetadataValue(Main.getPlugin(), true));
+
+                        // Xóa metadata sau một khoảng thời gian ngắn
+                        new BukkitRunnable() {
+                            @Override
+                            public void run() {
+                                livingEntity.removeMetadata("recentlyDamaged", Main.getPlugin());
+                            }
+                        }.runTaskLater(Main.getPlugin(), 20L); // 20L tương đương với 1 giây
+                    }
                 }
             }
         }
     }
+
 
 }

@@ -1,5 +1,7 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.entity.Player;
 
 public abstract class Skill {
@@ -12,7 +14,6 @@ public abstract class Skill {
     private final String getclassNAME;
     private int level;
     private int maxlevel;
-
 
     public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel) {
         this.name = name;
@@ -52,6 +53,24 @@ public abstract class Skill {
     public int getLevel() { return level; }
 
     public int getmaxLevel() { return maxlevel; }
+
+    protected boolean canActiveSkill(Player player){
+        for(Skill skill : SkillManager.getSkillsList()){
+            if(skill != this && SkillManager.isSkillActive(skill.getName())){
+                player.sendMessage("Một kỹ năng khác đang được kích hoạt. Vui lòng đợi.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    protected void activateSkill(Player player) {
+        SkillManager.setSkillActive(this.getName(), true);
+    }
+
+    protected void deactivateSkill(Player player) {
+        SkillManager.setSkillActive(this.getName(), false);
+    }
 
     public abstract void use(Player player);
 }

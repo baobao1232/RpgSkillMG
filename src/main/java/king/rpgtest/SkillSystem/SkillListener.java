@@ -206,7 +206,7 @@ public class SkillListener implements Listener {
                             long cooldown = skillManager.useSkill(player, skillIndex, newHotbarSlot); // Sử dụng useSkill từ SkillManager
                             if (cooldown == -1) {
                                 // Nếu có lỗi khi sử dụng kỹ năng (ví dụ: index không hợp lệ), bạn có thể xử lý ở đây
-                                player.sendMessage("Có lỗi xảy ra khi sử dụng kỹ năng.");
+                                //player.sendMessage("Có lỗi xảy ra khi sử dụng kỹ năng.");
                                 player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                                 return;
                             }

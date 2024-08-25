@@ -27,6 +27,12 @@ public class ThuatTriLieuMini extends Skill {
 
     @Override
     public void use(Player caster) {
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
+
+        activateSkill(caster);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int playerAP = playerData.getStats().getAP();
 
@@ -37,6 +43,7 @@ public class ThuatTriLieuMini extends Skill {
         new BukkitRunnable() {
             @Override
             public void run() {
+                deactivateSkill(caster);
                 // Hồi máu cho người chơi
                 if (caster.isOnline()) {
                     // Lấy danh sách các thành viên trong party
@@ -53,10 +60,10 @@ public class ThuatTriLieuMini extends Skill {
                             double maxHealth = member.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue();
                             double currentHealth = member.getHealth();
                             double healAmount = Math.min(playerAP, maxHealth - currentHealth);
-
+                            int intheal = (int) healAmount;
                             // Áp dụng hồi máu cho thành viên
                             member.setHealth(currentHealth + healAmount);
-                            PlayerDataManager.showHologram(member, ChatColor.translateAlternateColorCodes('&', "&a+ " + healAmount));
+                            PlayerDataManager.showHologram(member, "buff", intheal);
                             // Hiển thị hiệu ứng hồi máu
                             HealParticles.createHealParticles(member);
                         }

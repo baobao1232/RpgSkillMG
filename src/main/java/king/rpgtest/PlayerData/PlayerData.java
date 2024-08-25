@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerData;
 
 import com.google.gson.*;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -30,7 +31,6 @@ public class PlayerData {
     private Map<String, Integer> ELEMENTS;
     private Map<String, Integer> SKILLS;
     private int currentFriendPage;
-
     // Constructor
     public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage) {
         this.UUID = UUID;
@@ -194,7 +194,7 @@ public class PlayerData {
             }
 
             if (mpRestoreAmount > 0) {
-                PlayerDataManager.showHologram(player, "§9+"+ mpRestoreAmount);
+                PlayerDataManager.showHologram(player, "mp", mpRestoreAmount);
             }
 
             // Đặt giá trị mana mới

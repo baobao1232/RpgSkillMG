@@ -9,7 +9,6 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
-import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillLore;
 import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
@@ -17,7 +16,6 @@ import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerLevelChangeEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -25,6 +23,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
+import net.md_5.bungee.api.ChatColor;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -188,6 +187,11 @@ public class PlayerDataManager {
             player.sendMessage("Exp: " + playerData.getEXP());
             player.sendMessage("Need Exp: " + playerData.getEXPRequiredForNextLevel());
             player.sendMessage("TotalExp: " + player.getTotalExperience());
+            int skillP = playerData.getStats().getSkillPoints();
+            int totalP = playerData.getStats().gettotalPoints();
+            playerData.getStats().setSkillPoints(skillP + 1);
+            playerData.getStats().settotalPoints(totalP + 3);
+            //PlayerDataManager.showHologram(player, "UP",);
         }
 
         // Cập nhật dữ liệu trong cache
@@ -623,23 +627,39 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
-    public static void showHologram(Entity entity, String message) {
-        // Lấy vị trí của thực thể
+    public static void showHologram(Entity entity, String type, int amount) {
         Location entityLocation = entity.getLocation();
         double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
-        Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector có giá trị ngẫu nhiên từ -1 đến 1
-        randomOffset.normalize(); // Chuẩn hóa vector để đảm bảo nó chỉ có độ dài 1
-        Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Sử dụng clone() để giữ nguyên entityLocation
+        Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector ngẫu nhiên từ -1 đến 1
+        randomOffset.normalize(); // Chuẩn hóa vector
+        Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Thêm offset vào vị trí
 
-        // Tạo tên hologram dựa trên thời gian hiện tại và một chuỗi ngẫu nhiên
-        String hologramName = "HOLOGRAM_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 1000);
+        String hologramName = "HOLOGRAM_" + type.toUpperCase() + "_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 1000);
+        String message;
+
+        switch (type.toLowerCase()) {
+            case "attack":
+                message = "§cᎈ " + amount;
+                break;
+            case "buff":
+                message = ChatColor.of("#36ff94") + "+ " + amount;
+                break;
+            case "mp":
+                message = ChatColor.of("#31c9f7") + "+ " + amount;
+                break;
+            case "exp":
+                message = ChatColor.of("#d7f542") + "+ " + amount + " exp";
+                break;
+            default:
+                return; // Nếu type không khớp với bất kỳ loại nào, không làm gì cả
+        }
 
         try {
-            // Tạo hologram và hiển thị
+            // Tạo và hiển thị hologram
             Hologram hologram = DHAPI.createHologram(hologramName, location);
             DHAPI.addHologramLine(hologram, message);
 
-            // Lên lịch loại bỏ hologram sau 2 giây
+            // Lên lịch xóa hologram sau 2 giây (40 ticks)
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
                 try {
                     if (hologram != null) {
@@ -648,7 +668,7 @@ public class PlayerDataManager {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            }, 40L); // 40 ticks tương ứng với 2 giây
+            }, 20L);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -809,6 +829,15 @@ public class PlayerDataManager {
 
         // Lấy lớp của người chơi
         String playerClass = playerData.getCLASS();
+        ItemStack weapon = player.getInventory().getItemInMainHand();
+
+        if(!itemManager.isWeapon(weapon)){
+            return baseDmg;
+        }
+
+        if(!isWeaponClass(playerClass, weapon)){
+            return baseDmg;
+        }
 
         // Khai báo biến stats ở cấp độ cao hơn
         int stats;
@@ -881,4 +910,20 @@ public class PlayerDataManager {
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây
     }
 
+    private static boolean isWeaponClass(String playerClass, ItemStack weapon) {
+        // Kiểm tra loại vũ khí dựa trên class của người chơi
+        switch (playerClass) {
+            case "PHAPSUNGUYENTO":
+                return weapon.getType() == Material.WOODEN_HOE;
+            case "MUCSU":
+                return weapon.getType() == Material.IRON_HOE;
+            case "HIEPKHACH":
+                return weapon.getType() == Material.WOODEN_SWORD;
+            case "BACTHAYPHAOSUNG":
+                return weapon.getType() == Material.CROSSBOW;
+            // Thêm các class và vũ khí tương ứng khác nếu cần
+            default:
+                return false;
+        }
+    }
 }

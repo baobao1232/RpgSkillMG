@@ -26,30 +26,33 @@ public class ThuatHoiMauMini extends Skill {
 
     @Override
     public void use(Player caster) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
-        int playerAP = playerData.getStats().getAP();
-        // Hiển thị Title cho người chơi
-        PlayerDataManager.sendCountdownTitle(caster, 3);
-
-        // Kích hoạt skill sau 3 giây
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                // Hồi máu cho người chơi
-                if (caster.isOnline()) {
-                    HealParticles.createHealParticles(caster);
-                    double maxHealth = caster.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue();
-
-                    // Tính toán lượng máu hồi phục (10% của sức khỏe tối đa)
-                    double total = maxHealth + playerAP;
-                    double healAmount = total * 0.30;
-
-                    // Cập nhật sức khỏe của người chơi
-                    caster.setHealth(Math.min(caster.getHealth() + healAmount, maxHealth));
-                    PlayerDataManager.showHologram(caster, ChatColor.translateAlternateColorCodes('&',"&a+ " + healAmount));
-
-                }
+        synchronized (this) {
+            if (!canActiveSkill(caster)) {
+                caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+                return;
             }
-        }.runTaskLater(Main.getPlugin(), 60L); // 60L tương ứng với 3 giây
+
+            activateSkill(caster);
+
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+            int playerAP = playerData.getStats().getAP();
+            PlayerDataManager.sendCountdownTitle(caster, 3);
+
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (caster.isOnline()) {
+                        HealParticles.createHealParticles(caster);
+                        double maxHealth = caster.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue();
+                        double total = maxHealth + playerAP;
+                        double healAmount = total * 0.30;
+                        int intheal = (int) healAmount;
+                        caster.setHealth(Math.min(caster.getHealth() + healAmount, maxHealth));
+                        PlayerDataManager.showHologram(caster, "buff", intheal);
+                        deactivateSkill(caster);
+                    }
+                }
+            }.runTaskLater(Main.getPlugin(), 60L);
+        }
     }
 }

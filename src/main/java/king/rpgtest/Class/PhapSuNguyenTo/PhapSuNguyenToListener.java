@@ -101,7 +101,8 @@ public class PhapSuNguyenToListener implements Listener {
                         player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
-                        PlayerDataManager.showHologram(entity, "§c-" + bdDamage.toString());
+                        int intbdDamage = bdDamage.intValue();
+                        PlayerDataManager.showHologram(entity, "attack", intbdDamage);
                         this.cancel();
                         return;
                     }

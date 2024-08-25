@@ -251,6 +251,7 @@ public class PlayerDataListener implements Listener {
             if (distance <= 30) { // Nếu khoảng cách nhỏ hơn hoặc bằng 30m
                 // Gọi phương thức cập nhật kinh nghiệm và cấp độ của thành viên trong nhóm
                 PlayerDataManager.updatePlayerExpAndLevel(member, expToShare);
+                PlayerDataManager.showHologram(member, "exp", expToShare);
                 // Gửi tin nhắn thông báo về số exp mà họ nhận được
                 //member.sendMessage(ChatColor.GREEN + "Bạn đã nhận được " + expToShare + " exp.");
             } else {
@@ -271,7 +272,7 @@ public class PlayerDataListener implements Listener {
             PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
             //player.sendMessage("b");
         }
-        PlayerDataManager.showHologram(player, "§a+" + totalExpChange + " exp");
+        PlayerDataManager.showHologram(player, "exp", totalExpChange);
     }
 
     @EventHandler
@@ -284,11 +285,10 @@ public class PlayerDataListener implements Listener {
             int currentEXP = playerData.getEXP();
             int nextLevelExp = playerData.getEXPRequiredForNextLevel();
 
-            int skillP = playerData.getStats().getSkillPoints();
-            playerData.getStats().setSkillPoints(skillP + 1);
+            //int skillP = playerData.getStats().getSkillPoints();
+            //playerData.getStats().setSkillPoints(skillP + 1);
             player.setLevel(newLevel);
             player.setExp((float) currentEXP / nextLevelExp);
-            PlayerDataManager.showHologram(player, "§eTăng cấp");
         }
     }
 
@@ -316,12 +316,8 @@ public class PlayerDataListener implements Listener {
             Player player = (Player) event.getEntity();
             int amountHealed = (int) event.getAmount(); // Corrected variable name
 
-            // Format the message including the amountHealed
-            String amountHealedString = "+" + amountHealed;
-            String greenAmountHealedString = "§a" + amountHealedString; // Sử dụng mã màu xanh
-
             // Sử dụng hàm showHologram
-            PlayerDataManager.showHologram(player, greenAmountHealedString);
+            PlayerDataManager.showHologram(player, "buff", amountHealed);
         }
     }
 
@@ -342,6 +338,7 @@ public class PlayerDataListener implements Listener {
             // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
             BigDecimal bdDamage = BigDecimal.valueOf(damageFinal);
             bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
+            int intbdDamage = bdDamage.intValue();
 
             if (entity instanceof Player) {
                 // Xử lý khi thực thể bị tấn công là Player
@@ -356,7 +353,7 @@ public class PlayerDataListener implements Listener {
                     return; // Kết thúc xử lý sự kiện
                 }
             }
-            PlayerDataManager.showHologram(entity, "§c-" + bdDamage.toString());
+            PlayerDataManager.showHologram(entity, "attack", intbdDamage);
             event.setDamage(bdDamage.doubleValue());
         } else if (event.getEntity() instanceof Player) {
             // Xử lý khi thực thể bị tấn công là Player và người gây sát thương không phải là Player
@@ -366,9 +363,9 @@ public class PlayerDataListener implements Listener {
             // Sử dụng BigDecimal để làm tròn số damage với 1 chữ số thập phân
             BigDecimal bdDamage = BigDecimal.valueOf(damage);
             bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
-
+            int intbdDamage = bdDamage.intValue();
             // Hiển thị hologram cho player
-            PlayerDataManager.showHologram(player, "§c-" + bdDamage.toString());
+            PlayerDataManager.showHologram(player, "attack", intbdDamage);
         }
     }
 

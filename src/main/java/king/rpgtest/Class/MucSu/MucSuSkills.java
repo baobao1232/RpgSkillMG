@@ -1,9 +1,6 @@
 package king.rpgtest.Class.MucSu;
 
-import king.rpgtest.Class.MucSu.Skills.AnhSangPhuocLanh;
-import king.rpgtest.Class.MucSu.Skills.ThanhTrung;
-import king.rpgtest.Class.MucSu.Skills.ThuatHoiMauMini;
-import king.rpgtest.Class.MucSu.Skills.ThuatTriLieuMini;
+import king.rpgtest.Class.MucSu.Skills.*;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.AmDaPhiAnh;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.BangSuongTuyetCau;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.HoaDiemBaoDan;
@@ -41,6 +38,11 @@ public class MucSuSkills extends Skill {
             case "Thánh Trừng":
                 new ThanhTrung(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
+            case "Lời Nguyện Cầu":
+                new LoiNguyenCau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Thánh Giá Trảm":
+                new ThanhGiaTram(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
             default:
                 break;
         }

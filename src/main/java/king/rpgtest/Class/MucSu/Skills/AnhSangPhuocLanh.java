@@ -44,6 +44,13 @@ public class AnhSangPhuocLanh extends Skill {
 
     @Override
     public void use(Player player) {
+        if (!canActiveSkill(player)) {
+            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
+
+        activateSkill(player);
+
         skillLocation = player.getLocation(); // Cập nhật biến trường
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Integer skillLevel = playerData.getSkillLevel(name);
@@ -51,18 +58,21 @@ public class AnhSangPhuocLanh extends Skill {
         double finalRadius = skillLevel * radius;
         int totalHeal = SkillManager.healAmout(player, 3, 0.5);
 
-        ItemStack paperitem = new ItemStack(Material.PAPER);
+
         PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 5 * 20, 5); // 1 = mức độ chậm
         player.addPotionEffect(slowness);
 
         // Hiển thị hologram ngay lập tức
+        ItemStack paperitem = new ItemStack(Material.PAPER);
         PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 5);
 
-        // Kích hoạt skill hồi máu sau 5 giây
+        // Sau 5 giây, hủy kích hoạt kỹ năng
         new BukkitRunnable() {
             @Override
             public void run() {
-                // Tạo vòng ánh sáng và hồi máu
+                deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
+
+                // Bắt đầu hồi máu và tạo vòng ánh sáng
                 healTask = new BukkitRunnable() {
                     private int duration = initialDuration;
 
@@ -103,6 +113,8 @@ public class AnhSangPhuocLanh extends Skill {
         }.runTaskLater(Main.getPlugin(), 100L); // 100L tương ứng với 5 giây
     }
 
+
+
     private void createLightCircle(double finalRadius) {
         if (lightCircleTask != null) {
             lightCircleTask.cancel(); // Hủy task ánh sáng nếu đã tồn tại
@@ -130,7 +142,7 @@ public class AnhSangPhuocLanh extends Skill {
         for (Player partyMember : PartyManager.getPartyMembers(originPlayer)) {
             double distance = partyMember.getLocation().distance(skillLocation);
             if (distance <= finalRadius) {
-                PlayerDataManager.showHologram(partyMember, ChatColor.of("#36ff94") + "+ " + totalHeal);
+                PlayerDataManager.showHologram(partyMember, "buff", totalHeal);
                 HealParticles.createHealParticles(partyMember);
                 partyMember.setHealth(Math.min(partyMember.getHealth() + totalHeal, partyMember.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
             }
