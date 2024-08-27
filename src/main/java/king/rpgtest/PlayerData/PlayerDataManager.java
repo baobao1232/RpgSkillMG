@@ -628,15 +628,15 @@ public class PlayerDataManager {
     }
 
     public static void showHologram(Entity entity, String type, int amount) {
+        // Tạo vị trí cho hologram
         Location entityLocation = entity.getLocation();
         double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
         Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector ngẫu nhiên từ -1 đến 1
         randomOffset.normalize(); // Chuẩn hóa vector
         Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Thêm offset vào vị trí
 
-        String hologramName = "HOLOGRAM_" + type.toUpperCase() + "_" + System.currentTimeMillis() + "_" + (int)(Math.random() * 1000);
+        // Tạo thông điệp hologram dựa trên type
         String message;
-
         switch (type.toLowerCase()) {
             case "attack":
                 message = "§cᎈ " + amount;
@@ -651,12 +651,12 @@ public class PlayerDataManager {
                 message = ChatColor.of("#d7f542") + "+ " + amount + " exp";
                 break;
             default:
-                return; // Nếu type không khớp với bất kỳ loại nào, không làm gì cả
+                return; // Nếu type không khớp, không làm gì cả
         }
 
         try {
             // Tạo và hiển thị hologram
-            Hologram hologram = DHAPI.createHologram(hologramName, location);
+            Hologram hologram = DHAPI.createHologram("Holo_" + System.currentTimeMillis(), location);
             DHAPI.addHologramLine(hologram, message);
 
             // Lên lịch xóa hologram sau 2 giây (40 ticks)
@@ -674,9 +674,13 @@ public class PlayerDataManager {
         }
     }
 
-    public static void showHologramSkill(Entity entity, ItemStack itemStack, int startModelId, int endModelId, int displayTimeSeconds) {
-        // Tạo một ArmorStand mới
-        ArmorStand armorStand = entity.getWorld().spawn(entity.getLocation().clone().add(0, 1.5, 0), ArmorStand.class);
+
+    public static void showHologramSkill(Entity entity, ItemStack itemStack, int startModelId, int endModelId, int displayTimeSeconds, String type) {
+        // Tạo vị trí cho ArmorStand
+        Location location = entity.getLocation().clone();
+
+        // Tạo ArmorStand tại vị trí tính toán
+        ArmorStand armorStand = entity.getWorld().spawn(location, ArmorStand.class);
 
         // Cấu hình ArmorStand
         armorStand.setInvisible(true); // Không hiển thị ArmorStand
@@ -696,8 +700,18 @@ public class PlayerDataManager {
 
         armorStand.getEquipment().setHelmet(item);
 
-        // Đặt ArmorStand lên đầu Entity
-        entity.addPassenger(armorStand);
+        if (type.equalsIgnoreCase("DAU")) {
+            // Nếu type là "DAU", thêm ArmorStand làm hành khách của entity
+            entity.addPassenger(armorStand);
+            // Không cần điều chỉnh vị trí
+        } else if (type.equalsIgnoreCase("MAT")) {
+            // Nếu type là "MAT", tính toán vị trí trước mặt entity cách 1 block
+            Vector direction = entity.getLocation().getDirection().normalize();
+            location.add(direction.multiply(1)).add(0, 1.5, 0);
+            armorStand.teleport(location); // Đặt vị trí mới cho ArmorStand
+        }
+
+        long ticks = type.equalsIgnoreCase("MAT") ? 3L : 5L;
 
         // Tạo một BukkitRunnable để thay đổi CustomModelData theo thời gian
         new BukkitRunnable() {
@@ -726,13 +740,15 @@ public class PlayerDataManager {
                     this.cancel(); // Hủy tác vụ nếu ArmorStand đã bị xóa hoặc item không còn
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 ticks
+        }.runTaskTimer(Main.getPlugin(), 0L, ticks);
 
         // Đếm ngược thời gian và xóa ArmorStand
         new BukkitRunnable() {
             @Override
             public void run() {
-                armorStand.remove();
+                if (armorStand.isValid()) {
+                    armorStand.remove();
+                }
             }
         }.runTaskLater(Main.getPlugin(), displayTimeSeconds * 20L); // 1 giây = 20 ticks
     }

@@ -8,6 +8,7 @@ king\rpgtest\SkillSystem\SkillManager.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BatKich.class
 king\rpgtest\effect\FireBallEffect.class
 king\rpgtest\ClassListener.class
+king\rpgtest\Class\MucSu\Skills\ThanhTrung$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
 king\rpgtest\HorseSystem\HorseManager.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1.class
@@ -28,6 +29,7 @@ king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$1.class
+king\rpgtest\effect\ThanhGia.class
 king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$1.class
@@ -43,6 +45,7 @@ king\rpgtest\ItemSystem\Item.class
 king\rpgtest\ItemSystem\ItemListener$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungSkills.class
 king\rpgtest\Class\HiepKhach\Skills\NganQuangLacNhan.class
+king\rpgtest\Class\MucSu\Skills\SongAnhSang.class
 king\rpgtest\PlayerData\PlayerDataListener$4.class
 king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
@@ -50,8 +53,10 @@ king\rpgtest\Class\MucSu\Skills\ThuatTriLieuMini$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$2.class
 king\rpgtest\PlayerData\PlayerData.class
+king\rpgtest\Commands$3.class
 king\rpgtest\PlayerData\PlayerDataManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
+king\rpgtest\Class\MucSu\Skills\SongAnhSang$1.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
@@ -81,7 +86,9 @@ king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\Class\HiepKhach\Skills\XienLien.class
 king\rpgtest\ItemSystem\ItemManager.class
+king\rpgtest\Class\MucSu\Skills\LoiNguyenCau.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung.class
+king\rpgtest\Class\MucSu\Skills\LoiNguyenCau$1.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class

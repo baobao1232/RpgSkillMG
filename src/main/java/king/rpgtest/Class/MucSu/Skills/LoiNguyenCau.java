@@ -41,7 +41,7 @@ public class LoiNguyenCau extends Skill {
         activateSkill(player);
         PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 3 * 20, 5); // 1 = mức độ chậm
         ItemStack paperitem = new ItemStack(Material.PAPER);
-        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 3);
+        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 3, "DAU");
         player.addPotionEffect(slowness);
         // Đặt thời gian chờ (3 giây) trước khi thực hiện hành động
         new BukkitRunnable() {

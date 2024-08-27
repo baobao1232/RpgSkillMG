@@ -1,10 +1,6 @@
 package king.rpgtest.Class.MucSu;
 
 import king.rpgtest.Class.MucSu.Skills.*;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.AmDaPhiAnh;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.BangSuongTuyetCau;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.HoaDiemBaoDan;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.VongQuangDien;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 
@@ -41,8 +37,8 @@ public class MucSuSkills extends Skill {
             case "Lời Nguyện Cầu":
                 new LoiNguyenCau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Thánh Giá Trảm":
-                new ThanhGiaTram(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Sóng Ánh Sáng":
+                new SongAnhSang(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
             default:
                 break;
         }

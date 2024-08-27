@@ -64,7 +64,7 @@ public class AnhSangPhuocLanh extends Skill {
 
         // Hiển thị hologram ngay lập tức
         ItemStack paperitem = new ItemStack(Material.PAPER);
-        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 5);
+        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 5, "DAU");
 
         // Sau 5 giây, hủy kích hoạt kỹ năng
         new BukkitRunnable() {

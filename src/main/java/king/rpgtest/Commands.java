@@ -363,9 +363,9 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
-                ItemStack paperitem = new ItemStack(Material.PAPER);
-                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
-                //createAndRotateArmorStand(player);
+//                ItemStack paperitem = new ItemStack(Material.PAPER);
+//                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
+                createAndRotateArmorStand(player);
                 return true;
             }
 
@@ -382,23 +382,6 @@ public class Commands implements CommandExecutor {
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
-    }
-
-    private void giveItemPlayer(Player player) {
-        // Tạo một ItemStack cho thanh kiếm
-        ItemStack sword = new ItemStack(Material.DIAMOND_SWORD);
-        ItemMeta meta = sword.getItemMeta();
-
-        if (meta != null) {
-            // Thêm enchantment Unbreaking với mức độ 10
-            meta.addEnchant(Enchantment.DURABILITY, 10, true);
-
-            // Tạo một danh sách các enchantments đã được thêm vào item để giữ cho việc hiển thị glow không xảy ra
-            sword.setItemMeta(meta);
-        }
-
-        // Cấp item cho người chơi
-        player.getInventory().addItem(sword);
     }
 
     private void launchFireworks(Player player, int totalCount, int rounds) {
@@ -510,44 +493,45 @@ public class Commands implements CommandExecutor {
     }
 
     public void createAndRotateArmorStand(Player player) {
-        // Lấy vị trí của người chơi
+        // Tạo vị trí cho ArmorStand tại vị trí của người chơi
         Location location = player.getLocation();
 
-        // Tạo ArmorStand tại vị trí của người chơi
+        // Tạo ArmorStand tại vị trí đó
         ArmorStand armorStand = player.getWorld().spawn(location, ArmorStand.class);
+        armorStand.setGravity(false);  // Để ArmorStand không bị rơi
+        armorStand.setVisible(true);   // Để ArmorStand có thể nhìn thấy
+        armorStand.setInvulnerable(true); // Để ArmorStand không bị phá hủy
 
-        // Đặt UUID cho ArmorStand
-        UUID armorStandUUID = UUID.randomUUID();
-        armorStand.setCustomName("ArmorStand-" + armorStandUUID.toString());
-        armorStand.setCustomNameVisible(true);
+        // Thay thế phương thức setPassenger bằng addPassenger
+        player.addPassenger(armorStand);
 
-        // Đặt ArmorStand để không thể di chuyển
-        armorStand.setGravity(false);
-        armorStand.setBasePlate(false);
-        armorStand.setArms(false);
-        armorStand.setMarker(true);
-        //armorStand.setInvisible(true);
-
-        // Tạo một BukkitRunnable để xoay đầu ArmorStand liên tục trong 5 giây
+        // Quay ArmorStand liên tục trong 10 giây
         new BukkitRunnable() {
-            private long startTime = System.currentTimeMillis();
-            private float yaw = 0;
+            double angle = 0;
+            final double increment = 5; // Góc quay mỗi lần cập nhật (độ)
+            final int totalTime = 10 * 20; // 10 giây (20 tick = 1 giây)
+            int time = 0;
 
             @Override
             public void run() {
-                // Tính thời gian đã trôi qua
-                long currentTime = System.currentTimeMillis();
-                long elapsedTime = currentTime - startTime;
-
-                if (elapsedTime >= 5000) {
-                    // Dừng lại sau 5 giây
-                    cancel();
-                } else {
-                    // Xoay đầu ArmorStand
-                    yaw += 1.0f; // Điều chỉnh tốc độ xoay tại đây
-                    armorStand.setHeadPose(new EulerAngle(0, Math.toRadians(yaw), 0));
+                if (time >= totalTime) {
+                    this.cancel(); // Dừng sau 10 giây
+                    return;
                 }
+
+                // Tính toán hướng quay
+                angle += increment;
+                if (angle >= 360) {
+                    angle = 0;
+                }
+
+                Vector direction = new Vector(Math.cos(Math.toRadians(angle)), 0, Math.sin(Math.toRadians(angle)));
+                Location newLocation = armorStand.getLocation().setDirection(direction);
+                armorStand.teleport(newLocation); // Đặt hướng quay mới cho ArmorStand
+
+                time++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick (20 ticks = 1 giây)
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi 1 tick
     }
+
 }
