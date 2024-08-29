@@ -43,6 +43,9 @@ public class MucSuSkills extends Skill {
             case "Ngọn Lửa Thần Thánh":
                 new NgonLuaThanThanh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
+            case "Hồi Sinh":
+                new HoiSinh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
             default:
                 break;
         }

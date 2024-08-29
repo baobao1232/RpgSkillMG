@@ -4,6 +4,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.ChatColor;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -19,6 +20,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class MucSuListener implements Listener {
+    public static Color mucSu_Color = Color.fromRGB(54, 255, 148);
 
 //    @EventHandler
 //    public void onMucSuTanCong(EntityDamageByEntityEvent event) {

@@ -126,13 +126,16 @@ public class ItemManager {
         NamespacedKey file_key = new NamespacedKey(plugin, "filename");
         meta.getPersistentDataContainer().set(file_key, PersistentDataType.STRING, fileName);
 
-        if (itemSection.contains("name")) {
-            String displayName = ChatColor.translateAlternateColorCodes('&', itemSection.getString("name"));
+        YamlConfiguration configIT = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection itemSec = configIT.getConfigurationSection("item");
+
+        if (itemSec.contains("name")) {
+            String displayName = ChatColor.translateAlternateColorCodes('&', itemSec.getString("name"));
             meta.setDisplayName(displayName);
         }
 
-        if (itemSection.contains("model_data")) {
-            int modelData = itemSection.getInt("model_data");
+        if (itemSec.contains("model_data")) {
+            int modelData = itemSec.getInt("model_data");
             meta.setCustomModelData(modelData);
         }
 

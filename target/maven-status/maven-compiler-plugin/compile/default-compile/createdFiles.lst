@@ -24,6 +24,7 @@ king\rpgtest\ItemSystem\ItemListener$1.class
 king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\PlayerData\PlayerDataListener$3.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
+king\rpgtest\effect\XoanOcQuanhNguoiChoi$1.class
 king\rpgtest\PartySystem\PartyListener.class
 king\rpgtest\PlayerData\PlayerDataManager$3.class
 king\rpgtest\PlayerData\PlayerDataListener.class
@@ -37,8 +38,10 @@ king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$1.class
 king\rpgtest\Commands$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh.class
+king\rpgtest\effect\XoanOcQuanhNguoiChoi.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
+king\rpgtest\Commands$4.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\SkillSystem\SkillCommand.class
 king\rpgtest\effect\HealParticles.class
@@ -111,8 +114,10 @@ king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\PartySystem\PartyCommands.class
 king\rpgtest\effect\HieuUngTest$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$1.class
+king\rpgtest\Class\MucSu\Skills\HoiSinh.class
 king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class
 king\rpgtest\PlayerData\PlayerDataListener$1.class
+king\rpgtest\Class\MucSu\Skills\HoiSinh$1.class
 king\rpgtest\ItemSystem\ItemListener$5.class
 king\rpgtest\Commands$1.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$3.class

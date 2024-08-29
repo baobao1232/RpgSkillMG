@@ -21,6 +21,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.EulerAngle;
 import org.bukkit.util.RayTraceResult;
@@ -368,7 +370,12 @@ public class Commands implements CommandExecutor {
 //                ItemStack paperitem = new ItemStack(Material.PAPER);
 //                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
 //                createAndRotateArmorStand(player);
-                testparticles(player);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, 200, 1)); // 200 ticks (10 giây), cấp độ 1
+                player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 200, 1)); // 200 ticks (10 giây), cấp độ 1
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 200, 1));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 200, 0)); // 200 ticks (10 giây), cấp độ 0
+
+
                 return true;
             }
 
@@ -538,38 +545,42 @@ public class Commands implements CommandExecutor {
     }
 
     private void testparticles(Player player) {
-        // Lấy vị trí mắt của người chơi và hướng nhìn
-        Location eyeLocation = player.getEyeLocation();
-        Vector direction = eyeLocation.getDirection().normalize();
+        new BukkitRunnable() {
+            double t = 0;
+            double height = 0;
+            boolean goingUp = true; // Kiểm soát hướng di chuyển
 
-        // Tạo ray trace để tìm block mà người chơi đang nhìn vào
-        RayTraceResult rayTraceResult = player.getWorld().rayTraceBlocks(eyeLocation, direction, 10); // 10 block là phạm vi tìm kiếm
+            @Override
+            public void run() {
+                if (t > 20 * 5) { // Duy trì 5 giây
+                    cancel();
+                    return;
+                }
 
-        if (rayTraceResult != null && rayTraceResult.getHitBlock() != null) {
-            // Xác định vị trí của block mà người chơi đang nhìn vào
-            Location hitBlockLocation = rayTraceResult.getHitBlock().getLocation();
+                t += Math.PI / 16; // Giảm bước tăng của t để tạo hiệu ứng xoắn
 
-            // Xác định điểm chính xác trên bề mặt block nơi người chơi nhìn trúng
-            Location targetLocation = hitBlockLocation.clone().add(0.5, 0.5, 0.5); // Vị trí giữa block
+                Location loc = player.getLocation();
+                double radius = 0.5; // Bán kính của xoắn ốc
+                double x = radius * Math.cos(t);
+                double z = radius * Math.sin(t);
+                Location particleLoc = loc.clone().add(x, height, z);
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, new Particle.DustOptions(org.bukkit.Color.RED, 1));
 
-            // Xác định mặt của block mà người chơi đang nhìn vào
-            Vector normal = rayTraceResult.getHitBlockFace().getDirection();
-            targetLocation.add(normal.multiply(0.5)); // Đẩy lên trên bề mặt block
+                // Điều chỉnh chiều cao và hướng đi
+                if (goingUp) {
+                    height += 0.05; // Tăng chiều cao chậm hơn để tạo hiệu ứng mượt
+                    if (height > 2) { // Khi đạt tới đầu player, đổi hướng xuống
+                        goingUp = false;
+                    }
+                } else {
+                    height -= 0.05; // Giảm chiều cao chậm hơn để tạo hiệu ứng mượt
+                    if (height < 0) { // Khi xuống tới chân player, đổi hướng lên
+                        goingUp = true;
+                    }
+                }
 
-            // Tạo particles kiểu Redstone tại vị trí này
-            for (int i = 0; i < 20; i++) { // 100 là số lượng particles bạn muốn tạo
-                // Tạo một vector ngẫu nhiên trong phạm vi 0.5 block
-                double x = (Math.random() - 0.5) * 0.5; // Giá trị ngẫu nhiên giữa -0.25 và 0.25
-                double y = (Math.random() - 0.5) * 0.5;
-                double z = (Math.random() - 0.5) * 0.5;
-
-                // Tạo vị trí particle với biến thể ngẫu nhiên
-                Location particleLocation = targetLocation.clone().add(x, y, z);
-
-                // Tạo particle kiểu Redstone tại vị trí này
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(org.bukkit.Color.RED, 1)); // 1 là số lượng particles phát ra
             }
-        }
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi tick để mượt mà hơn
     }
 
 }

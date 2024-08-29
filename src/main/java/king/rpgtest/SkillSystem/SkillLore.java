@@ -35,6 +35,7 @@ public class SkillLore {
         skillInfoMap.put("Lời Nguyện Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Sóng Ánh Sáng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ngọn Lửa Thần Thánh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Hồi Sinh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 

@@ -15,6 +15,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
@@ -22,7 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 public class PlayerDeathListener implements Listener {
-    private final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
+    public static final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
 
     @EventHandler
     public void onEntityDamage(EntityDamageEvent event) {
@@ -63,6 +65,11 @@ public class PlayerDeathListener implements Listener {
         armorStand.setSmall(true);
 
         setArmorStandPlayerHead(armorStand, player);
+
+        PersistentDataContainer container = armorStand.getPersistentDataContainer();
+        container.set(new NamespacedKey(Main.getPlugin(), "player_uuid"), PersistentDataType.STRING, player.getUniqueId().toString());
+        container.set(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING, player.getName());
+
 
         // Give the armor stand an item
         ItemStack item = new ItemStack(Material.DIAMOND_SWORD); // This can be any item you want

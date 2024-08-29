@@ -3,6 +3,7 @@ package king.rpgtest.Class.MucSu.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.XoanOcQuanhNguoiChoi;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -124,7 +125,9 @@ public class NgonLuaThanThanh extends Skill {
                     // Đã tìm thấy một người chơi trong phạm vi
                     playerInRange = true;
                     SkillManager.lockAllSkills(playertarget, 5000); //5s
+                    XoanOcQuanhNguoiChoi.hieuUngXoanOc(entity, "54 255 148", 5);
                     entity.sendMessage("Ban da bi khoa skill trong 5s");
+                    player.sendMessage("Ban da su dung skill dinh player " + entity.getName());
                     break;
                 }
             }

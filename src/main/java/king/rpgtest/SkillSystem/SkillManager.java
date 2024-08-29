@@ -57,6 +57,7 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Lời Nguyện Cầu", 10, 0, 1, 4, mucsu, getSkillLevel("Lời Nguyện Cầu"), 5));
         skillsList.add(new MucSuSkills("Sóng Ánh Sáng",  10, 0, 1, 4, mucsu, getSkillLevel("Thah Giá Trảm"), 5));
         skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, getSkillLevel("Ngọn Lửa Thần Thánh"), 5));
+        skillsList.add(new MucSuSkills("Hồi Sinh",   10, 0, 1, 4, mucsu, getSkillLevel("Hồi Sinh"), 5));
     }
 
     public static List<Skill> getSkillsList(){

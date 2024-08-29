@@ -21,6 +21,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.net.http.WebSocket;
+
 public class AnhSangPhuocLanh extends Skill {
 
     public AnhSangPhuocLanh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
@@ -103,9 +105,8 @@ public class AnhSangPhuocLanh extends Skill {
                             double x = finalRadius * Math.cos(angle);
                             double z = finalRadius * Math.sin(angle);
                             Location particleLocation = skillLocation.clone().add(x, 0, z);
-                            Color lightYellow = Color.fromRGB(54, 255, 148);
 
-                            particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1f));
+                            particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                         }
                     }
                 }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng

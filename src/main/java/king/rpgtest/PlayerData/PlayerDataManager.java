@@ -955,4 +955,11 @@ public class PlayerDataManager {
             }
         }
     }
+
+    public static Color intToColor(int color) {
+        int red = (color >> 16) & 0xFF;
+        int green = (color >> 8) & 0xFF;
+        int blue = color & 0xFF;
+        return Color.fromRGB(red, green, blue);
+    }
 }
