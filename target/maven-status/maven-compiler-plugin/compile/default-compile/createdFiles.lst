@@ -1,6 +1,7 @@
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$2.class
 king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\QuestsSystem\QuestsGui.class
+king\rpgtest\Class\MucSu\Skills\NgonLuaThanThanh.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh.class
 king\rpgtest\SkillSystem\SkillManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
@@ -29,6 +30,7 @@ king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\LamCham$1.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$1.class
+king\rpgtest\effect\CircleEffect$2.class
 king\rpgtest\effect\ThanhGia.class
 king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\ItemSystem\ItemListener$4.class
@@ -50,6 +52,7 @@ king\rpgtest\PlayerData\PlayerDataListener$4.class
 king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\Class\MucSu\Skills\ThuatTriLieuMini$1.class
+king\rpgtest\effect\CircleEffect$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1$2.class
 king\rpgtest\PlayerData\PlayerData.class
@@ -64,8 +67,10 @@ king\rpgtest\ItemSystem\ItemIdentifyGUI.class
 king\rpgtest\effect\CastSkillParticles.class
 king\rpgtest\ItemSystem\ItemListener.class
 king\rpgtest\PlayerData\PlayerDataManager.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$2.class
 king\rpgtest\FriendAndEnemySystem\FaECommand.class
 king\rpgtest\Main.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$1.class
 king\rpgtest\ItemSystem\ItemSeller\SellerGui.class
 king\rpgtest\MarketPlaceSystem\MarketPlaceCommand.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener$1.class
@@ -79,7 +84,9 @@ king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateGUI.class
 king\rpgtest\MarketPlaceSystem\ShopListener.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\Class\MucSu\Skills\ThuatHoiMauMini$1.class
+king\rpgtest\Class\MucSu\Skills\NgonLuaThanThanh$1.class
 king\rpgtest\ItemSystem\ItemListener$3.class
+king\rpgtest\effect\CircleMagicSpell.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
@@ -97,6 +104,7 @@ king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\PartySystem\PartyGui.class
+king\rpgtest\effect\CircleMagicSpell$1.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$2.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$2.class
 king\rpgtest\SkillSystem\Skill.class
