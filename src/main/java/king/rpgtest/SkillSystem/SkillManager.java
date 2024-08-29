@@ -4,8 +4,10 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.Class.HiepKhach.HiepKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -19,8 +21,9 @@ public class SkillManager {
     private final JavaPlugin plugin;
     private static final List<Skill> skillsList = new ArrayList<>();
     private static final Map<Player, Map<String, Long>> cooldowns = new HashMap<>(); // Lưu trữ cooldown của mỗi kỹ năng cho mỗi người chơi
-    private static final Map<Player, Set<String>> lockedSkills = new ConcurrentHashMap<>();
+    private static final Set<Player> lockedPlayers = new HashSet<>();
     private static final Map<String, Boolean> skillStatus = new HashMap<>();
+    private static final Map<Player, Long> lockExpireTimes = new HashMap<>();
 
     public SkillManager(JavaPlugin plugin){
         this.plugin = plugin;
@@ -53,6 +56,7 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Thánh Trừng", 10, 2, 40, 4, mucsu, getSkillLevel("Thánh Trừng"), 5));
         skillsList.add(new MucSuSkills("Lời Nguyện Cầu", 10, 0, 1, 4, mucsu, getSkillLevel("Lời Nguyện Cầu"), 5));
         skillsList.add(new MucSuSkills("Sóng Ánh Sáng",  10, 0, 1, 4, mucsu, getSkillLevel("Thah Giá Trảm"), 5));
+        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, getSkillLevel("Ngọn Lửa Thần Thánh"), 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -73,7 +77,8 @@ public class SkillManager {
         }
 
         // Kiểm tra nếu kỹ năng bị khóa
-        if (isSkillLocked(player, skill.getName())) {
+        if (isSkillLocked(player)) {
+            player.sendMessage("Bi khoa roi, test cc");
             return -1;
         }
 
@@ -275,24 +280,51 @@ public class SkillManager {
         return maxLevel;
     }
 
-    public void lockSkill(Player player, String skillName) {
-        lockedSkills.computeIfAbsent(player, k -> new HashSet<>()).add(skillName);
+    public static void lockAllSkills(Player player, long durationMillis) {
+        // Cập nhật thời gian hết hạn
+        long expireTime = System.currentTimeMillis() + durationMillis;
+        lockExpireTimes.put(player, expireTime);
+        lockedPlayers.add(player);
+
+        // Debug thông tin khóa
+        Bukkit.getLogger().info("Locked skills for player " + player.getName() + " until " + expireTime);
+
+        // Tạo một task để tự động mở khóa sau thời gian hết hạn
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> unlockAllSkills(player), durationMillis / 50L); // Chia cho 20 để chuyển mili giây thành ticks
     }
 
-    public void unlockSkill(Player player, String skillName) {
-        Set<String> playerLockedSkills = lockedSkills.get(player);
-        if (playerLockedSkills != null) {
-            playerLockedSkills.remove(skillName);
-            if (playerLockedSkills.isEmpty()) {
-                lockedSkills.remove(player);
+    // Mở khóa tất cả kỹ năng của người chơi
+    public static void unlockAllSkills(Player player) {
+        // Debug thông tin mở khóa
+        Bukkit.getLogger().info("Unlocking skills for player " + player.getName());
+
+        lockedPlayers.remove(player);
+        lockExpireTimes.remove(player);
+    }
+
+    // Kiểm tra xem người chơi có đang bị khóa không
+    public static boolean isSkillLocked(Player player) {
+        // Kiểm tra thời gian hết hạn
+        Long expireTime = lockExpireTimes.get(player);
+
+        if (expireTime != null) {
+            // Debug thông tin hết hạn
+            Bukkit.getLogger().info("Checking lock for player " + player.getName() + ": expireTime = " + expireTime);
+
+            if (System.currentTimeMillis() > expireTime) {
+                // Thời gian khóa đã hết, mở khóa
+                unlockAllSkills(player);
+                return false;
             }
         }
+
+        // Debug thông tin trạng thái khóa
+        boolean isLocked = lockedPlayers.contains(player);
+        Bukkit.getLogger().info("Player " + player.getName() + " is " + (isLocked ? "locked" : "not locked"));
+
+        return isLocked;
     }
 
-    public boolean isSkillLocked(Player player, String skillName) {
-        Set<String> playerLockedSkills = lockedSkills.get(player);
-        return playerLockedSkills != null && playerLockedSkills.contains(skillName);
-    }
 
     public static int healAmout(Player player, int baseHeal, double Factor){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());

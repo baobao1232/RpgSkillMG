@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -940,6 +941,18 @@ public class PlayerDataManager {
             // Thêm các class và vũ khí tương ứng khác nếu cần
             default:
                 return false;
+        }
+    }
+
+    public void removeArmorStand(ArmorStand armorStand, String metadata) {
+        // Kiểm tra tất cả metadata của ArmorStand
+        for (MetadataValue metaValue : armorStand.getMetadata(metadata)) {
+            // Nếu metadata của ArmorStand trùng với giá trị truyền vào
+            if (metaValue.asString().equals(metadata)) {
+                // Xóa ArmorStand
+                armorStand.remove();
+                return; // Ngừng kiểm tra sau khi xóa
+            }
         }
     }
 }

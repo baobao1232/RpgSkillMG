@@ -2,19 +2,21 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
-import king.rpgtest.effect.LamCham;
+import king.rpgtest.effect.CircleEffect;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 
 public class HoaDiemBaoDan extends Skill {
 
     public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
     private final int damage = super.getDamage();
@@ -26,89 +28,121 @@ public class HoaDiemBaoDan extends Skill {
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
 
+    @Override
     public void use(Player player) {
-        Location eyeLocation = player.getEyeLocation();
-        Location standLocation = eyeLocation.clone().add(0,0,2);
-        LamCham.SlowEffect(player, 20, 3);
 
-        // Tạo ArmorStand sau 1 giây
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            ArmorStand armorStand = (ArmorStand) player.getWorld().spawnEntity(standLocation, EntityType.ARMOR_STAND);
-            armorStand.setArms(false);
-            armorStand.setBasePlate(false);
-            armorStand.setGravity(false);
-            armorStand.setInvisible(true);
+        if (!canActiveSkill(player)) {
+            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
 
-            ItemStack paper = new ItemStack(Material.PAPER);
-            ItemMeta meta = paper.getItemMeta();
-            meta.setCustomModelData(1);
-            paper.setItemMeta(meta);
-            armorStand.setHelmet(new ItemStack(paper));
+        activateSkill(player);
 
-            // Bắn cục Flame
-            Vector direction = eyeLocation.getDirection();
-            Location projectileLocation = eyeLocation.clone().add(direction.multiply(2)); // Đặt vị trí xuất phát của Flame
-            Vector velocity = direction.multiply(0.5); // Tốc độ Flame
+        // Lấy vị trí của người chơi
+        Location playerLocation = player.getLocation();
 
-            // Sử dụng AtomicBoolean để lưu trữ trạng thái của Flame
-            AtomicBoolean flameStopped = new AtomicBoolean(false);
+        // Lấy hướng nhìn của người chơi
+        Vector direction = playerLocation.getDirection();
 
-            Bukkit.getScheduler().runTaskTimer(Main.getPlugin(), () -> {
-                // Kiểm tra trạng thái của Flame
-                if (flameStopped.get()) {
-                    return; // Nếu Flame đã dừng, không cần thực hiện gì nữa
-                }
+        // Tạo một vector dịch chuyển 1 block về phía trước
+        Location spawnLocation = playerLocation.add(direction.multiply(1));
 
-                // Tạo hiệu ứng Flame xung quanh điểm bắn
-                for (int i = 0; i < 10; i++) { // Tạo 10 hạt Flame xung quanh
-                    double offsetX = (Math.random() - 0.5) * 0.5; // Tạo ngẫu nhiên offset trong khoảng -0.25 đến 0.25
-                    double offsetY = (Math.random() - 0.5) * 0.5;
-                    double offsetZ = (Math.random() - 0.5) * 0.5;
-                    Location flameLocation = projectileLocation.clone().add(offsetX, offsetY, offsetZ);
-                    player.getWorld().spawnParticle(Particle.FLAME, flameLocation, 1, 0, 0, 0, 0);
-                }
+        // Điều chỉnh vị trí spawn để đảm bảo ArmorStand nằm trên mặt đất
+        spawnLocation.setY(playerLocation.getY() + 1); // Đặt vị trí trên đầu người chơi
 
-                // Tạo hiệu ứng Flame tại vị trí bắn
-                player.getWorld().spawnParticle(Particle.FLAME, projectileLocation, 5, 0.1, 0.1, 0.1, 0.05);
+        // Tạo ArmorStand tại vị trí đã tính toán
+        ArmorStand armorStand = player.getWorld().spawn(spawnLocation, ArmorStand.class);
 
-                // Kiểm tra va chạm với entity
-                for (Entity entity : player.getWorld().getNearbyEntities(projectileLocation, 1, 1, 1)) {
+        ItemStack paperItem = new ItemStack(Material.PAPER);
+        ItemMeta itemMeta = paperItem.getItemMeta();
+        if (itemMeta != null) {
+            itemMeta.setCustomModelData(191219961); // Đặt CustomModelData
+            paperItem.setItemMeta(itemMeta);
+        }
+
+        // Cấu hình ArmorStand (ẩn tên, không cho di chuyển, v.v.)
+        armorStand.setMetadata("skillOwner_" + name, new FixedMetadataValue(Main.getPlugin(Main.class), player.getUniqueId().toString()));
+        armorStand.setGravity(false);
+        armorStand.setCanPickupItems(false);
+        armorStand.setCustomNameVisible(true);
+        armorStand.setSmall(true);
+        armorStand.setVisible(false);
+        armorStand.setMarker(true); // Set marker to true for small, invisible armor stand
+        armorStand.setHelmet(paperItem);
+
+        // Đặt ArmorStand làm hành khách của người chơi
+        player.addPassenger(armorStand);
+
+        CircleEffect.createCircleEffect(player, 2.0, 100, Particle.REDSTONE, 40L);
+
+        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 40, 5); // 1 = mức độ chậm
+        player.addPotionEffect(slowness);
+
+        // Tạo một BukkitRunnable để gọi phương thức fireball sau 3 giây
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
+                fireball(player);
+                // Gỡ bỏ ArmorStand khỏi người chơi
+                player.removePassenger(armorStand);
+                // Hủy ArmorStand
+                armorStand.remove();
+            }
+        }.runTaskLater(Main.getPlugin(Main.class), 40L);
+    }
+
+    // Phương thức fireball (bắn ArmorStand bay thẳng tới 10m, gây sát thương khi va chạm)
+    private void fireball(Player player) {
+        Location startLocation = player.getLocation().add(player.getLocation().getDirection().multiply(2));
+        ArmorStand fireball = player.getWorld().spawn(startLocation, ArmorStand.class);
+
+        ItemStack paperItem = new ItemStack(Material.PAPER);
+        ItemMeta itemMeta = paperItem.getItemMeta();
+        if (itemMeta != null) {
+            itemMeta.setCustomModelData(191611); // Đặt CustomModelData
+            paperItem.setItemMeta(itemMeta);
+        }
+
+        fireball.setHelmet(paperItem);
+        fireball.setGravity(false);
+        fireball.setMarker(true);
+        fireball.setVisible(false);
+
+        // Di chuyển ArmorStand về phía trước và gây sát thương khi va chạm với entity
+        new BukkitRunnable() {
+            private Location currentLocation = fireball.getLocation();
+            private final Vector direction = player.getLocation().getDirection().normalize().multiply(0.5); // Tăng tốc độ di chuyển
+            private final double distanceLimit = 10;
+
+            @Override
+            public void run() {
+                currentLocation.add(direction);
+                fireball.teleport(currentLocation);
+
+                // Kiểm tra va chạm với các entity
+                for (Entity entity : fireball.getNearbyEntities(0.5, 0.5, 0.5)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        // Gây sát thương nếu va chạm với một sinh vật sống khác người chơi
-                        ((LivingEntity) entity).damage(damage, player);
-                        armorStand.remove(); // Xóa ArmorStand khi Flame gây sát thương
-                        flameStopped.set(true); // Đặt trạng thái Flame dừng
-                        // Tạo hiệu ứng bùng nổ FLAME
-                        explodeFlame(projectileLocation);
+                        // Gây sát thương
+                        ((LivingEntity) entity).damage(damage);
+
+                        // Hiệu ứng nổ
+                        fireball.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, fireball.getLocation(), 1);
+
+                        // Xóa ArmorStand
+                        fireball.remove();
+                        this.cancel();
                         return;
                     }
                 }
 
-                // Kiểm tra khoảng cách di chuyển của Flame
-                double distance = projectileLocation.distance(eyeLocation);
-                if (distance >= 15) {
-                    armorStand.remove(); // Xóa ArmorStand nếu Flame đã bay quá 10m
-                    flameStopped.set(true); // Đặt trạng thái Flame dừng
-                    return;
+                // Xóa ArmorStand nếu đã bay đủ xa
+                if (currentLocation.distance(player.getLocation()) > distanceLimit) {
+                    fireball.remove();
+                    this.cancel();
                 }
-
-                // Di chuyển Flame
-                projectileLocation.add(velocity);
-
-                // Kiểm tra va chạm với block
-                if (projectileLocation.getBlock().getType().isSolid()) {
-                    armorStand.remove(); // Xóa ArmorStand nếu Flame va chạm với block
-                    flameStopped.set(true); // Đặt trạng thái Flame dừng
-                    return;
-                }
-            }, 0L, 1L); // Lặp lại mỗi tick
-        }, 20L); // Đợi 1 giây trước khi tạo ArmorStand và bắn Flame
+            }
+        }.runTaskTimer(Main.getPlugin(Main.class), 0L, 1L); // Di chuyển mỗi tick
     }
 
-    private void explodeFlame(Location location) {
-        // Tạo hiệu ứng bùng nổ FLAME
-        location.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, location, 1, 0, 0, 0, 0);
-        location.getWorld().spawnParticle(Particle.FLAME, location, 50, 0.5, 0.5, 0.5, 0.1);
-        location.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-    }
 }

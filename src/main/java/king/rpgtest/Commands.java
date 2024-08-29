@@ -7,6 +7,7 @@ import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.CircleMagicSpell;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.command.Command;
@@ -22,6 +23,7 @@ import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.EulerAngle;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.UUID;
@@ -365,7 +367,8 @@ public class Commands implements CommandExecutor {
             if(args[0].equalsIgnoreCase("test")){
 //                ItemStack paperitem = new ItemStack(Material.PAPER);
 //                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
-                createAndRotateArmorStand(player);
+//                createAndRotateArmorStand(player);
+                testparticles(player);
                 return true;
             }
 
@@ -532,6 +535,41 @@ public class Commands implements CommandExecutor {
                 time++;
             }
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi 1 tick
+    }
+
+    private void testparticles(Player player) {
+        // Lấy vị trí mắt của người chơi và hướng nhìn
+        Location eyeLocation = player.getEyeLocation();
+        Vector direction = eyeLocation.getDirection().normalize();
+
+        // Tạo ray trace để tìm block mà người chơi đang nhìn vào
+        RayTraceResult rayTraceResult = player.getWorld().rayTraceBlocks(eyeLocation, direction, 10); // 10 block là phạm vi tìm kiếm
+
+        if (rayTraceResult != null && rayTraceResult.getHitBlock() != null) {
+            // Xác định vị trí của block mà người chơi đang nhìn vào
+            Location hitBlockLocation = rayTraceResult.getHitBlock().getLocation();
+
+            // Xác định điểm chính xác trên bề mặt block nơi người chơi nhìn trúng
+            Location targetLocation = hitBlockLocation.clone().add(0.5, 0.5, 0.5); // Vị trí giữa block
+
+            // Xác định mặt của block mà người chơi đang nhìn vào
+            Vector normal = rayTraceResult.getHitBlockFace().getDirection();
+            targetLocation.add(normal.multiply(0.5)); // Đẩy lên trên bề mặt block
+
+            // Tạo particles kiểu Redstone tại vị trí này
+            for (int i = 0; i < 20; i++) { // 100 là số lượng particles bạn muốn tạo
+                // Tạo một vector ngẫu nhiên trong phạm vi 0.5 block
+                double x = (Math.random() - 0.5) * 0.5; // Giá trị ngẫu nhiên giữa -0.25 và 0.25
+                double y = (Math.random() - 0.5) * 0.5;
+                double z = (Math.random() - 0.5) * 0.5;
+
+                // Tạo vị trí particle với biến thể ngẫu nhiên
+                Location particleLocation = targetLocation.clone().add(x, y, z);
+
+                // Tạo particle kiểu Redstone tại vị trí này
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(org.bukkit.Color.RED, 1)); // 1 là số lượng particles phát ra
+            }
+        }
     }
 
 }
