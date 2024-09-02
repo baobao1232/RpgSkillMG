@@ -131,9 +131,8 @@ public class AnhSangPhuocLanh extends Skill {
                     double x = finalRadius * Math.cos(angle);
                     double z = finalRadius * Math.sin(angle);
                     Location particleLocation = skillLocation.clone().add(x, 0, z);
-                    Color lightYellow = Color.fromRGB(54, 255, 148);
 
-                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1f));
+                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng

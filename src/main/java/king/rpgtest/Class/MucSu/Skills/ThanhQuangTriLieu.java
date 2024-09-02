@@ -1,18 +1,16 @@
 package king.rpgtest.Class.MucSu.Skills;
 
-import io.lumine.mythic.bukkit.utils.adventure.title.Title;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-public class ThuatTriLieuMini extends Skill {
-    public ThuatTriLieuMini(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+public class ThanhQuangTriLieu extends Skill {
+    public ThanhQuangTriLieu(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
 

@@ -3,6 +3,7 @@ package king.rpgtest.SkillSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -28,14 +29,15 @@ public class SkillLore {
         skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //MUCSU
-        skillInfoMap.put("Thuật Hồi Máu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Thuật Trị Liệu Mini", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Hào Quang Hộ Mệnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thánh Quang Trị Liệu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Thánh Trừng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Lời Nguyện Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Sóng Ánh Sáng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ngọn Lửa Thần Thánh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Hồi Sinh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Linh Hồn Bất Diệt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Ám Chú Thánh Giá", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 
@@ -45,21 +47,34 @@ public class SkillLore {
             List<String> lore = new ArrayList<>();
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             String[] skillInfo = skillInfoMap.get(skillName);
-            if (skillName.equals("Xiên Liên")) {
-                lore.add("Đây là kỹ năng Xiên Liên!");
+
+            // Thêm mô tả kỹ năng với mã màu
+            switch (skillName) {
+                case "Xiên Liên":
+                    lore.add("&aĐây là test Xiên Liên");
+                    break;
+
+                // Kỹ năng Mục Sư
+                case "Linh Hồn Bất Diệt":
+                    lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");
+                    lore.add("&fBạn sẽ hồi sinh từ cái chết với sức mạnh huyền bí.");
+                    lore.add("&fĐược bảo vệ bởi lớp màng ma thuật, bạn phục hồi");
+                    lore.add("&fmột phần lớn sinh lực");
+                    break;
             }
 
+            // Thêm thông tin về các thuộc tính kỹ năng với mã màu
             if (skillInfo != null) {
-                for (int i = 0; i < skillInfo.length; i++) {
-                    switch (skillInfo[i]) {
+                for (String info : skillInfo) {
+                    switch (info) {
                         case "Damage":
-                            lore.add("Sát thương: " + damage);
+                            lore.add("&cSát thương: " + damage);
                             break;
                         case "Cooldown":
-                            lore.add("Hồi chiêu: " + cooldown + " giây");
+                            lore.add("&eHồi chiêu: " + cooldown + " giây");
                             break;
                         case "Mana":
-                            lore.add("Mana: " + mana);
+                            lore.add("&9Mana: " + mana);
                             break;
                         case "Level":
                             int playerLevel = 0;
@@ -69,40 +84,36 @@ public class SkillLore {
                                     playerLevel = skillLevel;
                                 }
                             }
-
-                            // Kiểm tra nếu level là -1 hoặc <= 0 thì hiển thị 0
                             if (playerLevel <= 0) {
                                 playerLevel = 0;
+                            }
+                            if (playerLevel == maxlevel) {
+                                lore.add("&aLevel: MAX");
                             } else {
-                                playerLevel = playerLevel;
+                                lore.add("&aLevel: " + playerLevel);
                             }
-
-                            if (playerLevel == maxlevel){
-                                lore.add("Level: MAX");
-                            }else {
-                                lore.add("Level: " + playerLevel);
-                            }
-//                            Bukkit.getLogger().info("Skill Name: " + skillName);
-//                            Bukkit.getLogger().info("Player Level: " + playerLevel);
                             break;
                         case "Maxlevel":
-                            lore.add("MaxLevel: " + maxlevel);
+                            lore.add("&bMaxLevel: " + maxlevel);
                             break;
                     }
                 }
             }
 
-            // Thêm thông tin về level required vào lore
-            lore.add("Level required: " + levelRequired);
-            lore.add("Tong diem ky nang: " + playerData.getStats().getSkillPoints());
-            lore.add("Right click de tang diem vao ky nang");
+            // Thêm thông tin về level required và các điểm kỹ năng với mã màu
+            lore.add("&7Level required: " + levelRequired);
+            lore.add("&2Tong diem ky nang: " + playerData.getStats().getSkillPoints());
+            lore.add("&5Right click de tang diem vao ky nang");
 
-            meta.setLore(lore);
+            // Áp dụng màu sắc cho lore
+            List<String> coloredLore = new ArrayList<>();
+            for (String line : lore) {
+                coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
+            }
+            meta.setLore(coloredLore);
             item.setItemMeta(meta);
-            //Bukkit.getLogger().info("Lore added to item: " + item.toString());
             return item;
         }
-        // Trả về item không được thay đổi nếu không có ItemMeta
         return item;
     }
 

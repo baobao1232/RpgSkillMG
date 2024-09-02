@@ -37,27 +37,29 @@ public class SkillManager {
         String mucsu = "MUCSU";
 
         // Chiến binh
-        skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach, getSkillLevel("Xiên Liên"), 5));
-        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 15,1, 10,10, hiepkhach, getSkillLevel("Đâm Liên Chớp"), 5));
-        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 10,1, hiepkhach, getSkillLevel("Ngân Quang Lạc Nhẫn"), 5));
+        skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach, 1, 5));
+        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 15,1, 10,10, hiepkhach, 1, 5));
+        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 10,1, hiepkhach, 1, 5));
         // Mage
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, getSkillLevel("Vòng Quang Điện"), 5));
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, getSkillLevel("Hoả Diễm Bạo Đạn"), 5));
-        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento, getSkillLevel("Băng Sương Tuyết Cầu"), 5));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, getSkillLevel("Ám Dạ Phi Ảnh"), 5));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
+        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento, 1, 5));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, 1, 5));
 
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, getSkillLevel("Bạt Kích"), 5));
-        // Thêm các kỹ năng khác nếu cần
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
+
         //mucsu
-        skillsList.add(new MucSuSkills("Thuật Hồi Máu Mini", 10, 0, 3, 3, mucsu, getSkillLevel("Thuật Hồi Máu Mini"), 5));
-        skillsList.add(new MucSuSkills("Thuật Trị Liệu Mini", 10, 0, 5, 4, mucsu, getSkillLevel("Thuật Trị Liệu Mini"), 5));
-        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 10, 0, 5, 4, mucsu, getSkillLevel("Ánh Sáng Phước Lành"), 5));
-        skillsList.add(new MucSuSkills("Thánh Trừng", 10, 2, 40, 4, mucsu, getSkillLevel("Thánh Trừng"), 5));
-        skillsList.add(new MucSuSkills("Lời Nguyện Cầu", 10, 0, 1, 4, mucsu, getSkillLevel("Lời Nguyện Cầu"), 5));
-        skillsList.add(new MucSuSkills("Sóng Ánh Sáng",  10, 0, 1, 4, mucsu, getSkillLevel("Thah Giá Trảm"), 5));
-        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, getSkillLevel("Ngọn Lửa Thần Thánh"), 5));
-        skillsList.add(new MucSuSkills("Hồi Sinh",   10, 0, 1, 4, mucsu, getSkillLevel("Hồi Sinh"), 5));
+        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 10, 0, 3, 3, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 10, 0, 5, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 10, 0, 5, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Thánh Trừng", 10, 2, 40, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Lời Nguyện Cầu", 10, 0, 1, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Sóng Ánh Sáng",  10, 0, 1, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt",   25, 0, 60, 4, mucsu, 1, 5));
+        skillsList.add(new MucSuSkills("Ám Chú Thánh Giá",   10, 0, 1, 4, mucsu, 1 , 5));
+
     }
 
     public static List<Skill> getSkillsList(){
@@ -66,7 +68,7 @@ public class SkillManager {
 
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
         if (skillIndex < 0 || skillIndex >= skillsList.size() || hotbarSlot < 0 || hotbarSlot >= 9) {
-            return -1; // Trả về -1 nếu index không hợp lệ
+            return -1;
         }
 
         Skill skill = skillsList.get(skillIndex);
@@ -260,15 +262,6 @@ public class SkillManager {
             }
         }
         return null; // Trả về null nếu không tìm thấy kỹ năng nào có tên tương ứng
-    }
-
-    public static int getSkillLevel(String skillName) {
-        for (Skill skill : skillsList) {
-            if (skill.getName().equals(skillName)) {
-                return skill.getLevel();
-            }
-        }
-        return -1; // Hoặc giá trị mặc định khác phù hợp nếu không tìm thấy kỹ năng
     }
 
     public static int getMaxSkillLevel(String skillName) {

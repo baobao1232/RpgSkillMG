@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -370,12 +371,7 @@ public class Commands implements CommandExecutor {
 //                ItemStack paperitem = new ItemStack(Material.PAPER);
 //                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
 //                createAndRotateArmorStand(player);
-                player.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, 200, 1)); // 200 ticks (10 giây), cấp độ 1
-                player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 200, 1)); // 200 ticks (10 giây), cấp độ 1
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 200, 1));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 200, 0)); // 200 ticks (10 giây), cấp độ 0
-
-
+                startParticles(player);
                 return true;
             }
 
@@ -544,43 +540,56 @@ public class Commands implements CommandExecutor {
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi 1 tick
     }
 
-    private void testparticles(Player player) {
+    public void startParticles(Player player) {
+        // Thời gian duy trì hiệu ứng (5 giây)
+        final int duration = 100; // 100 ticks = 5 giây
+
+        // Chiều dài của cây thánh giá
+        final double verticalLength = 2.0; // Chiều dài của trục Y
+        final double horizontalLength = verticalLength * 2.0 / 3.0; // Chiều dài của trục X (2/3 chiều dài của trục Y)
+        final double circleRadius = 1.0; // Bán kính của vòng tròn quay
+
+        // Tạo một BukkitRunnable để lặp lại việc phát particles
         new BukkitRunnable() {
-            double t = 0;
-            double height = 0;
-            boolean goingUp = true; // Kiểm soát hướng di chuyển
+            int ticksLeft = duration;
+            double angle = 0; // Góc hiện tại
 
             @Override
             public void run() {
-                if (t > 20 * 5) { // Duy trì 5 giây
-                    cancel();
+                if (ticksLeft <= 0) {
+                    this.cancel(); // Hủy task khi hết thời gian
                     return;
                 }
 
-                t += Math.PI / 16; // Giảm bước tăng của t để tạo hiệu ứng xoắn
+                // Vị trí trên đầu của người chơi
+                Location location = player.getLocation().add(0, 3, 0);
 
-                Location loc = player.getLocation();
-                double radius = 0.5; // Bán kính của xoắn ốc
-                double x = radius * Math.cos(t);
-                double z = radius * Math.sin(t);
-                Location particleLoc = loc.clone().add(x, height, z);
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, new Particle.DustOptions(org.bukkit.Color.RED, 1));
-
-                // Điều chỉnh chiều cao và hướng đi
-                if (goingUp) {
-                    height += 0.05; // Tăng chiều cao chậm hơn để tạo hiệu ứng mượt
-                    if (height > 2) { // Khi đạt tới đầu player, đổi hướng xuống
-                        goingUp = false;
-                    }
-                } else {
-                    height -= 0.05; // Giảm chiều cao chậm hơn để tạo hiệu ứng mượt
-                    if (height < 0) { // Khi xuống tới chân player, đổi hướng lên
-                        goingUp = true;
-                    }
+                // Tạo các particles dọc theo trục Y (thẳng đứng)
+                for (double y = -verticalLength / 2; y <= verticalLength / 2; y += 0.6) {
+                    Location verticalParticle = location.clone().add(0, y, 0);
+                    player.getWorld().spawnParticle(Particle.REDSTONE, verticalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
                 }
 
-            }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi tick để mượt mà hơn
-    }
+                // Tạo các particles theo trục X (ngang) tại y = 0 (giữa trục Y)
+                for (double x = -horizontalLength / 2; x <= horizontalLength / 2; x += 0.4) {
+                    Location horizontalParticle = location.clone().add(x, 0, 0);
+                    player.getWorld().spawnParticle(Particle.REDSTONE, horizontalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
+                }
 
+                // Tạo particles quay vòng
+                double rad = Math.toRadians(angle);
+                double xOffset = circleRadius * Math.cos(rad);
+                double zOffset = circleRadius * Math.sin(rad);
+                Location circleParticleLocation = location.clone().add(xOffset, -1, zOffset);
+
+                // Phát particles quay vòng
+                player.getWorld().spawnParticle(Particle.REDSTONE, circleParticleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
+
+                // Cập nhật góc để tạo hiệu ứng quay vòng
+                angle += 5; // Điều chỉnh tốc độ quay tại đây
+
+                ticksLeft--; // Giảm thời gian còn lại
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // 1 tick = 1/20 giây
+    }
 }

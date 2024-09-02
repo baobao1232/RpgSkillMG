@@ -353,15 +353,6 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "XPBONUS", xp, true);
     }
 
-    private static void ThaoThoiTrang(Player player, HashMap<String, Integer> previousItemStatsRing) {
-        UUID playerUUID = player.getUniqueId();
-
-        // Trừ các thuộc tính từ item trước đó
-        int str = previousItemStatsRing.get("STR");
-
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
-
-    }
     private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
         UUID playerUUID = player.getUniqueId();
 
@@ -453,8 +444,6 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
     }
-
-
 
     public static void removePlayerStats(UUID playerUUID) {
         if (previousPlayerStats.containsKey(playerUUID)) {

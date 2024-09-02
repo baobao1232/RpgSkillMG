@@ -114,11 +114,14 @@ public class SkillListener implements Listener {
                         Skill skill = SkillManager.getSkillFromItem(clickedItem);
 
                         if (skill != null) {
-                            if (player.getLevel() >= skill.getLevelRequired()) {
+                            if (playerData.getLEVEL() >= skill.getLevelRequired()) {
                                 incrementSkillPoint(player);
                                 updateSkillItemLore(clickedItem, player);
                             } else {
                                 player.sendMessage("Bạn chưa đủ cấp độ để nâng cấp kỹ năng này!");
+                                player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
+                                player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
+
                             }
                         } else {
                             player.sendMessage("Đây không phải là một item kỹ năng hợp lệ!");

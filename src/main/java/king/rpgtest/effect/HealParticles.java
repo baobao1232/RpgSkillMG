@@ -1,5 +1,6 @@
 package king.rpgtest.effect;
 
+import king.rpgtest.Class.MucSu.MucSuListener;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -12,7 +13,6 @@ public class HealParticles {
     public static void createHealParticles(Player player) {
         int particleCount = 25; // Số lượng particles
         double radius = 1.0; // Bán kính của hình cầu particles
-        Color lightYellow = Color.fromRGB(54, 255, 148);
 
         // Lấy vị trí của người chơi
         Location playerLocation = player.getLocation();
@@ -30,7 +30,7 @@ public class HealParticles {
             // Tính toán vị trí mới dựa trên tọa độ ngẫu nhiên
             // Đẩy các particles cao lên 1 đơn vị so với vị trí của người chơi
             Location particleLocation = playerLocation.clone().add(x, y + 1.0, z);
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(lightYellow, 1.0f));
+            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f));
         }
     }
 }

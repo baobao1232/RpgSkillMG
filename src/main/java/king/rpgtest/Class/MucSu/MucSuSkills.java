@@ -22,11 +22,11 @@ public class MucSuSkills extends Skill {
     @Override
     public void use(Player player) {
         switch (name) {
-            case "Thuật Hồi Máu Mini":
-                new ThuatHoiMauMini(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Hào Quang Hộ Mệnh":
+                new HaoQuangHoMenh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Thuật Trị Liệu Mini":
-                new ThuatTriLieuMini(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Thánh Quang Trị Liệu":
+                new ThanhQuangTriLieu(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Ánh Sáng Phước Lành":
                 new AnhSangPhuocLanh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
@@ -43,8 +43,11 @@ public class MucSuSkills extends Skill {
             case "Ngọn Lửa Thần Thánh":
                 new NgonLuaThanThanh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Hồi Sinh":
-                new HoiSinh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Linh Hồn Bất Diệt":
+                new LinhHonBatDiet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Ám Chú Thánh Giá":
+                new AmChuThanhGia(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

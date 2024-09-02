@@ -1,5 +1,6 @@
 package king.rpgtest.Class.MucSu.Skills;
 
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -90,7 +91,7 @@ public class NgonLuaThanThanh extends Skill {
                 Location particleLocation = targetLocation.clone().add(x, y, z);
 
                 // Tạo particle kiểu Redstone tại vị trí này
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(org.bukkit.Color.RED, 1)); // 1 là số lượng particles phát ra
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1)); // 1 là số lượng particles phát ra
             }
         }
     }

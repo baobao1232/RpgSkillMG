@@ -1,17 +1,15 @@
 package king.rpgtest.Class.MucSu.Skills;
 
-import io.lumine.mythic.bukkit.utils.adventure.title.Title;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
-public class ThuatHoiMauMini extends Skill {
-    public ThuatHoiMauMini(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+public class HaoQuangHoMenh extends Skill {
+    public HaoQuangHoMenh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
 

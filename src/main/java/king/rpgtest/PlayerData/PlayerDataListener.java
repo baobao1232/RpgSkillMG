@@ -346,13 +346,14 @@ public class PlayerDataListener implements Listener {
 
                 // Lấy danh sách các thành viên trong party của người gây sát thương
                 List<Player> partyMembers = PartyManager.getPartyMembers(damager);
-
+                damager.sendMessage("co");
                 // Kiểm tra nếu thực thể bị tấn công là thành viên trong party
                 if (partyMembers.contains(victim)) {
                     event.setCancelled(true); // Ngăn không cho thực thể nhận sát thương
                     return; // Kết thúc xử lý sự kiện
                 }
             }
+            damager.sendMessage("ko");
             PlayerDataManager.showHologram(entity, "attack", intbdDamage);
             event.setDamage(bdDamage.doubleValue());
         } else if (event.getEntity() instanceof Player) {

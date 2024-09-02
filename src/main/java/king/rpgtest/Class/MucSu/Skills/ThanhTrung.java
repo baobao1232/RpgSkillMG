@@ -1,5 +1,6 @@
 package king.rpgtest.Class.MucSu.Skills;
 
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
@@ -147,7 +148,7 @@ public class ThanhTrung extends Skill {
             double x = radius * Math.cos(angle);
             double z = radius * Math.sin(angle);
             Location particleLocation = center.clone().add(x, 0, z);
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, new Particle.DustOptions(color, 1));
+            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
         }
     }
 
