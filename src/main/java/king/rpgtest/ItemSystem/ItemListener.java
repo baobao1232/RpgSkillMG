@@ -154,12 +154,12 @@ public class ItemListener implements Listener {
                 return;
             }
 
-            if(!checkAndEquipArmor(player, newArmorPiece)){
+            if (!checkAndEquipArmor(player, newArmorPiece)) {
                 event.setCancelled(true);
                 return;
             }
 
-            if(itemManager.isItemUnidentified(newArmorPiece)){
+            if (itemManager.isItemUnidentified(newArmorPiece)) {
                 event.setCancelled(true);
                 return;
             }
@@ -167,7 +167,7 @@ public class ItemListener implements Listener {
             // Nếu đủ stats yêu cầu, thực hiện việc đeo giáp
             MacGiap(player, newArmorPiece);
             ArmorType armorType = ArmorType.matchType(newArmorPiece);
-            // Kiểm tra nếu giáp mới là chestplate
+
             if (armorType == ArmorType.CHESTPLATE) {
                 // Thực hiện logic khi mặc chestplate
                 player.sendMessage("Bạn đã mặc chestplate!");
@@ -178,8 +178,8 @@ public class ItemListener implements Listener {
 
         // Kiểm tra giáp cũ được tháo ra
         if (oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR) {
-            ThaoGiap(player, oldArmorPiece);
             ArmorType armorType = ArmorType.matchType(oldArmorPiece);
+            ThaoGiap(player, oldArmorPiece);
             if (armorType == ArmorType.CHESTPLATE) {
                 // Thực hiện hành động khi người chơi tháo chestplate
                 player.sendMessage("Bạn đã tháo một chestplate!");
@@ -188,6 +188,7 @@ public class ItemListener implements Listener {
             }
         }
     }
+
 
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {
 

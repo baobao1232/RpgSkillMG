@@ -70,10 +70,8 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         PlayerDataManager.loadPlayerData(player);
 
-        // Lấy UUID của người chơi
         UUID playerUUID = player.getUniqueId();
 
-        // Kiểm tra xem người chơi có trong cache không
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
 
@@ -85,11 +83,8 @@ public class PlayerDataListener implements Listener {
             int maxMP = playerData.getMAXMP();
 
             int level = playerData.getLEVEL();
-
             int exp = playerData.getEXP();
-
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-
             float expPercent = (float) exp / expRequiredForNextLevel;
 
             int speed = playerData.getStats().getSPD();
@@ -98,15 +93,17 @@ public class PlayerDataListener implements Listener {
             player.setLevel(level);
             player.setExp(expPercent);
             player.setMaxHealth(maxHP);
-            player.setHealthScale(20.0);
             player.setHealth(currentHP);
+            player.setHealthScale(20.0); // Đảm bảo rằng healthScale được thiết lập đúng để tránh các biểu tượng sức khỏe bị trùng lặp
+
             PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);
         }
+
         setNametag(player);
-        // Cập nhật action bar cho người chơi
         updateActionBar(player);
     }
+
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
@@ -287,6 +284,7 @@ public class PlayerDataListener implements Listener {
 
             //int skillP = playerData.getStats().getSkillPoints();
             //playerData.getStats().setSkillPoints(skillP + 1);
+            updateNametag(player);
             player.setLevel(newLevel);
             player.setExp((float) currentEXP / nextLevelExp);
         }
@@ -299,16 +297,42 @@ public class PlayerDataListener implements Listener {
             team = scoreboard.registerNewTeam(player.getName());
             team.addEntry(player.getName());
         }
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        int level = playerData.getLEVEL(); // Lấy cấp độ của người chơi từ dữ liệu của bạn
-        String playerClass = playerData.getCLASS(); // Lấy lớp của người chơi từ dữ liệu của bạn
 
-        String prefix = ChatColor.translateAlternateColorCodes('&', "&7[" + PlayerDataManager.displayClass(playerClass) + "&7] [" + level + "&7] ");
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int level = playerData.getLEVEL(); // Lấy cấp độ của người chơi
+        String playerClass = playerData.getCLASS(); // Lấy lớp của người chơi
+
+        // Thêm màu vào cấp độ
+        String coloredLevel = PlayerDataManager.ColorLevel(level);
+
+        // Tạo prefix với màu lớp và cấp độ
+        String prefix = ChatColor.translateAlternateColorCodes('&', "&7[" + PlayerDataManager.displayClass(playerClass) + "&7] [" + coloredLevel + "&7] ");
         team.setPrefix(prefix);
 
-        // Đảm bảo rằng các người chơi không thể thấy nhau trong danh sách người chơi
+        // Đảm bảo rằng người chơi không va chạm với nhau
         team.setOption(Team.Option.COLLISION_RULE, Team.OptionStatus.NEVER);
     }
+
+
+    public static void updateNametag(Player player) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        Team team = player.getScoreboard().getTeam(player.getName());
+
+        if (team == null) return; // Đảm bảo team tồn tại
+
+        int newLevel = playerData.getLEVEL();
+        String newClass = playerData.getCLASS();
+        String coloredLevel = PlayerDataManager.ColorLevel(newLevel);
+
+        // Tạo prefix mới
+        String newPrefix = ChatColor.translateAlternateColorCodes('&', "&7[" + PlayerDataManager.displayClass(newClass) + "&7] [" + coloredLevel + "&7] ");
+
+        // Chỉ cập nhật nếu có thay đổi
+        if (!team.getPrefix().equals(newPrefix)) {
+            team.setPrefix(newPrefix);
+        }
+    }
+
 
     @EventHandler
     public void onHPRegen(EntityRegainHealthEvent event) {
@@ -369,8 +393,6 @@ public class PlayerDataListener implements Listener {
             PlayerDataManager.showHologram(player, "attack", intbdDamage);
         }
     }
-
-
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

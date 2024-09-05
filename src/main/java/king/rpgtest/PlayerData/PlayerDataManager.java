@@ -30,6 +30,8 @@ import java.io.*;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.DecimalFormat;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -52,6 +54,9 @@ public class PlayerDataManager {
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
+        LocalDateTime currentTime = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String formattedTime = currentTime.format(formatter);
 
         // Kiểm tra xem người chơi đã có dữ liệu trong cache chưa
         if (playerDataCache.containsKey(playerUUID)) {
@@ -102,6 +107,7 @@ public class PlayerDataManager {
                 PlayerData playerData = new PlayerData(
                         playerUUID,
                         player.getName(),
+                        formattedTime,
                         "NEWBIE",
                         1,
                         0,
@@ -118,7 +124,8 @@ public class PlayerDataManager {
                         new ArrayList<>(),
                         defaultElements, // Thêm ELEMENTS mặc định
                         defaultSkills,
-                        1
+                        0,
+                        0
                 );
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
@@ -147,6 +154,8 @@ public class PlayerDataManager {
 
             // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
             String jsonData = gson.toJson(playerData);
+            //System.out.println("Saving player data: " + jsonData); // In ra nội dung JSON để kiểm tra
+
             try (FileWriter writer = new FileWriter(playerFile)) {
                 writer.write(jsonData); // Viết chuỗi JSON vào tệp
             }
@@ -156,6 +165,7 @@ public class PlayerDataManager {
             e.printStackTrace();
         }
     }
+
 
 
     private static PlayerData readPlayerDataFromFile(UUID playerUUID) {
@@ -490,31 +500,36 @@ public class PlayerDataManager {
             // Lấy dữ liệu của người chơi từ cache
             PlayerData playerData = playerDataCache.get(playerUUID);
 
-            // Thiết lập lại stats về giá trị mặc định
-            Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
-            int defaultMAXHP = defaultStats.getHP() * 10;
-            int defaultMAXMP = defaultStats.getMP() * 5;
-            playerData.setStats(defaultStats);
             playerData.setLEVEL(1);
             playerData.setEXP(0);
-            player.setHealthScale(20.0);
-            playerData.setEXPRequiredForNextLevel(100);
-            playerData.setCURRENTHP(defaultMAXHP);
-            playerData.setMAXHP(defaultMAXHP);
-            playerData.setCURRENTMP(defaultMAXMP);
-            playerData.setMAXMP(defaultMAXMP);
+            playerData.setEXPRequiredForNextLevel(100);  // Giá trị mặc định
+            playerData.setCLASS("NEWBIE");  // Lớp mặc định
+            playerData.setStats(new Stats( // Reset tất cả stats về mặc định
+                    1, 1, 1, 1, 1, 1, 1, 0, 1, 0
+            ));
+            playerData.setMAXMP(5);      // Max MP
+            playerData.setCURRENTHP(10);
+            playerData.setCURRENTMP(5);  // MP hiện tại mặc định
+            playerData.setFriendsList(new ArrayList<>()); // Xóa danh sách bạn bè
+            playerData.clearEnemies();
+            playerData.setSkills(new HashMap<>());       // Reset tất cả kỹ năng
+            playerData.setSLOTSKILL(new HashMap<>());    // Reset vị trí kỹ năng
+            playerData.setKILL(0);
+            // Thiết lập mặc định trên server cho player (nếu đang online)
+            Player resetPlayer = Bukkit.getPlayer(playerUUID);
+            if (resetPlayer != null) {
+                resetPlayer.setLevel(1);
+                resetPlayer.setExp(0);
+                resetPlayer.setMaxHealth(10);
+                resetPlayer.setHealth(10);
+                resetPlayer.setWalkSpeed(0.2f);
+            }
 
             // Cập nhật dữ liệu trong cache
             playerDataCache.put(playerUUID, playerData);
 
             // Lưu dữ liệu mới vào tệp
             savePlayerData(playerData);
-
-            // Gửi thông điệp cho người chơi
-            Player playerReset = Bukkit.getPlayer(playerUUID);
-            if (playerReset != null) {
-                playerReset.sendMessage("Stats của bạn đã được reset về giá trị mặc định.");
-            }
         } else {
             player.sendMessage("Người chơi không tồn tại trong cache.");
         }

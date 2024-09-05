@@ -1,20 +1,27 @@
 package king.rpgtest.ItemSystem;
 
+import king.rpgtest.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.BrewerInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ItemIdentifyGUI {
+    private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
+    private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
+    private static final String guiName = fileconfig.getString("gui.identify.name");
+    private static final int guiSize = fileconfig.getInt("gui.identify.size");
     public static Inventory createIdentifyGUI() {
-        Inventory gui = Bukkit.createInventory(null, 36, "Giám định vật phẩm");
+        Inventory gui = Bukkit.createInventory(null, guiSize, ChatColor.translateAlternateColorCodes('&', guiName));
 
         // Tạo nút "Đồng ý"
         ItemStack acceptButton = new ItemStack(Material.GREEN_WOOL);

@@ -42,7 +42,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.util.UUID;
 
-public class Main extends JavaPlugin  {
+public class Main extends JavaPlugin {
     private static Economy econ = null;
     private static Permission perms = null;
     private static Chat chat = null;
@@ -52,17 +52,7 @@ public class Main extends JavaPlugin  {
 
     @Override
     public void onEnable() {
-        if (!setupEconomy() ) {
-            getLogger().severe(String.format("[%s] - Disabled due to no Vault dependency found!", getDescription().getName()));
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
-        setupPermissions();
-        setupChat();
-
-        if (!setupPlayerPoints()) {
-            getLogger().severe("PlayerPoints plugin not found, disabling plugin.");
-            getServer().getPluginManager().disablePlugin(this);
+        if (!setupDependencies()) {
             return;
         }
 
@@ -71,27 +61,90 @@ public class Main extends JavaPlugin  {
             itemsFolder.mkdirs();
         }
 
-        // Initialize ItemAdminGUI with the items folder
         adminItemsGUI = new AdminItemsGUI(itemsFolder);
+        initializeComponents();
+        registerCommandsAndEvents();
+        updatePlayerData();
+        checkArmorEquipEventPlugin();
+    }
 
-        //ArmorEquipEvent.registerListener(this);
+    @Override
+    public void onDisable() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            ItemListener.clearhash(player);
+        }
+
+        PlayerDataManager.saveAllPlayerDataToJson();
+        getLogger().info("RPGTEST đã được tắt");
+        getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
+    }
+
+    public static Main getPlugin() {
+        return JavaPlugin.getPlugin(Main.class);
+    }
+
+    private boolean setupDependencies() {
+        return setupEconomy() && setupPermissions() && setupChat() && setupPlayerPoints();
+    }
+
+    private boolean setupEconomy() {
+        if (getServer().getPluginManager().getPlugin("Vault") == null) {
+            getLogger().severe(String.format("[%s] - Vault plugin not found!", getDescription().getName()));
+            return false;
+        }
+        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
+        if (rsp == null) {
+            return false;
+        }
+        econ = rsp.getProvider();
+        return econ != null;
+    }
+
+    private boolean setupChat() {
+        RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
+        chat = rsp.getProvider();
+        return chat != null;
+    }
+
+    private boolean setupPermissions() {
+        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
+        perms = rsp.getProvider();
+        return perms != null;
+    }
+
+    private boolean setupPlayerPoints() {
+        if (getServer().getPluginManager().getPlugin("PlayerPoints") == null) {
+            getLogger().severe("PlayerPoints plugin not found!");
+            return false;
+        }
+        playerPoints = (PlayerPoints) getServer().getPluginManager().getPlugin("PlayerPoints");
+        return playerPoints != null;
+    }
+
+    public static Economy getEconomy() {
+        return econ;
+    }
+
+    public static Permission getPermissions() {
+        return perms;
+    }
+
+    public static Chat getChat() {
+        return chat;
+    }
+
+    public static PlayerPoints getPlayerPoints() {
+        return playerPoints;
+    }
+
+    private void initializeComponents() {
         SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
         shopManager = new ShopManager(this);
         HorseManager horseManager = new HorseManager(this);
+
         getLogger().info("RPGTEST đã được kích hoạt");
-
-        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager);
-        registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            UUID playerUUID = player.getUniqueId();
-            if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-                // Nếu không có trong cache, tạo cache cho người chơi
-                PlayerDataManager.loadPlayerData(player);
-            }
-        }
 
         PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
@@ -100,30 +153,16 @@ public class Main extends JavaPlugin  {
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
         new HorseTaskClear(this, horseManager).runTaskTimer(this, 0L, 20L * 60);
-
-        //ItemListener.startInventoryCheckTask();
-        if(getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null){
-            getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
-        }else{
-            getLogger().warning("Không tìm thấy plugin ArmorEquipEvent, vui lòng kiểm tra lại plugin");
-        }
-
     }
 
-    @Override
-    public void onDisable(){
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            ItemListener.clearhash(player);
-        }
+    private void registerCommandsAndEvents() {
+        SkillManager skillManager = new SkillManager(this);
+        PartyManager partyManager = new PartyManager(this);
+        ItemManager itemManager = new ItemManager(this);
+        HorseManager horseManager = new HorseManager(this);
 
-        PlayerDataManager.saveAllPlayerDataToJson();
-        getLogger().info("RPGTEST đã được tắt");
-        getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
-
-    }
-
-    public static Main getPlugin(){
-        return JavaPlugin.getPlugin(Main.class);
+        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager);
+        registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
     }
 
     private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
@@ -157,52 +196,20 @@ public class Main extends JavaPlugin  {
         getServer().getPluginManager().registerEvents(new HorseListener(horseManager), this);
     }
 
-    private boolean setupEconomy() {
-        if (getServer().getPluginManager().getPlugin("Vault") == null) {
-            return false;
+    private void updatePlayerData() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID playerUUID = player.getUniqueId();
+            if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+                PlayerDataManager.loadPlayerData(player);
+            }
         }
-        RegisteredServiceProvider<Economy> rsp = getServer().getServicesManager().getRegistration(Economy.class);
-        if (rsp == null) {
-            return false;
+    }
+
+    private void checkArmorEquipEventPlugin() {
+        if (getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null) {
+            getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
+        } else {
+            getLogger().warning("Không tìm thấy plugin ArmorEquipEvent, vui lòng kiểm tra lại plugin");
         }
-        econ = rsp.getProvider();
-        return econ != null;
     }
-
-    private boolean setupChat() {
-        RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
-        chat = rsp.getProvider();
-        return chat != null;
-    }
-
-    private boolean setupPermissions() {
-        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
-        perms = rsp.getProvider();
-        return perms != null;
-    }
-
-    public static Economy getEconomy() {
-        return econ;
-    }
-
-    public static Permission getPermissions() {
-        return perms;
-    }
-
-    public static Chat getChat() {
-        return chat;
-    }
-
-    private boolean setupPlayerPoints() {
-        if (getServer().getPluginManager().getPlugin("PlayerPoints") == null) {
-            return false;
-        }
-        playerPoints = (PlayerPoints) getServer().getPluginManager().getPlugin("PlayerPoints");
-        return playerPoints != null;
-    }
-
-    public static PlayerPoints getPlayerPoints() {
-        return playerPoints;
-    }
-
 }

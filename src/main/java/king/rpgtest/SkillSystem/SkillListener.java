@@ -230,7 +230,7 @@ public class SkillListener implements Listener {
     public void onPlayerQuit(PlayerQuitEvent event){
         Player player = event.getPlayer();
         skillManager.removeCooldown(player);
-        PlayerDataManager.savePlayerDataonCache(player);
+        //PlayerDataManager.savePlayerDataonCache(player);
     }
 
     @EventHandler

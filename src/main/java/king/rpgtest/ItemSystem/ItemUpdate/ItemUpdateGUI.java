@@ -1,21 +1,27 @@
 package king.rpgtest.ItemSystem.ItemUpdate;
 
+import king.rpgtest.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ItemUpdateGUI {
-
+    private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
+    private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
+    private static final String guiName = fileconfig.getString("gui.update.name");
+    private static final int guiSize = fileconfig.getInt("gui.update.size");
     public static void openGUICuongHoa(Player player, Player targetPlayer) {
         // Tạo GUI
-        Inventory gui = Bukkit.createInventory(null, 36, ChatColor.translateAlternateColorCodes('&', "&bCường Hoá"));
+        Inventory gui = Bukkit.createInventory(null, guiSize, ChatColor.translateAlternateColorCodes('&', guiName));
 
         ItemStack itemInSlot16 = new ItemStack(Material.GLASS); // Ví dụ: một diamond sword
         ItemMeta itemMeta = itemInSlot16.getItemMeta();

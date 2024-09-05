@@ -3,7 +3,9 @@ package king.rpgtest;
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerData.Stats;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillListener;
@@ -29,6 +31,8 @@ import org.bukkit.util.EulerAngle;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.UUID;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
@@ -270,19 +274,14 @@ public class Commands implements CommandExecutor {
                         player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi>");
                         return true;
                     }
+
                     String resetPlayerName = args[1];
                     OfflinePlayer resetOfflinePlayer = Bukkit.getOfflinePlayer(resetPlayerName);
                     UUID resetPlayerUUID = resetOfflinePlayer.getUniqueId();
 
-                    // Reset stats của người chơi
+                    // Đặt lại dữ liệu người chơi
                     PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
-                    Player playerLvE = Bukkit.getPlayer(resetPlayerUUID);
-                    playerLvE.setLevel(1);
-                    playerLvE.setExp(0);
-                    playerLvE.setHealth(10);
-                    playerLvE.setMaxHealth(10);
-                    playerLvE.setWalkSpeed(0.2f);
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset stats của người chơi §e" + resetPlayerName + " §fvề mặc định.");
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset mọi thông số của người chơi §e" + resetPlayerName + " §fvề mặc định.");
                     return true;
                 }
             }
@@ -300,6 +299,7 @@ public class Commands implements CommandExecutor {
                         return true;
                     }
                     PlayerDataManager.loadPlayerData(targetPlayer); // Load dữ liệu người chơi vào cache
+                    PlayerDataListener.setNametag(player);
                     player.sendMessage(PlayerDataManager.rpgprefix + "Đã load dữ liệu của người chơi §e" + playerName + "§f vào cache.");
                     return true;
                 }

@@ -197,19 +197,32 @@ public class QuestsGuiListener implements Listener {
     }
 
     public static void removeScoreboard(Player player) {
-        // Clear the scoreboard
-        Scoreboard scoreboard = player.getScoreboard();
-        scoreboard.clearSlot(DisplaySlot.SIDEBAR); // Clear the sidebar slot
-        player.setScoreboard(scoreboard);
+        // Lấy scoreboard hiện tại của người chơi
+        Scoreboard currentScoreboard = player.getScoreboard();
 
-        // Cancel the updating task if exists
+        // Tạo scoreboard mới để xóa sidebar nhưng giữ lại các phần khác
+        Scoreboard newScoreboard = Bukkit.getScoreboardManager().getNewScoreboard();
+
+        // Chuyển tất cả các objectives từ scoreboard hiện tại sang scoreboard mới, ngoại trừ sidebar
+        for (Objective objective : currentScoreboard.getObjectives()) {
+            if (objective.getDisplaySlot() != DisplaySlot.SIDEBAR) {
+                // Tạo objective mới với cùng tên và loại
+                Objective newObjective = newScoreboard.registerNewObjective(objective.getName(), objective.getCriteria(), objective.getDisplayName());
+                newObjective.setDisplaySlot(objective.getDisplaySlot());
+            }
+        }
+
+        // Đặt scoreboard mới cho người chơi
+        player.setScoreboard(newScoreboard);
+
+        // Hủy task nếu có
         Integer taskId = taskMap.get(player);
         if (taskId != null) {
             Bukkit.getScheduler().cancelTask(taskId);
             taskMap.remove(player);
         }
 
-        player.sendMessage(ChatColor.RED + "Scoreboard removed!");
+        player.sendMessage(ChatColor.RED + "Scoreboard đã bị xóa!");
     }
 
 }

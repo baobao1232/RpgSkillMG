@@ -1,12 +1,9 @@
 package king.rpgtest.PlayerData;
 
-import com.google.gson.*;
+import com.google.gson.Gson;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
-import java.lang.reflect.Type;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,6 +11,7 @@ import java.util.UUID;
 public class PlayerData {
     private UUID UUID;
     private String NAME;
+    private String REG_DATE;
     private String CLASS;
     private int LEVEL;
     private int EXP;
@@ -31,10 +29,16 @@ public class PlayerData {
     private Map<String, Integer> ELEMENTS;
     private Map<String, Integer> SKILLS;
     private int currentFriendPage;
+    private int KILL;
+
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL, Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP, List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST, Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage) {
+    public PlayerData(UUID UUID, String NAME, String REG_DATE, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
+                      Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
+                      List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
+                      Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage, int KILL) {
         this.UUID = UUID;
         this.NAME = NAME;
+        this.REG_DATE = REG_DATE;
         this.CLASS = CLASS;
         this.LEVEL = LEVEL;
         this.EXP = EXP;
@@ -52,56 +56,47 @@ public class PlayerData {
         this.ELEMENTS = ELEMENTS;
         this.SKILLS = SKILLS;
         this.currentFriendPage = currentFriendPage;
+        this.KILL = KILL;
     }
 
     // Getters and setters
-
-    public Map<String, Integer> getSkills() {
-        return SKILLS;
-    }
-
-    public void setSkills(Map<String, Integer> SKILLS) {
-        this.SKILLS = SKILLS;
-    }
-
-    public void setSkillLevel(String skillName, int level) {
-        this.SKILLS.put(skillName, level);
-    }
-
-
-    public void learnSkill(String skillName, int level) {
-        this.SKILLS.put(skillName, level);
-    }
-
-    public Integer getSkillLevel(String skillName) {
-        return this.SKILLS.get(skillName);
-    }
-
-    public void removeSkill(String skillName) {
-        this.SKILLS.remove(skillName);
-    }
-
-    public Map<String, Integer> getElements() {
-        return ELEMENTS;
-    }
-
-    public void setElements(Map<String, Integer> ELEMENTS) {
-        this.ELEMENTS = ELEMENTS;
-    }
-
     public UUID getUUID() {
         return UUID;
     }
 
-    public String getName(){
+    public void setUUID(UUID UUID) {
+        this.UUID = UUID;
+    }
+
+    public String getName() {
         return NAME;
     }
 
-    public int getLEVEL(){
+    public void setName(String NAME) {
+        this.NAME = NAME;
+    }
+
+    public String getREG_DATE() {
+        return REG_DATE;
+    }
+
+    public void setREG_DATE(String REG_DATE) {
+        this.REG_DATE = REG_DATE;
+    }
+
+    public String getCLASS() {
+        return CLASS;
+    }
+
+    public void setCLASS(String CLASS) {
+        this.CLASS = CLASS;
+    }
+
+    public int getLEVEL() {
         return LEVEL;
     }
 
-    public void setLEVEL(int LEVEL){
+    public void setLEVEL(int LEVEL) {
         this.LEVEL = LEVEL;
     }
 
@@ -121,13 +116,12 @@ public class PlayerData {
         this.EXP_REQUIRED_FOR_NEXT_LEVEL = expRequired;
     }
 
-
     public Stats getStats() {
         return STATS;
     }
 
-    public void setStats(Stats stats) {
-        this.STATS = stats;
+    public void setStats(Stats STATS) {
+        this.STATS = STATS;
     }
 
     public int getCURRENTHP() {
@@ -162,88 +156,100 @@ public class PlayerData {
         this.MAXMP = MAXMP;
     }
 
-    public void consumeFoodToRestoreMP(int foodLevel,Player player) {
-        int mpRestoreAmount = 0;
-        // Kiểm tra nếu food level đủ lớn để hồi mana
-        if (foodLevel >= 10 && foodLevel < 20) {
-            // Nếu food level từ 10 đến 19, hồi mana một cách chậm
-            mpRestoreAmount = 1;
-        } else if (foodLevel >= 20) {
-            // Nếu food level là 20, hồi mana một cách nhanh chóng
-            mpRestoreAmount = 3;
-        }
-
-        // Gọi phương thức restoreMP chỉ khi có mana được hồi
-        if (mpRestoreAmount > 0) {
-            restoreMP(mpRestoreAmount, player);
-        }
-    }
-
-    // Phương thức hồi mana
-    public void restoreMP(int mpRestoreAmount, Player player) {
-        int currentMP = getCURRENTMP();
-        int maxMP = getMAXMP();
-
-        // Kiểm tra nếu currentMP chưa đạt tới maxMP
-        if (currentMP < maxMP) {
-            // Tính toán mana mới
-            int newMP = currentMP + mpRestoreAmount;
-            // Đảm bảo mana không vượt quá giá trị tối đa
-            if (newMP > maxMP) {
-                newMP = maxMP;
-            }
-
-            if (mpRestoreAmount > 0) {
-                PlayerDataManager.showHologram(player, "mp", mpRestoreAmount);
-            }
-
-            // Đặt giá trị mana mới
-            setCURRENTMP(newMP);
-        }
-    }
-
-    public String getCLASS() {
-        return CLASS;
-    }
-
-    public void setCLASS(String CLASS){
-        this.CLASS = CLASS;
-    }
-
-    public Map<Integer, String> getSLOTSKILL() {
-        return SLOTSKILL;
-    }
-
-    public void clearSkills() {
-        this.SLOTSKILL.clear();
-    }
-
-    //Friends list
-
     public List<String> getFriendsList() {
         return FRIENDSLIST;
     }
 
-    public void setFriendsList(List<String> friendsList) {
-        this.FRIENDSLIST = friendsList;
+    public void setFriendsList(List<String> FRIENDSLIST) {
+        this.FRIENDSLIST = FRIENDSLIST;
     }
 
     public List<String> getPendingFriends() {
         return FPENDING;
     }
 
-    public void setPendingFriends(List<String> pendingFriends) {
-        this.FPENDING = pendingFriends;
+    public void setPendingFriends(List<String> FPENDING) {
+        this.FPENDING = FPENDING;
     }
 
     public List<String> getFriendInvites() {
         return FINVITE;
     }
 
-    public void setFriendInvites(List<String> friendInvites) {
-        this.FINVITE = friendInvites;
+    public void setFriendInvites(List<String> FINVITE) {
+        this.FINVITE = FINVITE;
     }
 
+    public List<String> getEnemiesList() {
+        return ENEMIESLIST;
+    }
+
+    public void setEnemiesList(List<String> ENEMIESLIST) {
+        this.ENEMIESLIST = ENEMIESLIST;
+    }
+
+    public Map<String, Integer> getElements() {
+        return ELEMENTS;
+    }
+
+    public void setElements(Map<String, Integer> ELEMENTS) {
+        this.ELEMENTS = ELEMENTS;
+    }
+
+    public Map<String, Integer> getSkills() {
+        return SKILLS;
+    }
+
+    public void setSkills(Map<String, Integer> SKILLS) {
+        this.SKILLS = SKILLS;
+    }
+
+    public int getCurrentFriendPage() {
+        return currentFriendPage;
+    }
+
+    public void setCurrentFriendPage(int currentFriendPage) {
+        this.currentFriendPage = currentFriendPage;
+    }
+
+    public int getKILL() {
+        return KILL;
+    }
+
+    public void setKILL(int KILL) {
+        this.KILL = KILL;
+    }
+
+    public Map<Integer, String> getSLOTSKILL() {
+        return SLOTSKILL;
+    }
+
+    public void setSLOTSKILL(Map<Integer, String> SLOTSKILL) {
+        this.SLOTSKILL = SLOTSKILL;
+    }
+
+    public void clearSkills() {
+        this.SLOTSKILL.clear();
+    }
+
+    // Skill-related methods
+    public void setSkillLevel(String skillName, int level) {
+        this.SKILLS.put(skillName, level);
+    }
+
+    public void learnSkill(String skillName, int level) {
+        this.SKILLS.put(skillName, level);
+    }
+
+    public Integer getSkillLevel(String skillName) {
+        return this.SKILLS.get(skillName);
+    }
+
+    public void removeSkill(String skillName) {
+        this.SKILLS.remove(skillName);
+    }
+
+    // Friend and enemy management
     public void addFriend(String newFriend) {
         if (!FRIENDSLIST.contains(newFriend)) {
             FRIENDSLIST.add(newFriend);
@@ -260,16 +266,44 @@ public class PlayerData {
         }
     }
 
+    public void clearEnemies() {
+        ENEMIESLIST.clear();
+    }
+
     public void removeEnemy(String enemyName) {
         ENEMIESLIST.remove(enemyName);
     }
 
-    public int getCurrentFriendPage() {
-        return currentFriendPage;
+    // Mana-related methods
+    public void consumeFoodToRestoreMP(int foodLevel, Player player) {
+        int mpRestoreAmount = 0;
+        if (foodLevel >= 10 && foodLevel < 20) {
+            mpRestoreAmount = 1;
+        } else if (foodLevel >= 20) {
+            mpRestoreAmount = 3;
+        }
+
+        if (mpRestoreAmount > 0) {
+            restoreMP(mpRestoreAmount, player);
+        }
     }
 
-    public void setCurrentFriendPage(int currentFriendPage) {
-        this.currentFriendPage = currentFriendPage;
+    public void restoreMP(int mpRestoreAmount, Player player) {
+        int currentMP = getCURRENTMP();
+        int maxMP = getMAXMP();
+
+        if (currentMP < maxMP) {
+            int newMP = currentMP + mpRestoreAmount;
+            if (newMP > maxMP) {
+                newMP = maxMP;
+            }
+
+            if (mpRestoreAmount > 0) {
+                PlayerDataManager.showHologram(player, "mp", mpRestoreAmount);
+            }
+
+            setCURRENTMP(newMP);
+        }
     }
 
     public static PlayerData fromJson(String json) {
