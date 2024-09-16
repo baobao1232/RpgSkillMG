@@ -63,7 +63,7 @@ public class ClassListener implements Listener {
                 // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Hiệp Khách
                 if (className.equalsIgnoreCase("HIEPKHACH") && itemManager.isWeapon(itemType)) {
                     // Nếu là hiệp khách và đang cầm vũ khí khác iron sword
-                    if (itemweap != Material.WOODEN_SWORD) {
+                    if (itemweap != Material.IRON_SWORD) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho hiệp khách");
                         event.setCancelled(true);
                     }

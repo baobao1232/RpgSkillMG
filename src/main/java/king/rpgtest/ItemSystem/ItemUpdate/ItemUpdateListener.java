@@ -8,6 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -23,6 +24,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -30,6 +32,9 @@ import java.util.concurrent.atomic.AtomicReference;
 public class ItemUpdateListener implements Listener {
     private final ItemManager itemManager;
     private final BukkitScheduler scheduler;
+    private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
+    private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
+    private static final String guiName = fileconfig.getString("gui.update.name");
 
     public ItemUpdateListener(ItemManager itemManager){
         this.itemManager = itemManager;

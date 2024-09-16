@@ -9,10 +9,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
@@ -36,28 +33,37 @@ public class SkillGui {
             playerData.setSkills(playerSkills); // Cập nhật lại vào PlayerData
         }
 
+        // Tạo một Set để lưu trữ các kỹ năng đã được thêm vào
+        Set<String> addedSkills = new HashSet<>();
+
         // Duyệt qua danh sách skill và đặt chúng vào GUI
         for (Skill skill : skillList) {
             if (skill.getclassNAME().equals(className)) {
-                if (slot < desiredSlots.length) {
-                    int targetSlot = desiredSlots[slot];
-                    ItemStack skillItem = createSkillItem(skill.getName());
-                    skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(), player);
+                // Kiểm tra nếu kỹ năng này đã được thêm vào GUI chưa
+                if (!addedSkills.contains(skill.getName())) {
+                    if (slot < desiredSlots.length) {
+                        int targetSlot = desiredSlots[slot];
+                        ItemStack skillItem = createSkillItem(skill.getName());
+                        skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(), player);
 
-                    // Kiểm tra xem người chơi đã học kỹ năng này chưa
-                    if (!playerSkills.containsKey(skill.getName())) {
-                        // Thêm dòng "CHƯA HỌC" vào lore
-                        ItemMeta meta = skillItem.getItemMeta();
-                        List<String> lore = meta.getLore();
-                        lore.add("§cCHƯA HỌC");
-                        meta.setLore(lore);
-                        skillItem.setItemMeta(meta);
+                        // Kiểm tra xem người chơi đã học kỹ năng này chưa
+                        if (!playerSkills.containsKey(skill.getName())) {
+                            // Thêm dòng "CHƯA HỌC" vào lore
+                            ItemMeta meta = skillItem.getItemMeta();
+                            List<String> lore = meta.getLore();
+                            lore.add("§cCHƯA HỌC");
+                            meta.setLore(lore);
+                            skillItem.setItemMeta(meta);
+                        }
+
+                        skillTree.setItem(targetSlot, skillItem);
+                        slot++;
+
+                        // Thêm kỹ năng vào tập hợp để đánh dấu là đã thêm
+                        addedSkills.add(skill.getName());
+                    } else {
+                        break; // Đã điền đầy các slot cần thiết
                     }
-
-                    skillTree.setItem(targetSlot, skillItem);
-                    slot++;
-                } else {
-                    break; // Đã điền đầy các slot cần thiết
                 }
             }
         }
@@ -69,6 +75,7 @@ public class SkillGui {
 
         return skillTree;
     }
+
 
     public static Inventory createSkillGui(Player player, String title) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
@@ -267,7 +274,7 @@ public class SkillGui {
         ItemStack item;
         switch (className) {
             case "hiepkhach":
-                item = new ItemStack(Material.WOODEN_SWORD);
+                item = new ItemStack(Material.IRON_SWORD);
                 break;
             case "phapsunguyento":
                 item = new ItemStack(Material.WOODEN_HOE);

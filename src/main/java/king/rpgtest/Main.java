@@ -178,7 +178,7 @@ public class Main extends JavaPlugin {
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
-        getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager), this);
+        getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager, itemManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new MucSuListener(), this);

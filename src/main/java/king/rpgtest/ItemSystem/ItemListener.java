@@ -16,6 +16,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
@@ -188,7 +190,6 @@ public class ItemListener implements Listener {
             }
         }
     }
-
 
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {
 
@@ -696,7 +697,7 @@ public class ItemListener implements Listener {
         Inventory inventoryClick = event.getClickedInventory();
         String title = event.getView().getTitle();
 
-        if (inventoryClick != null && title.contains("Giám định")) {
+        if (inventoryClick != null && title.contains("₻")) {
 
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
@@ -1603,5 +1604,6 @@ public class ItemListener implements Listener {
             player.sendMessage("Tổng giá của tất cả các item trong GUI là: " + roundedTotalValue.doubleValue() + " vàng");
         }
     }
+
 
 }

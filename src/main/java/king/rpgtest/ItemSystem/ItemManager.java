@@ -519,8 +519,12 @@ public class ItemManager {
 
         if (config.contains("durability")) {
             int durability = config.getInt("durability");
+
             NamespacedKey durability_key = new NamespacedKey(plugin, "durability");
             container.set(durability_key, PersistentDataType.INTEGER, durability);
+
+            NamespacedKey durability_max = new NamespacedKey(plugin, "max_durability");
+            container.set(durability_max, PersistentDataType.INTEGER, durability);
         }
 
         if (config.contains("slot_rune")) {
@@ -1349,7 +1353,7 @@ public class ItemManager {
     }
 
     public void setDurabilityItem(Player player, ItemStack item){
-        if(isWeapon(item)){
+        if(isWeapon(item) || isArmor(item)){
             ItemMeta meta = item.getItemMeta();
             if(meta == null){
                 player.sendMessage("Item của bạn bị lỗi rồi");
@@ -1358,12 +1362,15 @@ public class ItemManager {
 
             PersistentDataContainer container = meta.getPersistentDataContainer();
             NamespacedKey duraKey = new NamespacedKey(plugin, "durability");
+            NamespacedKey maxDura = new NamespacedKey(plugin, "max_durability");
+
             Random rd = new Random();
             int randomDura = 2 + rd.nextInt(5);
 
             if (container.has(duraKey, PersistentDataType.INTEGER)) {
-                int currentDura = container.get(duraKey, PersistentDataType.INTEGER);
-                int newDura = currentDura - randomDura;
+                int dura = container.get(duraKey, PersistentDataType.INTEGER);
+                int currentDura = container.get(maxDura, PersistentDataType.INTEGER);
+                int newDura = dura - randomDura;
 
                 if (newDura <= 0) {
                     // Item breaks
@@ -1375,27 +1382,45 @@ public class ItemManager {
                     // Update the lore
                     updateLore(meta, newDura, currentDura);
                     item.setItemMeta(meta);
-                    player.sendMessage("Your weapon's durability is now " + newDura + ".");
+                    player.sendMessage("DEBUG ITEMMANAGER: Your weapon's durability is now " + newDura + ".");
                 }
             }
 
         }
     }
 
-    private void updateLore(ItemMeta meta, int newDura, int OldDura) {
+    private void updateLore(ItemMeta meta, int newDura, int oldDura) {
         if (meta.hasLore()) {
-            // Get current lore
-            java.util.List<String> lore = meta.getLore();
-            // Iterate through lore to find and update the durability line
-            for (int i = 0; i < lore.size(); i++) {
-                String line = lore.get(i);
-                if (line.contains("Độ bền:")) {
-                    lore.set(i, ChatColor.GRAY + "Độ bền: " + ChatColor.WHITE + newDura + "/" + OldDura);
-                    break; // Stop iterating once the line is updated
+            // Lấy danh sách lore hiện tại
+            List<String> lore = meta.getLore();
+            if (lore != null) {
+                // Duyệt qua từng dòng của lore để tìm dòng chứa "Độ bền:"
+                for (int i = 0; i < lore.size(); i++) {
+                    String line = lore.get(i);
+
+                    // Tìm dòng có chứa "Độ bền:"
+                    if (line.contains("Độ bền:")) {
+                        // Tách dòng "Độ bền" ra làm 2 phần dựa vào dấu "/"
+                        String[] parts = line.split("/");
+
+                        // Kiểm tra xem phần đầu có chứa thông tin "Độ bền:" và phần sau có chứa tổng độ bền hay không
+                        if (parts.length == 2 && parts[0].contains("Độ bền:")) {
+                            // Giữ nguyên phần trước dấu "/" và thay thế giá trị độ bền hiện tại
+                            String updatedLine = parts[0].substring(0, parts[0].lastIndexOf(' ') + 1)
+                                    + "&f" + newDura + "/&f" + oldDura;
+
+                            // Sử dụng ChatColor để dịch ký tự '&' thành ký tự màu thực tế
+                            updatedLine = ChatColor.translateAlternateColorCodes('&', updatedLine);
+
+                            // Cập nhật dòng mới vào lore
+                            lore.set(i, updatedLine);
+                            break; // Ngừng sau khi đã cập nhật
+                        }
+                    }
                 }
+                // Cập nhật lại lore vào meta
+                meta.setLore(lore);
             }
-            // Set the updated lore
-            meta.setLore(lore);
         }
     }
 
@@ -1745,12 +1770,14 @@ public class ItemManager {
     public static String checkItemType(ItemStack itemStack) {
         if (itemStack != null) {
             switch (itemStack.getType()) {
-                case WOODEN_SWORD:
+                case WOODEN_HOE:
                     return "PHAPSUNGUYENTO";
                 case IRON_SWORD:
                     return "HIEPKHACH";
                 case BOW:
                     return "BACTHAYPHAOSUNG";
+                case IRON_HOE:
+                    return "MUCSU";
                 default:
                     return "Khác";
             }
@@ -1766,6 +1793,8 @@ public class ItemManager {
                 return "Hiệp Khách";
             case "BACTHAYPHAOSUNG":
                 return "Bậc Thầy Pháo Súng";
+            case "MUCSU":
+                return "Mục Sư";
             default:
                 return "Khách";
         }

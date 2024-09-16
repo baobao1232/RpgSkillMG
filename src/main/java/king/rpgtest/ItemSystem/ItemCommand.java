@@ -38,6 +38,11 @@ public class ItemCommand implements CommandExecutor {
 
         Player player = (Player) sender;
 
+        if(!player.isOp()){
+            player.sendMessage("???");
+            return false;
+        }
+
         if (args.length == 0) {
             player.sendMessage("Usage: /items give <player_name> <file_name>");
             player.sendMessage("Usage: /items load");
