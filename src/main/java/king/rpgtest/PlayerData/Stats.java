@@ -10,10 +10,11 @@ public class Stats {
     private int SPD;
     private int DEF;
     private int XPBONUS;
+    private int ATKSPD;
     private int totalPoints;
     private int skillPoints;
 
-    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int totalPoints, int skillPoints) {
+    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int ATKSPD, int totalPoints, int skillPoints) {
         this.HP = HP;
         this.MP = MP;
         this.STR = STR;
@@ -22,6 +23,7 @@ public class Stats {
         this.SPD = SPD;
         this.DEF = DEF;
         this.XPBONUS = XPBONUS;
+        this.ATKSPD = ATKSPD;
         this.totalPoints = totalPoints;
         this.skillPoints = skillPoints;
 
@@ -92,6 +94,9 @@ public class Stats {
         this.XPBONUS = XPBONUS;
     }
 
+    public int getATKSPD() { return ATKSPD; }
+
+    public void setATKSPD(int ATKSPD) { this.ATKSPD = ATKSPD; }
 
     public int gettotalPoints() {
         return totalPoints;

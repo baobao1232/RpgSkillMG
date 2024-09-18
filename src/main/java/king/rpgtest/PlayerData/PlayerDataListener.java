@@ -17,6 +17,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -37,6 +38,7 @@ import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
+import org.json.simple.ItemList;
 
 import java.io.File;
 import java.io.IOException;
@@ -344,7 +346,7 @@ public class PlayerDataListener implements Listener {
         event.setCancelled(true);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
         // Nếu người gây sát thương là Player
         if (event.getDamager() instanceof Player) {
@@ -380,7 +382,10 @@ public class PlayerDataListener implements Listener {
         }
 
         // Hiển thị hologram và áp dụng sát thương cuối cùng
-        PlayerDataManager.showHologram(victim, "attack", displayDamage);
+        if(!event.isCancelled()){
+            PlayerDataManager.showHologram(victim, "attack", displayDamage);
+        }
+
         event.setDamage(roundedDamage.doubleValue());
 
         // Giảm độ bền của vật phẩm trong tay người chơi
@@ -402,7 +407,10 @@ public class PlayerDataListener implements Listener {
         int displayDamage = roundedDamage.intValue();
 
         // Hiển thị hologram sát thương
-        PlayerDataManager.showHologram(player, "attack", displayDamage);
+        if (!event.isCancelled()){
+            PlayerDataManager.showHologram(player, "attack", displayDamage);
+        }
+
         reduceArmorDurability(player);
     }
 
@@ -411,23 +419,47 @@ public class PlayerDataListener implements Listener {
         Random random = new Random();
 
         // Giảm độ bền của từng món giáp
-        for (ItemStack armorItem : armorContents) {
+        for (int i = 0; i < armorContents.length; i++) {
+            ItemStack armorItem = armorContents[i];
             if (armorItem != null && armorItem.getType() != Material.AIR) {
                 // Kiểm tra xem item có phải là loại giáp không
                 if (itemManager.isArmor(armorItem)) {
-                    // Thêm thông báo debug
-                    player.sendMessage("Reducing durability for: " + armorItem.getType().name());
+                    player.sendMessage("DEBUG PLDATAMANAGER: " + armorItem.getType().name());
 
                     // Giảm độ bền của item giáp
                     itemManager.setDurabilityItem(player, armorItem);
 
-                    // Thêm thông báo debug để kiểm tra
-                    player.sendMessage("Updated durability for: " + armorItem.getType().name());
+                    // Kiểm tra lại ItemMeta sau khi cập nhật độ bền
+                    ItemMeta meta = armorItem.getItemMeta();
+                    if (meta == null) {
+                        player.sendMessage(ChatColor.RED + "ItemMeta của giáp null, không thể giảm độ bền.");
+                        continue;
+                    }
+
+                    PersistentDataContainer container = meta.getPersistentDataContainer();
+                    NamespacedKey duraKey = new NamespacedKey(plugin, "durability");
+
+                    // Kiểm tra nếu giáp có độ bền tùy chỉnh
+                    if (container.has(duraKey, PersistentDataType.INTEGER)) {
+                        int dura = container.get(duraKey, PersistentDataType.INTEGER);
+
+                        // Kiểm tra độ bền nhỏ hơn hoặc bằng 5
+                        if (dura <= 5) {
+                            itemManager.ThaoGiap(player, armorItem);
+                            armorContents[i] = new ItemStack(Material.AIR); // Tháo giáp khỏi slot
+                            player.getInventory().addItem(armorItem); // Thêm giáp vào inventory player
+                            player.sendMessage(ChatColor.RED + "DEBUG PLDATAMANAGER: Giáp " + armorItem.getType().name() + " đã bị tháo và thêm vào túi đồ.");
+                        }
+                    }
+
+                    player.sendMessage("DEBUG PLDATAMANAGER: Cập nhật độ bền cho giáp: " + armorItem.getType().name());
                 }
             }
         }
-    }
 
+        // Cập nhật lại giáp của người chơi
+        player.getInventory().setArmorContents(armorContents);
+    }
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

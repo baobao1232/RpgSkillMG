@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -195,6 +196,21 @@ public class FaEListener implements Listener {
             } else if (clickedSlot == 51) {
                 // Open Sent Requests GUI
                 openLoiMoiKetBan(player);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onNotiOnline(PlayerJoinEvent event){
+        Player joinPlayer = event.getPlayer();
+        String joinName = joinPlayer.getName();
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()){
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(onlinePlayer.getUniqueId());
+            if (playerData != null){
+                if(playerData.getFriendsList().contains(joinName)){
+                    onlinePlayer.sendMessage("Bạn của bạn" + joinName + " vừa online");
+                }
             }
         }
     }

@@ -12,6 +12,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import java.util.logging.Level;
 
@@ -184,6 +185,15 @@ public class MarketPlaceCommand implements CommandExecutor {
                 player.sendMessage(ChatColor.RED + "Bạn phải cầm một item trên tay.");
                 return true;
             }
+
+            if (meta.hasLore()){
+                List<String> lore = meta.getLore();
+                if (lore != null && lore.contains("Không thể giao dịch")){
+                    player.sendMessage("Item này không thể bày bán trên shop được");
+                    return true;
+                }
+            }
+
             String namewithoutColor = shopManager.getDisplayNameWithoutColor(itemInHand);
             String pathToItems = "shops.items";
 

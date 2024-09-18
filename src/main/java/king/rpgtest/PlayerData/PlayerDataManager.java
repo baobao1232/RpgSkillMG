@@ -81,7 +81,7 @@ public class PlayerDataManager {
                 }
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
                 int defaultMAXHP = defaultStats.getHP() * 10;
                 int defaultMAXMP = defaultStats.getMP() * 5;
 
@@ -165,8 +165,6 @@ public class PlayerDataManager {
             e.printStackTrace();
         }
     }
-
-
 
     private static PlayerData readPlayerDataFromFile(UUID playerUUID) {
         // Thực hiện logic để đọc dữ liệu từ tệp JSON hoặc cơ sở dữ liệu
@@ -371,7 +369,7 @@ public class PlayerDataManager {
                         if (currentMP >= value) {
                             stats.setMP(currentMP - value);
                         } else {
-                            stats.setMP(0);
+                            stats.setMP(1);
                         }
                     }
                     break;
@@ -383,7 +381,7 @@ public class PlayerDataManager {
                         if (currentSTR >= value) {
                             stats.setSTR(currentSTR - value);
                         } else {
-                            stats.setSTR(0);
+                            stats.setSTR(1);
                         }
                     }
                     break;
@@ -395,7 +393,7 @@ public class PlayerDataManager {
                         if (currentDEX >= value) {
                             stats.setDEX(currentDEX - value);
                         } else {
-                            stats.setDEX(0);
+                            stats.setDEX(1);
                         }
                     }
                     break;
@@ -407,7 +405,7 @@ public class PlayerDataManager {
                         if (currentAP >= value) {
                             stats.setAP(currentAP - value);
                         } else {
-                            stats.setAP(0);
+                            stats.setAP(1);
                         }
                     }
                     break;
@@ -422,7 +420,7 @@ public class PlayerDataManager {
                             stats.setSPD(currentSPD - value);
                             setPlayerSpeed(player, currentSPD - value);
                         } else {
-                            stats.setSPD(0);
+                            stats.setSPD(1);
                             setPlayerSpeed(player, 0);
                         }
                     }
@@ -435,7 +433,7 @@ public class PlayerDataManager {
                         if (currentDEF >= value) {
                             stats.setDEF(currentDEF - value);
                         } else {
-                            stats.setDEF(0);
+                            stats.setDEF(1);
                         }
                     }
                     break;
@@ -475,6 +473,18 @@ public class PlayerDataManager {
                         }
                     }
                     break;
+                case "atkspd":
+                    if (isAddition){
+                        stats.setATKSPD(stats.getATKSPD() + value);
+                    }else{
+                        int currentAtkSPD = stats.getATKSPD();
+                        if (currentAtkSPD >= value){
+                            stats.setATKSPD(currentAtkSPD - value);
+                        } else {
+                            stats.setATKSPD(1);
+                        }
+                    }
+                    break;
                 default:
                     System.out.println("Loại chỉ số không hợp lệ.");
                     return;
@@ -505,7 +515,7 @@ public class PlayerDataManager {
             playerData.setEXPRequiredForNextLevel(100);  // Giá trị mặc định
             playerData.setCLASS("NEWBIE");  // Lớp mặc định
             playerData.setStats(new Stats( // Reset tất cả stats về mặc định
-                    1, 1, 1, 1, 1, 1, 1, 0, 1, 0
+                    1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
             ));
             playerData.setMAXMP(5);      // Max MP
             playerData.setCURRENTHP(10);
@@ -971,10 +981,14 @@ public class PlayerDataManager {
         }
     }
 
-    public static Color intToColor(int color) {
-        int red = (color >> 16) & 0xFF;
-        int green = (color >> 8) & 0xFF;
-        int blue = color & 0xFF;
-        return Color.fromRGB(red, green, blue);
+    public static double getAttackCooldown(Player player, Double baseCooldown){
+        double attackCooldownMin = 0.3;
+        double reductionFactor = 0.05;
+        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
+        int atkSpd = playerData.getStats().getATKSPD();
+
+        double attackCooldown = baseCooldown - (atkSpd * reductionFactor);
+
+        return Math.max(attackCooldown, attackCooldownMin);
     }
 }

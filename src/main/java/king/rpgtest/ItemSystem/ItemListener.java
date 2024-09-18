@@ -166,8 +166,13 @@ public class ItemListener implements Listener {
                 return;
             }
 
+            if (itemManager.isDurabilityLow(player, newArmorPiece)) {
+                event.setCancelled(true);
+                return;
+            }
+
             // Nếu đủ stats yêu cầu, thực hiện việc đeo giáp
-            MacGiap(player, newArmorPiece);
+            itemManager.MacGiap(player, newArmorPiece);
             ArmorType armorType = ArmorType.matchType(newArmorPiece);
 
             if (armorType == ArmorType.CHESTPLATE) {
@@ -181,7 +186,7 @@ public class ItemListener implements Listener {
         // Kiểm tra giáp cũ được tháo ra
         if (oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR) {
             ArmorType armorType = ArmorType.matchType(oldArmorPiece);
-            ThaoGiap(player, oldArmorPiece);
+            itemManager.ThaoGiap(player, oldArmorPiece);
             if (armorType == ArmorType.CHESTPLATE) {
                 // Thực hiện hành động khi người chơi tháo chestplate
                 player.sendMessage("Bạn đã tháo một chestplate!");
@@ -276,73 +281,6 @@ public class ItemListener implements Listener {
         }
 
         return true;
-    }
-
-    private void ThaoGiap(Player player, ItemStack armor) {
-        UUID playerUUID = player.getUniqueId();
-
-        int str = itemManager.getStatFromItem(armor, "STR");
-        int hp = itemManager.getStatFromItem(armor, "HP");
-        int def = itemManager.getStatFromItem(armor, "DEF");
-        int dex = itemManager.getStatFromItem(armor, "DEX");
-        int mp = itemManager.getStatFromItem(armor, "MP");
-        int spd = itemManager.getStatFromItem(armor, "SPD");
-
-        int str_up = itemManager.getStatFromItem(armor, "STR_UP");
-        int hp_up = itemManager.getStatFromItem(armor, "HP_UP");
-        int def_up = itemManager.getStatFromItem(armor, "DEF_UP");
-        int dex_up = itemManager.getStatFromItem(armor, "DEX_UP");
-        int mp_up = itemManager.getStatFromItem(armor, "MP_UP");
-        int spd_up = itemManager.getStatFromItem(armor, "SPD_UP");
-
-        str += str_up;
-        hp += hp_up;
-        def += def_up;
-        dex += dex_up;
-        mp += mp_up;
-        spd += spd_up;
-
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
-        PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
-        PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
-        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
-        PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
-        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
-    }
-
-    private void MacGiap(Player player, ItemStack armor) {
-        UUID playerUUID = player.getUniqueId();
-
-        // Lấy stats từ item giáp
-        int str = itemManager.getStatFromItem(armor, "STR");
-        int hp = itemManager.getStatFromItem(armor, "HP");
-        int def = itemManager.getStatFromItem(armor, "DEF");
-        int dex = itemManager.getStatFromItem(armor, "DEX");
-        int mp = itemManager.getStatFromItem(armor, "MP");
-        int spd = itemManager.getStatFromItem(armor, "SPD");
-
-        int str_up = itemManager.getStatFromItem(armor, "STR_UP");
-        int hp_up = itemManager.getStatFromItem(armor, "HP_UP");
-        int def_up = itemManager.getStatFromItem(armor, "DEF_UP");
-        int dex_up = itemManager.getStatFromItem(armor, "DEX_UP");
-        int mp_up = itemManager.getStatFromItem(armor, "MP_UP");
-        int spd_up = itemManager.getStatFromItem(armor, "SPD_UP");
-
-        str += str_up;
-        hp += hp_up;
-        def += def_up;
-        dex += dex_up;
-        mp += mp_up;
-        spd += spd_up;
-
-        // Cập nhật các stats từ item giáp vào stats của người chơi
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
-        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
-        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
-        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
-
     }
 
     private static void DeoThoiTrang(Player player, ItemStack item, ItemManager itemManager){
@@ -457,6 +395,7 @@ public class ItemListener implements Listener {
             }
         }
     }
+
     //Binh thuoc
     @EventHandler
     public void onSuDungBinhThuoc(PlayerInteractEvent event) {
@@ -1605,5 +1544,35 @@ public class ItemListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onKeoThaRepair(InventoryClickEvent event) {
+        if (event.getWhoClicked() instanceof Player) {
+            Player player = (Player) event.getWhoClicked();
+            ItemStack cursorItem = event.getCursor(); // Item đang kéo
+            ItemStack clickedItem = event.getCurrentItem(); // Item đang được kéo thả vào
+
+            // Kiểm tra nếu item đang kéo có metadata là "repair"
+            if (cursorItem != null && cursorItem.getType() != Material.AIR &&
+                    cursorItem.hasItemMeta() && cursorItem.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING) &&
+                    cursorItem.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING).equals("repair")) {
+
+                // Kiểm tra nếu item đang được kéo thả vào là loại giáp hoặc vũ khí
+                if (clickedItem != null && clickedItem.getType() != Material.AIR &&
+                        (itemManager.isArmor(clickedItem) || itemManager.isWeapon(clickedItem))) {
+
+                    // Sửa chữa item được kéo thả vào
+                    itemManager.repairItem(clickedItem);
+
+                    // Xóa item đang kéo (bình sửa chữa) sau khi sử dụng
+                    cursorItem.setAmount(cursorItem.getAmount() - 1);
+                    if (cursorItem.getAmount() == 0) {
+                        player.getInventory().setItem(event.getHotbarButton(), null);
+                    }
+
+                    player.sendMessage("Item đã được sửa chữa.");
+                }
+            }
+        }
+    }
 
 }

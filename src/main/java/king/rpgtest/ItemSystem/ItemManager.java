@@ -1,6 +1,7 @@
 package king.rpgtest.ItemSystem;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -31,7 +32,7 @@ import static org.bukkit.Bukkit.getLogger;
 public class ItemManager {
     private final JavaPlugin plugin;
 
-    public ItemManager(JavaPlugin plugin){
+    public ItemManager(JavaPlugin plugin) {
         this.plugin = plugin;
     }
 
@@ -145,9 +146,9 @@ public class ItemManager {
             coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
         }
 
-        if (itemSection.contains("level_required")){
+        if (itemSection.contains("level_required")) {
             ConfigurationSection levelreq = itemSection.getConfigurationSection("level_required");
-            if(levelreq != null){
+            if (levelreq != null) {
                 int levelReq = itemSection.getInt("level_required");
                 NamespacedKey levelreqKey = new NamespacedKey(plugin, "level_required");
                 meta.getPersistentDataContainer().set(levelreqKey, PersistentDataType.INTEGER, levelReq);
@@ -267,7 +268,7 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
-            } else if(itemStack.getType() == Material.FLINT_AND_STEEL){
+            } else if (itemStack.getType() == Material.FLINT_AND_STEEL) {
                 container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
@@ -278,7 +279,7 @@ public class ItemManager {
         itemStack.setItemMeta(meta);
     }
 
-    private void setGeneralItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file){
+    private void setGeneralItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file) {
         if (itemSection.contains("name")) {
             String displayName = ChatColor.translateAlternateColorCodes('&', itemSection.getString("name"));
             meta.setDisplayName(displayName);
@@ -339,10 +340,10 @@ public class ItemManager {
             coloredLore.add(ChatColor.translateAlternateColorCodes('&', line));
         }
 
-        if (itemSection.contains("enchants")){
+        if (itemSection.contains("enchants")) {
             ConfigurationSection enchantsSection = itemSection.getConfigurationSection("enchants");
-            if (enchantsSection != null){
-                for(String key : enchantsSection.getKeys(false)){
+            if (enchantsSection != null) {
+                for (String key : enchantsSection.getKeys(false)) {
                     int level = enchantsSection.getInt(key);
                     meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
                 }
@@ -494,7 +495,7 @@ public class ItemManager {
             container.set(chanceUPKey, PersistentDataType.DOUBLE, chanceUP);
         }
 
-        if(isWeapon(itemStack)){
+        if (isWeapon(itemStack)) {
             NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
             container.set(classRequiredKey, PersistentDataType.STRING, itemType);
         }
@@ -626,7 +627,7 @@ public class ItemManager {
         }
 
         String stats = config.getString("stats");
-        if(stats != null){
+        if (stats != null) {
             for (int i = 0; i < lore.size(); i++) {
                 String line = lore.get(i);
 
@@ -673,11 +674,10 @@ public class ItemManager {
                     ItemFlag flag = ItemFlag.valueOf(key);
                     meta.addItemFlags(flag);
                 } catch (IllegalArgumentException e) {
-                    plugin.getLogger().warning("Invalid ItemFlag '" + key + "'. Skipping...");
+                    plugin.getLogger().warning("Invalid ItemFlag '" + key + "' specified in config. Skipping...");
                 }
             }
         }
-
 
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
             // Thiết lập dữ liệu metadata cho vũ khí
@@ -696,8 +696,7 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
-            }
-            else if (itemStack.getType() == Material.FLINT_AND_STEEL){
+            } else if (itemStack.getType() == Material.FLINT_AND_STEEL) {
                 container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
@@ -792,6 +791,7 @@ public class ItemManager {
             }
         }
     }
+
     public ItemStack loadItemFromFileWithName(String fileName) {
         File itemsFolder = new File(plugin.getDataFolder(), "items");
         if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
@@ -858,13 +858,13 @@ public class ItemManager {
         return null;
     }
 
-    public int getStatFromRings(ItemStack item, String statName){
-        if(item != null && isRing(item) || isNecklace(item) || isBracelet(item)){
+    public int getStatFromRings(ItemStack item, String statName) {
+        if (item != null && isRing(item) || isNecklace(item) || isBracelet(item)) {
             ItemMeta meta = item.getItemMeta();
-            if(meta != null){
+            if (meta != null) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey key = new NamespacedKey(plugin, statName);
-                if(container.has(key, PersistentDataType.INTEGER)){
+                if (container.has(key, PersistentDataType.INTEGER)) {
                     return container.get(key, PersistentDataType.INTEGER);
                 }
             }
@@ -872,12 +872,12 @@ public class ItemManager {
         return 0;
     }
 
-    public int getStatFromItem(ItemStack item, String statName) {
+    public static int getStatFromItem(ItemStack item, String statName) {
         if (item != null && isArmor(item)) {
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey key = new NamespacedKey(plugin, statName);
+                NamespacedKey key = new NamespacedKey(Main.getPlugin(), statName);
                 if (container.has(key, PersistentDataType.INTEGER)) {
                     return container.get(key, PersistentDataType.INTEGER);
                 }
@@ -900,7 +900,7 @@ public class ItemManager {
         return 0; // Trả về 0 nếu không tìm thấy chỉ số trong ItemStack
     }
 
-    public boolean isArmor(ItemStack item) {
+    public static boolean isArmor(ItemStack item) {
         Material type = item.getType();
         return type == Material.LEATHER_HELMET || type == Material.LEATHER_CHESTPLATE || type == Material.LEATHER_LEGGINGS ||
                 type == Material.LEATHER_BOOTS || type == Material.IRON_HELMET || type == Material.IRON_CHESTPLATE ||
@@ -911,7 +911,7 @@ public class ItemManager {
                 type == Material.NETHERITE_LEGGINGS || type == Material.NETHERITE_BOOTS;
     }
 
-    public boolean isWeapon(ItemStack item) {
+    public static boolean isWeapon(ItemStack item) {
         Material itemType = item.getType();
         return itemType == Material.WOODEN_SWORD ||
                 itemType == Material.STONE_SWORD ||
@@ -931,13 +931,13 @@ public class ItemManager {
                 itemType == Material.IRON_HOE;
     }
 
-    public String isDaCuongHa(ItemStack item){
-        if(item == null || item.getType() == Material.AIR){
+    public String isDaCuongHa(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
             return "none";
         }
 
         ItemMeta meta = item.getItemMeta();
-        if(meta != null){
+        if (meta != null) {
             PersistentDataContainer container = meta.getPersistentDataContainer();
             NamespacedKey cuonghoaKey = new NamespacedKey(plugin, "update");
             String cuonghoaValue = container.get(cuonghoaKey, PersistentDataType.STRING);
@@ -951,7 +951,7 @@ public class ItemManager {
 
     public boolean isBinhThuocHP(ItemStack item) {
         if (item != null && item.hasItemMeta()) {
-            if(item.getType() == Material.PAPER){
+            if (item.getType() == Material.PAPER) {
                 ItemMeta meta = item.getItemMeta();
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey key = new NamespacedKey(plugin, "hp_regen");
@@ -963,9 +963,9 @@ public class ItemManager {
         return false;
     }
 
-    public boolean isBinhThuocMana(ItemStack item){
+    public boolean isBinhThuocMana(ItemStack item) {
         if (item != null && item.hasItemMeta()) {
-            if(item.getType() == Material.PAPER){
+            if (item.getType() == Material.PAPER) {
                 ItemMeta meta = item.getItemMeta();
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey keyMana = new NamespacedKey(plugin, "mana_regen");
@@ -1147,14 +1147,14 @@ public class ItemManager {
                 }
                 if (container.has(mpKey, PersistentDataType.INTEGER)) {
                     totalMp = container.get(mpKey, PersistentDataType.INTEGER);
-                    if (container.has(mpKey_up, PersistentDataType.INTEGER)){
+                    if (container.has(mpKey_up, PersistentDataType.INTEGER)) {
                         int mp_up = container.get(mpKey_up, PersistentDataType.INTEGER);
                         totalMp += mp_up;
                     }
                 }
                 if (container.has(hpKey, PersistentDataType.INTEGER)) {
                     totalHp = container.get(hpKey, PersistentDataType.INTEGER);
-                    if (container.has(hpKey_up, PersistentDataType.INTEGER)){
+                    if (container.has(hpKey_up, PersistentDataType.INTEGER)) {
                         int hp_up = container.get(hpKey_up, PersistentDataType.INTEGER);
                         totalHp += hp_up;
                     }
@@ -1191,7 +1191,7 @@ public class ItemManager {
     public HashMap<String, Integer> getItemStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            if(isWeapon(item)){
+            if (isWeapon(item)) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
@@ -1211,7 +1211,7 @@ public class ItemManager {
                     itemStats.put("AP", ap);
                 }
                 return itemStats;
-            }else if(isArmor(item)){
+            } else if (isArmor(item)) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
@@ -1253,7 +1253,7 @@ public class ItemManager {
                 }
                 // Thêm các thuộc tính khác vào itemStats
                 return itemStats;
-            }else if(isTrangSuc(item)){
+            } else if (isTrangSuc(item)) {
                 PersistentDataContainer container = meta.getPersistentDataContainer();
                 NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
                 NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
@@ -1320,7 +1320,7 @@ public class ItemManager {
                     } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid HP value: " + valueString);
                     }
-                } else if (key.equals(new NamespacedKey(plugin, "CLASS_REQUIRED"))){
+                } else if (key.equals(new NamespacedKey(plugin, "CLASS_REQUIRED"))) {
                     line = line.replace(placeholder, convertTypeToLore(valueString));
                 } else {
                     // Thay thế placeholder với giá trị bình thường
@@ -1352,10 +1352,10 @@ public class ItemManager {
         return false;
     }
 
-    public void setDurabilityItem(Player player, ItemStack item){
-        if(isWeapon(item) || isArmor(item)){
+    public void setDurabilityItem(Player player, ItemStack item) {
+        if (isWeapon(item) || isArmor(item)) {
             ItemMeta meta = item.getItemMeta();
-            if(meta == null){
+            if (meta == null) {
                 player.sendMessage("Item của bạn bị lỗi rồi");
                 return;
             }
@@ -1785,8 +1785,8 @@ public class ItemManager {
         return "Khác";
     }
 
-    public static String convertTypeToLore(String type){
-        switch(type){
+    public static String convertTypeToLore(String type) {
+        switch (type) {
             case "PHAPSUNGUYENTO":
                 return "Pháp Sư Nguyên Tố";
             case "HIEPKHACH":
@@ -1872,6 +1872,132 @@ public class ItemManager {
         } catch (NumberFormatException e) {
             // Xử lý trường hợp không thể chuyển đổi number thành double
             return "Invalid number format";
+        }
+    }
+
+    public void ThaoGiap(Player player, ItemStack armor) {
+        UUID playerUUID = player.getUniqueId();
+
+        int str = getStatFromItem(armor, "STR");
+        int hp = getStatFromItem(armor, "HP");
+        int def = getStatFromItem(armor, "DEF");
+        int dex = getStatFromItem(armor, "DEX");
+        int mp = getStatFromItem(armor, "MP");
+        int spd = getStatFromItem(armor, "SPD");
+
+        int str_up = getStatFromItem(armor, "STR_UP");
+        int hp_up = getStatFromItem(armor, "HP_UP");
+        int def_up = getStatFromItem(armor, "DEF_UP");
+        int dex_up = getStatFromItem(armor, "DEX_UP");
+        int mp_up = getStatFromItem(armor, "MP_UP");
+        int spd_up = getStatFromItem(armor, "SPD_UP");
+
+        str += str_up;
+        hp += hp_up;
+        def += def_up;
+        dex += dex_up;
+        mp += mp_up;
+        spd += spd_up;
+
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
+        PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
+        PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
+        PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
+        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
+    }
+
+    public static void MacGiap(Player player, ItemStack armor) {
+        UUID playerUUID = player.getUniqueId();
+
+        // Lấy stats từ item giáp
+        int str = getStatFromItem(armor, "STR");
+        int hp = getStatFromItem(armor, "HP");
+        int def = getStatFromItem(armor, "DEF");
+        int dex = getStatFromItem(armor, "DEX");
+        int mp = getStatFromItem(armor, "MP");
+        int spd = getStatFromItem(armor, "SPD");
+
+        int str_up = getStatFromItem(armor, "STR_UP");
+        int hp_up = getStatFromItem(armor, "HP_UP");
+        int def_up = getStatFromItem(armor, "DEF_UP");
+        int dex_up = getStatFromItem(armor, "DEX_UP");
+        int mp_up = getStatFromItem(armor, "MP_UP");
+        int spd_up = getStatFromItem(armor, "SPD_UP");
+
+        str += str_up;
+        hp += hp_up;
+        def += def_up;
+        dex += dex_up;
+        mp += mp_up;
+        spd += spd_up;
+
+        // Cập nhật các stats từ item giáp vào stats của người chơi
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
+        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
+        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
+        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
+        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
+
+    }
+
+    public static boolean isDurabilityLow(Player player, ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return false; // Không kiểm tra nếu item là null hoặc là AIR
+        }
+
+        // Kiểm tra xem item có phải là giáp hoặc vũ khí không
+        if (!isArmor(item) && !isWeapon(item)) {
+            return false; // Chỉ kiểm tra độ bền cho giáp và vũ khí
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return false; // Không kiểm tra nếu không có ItemMeta
+        }
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey duraKey = new NamespacedKey(Main.getPlugin(), "durability");
+
+        // Kiểm tra nếu item có độ bền tùy chỉnh
+        if (container.has(duraKey, PersistentDataType.INTEGER)) {
+            int durability = container.get(duraKey, PersistentDataType.INTEGER);
+
+            // Kiểm tra nếu độ bền nhỏ hơn hoặc bằng 5
+            player.sendMessage("Độ bền của item quá thấp không thể sử dụng");
+            return durability <= 5;
+        }
+
+        return false; // Nếu không có độ bền tùy chỉnh, trả về false
+    }
+
+    public void repairItem(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return; // Không thực hiện nếu item không hợp lệ
+        }
+
+        // Lấy ItemMeta của item
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return; // Không thực hiện nếu không lấy được ItemMeta
+        }
+
+        // Lấy PersistentDataContainer từ ItemMeta
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey duraKey = new NamespacedKey(plugin, "durability");
+        NamespacedKey maxDuraKey = new NamespacedKey(plugin, "max_durability");
+
+        // Kiểm tra xem item có độ bền tùy chỉnh không
+        if (container.has(duraKey, PersistentDataType.INTEGER) && container.has(maxDuraKey, PersistentDataType.INTEGER)) {
+            // Lấy giá trị độ bền hiện tại và tối đa
+            int maxDura = container.get(maxDuraKey, PersistentDataType.INTEGER);
+
+            // Thiết lập độ bền hiện tại bằng giá trị tối đa
+            container.set(duraKey, PersistentDataType.INTEGER, maxDura);
+            updateLore(meta, maxDura, maxDura);
+            // Cập nhật ItemMeta của item
+            item.setItemMeta(meta);
         }
     }
 
