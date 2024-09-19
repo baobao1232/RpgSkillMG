@@ -10,6 +10,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.QuestsSystem.QuestsGui;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
+import king.rpgtest.effect.SlashEffect;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
@@ -383,6 +384,9 @@ public class PlayerDataListener implements Listener {
 
         // Hiển thị hologram và áp dụng sát thương cuối cùng
         if(!event.isCancelled()){
+            if(PlayerDataManager.getplayerCLASS(damager).contains("MUCSU")){
+                SlashEffect.ChemKiem(damager);
+            }
             PlayerDataManager.showHologram(victim, "attack", displayDamage);
         }
 

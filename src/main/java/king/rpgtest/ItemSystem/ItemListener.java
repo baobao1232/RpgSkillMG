@@ -7,6 +7,7 @@ import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.effect.HealParticles;
 import king.rpgtest.effect.HieuUngTest;
 import org.bukkit.*;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -450,6 +451,7 @@ public class ItemListener implements Listener {
 
                                     player.setHealth(newHP);
                                     playerData.setCURRENTHP(newHP);
+                                    HealParticles.createHealParticles(player);
                                     PlayerDataManager.showHologram(player, "buff", healthValue);
 
                                     // Giảm số lượng item đi 1
@@ -506,6 +508,7 @@ public class ItemListener implements Listener {
                                     }
 
                                     playerData.setCURRENTMP(newMP);
+                                    HealParticles.createHealParticles(player);
                                     PlayerDataManager.showHologram(player, "buff", manaValue);
 
                                     // Giảm số lượng item đi 1

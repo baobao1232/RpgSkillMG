@@ -96,6 +96,7 @@ public class PlayerDataManager {
 
                 List<String> defaultFriendsList = new ArrayList<>();
                 defaultFriendsList.add("KingCiC");
+                List<String> defaultSubCLASS = new ArrayList<>();
 
                 Map<String, Integer> defaultElements = new HashMap<>();
                 defaultElements.put("FIRE", 0);
@@ -109,6 +110,7 @@ public class PlayerDataManager {
                         player.getName(),
                         formattedTime,
                         "NEWBIE",
+                        defaultSubCLASS,
                         1,
                         0,
                         100,
@@ -514,6 +516,7 @@ public class PlayerDataManager {
             playerData.setEXP(0);
             playerData.setEXPRequiredForNextLevel(100);  // Giá trị mặc định
             playerData.setCLASS("NEWBIE");  // Lớp mặc định
+            playerData.setSUBCLASS(new ArrayList<>());
             playerData.setStats(new Stats( // Reset tất cả stats về mặc định
                     1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
             ));
@@ -990,5 +993,13 @@ public class PlayerDataManager {
         double attackCooldown = baseCooldown - (atkSpd * reductionFactor);
 
         return Math.max(attackCooldown, attackCooldownMin);
+    }
+
+    public static String getplayerCLASS(Player player){
+        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
+
+        String playerClass = playerData.getCLASS();
+
+        return playerClass;
     }
 }

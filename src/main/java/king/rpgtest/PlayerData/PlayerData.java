@@ -13,6 +13,7 @@ public class PlayerData {
     private String NAME;
     private String REG_DATE;
     private String CLASS;
+    private List<String> SUBCLASS;
     private int LEVEL;
     private int EXP;
     private int EXP_REQUIRED_FOR_NEXT_LEVEL;
@@ -32,7 +33,7 @@ public class PlayerData {
     private int KILL;
 
     // Constructor
-    public PlayerData(UUID UUID, String NAME, String REG_DATE, String CLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
+    public PlayerData(UUID UUID, String NAME, String REG_DATE, String CLASS, List<String> SUBCLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
                       Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
                       List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
                       Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage, int KILL) {
@@ -40,6 +41,7 @@ public class PlayerData {
         this.NAME = NAME;
         this.REG_DATE = REG_DATE;
         this.CLASS = CLASS;
+        this.SUBCLASS = SUBCLASS;
         this.LEVEL = LEVEL;
         this.EXP = EXP;
         this.EXP_REQUIRED_FOR_NEXT_LEVEL = EXP_REQUIRED_FOR_NEXT_LEVEL;
@@ -90,6 +92,14 @@ public class PlayerData {
 
     public void setCLASS(String CLASS) {
         this.CLASS = CLASS;
+    }
+
+    public List<String> getSUBCLASS(){
+        return SUBCLASS;
+    }
+
+    public void setSUBCLASS(List<String> SUBCLASS){
+        this.SUBCLASS = SUBCLASS;
     }
 
     public int getLEVEL() {

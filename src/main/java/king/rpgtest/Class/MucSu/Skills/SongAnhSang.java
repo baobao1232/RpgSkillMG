@@ -61,7 +61,7 @@ public class SongAnhSang extends Skill {
                             // Gây sát thương cho đối tượng
                             double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity);
                             livingEntity.damage(finalDmg); // Sát thương 10 điểm (thay đổi theo yêu cầu của bạn)
-
+                            PlayerDataManager.showHologram(livingEntity, "attack", (int) finalDmg);
                             // Tính toán knockback
                             Vector entityDirection = livingEntity.getLocation().getDirection().normalize();
                             Vector knockback = entityDirection.multiply(-1).setY(0).multiply(1.5); // Hất ngược 1.5 block về phía sau của entity
