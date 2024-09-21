@@ -17,10 +17,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Firework;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -371,7 +368,8 @@ public class Commands implements CommandExecutor {
 //                ItemStack paperitem = new ItemStack(Material.PAPER);
 //                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
 //                createAndRotateArmorStand(player);
-                startParticles(player);
+                    startParticles(player);
+//                player.setGravity(true);
                 return true;
             }
 
@@ -541,55 +539,22 @@ public class Commands implements CommandExecutor {
     }
 
     public void startParticles(Player player) {
-        // Thời gian duy trì hiệu ứng (5 giây)
-        final int duration = 100; // 100 ticks = 5 giây
+        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0f); // Màu đỏ với kích thước 1.0
 
-        // Chiều dài của cây thánh giá
-        final double verticalLength = 2.0; // Chiều dài của trục Y
-        final double horizontalLength = verticalLength * 2.0 / 3.0; // Chiều dài của trục X (2/3 chiều dài của trục Y)
-        final double circleRadius = 1.0; // Bán kính của vòng tròn quay
+        // Số lượng particles và bán kính nổ
+        int particleCount = 100;
+        double explosionRadius = 3.0;
 
-        // Tạo một BukkitRunnable để lặp lại việc phát particles
-        new BukkitRunnable() {
-            int ticksLeft = duration;
-            double angle = 0; // Góc hiện tại
+        // Tạo particles nổ xung quanh player
+        for (int i = 0; i < particleCount; i++) {
+            double angle = Math.random() * Math.PI * 2; // Góc ngẫu nhiên
+            double x = Math.cos(angle) * explosionRadius; // Tính toán tọa độ x
+            double z = Math.sin(angle) * explosionRadius; // Tính toán tọa độ z
 
-            @Override
-            public void run() {
-                if (ticksLeft <= 0) {
-                    this.cancel(); // Hủy task khi hết thời gian
-                    return;
-                }
-
-                // Vị trí trên đầu của người chơi
-                Location location = player.getLocation().add(0, 3, 0);
-
-                // Tạo các particles dọc theo trục Y (thẳng đứng)
-                for (double y = -verticalLength / 2; y <= verticalLength / 2; y += 0.6) {
-                    Location verticalParticle = location.clone().add(0, y, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, verticalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-                }
-
-                // Tạo các particles theo trục X (ngang) tại y = 0 (giữa trục Y)
-                for (double x = -horizontalLength / 2; x <= horizontalLength / 2; x += 0.4) {
-                    Location horizontalParticle = location.clone().add(x, 0, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, horizontalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-                }
-
-                // Tạo particles quay vòng
-                double rad = Math.toRadians(angle);
-                double xOffset = circleRadius * Math.cos(rad);
-                double zOffset = circleRadius * Math.sin(rad);
-                Location circleParticleLocation = location.clone().add(xOffset, -1, zOffset);
-
-                // Phát particles quay vòng
-                player.getWorld().spawnParticle(Particle.REDSTONE, circleParticleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-
-                // Cập nhật góc để tạo hiệu ứng quay vòng
-                angle += 5; // Điều chỉnh tốc độ quay tại đây
-
-                ticksLeft--; // Giảm thời gian còn lại
-            }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // 1 tick = 1/20 giây
+            // Tọa độ của particle
+            Location particleLocation = player.getLocation().add(x, 0, z);
+            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions);
+        }
     }
+
 }

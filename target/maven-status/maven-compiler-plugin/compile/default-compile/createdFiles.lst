@@ -12,6 +12,7 @@ king\rpgtest\Class\BacThayPhaoSung\Skills\BatKich.class
 king\rpgtest\effect\FireBallEffect.class
 king\rpgtest\ClassListener.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$2.class
+king\rpgtest\Class\MucSu\Skills\AnhSangThanhGioi$2.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$2.class
 king\rpgtest\HorseSystem\HorseManager.class
 king\rpgtest\Class\MucSu\Skills\AnhSangPhuocLanh$1.class
@@ -45,7 +46,6 @@ king\rpgtest\Class\MucSu\Skills\AmChuThanhGia$2.class
 king\rpgtest\effect\XoanOcQuanhNguoiChoi.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien$1.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
-king\rpgtest\Commands$4.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\SkillSystem\SkillCommand.class
 king\rpgtest\effect\HealParticles.class
@@ -102,12 +102,14 @@ king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\Class\MucSu\Skills\AmChuThanhGia.class
+king\rpgtest\Class\MucSu\Skills\AnhSangThanhGioi$1.class
 king\rpgtest\Class\HiepKhach\Skills\XienLien.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\Class\MucSu\Skills\LoiNguyenCau.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung.class
 king\rpgtest\Class\MucSu\Skills\LoiNguyenCau$1.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
+king\rpgtest\Class\MucSu\Skills\AnhSangThanhGioi.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class
 king\rpgtest\Class\MucSu\Skills\ThanhTrung$1$2$1.class

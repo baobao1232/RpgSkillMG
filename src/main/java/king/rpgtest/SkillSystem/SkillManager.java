@@ -59,6 +59,7 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, 1, 5));
         skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt",   25, 0, 60, 4, mucsu, 1, 5));
         skillsList.add(new MucSuSkills("Ám Chú Thánh Giá",   10, 0, 1, 4, mucsu, 1 , 5));
+        skillsList.add(new MucSuSkills("Ánh Sáng Thánh Giới",   1, 0, 1, 4, mucsu, 1 , 5));
 
     }
 
