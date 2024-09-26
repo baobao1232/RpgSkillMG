@@ -1,4 +1,4 @@
-package king.rpgtest.Class.MucSu.Skills;
+package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
@@ -39,7 +39,7 @@ public class AnhSangPhuocLanh extends Skill {
     private final int maxlevel = super.getmaxLevel();
 
     private final double radius = 1.5; // Bán kính vòng ánh sáng
-    private final int initialDuration = 60; // Thời gian vòng tồn tại (giây)
+    private final int initialDuration = 20; // Thời gian vòng tồn tại (giây)
     private Location skillLocation;
     private BukkitTask lightCircleTask;
     private BukkitTask healTask;
@@ -76,7 +76,7 @@ public class AnhSangPhuocLanh extends Skill {
 
                 // Bắt đầu hồi máu và tạo vòng ánh sáng
                 healTask = new BukkitRunnable() {
-                    private int duration = initialDuration;
+                    private int duration = initialDuration * skillLevel;
 
                     @Override
                     public void run() {
@@ -133,6 +133,16 @@ public class AnhSangPhuocLanh extends Skill {
                     Location particleLocation = skillLocation.clone().add(x, 0, z);
 
                     particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                }
+
+                // Tạo particles bên trong vòng tròn
+                int particlesInside = 10; // Số lượng particle bên trong
+                for (int j = 0; j < particlesInside; j++) {
+                    double randomX = Math.random() * finalRadius; // Tọa độ X ngẫu nhiên trong vòng tròn
+                    double randomZ = Math.sqrt(finalRadius * finalRadius - randomX * randomX) * (Math.random() < 0.5 ? 1 : -1); // Tạo tọa độ Z tương ứng
+
+                    Location innerParticleLocation = skillLocation.clone().add(randomX * Math.cos(Math.random() * 2 * Math.PI), 0, randomZ * Math.sin(Math.random() * 2 * Math.PI));
+                    innerParticleLocation.getWorld().spawnParticle(Particle.REDSTONE, innerParticleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng

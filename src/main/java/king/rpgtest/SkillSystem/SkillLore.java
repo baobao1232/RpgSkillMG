@@ -42,69 +42,120 @@ public class SkillLore {
         // Thêm thông tin về các kỹ năng khác nếu cần
     }
 
-    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player) {
+    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
         if (item != null && item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
+
+            // Đặt tên kỹ năng với màu sắc
+            String skillDisplayName = ChatColor.YELLOW + skillName; // Thay đổi màu sắc ở đây
+            meta.setDisplayName(skillDisplayName);
+
             List<String> lore = new ArrayList<>();
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             String[] skillInfo = skillInfoMap.get(skillName);
-
-            // Thêm mô tả kỹ năng với mã màu
-            switch (skillName) {
-                case "Xiên Liên":
-                    lore.add("&aĐây là test Xiên Liên");
-                    break;
-
-                // Kỹ năng Mục Sư
-                case "Linh Hồn Bất Diệt":
-                    lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");
-                    lore.add("&fBạn sẽ hồi sinh từ cái chết với sức mạnh huyền bí.");
-                    lore.add("&fĐược bảo vệ bởi lớp màng ma thuật, bạn phục hồi");
-                    lore.add("&fmột phần lớn sinh lực");
-                    break;
-            }
-
-            // Thêm thông tin về các thuộc tính kỹ năng với mã màu
-            if (skillInfo != null) {
-                for (String info : skillInfo) {
-                    switch (info) {
-                        case "Damage":
-                            lore.add("&cSát thương: " + damage);
+            String skillNoColor = ChatColor.stripColor(skillDisplayName);
+            // Thêm mô tả kỹ năng với mã màu tùy theo loại GUI
+            switch (guiType) {
+                case "skill":
+                    switch (skillNoColor) {
+                        case "Xiên Liên":
+                            lore.add("&aĐây là test Xiên Liên");
                             break;
-                        case "Cooldown":
-                            lore.add("&eHồi chiêu: " + cooldown + " giây");
+                        //MUc su
+                        case "Linh Hồn Bất Diệt":
+                            lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");
+                            lore.add("&fBạn sẽ hồi sinh từ cái chết với sức mạnh huyền bí.");
+                            lore.add("&fĐược bảo vệ bởi lớp màng ma thuật, bạn phục hồi");
+                            lore.add("&fmột phần lớn sinh lực");
                             break;
-                        case "Mana":
-                            lore.add("&9Mana: " + mana);
+                        case "Ánh Sáng Phước Lành":
+                            lore.add ("");
+                            lore.add("&cLevel: " + level + "     &bMana: " + mana );
+                            lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
+                            lore.add("&fthần thánh. Tất cả thành viên trong party đứng trong vòng");
+                            lore.add("&fsẽ được hồi phục &a" + SkillManager.healAmout(player, 3, 0.5) + " máu &ftheo thời gian trong &e" + 20 * level + " giây.");
+                            lore.add("&fThời gian hồi chiêu là &e" + cooldown + " giây");
                             break;
-                        case "Level":
-                            int playerLevel = 0;
-                            if (playerData != null) {
-                                Integer skillLevel = playerData.getSkillLevel(skillName);
-                                if (skillLevel != null) {
-                                    playerLevel = skillLevel;
-                                }
-                            }
-                            if (playerLevel <= 0) {
-                                playerLevel = 0;
-                            }
-                            if (playerLevel == maxlevel) {
-                                lore.add("&aLevel: MAX");
-                            } else {
-                                lore.add("&aLevel: " + playerLevel);
-                            }
-                            break;
-                        case "Maxlevel":
-                            lore.add("&bMaxLevel: " + maxlevel);
+                        case "Ám Chú Thánh Giá":
+                            lore.add("");
                             break;
                     }
-                }
+                    break;
+
+                case "skillTree":
+                    switch (skillName){
+                        case "Ánh Sáng Phước Lành":
+                            lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
+                            lore.add("&fthần thánh. Tất cả thành viên trong party đứng trong vòng");
+                            break;
+                        case "Ám Chú Thánh Giá":
+                            lore.add("Phát ra một vòng ánh sáng thần thánh, bao trùm mục tiêu trong tầm ");
+                            lore.add("ảnh hưởng. Những đối tượng bị trúng phải sẽ rơi vào trạng thái ngủ say");
+                            break;
+                        case "Ánh Sáng Thánh Giới":
+                            lore.add("Nâng cao bản thân lên không trung, sau đó bắn ra một vòng tròn");
+                            lore.add("ánh sáng gây sát thương AoE cho kẻ thù. Cuối cùng một vòng tròn ");
+                            lore.add("thứ hai sẽ hồi phục máu cho các đồng đội trong vùng ảnh hưởng");
+                            break;
+                        case "Hào Quang Hộ Mệnh":
+                            lore.add("Ngâm xướng trong 3 giây, tạo ra một hào quang bảo vệ quanh mình");
+                            lore.add("hồi phục một ít máu cho bản thân.");
+                            break;
+                        case "Linh Hồn Bất Diệt":
+                            lore.add("Với sức mạnh thiêng liêng của những vị thần, người sử dụng triệu hồi");
+                            lore.add("ánh sáng huyền bí để hồi sinh một đồng đội đang trong trạng thái chết");
+                            lore.add("Kỹ năng này mang lại cơ hội thứ hai cho linh hồn, cho phép họ trở lại");
+                            lore.add("với cuộc chiến, được bảo vệ bởi ánh sáng và sự tha thứ.");
+                            break;
+                        case "Lời Nguyện Cầu":
+                            lore.add("Dâng lên một lời cầu nguyện đầy linh thiêng, truyền tải sức mạnh");
+                            lore.add("từ các vị thần đến toàn bộ đồng đội. Kỹ năng này hồi phục 10% mana cho tất cả thành viên");
+                            break;
+                        case "Ngọn Lửa Thần Thánh":
+                            lore.add("Triệu hồi một ngọn lửa thiêng liêng bùng cháy tại vị trí mà họ đang nhìn.");
+                            lore.add("Nếu có kẻ thù đứng trong vùng lửa đó, chúng sẽ bị khóa kỹ năng");
+                            lore.add("không thể thực hiện phép thuật trong một khoảng thời gian nhất định.");
+                            lore.add("Ngọn lửa này không chỉ thiêu đốt mà còn mang đến sự sợ hãi cho những ai dám đối diện.");
+                            break;
+                        case "Sóng Ánh Sáng":
+                            lore.add("Phát ra một đợt sóng ánh sáng mạnh mẽ từ tay, bắn thẳng về phía trước.");
+                            lore.add("Đợt sóng này không chỉ gây sát thương cho mục tiêu mà còn đẩy lùi chúng ra xa");
+                            lore.add("tạo khoảng cách an toàn cho bản thân");
+                            break;
+                        case "Thánh Quang Trị Liệu":
+                            lore.add("Sau khi ngâm xướng, một dòng năng lượng thiêng liêng được giải phóng, hồi phục");
+                            lore.add("một ít máu cho bản thân và tất cả đồng đội xung quanh.");
+                            break;
+                        case "Thánh Trừng":
+                            lore.add("Một thánh giá linh thiêng được tạo ra lơ lửng ở không trung, chiếu rọi ánh sáng ");
+                            lore.add("mạnh mẽ. Sau 3 giây, thánh giá rơi xuống và tạo thành một vòng tròn ánh sáng");
+                            lore.add("Tất cả mục tiêu nằm trong vòng tròn sẽ chịu sát thương theo thời gian");
+                            break;
+                    }
+
+                    int playerLevel = 0;
+                    if (playerData != null) {
+                        Integer skillLevel = playerData.getSkillLevel(skillName);
+                        if (skillLevel != null) {
+                            playerLevel = skillLevel;
+                        }
+                    }
+                    if (playerLevel <= 0) {
+                        playerLevel = 0;
+                    }
+                    if (playerLevel == maxlevel) {
+                        lore.add("&aLevel: MAX");
+                    } else {
+                        lore.add("&aLevel: " + playerLevel);
+                    }
+                    lore.add("&bMaxLevel: " + maxlevel);
+                    lore.add("&7Level required: " + levelRequired);
+                    lore.add("&2Tổng điểm kỹ năng: " + playerData.getStats().getSkillPoints());
+                    lore.add("&5Click phải để tăng điểm vào kỹ năng");
+                    break;
             }
 
             // Thêm thông tin về level required và các điểm kỹ năng với mã màu
-            lore.add("&7Level required: " + levelRequired);
-            lore.add("&2Tong diem ky nang: " + playerData.getStats().getSkillPoints());
-            lore.add("&5Right click de tang diem vao ky nang");
 
             // Áp dụng màu sắc cho lore
             List<String> coloredLore = new ArrayList<>();
@@ -117,6 +168,8 @@ public class SkillLore {
         }
         return item;
     }
+
+
 
 }
 

@@ -163,7 +163,7 @@ public class SkillListener implements Listener {
         Player player = event.getPlayer();
         int newHotbarSlot = event.getNewSlot();
 
-        if(player.getGameMode() == GameMode.CREATIVE){
+        if (player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
 
@@ -177,7 +177,6 @@ public class SkillListener implements Listener {
         if (newHotbarSlot > 2 && newHotbarSlot < 9 && (item == null || !item.hasItemMeta())) {
             player.sendMessage("Slot này không chứa kỹ năng.");
             if (previousHotbarSlots.get(player) > 2 && previousHotbarSlots.get(player) < 9) {
-                // Nếu previousHotbarSlots nằm trong khoảng từ slot 3 đến slot 8, chuyển về slot 1
                 player.getInventory().setHeldItemSlot(0); // Slot 1 có index là 0
             } else {
                 player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
@@ -185,14 +184,15 @@ public class SkillListener implements Listener {
             return;
         }
 
-
         if (item != null && item.hasItemMeta()) {
             ItemMeta meta = item.getItemMeta();
             if (meta != null && meta.hasDisplayName()) {
                 String skillName = meta.getDisplayName();
-                Skill skill = skillManager.getSkillByName(skillName);
-                if (skill != null) {
+                // Loại bỏ màu sắc từ tên kỹ năng
+                String strippedSkillName = ChatColor.stripColor(skillName);
+                Skill skill = skillManager.getSkillByName(strippedSkillName);
 
+                if (skill != null) {
                     if (!vukhiPhuHop) {
                         player.sendMessage("Bạn không đang cầm loại vũ khí phù hợp cho class của mình.");
                         player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
@@ -208,13 +208,10 @@ public class SkillListener implements Listener {
                         } else {
                             long cooldown = skillManager.useSkill(player, skillIndex, newHotbarSlot); // Sử dụng useSkill từ SkillManager
                             if (cooldown == -1) {
-                                // Nếu có lỗi khi sử dụng kỹ năng (ví dụ: index không hợp lệ), bạn có thể xử lý ở đây
-                                //player.sendMessage("Có lỗi xảy ra khi sử dụng kỹ năng.");
                                 player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                                 return;
                             }
                             if (cooldown > 0) {
-                                //player.sendMessage("Bạn đã kích hoạt kỹ năng " + skillName);
                                 player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                             }
                         }
@@ -541,7 +538,7 @@ public class SkillListener implements Listener {
                 if (meta != null && meta.hasLore()) {
                     List<String> lore = meta.getLore();
                     for (String line : lore) {
-                        if (line.contains("Tong diem ky nang:")) {
+                        if (line.contains("Tổng điểm kỹ năng:")) {
                             String[] parts = line.split(": ");
                             return Integer.parseInt(parts[1]);
                         }

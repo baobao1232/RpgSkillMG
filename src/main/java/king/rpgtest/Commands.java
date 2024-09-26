@@ -539,22 +539,44 @@ public class Commands implements CommandExecutor {
     }
 
     public void startParticles(Player player) {
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0f); // Màu đỏ với kích thước 1.0
+        Location centerLocation = player.getLocation().add(0, 1, 0); // Vị trí trung tâm (trên đầu player một block)
+        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0f); // Tùy chọn redstone với màu đỏ
 
-        // Số lượng particles và bán kính nổ
-        int particleCount = 100;
-        double explosionRadius = 3.0;
+        new BukkitRunnable() {
+            double radius = 0; // Bắt đầu từ bán kính 0
+            double maxRadius = 5; // Bán kính tối đa
+            int ticks = 0;
 
-        // Tạo particles nổ xung quanh player
-        for (int i = 0; i < particleCount; i++) {
-            double angle = Math.random() * Math.PI * 2; // Góc ngẫu nhiên
-            double x = Math.cos(angle) * explosionRadius; // Tính toán tọa độ x
-            double z = Math.sin(angle) * explosionRadius; // Tính toán tọa độ z
+            @Override
+            public void run() {
+                if (radius >= maxRadius) {
+                    cancel(); // Dừng khi bán kính đạt tới mức tối đa
+                    return;
+                }
 
-            // Tọa độ của particle
-            Location particleLocation = player.getLocation().add(x, 0, z);
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions);
-        }
+                // Tăng bán kính dần theo thời gian (bạn có thể điều chỉnh tốc độ tăng bán kính)
+                radius += 0.5; // Mỗi lần tăng 0.1 block (bạn có thể thay đổi giá trị này)
+
+                // Tạo particles theo hình cầu bằng cách dùng tọa độ cực
+                for (int i = 0; i < 100; i++) { // Số lượng particles mỗi lần xuất hiện (có thể tăng/giảm)
+                    double theta = Math.random() * Math.PI * 2; // Góc xung quanh trục Y
+                    double phi = Math.random() * Math.PI; // Góc từ trên xuống
+
+                    double x = radius * Math.sin(phi) * Math.cos(theta);
+                    double y = radius * Math.sin(phi) * Math.sin(theta);
+                    double z = radius * Math.cos(phi);
+
+                    Location particleLocation = centerLocation.clone().add(x, y, z); // Vị trí particles
+                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions); // Spawn particles
+                }
+
+                ticks++;
+                if (ticks >= 100) { // Thời gian tồn tại của hiệu ứng (dừng sau 100 ticks, tương đương 5 giây)
+                    cancel();
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy task mỗi tick (~0.05 giây)
     }
+
 
 }

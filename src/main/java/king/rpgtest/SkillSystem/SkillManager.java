@@ -8,6 +8,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -144,7 +145,15 @@ public class SkillManager {
             return; // Nếu không có item meta thì không làm gì cả
         }
 
-        meta.setDisplayName(skill.getName());
+        // Giữ lại tên hiển thị cũ
+        String currentDisplayName = meta.getDisplayName();
+
+        // Lấy mã màu từ tên hiển thị cũ (nếu có)
+        String color = ChatColor.getLastColors(currentDisplayName); // Lấy màu cuối cùng từ tên hiện tại
+        String coloredDisplayName = color + skill.getName(); // Ghép màu với tên mới
+
+        // Cập nhật tên hiển thị mới với màu sắc giữ lại
+        meta.setDisplayName(coloredDisplayName);
 
         // Lấy lore cũ
         List<String> lore = meta.getLore();
@@ -155,21 +164,16 @@ public class SkillManager {
         // Loại bỏ lore cũ liên quan đến cooldown
         List<String> newLore = new ArrayList<>();
         for (String line : lore) {
-            if (!line.startsWith("Cooldown:")) {
-                newLore.add(line);
+            if (!line.startsWith("Cooldown:")) { // Nếu dòng không bắt đầu bằng "Cooldown:"
+                newLore.add(line); // Thêm dòng vào newLore
             }
         }
 
-        // Hiển thị lore dựa trên thời gian cooldown
-        String cooldownLore;
-        if (cooldown <= 0) {
-            cooldownLore = "Cooldown: Sẵn sàng";
-        } else {
-            cooldownLore = "Cooldown: " + cooldown + " giây";
+        // Chỉ thêm lore cooldown nếu cooldown còn lại
+        if (cooldown > 0) {
+            String cooldownLore = "Cooldown: " + cooldown + " giây";
+            newLore.add(cooldownLore); // Thêm dòng cooldown mới vào lore
         }
-
-        // Thêm lore mới vào cuối danh sách lore
-        newLore.add(cooldownLore);
 
         // Thiết lập lại lore cho item
         meta.setLore(newLore);
@@ -182,7 +186,6 @@ public class SkillManager {
             player.getInventory().setItem(hotbarSlot, skillItem);
         }
     }
-
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
@@ -257,9 +260,16 @@ public class SkillManager {
     }
 
     public static Skill getSkillByName(String name) {
+        if (name == null || name.isEmpty()) {
+            return null; // Trả về null nếu tên không hợp lệ
+        }
+
+        String strippedName = ChatColor.stripColor(name); // Loại bỏ màu sắc khỏi tên tìm kiếm
+
         for (Skill skill : skillsList) {
-            if (skill.getName().equals(name)) {
-                return skill;
+            if (skill != null && skill.getName() != null &&
+                    ChatColor.stripColor(skill.getName()).equals(strippedName)) {
+                return skill; // Trả về kỹ năng nếu tên không có màu sắc giống nhau
             }
         }
         return null; // Trả về null nếu không tìm thấy kỹ năng nào có tên tương ứng

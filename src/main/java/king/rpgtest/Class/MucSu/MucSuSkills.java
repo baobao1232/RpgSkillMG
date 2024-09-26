@@ -1,6 +1,6 @@
 package king.rpgtest.Class.MucSu;
 
-import king.rpgtest.Class.MucSu.Skills.*;
+import king.rpgtest.Class.MucSu.Skills.MucSu1.*;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 

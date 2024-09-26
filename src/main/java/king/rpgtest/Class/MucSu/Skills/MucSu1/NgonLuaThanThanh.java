@@ -1,4 +1,4 @@
-package king.rpgtest.Class.MucSu.Skills;
+package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;

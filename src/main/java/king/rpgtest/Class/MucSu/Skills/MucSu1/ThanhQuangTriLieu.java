@@ -1,4 +1,4 @@
-package king.rpgtest.Class.MucSu.Skills;
+package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
