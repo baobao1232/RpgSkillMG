@@ -368,14 +368,16 @@ public class SkillListener implements Listener {
 
         if (playerClass != null) {
             switch (playerClass) {
-                case "HIEPKHACH":
-                    return "HIEPKHACH";
+                case "KIEMKHACH":
+                    return "KIEMKHACH";
                 case "PHAPSUNGUYENTO":
                     return "PHAPSUNGUYENTO";
                 case "BACTHAYPHAOSUNG":
                     return "BACTHAYPHAOSUNG";
                 case "MUCSU":
                     return "MUCSU";
+                case "TRIEUHOISU":
+                    return "TRIEUHOISU";
                 default:
                     return "NEWBIE";
             }
@@ -392,7 +394,7 @@ public class SkillListener implements Listener {
             if (tenClass.equalsIgnoreCase(playerClass)) {
                 ItemStack heldItem = player.getInventory().getItemInMainHand();
                 switch (playerClass) {
-                    case "HIEPKHACH":
+                    case "KIEMKHACH":
                         return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                     case "PHAPSUNGUYENTO":
                         return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
@@ -400,6 +402,8 @@ public class SkillListener implements Listener {
                         return heldItem != null && heldItem.getType() == Material.CROSSBOW;
                     case "MUCSU":
                         return heldItem != null && heldItem.getType() == Material.IRON_HOE;
+                    case "TRIEUHOISU":
+                        return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
                 }
             }
         }

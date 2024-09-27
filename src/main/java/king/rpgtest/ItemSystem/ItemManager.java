@@ -1772,8 +1772,8 @@ public class ItemManager {
             switch (itemStack.getType()) {
                 case WOODEN_HOE:
                     return "PHAPSUNGUYENTO";
-                case IRON_SWORD:
-                    return "HIEPKHACH";
+                case WOODEN_SWORD:
+                    return "KIEMKHACH";
                 case BOW:
                     return "BACTHAYPHAOSUNG";
                 case IRON_HOE:
@@ -1789,8 +1789,8 @@ public class ItemManager {
         switch (type) {
             case "PHAPSUNGUYENTO":
                 return "Pháp Sư Nguyên Tố";
-            case "HIEPKHACH":
-                return "Hiệp Khách";
+            case "KIEMKHACH":
+                return "Kiếm Khách";
             case "BACTHAYPHAOSUNG":
                 return "Bậc Thầy Pháo Súng";
             case "MUCSU":

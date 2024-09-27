@@ -1,14 +1,15 @@
-package king.rpgtest.Class.HiepKhach;
+package king.rpgtest.Class.KiemKhach;
 
-import king.rpgtest.Class.HiepKhach.Skills.DamLiemChop;
-import king.rpgtest.Class.HiepKhach.Skills.NganQuangLacNhan;
-import king.rpgtest.Class.HiepKhach.Skills.XienLien;
+import king.rpgtest.Class.KiemKhach.Skills.DamLiemChop;
+import king.rpgtest.Class.KiemKhach.Skills.NganQuangLacNhan;
+import king.rpgtest.Class.KiemKhach.Skills.RutDaoTram;
+import king.rpgtest.Class.KiemKhach.Skills.XienLien;
 import king.rpgtest.SkillSystem.Skill;
 
 import org.bukkit.entity.Player;
 
-public class HiepKhachSkills extends Skill {
-    public HiepKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+public class KiemKhachSkills extends Skill {
+    public KiemKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
@@ -32,6 +33,9 @@ public class HiepKhachSkills extends Skill {
                 break;
             case "Ngân Quang Lạc Nhẫn":
                 new NganQuangLacNhan(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Rút Đao Trảm":
+                new RutDaoTram(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

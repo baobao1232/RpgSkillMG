@@ -642,14 +642,16 @@ public class PlayerDataManager {
         switch (className) {
             case "PHAPSUNGUYENTO":
                 return "§cPS";
-            case "HIEPKHACH":
-                return "§eHK";
+            case "KIEMKHACH":
+                return "§eKK";
             case "BACTHAYPHAOSUNG":
                 return "§aBT";
             case "MUCSU":
                 return "§dMS";
+            case "TRIEUHOISU":
+                return "§6THS";
             default:
-                return "§NEW"; // Màu xám cho lớp mặc định
+                return "§9NEW"; // Màu xám cho lớp mặc định
         }
     }
 
@@ -963,7 +965,7 @@ public class PlayerDataManager {
                 return weapon.getType() == Material.WOODEN_HOE;
             case "MUCSU":
                 return weapon.getType() == Material.IRON_HOE;
-            case "HIEPKHACH":
+            case "KIEMKHACH":
                 return weapon.getType() == Material.WOODEN_SWORD;
             case "BACTHAYPHAOSUNG":
                 return weapon.getType() == Material.CROSSBOW;
@@ -1003,4 +1005,6 @@ public class PlayerDataManager {
 
         return playerClass;
     }
+
+
 }

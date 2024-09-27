@@ -1,9 +1,10 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
-import king.rpgtest.Class.HiepKhach.HiepKhachSkills;
+import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -16,7 +17,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class SkillManager {
     private final JavaPlugin plugin;
@@ -32,15 +32,17 @@ public class SkillManager {
     }
     
     private static void initializeSkills(){
-        String hiepkhach = "HIEPKHACH";
+        String kiemkhach = "KIEMKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
         String bacthayphaosung = "BACTHAYPHAOSUNG";
         String mucsu = "MUCSU";
+        String trieuhoisu = "TRIEUHOISU";
 
         // Chiến binh
-        skillsList.add(new HiepKhachSkills("Xiên Liên", 10,1, 5,10, hiepkhach, 1, 5));
-        skillsList.add(new HiepKhachSkills("Đâm Liên Chớp", 15,1, 10,10, hiepkhach, 1, 5));
-        skillsList.add(new HiepKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 10,1, hiepkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Xiên Liên", 10,1, 5,10, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15,1, 10,10, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 1,1, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Rút Đao Trảm",  1,1, 1,1, kiemkhach, 1, 5));
         // Mage
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
@@ -60,8 +62,10 @@ public class SkillManager {
         skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   10, 0, 1, 4, mucsu, 1, 5));
         skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt",   25, 0, 60, 4, mucsu, 1, 5));
         skillsList.add(new MucSuSkills("Ám Chú Thánh Giá",   10, 0, 1, 4, mucsu, 1 , 5));
-        skillsList.add(new MucSuSkills("Ánh Sáng Thánh Giới",   1, 0, 1, 4, mucsu, 1 , 5));
+        skillsList.add(new MucSuSkills("Ánh Sáng Thánh Giới",1, 0, 1, 4, mucsu, 1 , 5));
 
+        //trieuhoisu
+        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói",1, 0, 1, 4, trieuhoisu, 1 , 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -228,9 +232,12 @@ public class SkillManager {
             return false;
         }
 
-        // Kiểm tra xem display name của ItemStack có trùng với tên của bất kỳ skill nào hay không
+        // Lấy display name và loại bỏ màu sắc
+        String displayName = ChatColor.stripColor(meta.getDisplayName());
+
+        // Kiểm tra xem display name có trùng với tên của bất kỳ skill nào hay không
         for (Skill skill : getSkillsList()) {
-            if (meta.getDisplayName().equals(skill.getName())) {
+            if (displayName.equals(skill.getName())) {
                 return true;
             }
         }
@@ -238,7 +245,6 @@ public class SkillManager {
         return false;
     }
 
-    // Phương thức để lấy ra skill từ một ItemStack
     public static Skill getSkillFromItem(ItemStack itemStack) {
         if (!isSkillItem(itemStack)) {
             return null;
@@ -249,15 +255,17 @@ public class SkillManager {
             return null;
         }
 
-        // Tìm skill tương ứng với display name của ItemStack
+        String strippedName = ChatColor.stripColor(meta.getDisplayName());
+
         for (Skill skill : getSkillsList()) {
-            if (meta.getDisplayName().equals(skill.getName())) {
+            if (strippedName.equals(skill.getName())) {
                 return skill;
             }
         }
 
         return null;
     }
+
 
     public static Skill getSkillByName(String name) {
         if (name == null || name.isEmpty()) {

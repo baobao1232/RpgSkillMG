@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import com.cryptomorin.xseries.particles.ParticleDisplay;
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.PlayerData.PlayerData;
@@ -538,45 +539,28 @@ public class Commands implements CommandExecutor {
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi 1 tick
     }
 
-    public void startParticles(Player player) {
-        Location centerLocation = player.getLocation().add(0, 1, 0); // Vị trí trung tâm (trên đầu player một block)
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0f); // Tùy chọn redstone với màu đỏ
+    public static void startParticles(Player player) {
+        // Lấy vị trí mắt và vector hướng của người chơi
+        Location eyeLocation = player.getEyeLocation();
+        Vector direction = eyeLocation.getDirection();
 
-        new BukkitRunnable() {
-            double radius = 0; // Bắt đầu từ bán kính 0
-            double maxRadius = 5; // Bán kính tối đa
-            int ticks = 0;
+        for (double angle = 0; angle <= Math.PI; angle += 0.1) {
+            // Tính toán tọa độ của mỗi hạt dựa trên góc và bán kính
+            double x = Math.cos(angle) * 2;
+            double y = 0.5;
+            double z = Math.sin(angle) * 2;
 
-            @Override
-            public void run() {
-                if (radius >= maxRadius) {
-                    cancel(); // Dừng khi bán kính đạt tới mức tối đa
-                    return;
-                }
+            // Tạo một vector để biểu diễn vị trí của hạt
+            Vector offset = new Vector(x, y, z);
 
-                // Tăng bán kính dần theo thời gian (bạn có thể điều chỉnh tốc độ tăng bán kính)
-                radius += 0.5; // Mỗi lần tăng 0.1 block (bạn có thể thay đổi giá trị này)
+            // Xoay vector offset quanh trục hướng nhìn một góc 90 độ
+            offset.rotateAroundAxis(direction, Math.toRadians(90));
 
-                // Tạo particles theo hình cầu bằng cách dùng tọa độ cực
-                for (int i = 0; i < 100; i++) { // Số lượng particles mỗi lần xuất hiện (có thể tăng/giảm)
-                    double theta = Math.random() * Math.PI * 2; // Góc xung quanh trục Y
-                    double phi = Math.random() * Math.PI; // Góc từ trên xuống
+            // Tính toán vị trí hạt cuối cùng
+            Location particleLocation = eyeLocation.clone().add(offset);
 
-                    double x = radius * Math.sin(phi) * Math.cos(theta);
-                    double y = radius * Math.sin(phi) * Math.sin(theta);
-                    double z = radius * Math.cos(phi);
-
-                    Location particleLocation = centerLocation.clone().add(x, y, z); // Vị trí particles
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions); // Spawn particles
-                }
-
-                ticks++;
-                if (ticks >= 100) { // Thời gian tồn tại của hiệu ứng (dừng sau 100 ticks, tương đương 5 giây)
-                    cancel();
-                }
-            }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy task mỗi tick (~0.05 giây)
+            // Tạo hạt màu đỏ tại vị trí đã tính toán
+            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1));
+        }
     }
-
-
 }

@@ -19,10 +19,11 @@ public class SkillLore {
     static {
         // BACTHAYPHAOSUNG
         skillInfoMap.put("Bạt Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        //HIEPKHACH
+        //KIEMKHACH
         skillInfoMap.put("Xiên Liên", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Đâm Liên Chớp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ngân Quang Lạc Nhẫn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Rút Đao Trảm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //PHAPSUNGUYENTO
         skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
@@ -39,7 +40,9 @@ public class SkillLore {
         skillInfoMap.put("Linh Hồn Bất Diệt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ám Chú Thánh Giá", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ánh Sáng Thánh Giới", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        // Thêm thông tin về các kỹ năng khác nếu cần
+
+        //TRIEUHOISU
+        skillInfoMap.put("Triệu Hồi Sói", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
     }
 
     public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
@@ -84,6 +87,7 @@ public class SkillLore {
 
                 case "skillTree":
                     switch (skillName){
+                        //mucsu
                         case "Ánh Sáng Phước Lành":
                             lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
                             lore.add("&fthần thánh. Tất cả thành viên trong party đứng trong vòng");
@@ -130,6 +134,11 @@ public class SkillLore {
                             lore.add("Một thánh giá linh thiêng được tạo ra lơ lửng ở không trung, chiếu rọi ánh sáng ");
                             lore.add("mạnh mẽ. Sau 3 giây, thánh giá rơi xuống và tạo thành một vòng tròn ánh sáng");
                             lore.add("Tất cả mục tiêu nằm trong vòng tròn sẽ chịu sát thương theo thời gian");
+                            break;
+
+                            //bacthayphaosung
+                        case "Bạt Kích":
+                            lore.add("cc");
                             break;
                     }
 

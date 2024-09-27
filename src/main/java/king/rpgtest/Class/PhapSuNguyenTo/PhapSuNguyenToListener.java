@@ -47,14 +47,14 @@ public class PhapSuNguyenToListener implements Listener {
             }
         }
     }
-
     @EventHandler
-    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player) {
+    public void onMageDanhThuong(EntityDamageByEntityEvent event){
+        if (event.getDamager() instanceof Player){
             Player player = (Player) event.getDamager();
-            if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_SWORD) {
-                if(player.hasPermission("rpg.class.mage")){
-                    // Hủy sự kiện
+            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+
+            if (playerCLASS.equals("PHAPSUNGUYENTO")){
+                if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE){
                     event.setCancelled(true);
                 }
             }
