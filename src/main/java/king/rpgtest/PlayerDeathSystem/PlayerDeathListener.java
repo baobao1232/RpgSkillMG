@@ -3,16 +3,14 @@ package king.rpgtest.PlayerDeathSystem;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.*;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -49,6 +47,9 @@ public class PlayerDeathListener implements Listener {
 //    }
 
     private void handlePlayerDeath(Player player, Player killer) {
+        // Xóa tất cả buff của người chơi khi chết
+        Buff.removeAllBuffs(player);
+
         Location deathLocation = player.getLocation();
 
         // Set player to spectator mode
@@ -69,7 +70,6 @@ public class PlayerDeathListener implements Listener {
         PersistentDataContainer container = armorStand.getPersistentDataContainer();
         container.set(new NamespacedKey(Main.getPlugin(), "player_uuid"), PersistentDataType.STRING, player.getUniqueId().toString());
         container.set(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING, player.getName());
-
 
         // Give the armor stand an item
         ItemStack item = new ItemStack(Material.DIAMOND_SWORD); // This can be any item you want
@@ -109,6 +109,7 @@ public class PlayerDeathListener implements Listener {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Schedule to run every second (20 ticks)
     }
+
 
     public static void setArmorStandPlayerHead(ArmorStand armorStand, Player player) {
         ItemStack playerHead = getPlayerHead(player);

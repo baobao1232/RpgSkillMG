@@ -182,15 +182,20 @@ public class PlayerDataManager {
         playerData.setEXP(playerData.getEXP() + expToAdd);
 
         // Kiểm tra nếu người chơi đạt đủ điều kiện để lên cấp
-        if (playerData.getEXP() >= playerData.getEXPRequiredForNextLevel()) {
+        while (playerData.getEXP() >= playerData.getEXPRequiredForNextLevel()) {
             // Tăng cấp độ của người chơi lên 1
             playerData.setLEVEL(playerData.getLEVEL() + 1);
 
-            // Đặt lại giá trị kinh nghiệm của người chơi về 0
-            playerData.setEXP(0);
-            player.setTotalExperience(0);
-            // Thiết lập lại kinh nghiệm cần để lên cấp tiếp theo
-            playerData.setEXPRequiredForNextLevel(playerData.getEXPRequiredForNextLevel() * 2);
+            // Cập nhật tổng kinh nghiệm
+            player.setTotalExperience(player.getTotalExperience() + playerData.getEXPRequiredForNextLevel());
+
+            // Đặt lại giá trị kinh nghiệm của người chơi
+            playerData.setEXP(playerData.getEXP() - playerData.getEXPRequiredForNextLevel());
+
+            // Thiết lập lại kinh nghiệm cần để lên cấp tiếp theo từ bản đồ expRequirements
+            playerData.setEXPRequiredForNextLevel(PlayerData.getExpRequirementForLevel(playerData.getLEVEL() + 1));
+
+            // Cập nhật điểm thống kê
             Stats stats = playerData.getStats();
             stats.settotalPoints(stats.gettotalPoints() + 3);
 
@@ -198,11 +203,10 @@ public class PlayerDataManager {
             player.sendMessage("Exp: " + playerData.getEXP());
             player.sendMessage("Need Exp: " + playerData.getEXPRequiredForNextLevel());
             player.sendMessage("TotalExp: " + player.getTotalExperience());
+
+            // Tăng điểm kỹ năng
             int skillP = playerData.getStats().getSkillPoints();
-            int totalP = playerData.getStats().gettotalPoints();
             playerData.getStats().setSkillPoints(skillP + 1);
-            playerData.getStats().settotalPoints(totalP + 3);
-            //PlayerDataManager.showHologram(player, "UP",);
         }
 
         // Cập nhật dữ liệu trong cache
@@ -659,6 +663,35 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
+    public static void showHoloSkill(Player player, String message) {
+        // Tạo vị trí cho hologram
+        Location playerLocation = player.getLocation();
+        double yOffset = 2.5; // Điều chỉnh offset theo chiều cao
+        Location location = playerLocation.clone().add(0, yOffset, 0); // Thêm offset vào vị trí
+
+        // Thay thế ký tự '&' bằng '§' để sử dụng màu sắc trong Bukkit
+        message = message.replace("&", "§");
+
+        try {
+            // Tạo và hiển thị hologram
+            Hologram hologram = DHAPI.createHologram("Holo_" + System.currentTimeMillis(), location);
+            DHAPI.addHologramLine(hologram, message);
+
+            // Lên lịch xóa hologram sau 2 giây (40 ticks)
+            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                try {
+                    if (hologram != null) {
+                        hologram.delete();
+                    }
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }, 20L); // 40 ticks tương đương 2 giây
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
     public static void showHologram(Entity entity, String type, int amount) {
         // Tạo vị trí cho hologram
         Location entityLocation = entity.getLocation();
@@ -1005,6 +1038,5 @@ public class PlayerDataManager {
 
         return playerClass;
     }
-
 
 }

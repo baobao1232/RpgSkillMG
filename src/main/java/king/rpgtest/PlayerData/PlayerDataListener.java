@@ -1,6 +1,5 @@
 package king.rpgtest.PlayerData;
 
-import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -10,22 +9,19 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.QuestsSystem.QuestsGui;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.effect.SlashEffect;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
 import org.bukkit.inventory.Inventory;
@@ -35,18 +31,11 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import org.bukkit.util.Vector;
-import org.json.simple.ItemList;
 
-import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -56,6 +45,7 @@ public class PlayerDataListener implements Listener {
     private final JavaPlugin plugin;
     private final PartyManager partyManager;
     private final ItemManager itemManager;
+
     private int hologramCounter = 0; // Đặt biến đếm ở mức độ lớp
 
     public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager, ItemManager itemManager) {
@@ -87,7 +77,12 @@ public class PlayerDataListener implements Listener {
             int level = playerData.getLEVEL();
             int exp = playerData.getEXP();
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-            float expPercent = (float) exp / expRequiredForNextLevel;
+
+            // Kiểm tra expRequiredForNextLevel
+            float expPercent = 0;
+            if (expRequiredForNextLevel > 0) {
+                expPercent = (float) exp / expRequiredForNextLevel;
+            }
 
             int speed = playerData.getStats().getSPD();
 
@@ -105,6 +100,7 @@ public class PlayerDataListener implements Listener {
         setNametag(player);
         updateActionBar(player);
     }
+
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
@@ -272,21 +268,31 @@ public class PlayerDataListener implements Listener {
     }
 
     @EventHandler
-    public void onPlayerLevelup(PlayerLevelChangeEvent event){
+    public void onPlayerLevelup(PlayerLevelChangeEvent event) {
         Player player = event.getPlayer();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
-        if(playerData != null){
-            int newLevel = playerData.getLEVEL();
-            int currentEXP = playerData.getEXP();
-            int nextLevelExp = playerData.getEXPRequiredForNextLevel();
+        // Cập nhật cấp độ của người chơi
+        player.setLevel(playerData.getLEVEL());
 
-            //int skillP = playerData.getStats().getSkillPoints();
-            //playerData.getStats().setSkillPoints(skillP + 1);
-            updateNametag(player);
-            player.setLevel(newLevel);
-            player.setExp((float) currentEXP / nextLevelExp);
+        // Tính toán EXP yêu cầu cho cấp độ tiếp theo
+        int requiredExp = playerData.getEXPRequiredForNextLevel();
+
+        // Tính toán tiến trình kinh nghiệm
+        int currentExp = playerData.getEXP();
+
+        // Tính toán tiến trình
+        double progress = (double) currentExp / requiredExp;
+
+        // Đảm bảo giá trị tiến trình nằm trong khoảng từ 0.0 đến 1.0
+        if (progress < 0.0) {
+            progress = 0.0; // Giá trị tối thiểu
+        } else if (progress > 1.0) {
+            progress = 1.0; // Giá trị tối đa
         }
+
+        // Thiết lập tiến trình kinh nghiệm
+        player.setExp((float) progress);
     }
 
     public static void setNametag(Player player) {
@@ -642,6 +648,13 @@ public class PlayerDataListener implements Listener {
             Location newLocation = player.getLocation().clone().add(0, 1.5, 0); // Điều chỉnh vị trí nếu cần
             hologram.setLocation(newLocation);
         }
+    }
+
+    @EventHandler
+    public void onQuitKhiCoBuff(PlayerQuitEvent event){
+        Player player = event.getPlayer();
+
+        Buff.removeAllBuffs(player);
     }
 
 }

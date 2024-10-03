@@ -540,27 +540,115 @@ public class Commands implements CommandExecutor {
     }
 
     public static void startParticles(Player player) {
-        // Lấy vị trí mắt và vector hướng của người chơi
-        Location eyeLocation = player.getEyeLocation();
-        Vector direction = eyeLocation.getDirection();
+        new BukkitRunnable() {
+            int ticks = 0;
 
-        for (double angle = 0; angle <= Math.PI; angle += 0.1) {
-            // Tính toán tọa độ của mỗi hạt dựa trên góc và bán kính
-            double x = Math.cos(angle) * 2;
-            double y = 0.5;
-            double z = Math.sin(angle) * 2;
+            @Override
+            public void run() {
+                if (ticks >= 20) { // Thời gian chạy hiệu ứng (40 ticks ~ 2 giây)
+                    cancel();
+                    return;
+                }
 
-            // Tạo một vector để biểu diễn vị trí của hạt
-            Vector offset = new Vector(x, y, z);
+                Location loc = player.getLocation().add(0, 2, 0); // Lấy vị trí trên đầu player
 
-            // Xoay vector offset quanh trục hướng nhìn một góc 90 độ
-            offset.rotateAroundAxis(direction, Math.toRadians(90));
+                // Phần lưỡi kiếm (tạo đường thẳng đứng)
+                for (double y = 0; y <= 1.0; y += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
+                    double x = 0.0;  // Giữ cố định trục x
+                    double z = 0.0;  // Giữ cố định trục z
+                    Location particleLoc = loc.clone().add(x, y, z);
+                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
+                }
 
-            // Tính toán vị trí hạt cuối cùng
-            Location particleLocation = eyeLocation.clone().add(offset);
+                // Phần chuôi kiếm (hình chữ thập ngang)
+                double yOffset = 0.1;  // Giảm khoảng cách giữa chuôi và lưỡi kiếm
+                for (double x = -0.25; x <= 0.25; x += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
+                    Location particleLoc = loc.clone().add(x, yOffset, 0);
+                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
+                }
 
-            // Tạo hạt màu đỏ tại vị trí đã tính toán
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1));
-        }
+                ticks++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // Thực hiện mỗi tick (20 tick = 1 giây)
     }
+
+    public static void startParticles2(Player player) {
+        new BukkitRunnable() {
+            int headTicks = 0;
+            int circleTicks = 0;
+            int shrinkTicks = 40; // Thời gian thu nhỏ vòng tròn (2 giây)
+            int followTime = 600; // 30 giây (600 ticks) cho hiệu ứng chấm đỏ
+            boolean headParticlesFinished = false; // Đánh dấu khi hiệu ứng hạt trên đầu kết thúc
+            boolean shrinkingCircles = false; // Đánh dấu khi vòng tròn bắt đầu thu nhỏ
+            Player playerToFollow = player;
+
+            @Override
+            public void run() {
+                Location playerLocation = player.getLocation();
+
+                // Hiệu ứng hạt từ trên đầu
+                if (!headParticlesFinished) {
+                    for (int i = 0; i < 5; i++) {
+                        double x = (Math.random() - 0.5) * 0.5;
+                        double y = 3 - headTicks * 0.1;
+                        double z = (Math.random() - 0.5) * 0.5;
+
+                        Location particleLocation = playerLocation.clone().add(x, y, z);
+                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 0.5f));
+                    }
+
+                    headTicks++;
+                    if (headTicks >= 40) { // Kết thúc hiệu ứng từ trên đầu sau 2 giây
+                        headParticlesFinished = true;
+                    }
+                }
+
+                // Bắt đầu thu nhỏ các vòng tròn sau khi hiệu ứng trên đầu kết thúc
+                if (headParticlesFinished && !shrinkingCircles) {
+                    double scale = 1.0 - ((double) circleTicks / shrinkTicks); // Tính tỉ lệ thu nhỏ theo thời gian
+
+                    for (int j = 0; j < 3; j++) {
+                        double radius = (j == 1) ? 1.0 * scale : 0.5 * scale; // Vòng giữa lớn hơn
+                        double yOffset = (j == 0) ? 2 : (j == 1) ? 1 : 0;
+
+                        for (int k = 0; k < 20; k++) { // Tạo vòng tròn với nhiều particles
+                            double angle = 2 * Math.PI * k / 20;
+                            double x = radius * Math.cos(angle);
+                            double z = radius * Math.sin(angle);
+
+                            Location circleParticleLocation = playerLocation.clone().add(x, yOffset, z);
+                            player.getWorld().spawnParticle(Particle.REDSTONE, circleParticleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 0.5f));
+                        }
+                    }
+
+                    circleTicks++;
+                    if (circleTicks >= shrinkTicks) { // Sau khi thu nhỏ xong vòng tròn
+                        shrinkingCircles = true;
+                    }
+                }
+
+                // Tạo chấm đỏ di chuyển theo player trong 30 giây
+                if (shrinkingCircles && followTime > 0) {
+                    // Lấy hướng của người chơi để xác định vị trí chấm đỏ kế bên
+                    Vector direction = playerLocation.getDirection(); // Lấy hướng của người chơi
+
+                    // Đẩy chấm đỏ về phía bên phải hoặc bên trái dựa trên vector hướng của player
+                    Vector right = direction.clone().crossProduct(new Vector(0, 1, 0)).normalize(); // Tính toán vector bên phải
+
+                    // Tạo vị trí mới cho chấm đỏ ở bên cạnh player, cách player 1 block
+                    Location followLocation = playerLocation.add(right.multiply(1)).add(0, 1, 0); // 1 block bên cạnh, 1 block trên cao
+
+                    // Tạo hiệu ứng hạt chấm đỏ ở vị trí kế bên player
+                    player.getWorld().spawnParticle(Particle.REDSTONE, followLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
+
+                    followTime--;
+                    if (followTime <= 0) {
+                        cancel(); // Kết thúc sau khi chấm đỏ chạy xong 30 giây
+                    }
+                }
+
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 1); // Thực hiện mỗi tick
+    }
+
 }

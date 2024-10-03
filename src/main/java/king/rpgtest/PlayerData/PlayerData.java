@@ -1,12 +1,10 @@
 package king.rpgtest.PlayerData;
 
 import com.google.gson.Gson;
-import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class PlayerData {
     private UUID UUID;
@@ -32,6 +30,9 @@ public class PlayerData {
     private int currentFriendPage;
     private int KILL;
 
+    // Map để lưu số EXP yêu cầu cho từng level
+    private static Map<Integer, Integer> expRequirements = new HashMap<>();
+
     // Constructor
     public PlayerData(UUID UUID, String NAME, String REG_DATE, String CLASS, List<String> SUBCLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
                       Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
@@ -44,7 +45,7 @@ public class PlayerData {
         this.SUBCLASS = SUBCLASS;
         this.LEVEL = LEVEL;
         this.EXP = EXP;
-        this.EXP_REQUIRED_FOR_NEXT_LEVEL = EXP_REQUIRED_FOR_NEXT_LEVEL;
+        this.EXP_REQUIRED_FOR_NEXT_LEVEL = expRequirements.getOrDefault(LEVEL, 0);
         this.STATS = STATS;
         this.SLOTSKILL = SLOTSKILL;
         this.CURRENTHP = CURRENTHP;
@@ -59,6 +60,7 @@ public class PlayerData {
         this.SKILLS = SKILLS;
         this.currentFriendPage = currentFriendPage;
         this.KILL = KILL;
+
     }
 
     // Getters and setters
@@ -108,6 +110,7 @@ public class PlayerData {
 
     public void setLEVEL(int LEVEL) {
         this.LEVEL = LEVEL;
+        this.EXP_REQUIRED_FOR_NEXT_LEVEL = expRequirements.getOrDefault(LEVEL, 0); // Cập nhật EXP khi level thay đổi
     }
 
     public int getEXP() {
@@ -120,6 +123,10 @@ public class PlayerData {
 
     public int getEXPRequiredForNextLevel() {
         return EXP_REQUIRED_FOR_NEXT_LEVEL;
+    }
+
+    public static int getExpRequirementForLevel(int level) {
+        return expRequirements.getOrDefault(level, 0);
     }
 
     public void setEXPRequiredForNextLevel(int expRequired) {
@@ -316,8 +323,19 @@ public class PlayerData {
         }
     }
 
+
     public static PlayerData fromJson(String json) {
         Gson gson = new Gson();
         return gson.fromJson(json, PlayerData.class);
+    }
+
+    // Phương thức để tải EXP từ config
+    public static void loadExpRequirements(FileConfiguration config) {
+        expRequirements.clear();
+        for (String key : config.getConfigurationSection("levels").getKeys(false)) {
+            int level = Integer.parseInt(key);
+            int exp = config.getInt("levels." + key);
+            expRequirements.put(level, exp);
+        }
     }
 }

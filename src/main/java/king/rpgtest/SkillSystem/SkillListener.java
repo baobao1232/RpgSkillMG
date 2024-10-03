@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -31,6 +32,9 @@ public class SkillListener implements Listener {
         this.tempSkillPointsMap = new HashMap<>();
     }
 
+    private static final List<String> PASSIVE_SKILLS = Arrays.asList(
+        "Kiếm Vũ Tinh Thông"
+    );
     @EventHandler
     public void onSkillTreeClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
@@ -72,7 +76,6 @@ public class SkillListener implements Listener {
                                                         if (skillLevel == null) {
                                                             skillLevel = 0;
                                                             playerData.setSkillLevel(itemName, skillLevel);
-
                                                         }
 
                                                         int newlevel = currentLevel + clickCount;
@@ -87,6 +90,13 @@ public class SkillListener implements Listener {
                                                         playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
                                                         // Gửi tin nhắn cho người chơi
                                                         player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
+
+                                                        // Gọi phương thức applyPassiveKiemVuTinhThong
+                                                        if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
+                                                            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5);
+                                                            skill.applyPassiveKiemVuTinhThong(player);
+                                                        }
+
                                                     } catch (NumberFormatException e) {
                                                         player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
                                                         e.printStackTrace();
@@ -121,7 +131,6 @@ public class SkillListener implements Listener {
                                 player.sendMessage("Bạn chưa đủ cấp độ để nâng cấp kỹ năng này!");
                                 player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
                                 player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
-
                             }
                         } else {
                             player.sendMessage("Đây không phải là một item kỹ năng hợp lệ!");
@@ -138,6 +147,7 @@ public class SkillListener implements Listener {
         }
     }
 
+
     @EventHandler
     public void clickGuiSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
@@ -146,11 +156,31 @@ public class SkillListener implements Listener {
 
         if (title.equalsIgnoreCase("Kỹ năng" + " (" + playerData.getCLASS() + ")")) {
             int slotClicked = event.getRawSlot();
-            if(slotClicked >= 54){
+
+            // Kiểm tra nếu người chơi click vào slot không hợp lệ
+            if (slotClicked == 7){
+                event.setCancelled(true);
+                return;
+            }
+            if (slotClicked >= 54) {
                 event.setCancelled(true);
                 return;
             }
 
+            // Kiểm tra nếu có item trong slot đã click
+            ItemStack clickedItem = event.getCurrentItem();
+            if (clickedItem != null && clickedItem.hasItemMeta()) {
+                String itemName = ChatColor.stripColor(clickedItem.getItemMeta().getDisplayName());
+
+                // Kiểm tra xem item có phải là kỹ năng thụ động không
+                if (PASSIVE_SKILLS.contains(itemName)) {
+                    event.setCancelled(true); // Không cho phép kéo hoặc thay đổi vị trí kỹ năng thụ động
+                    player.sendMessage(ChatColor.RED + "Bạn không thể kéo hoặc thay đổi vị trí kỹ năng thụ động!");
+                    return; // Ngừng xử lý
+                }
+            }
+
+            // Mở skill tree khi click vào slot 17
             if (slotClicked == 17) {
                 player.openInventory(SkillGui.createSkillTree(player, skillManager.getSkillsList()));
                 return;

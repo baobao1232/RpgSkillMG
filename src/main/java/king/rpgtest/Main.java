@@ -24,6 +24,7 @@ import king.rpgtest.MarketPlaceSystem.ShopManager;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
@@ -37,6 +38,7 @@ import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -57,6 +59,10 @@ public class Main extends JavaPlugin {
         if (!setupDependencies()) {
             return;
         }
+
+        saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
+        FileConfiguration config = getConfig();
+        PlayerData.loadExpRequirements(config);
 
         File itemsFolder = new File(getDataFolder(), "items");
         if (!itemsFolder.exists()) {

@@ -1,9 +1,6 @@
 package king.rpgtest.Class.KiemKhach;
 
-import king.rpgtest.Class.KiemKhach.Skills.DamLiemChop;
-import king.rpgtest.Class.KiemKhach.Skills.NganQuangLacNhan;
-import king.rpgtest.Class.KiemKhach.Skills.RutDaoTram;
-import king.rpgtest.Class.KiemKhach.Skills.XienLien;
+import king.rpgtest.Class.KiemKhach.Skills.*;
 import king.rpgtest.SkillSystem.Skill;
 
 import org.bukkit.entity.Player;
@@ -36,6 +33,12 @@ public class KiemKhachSkills extends Skill {
                 break;
             case "Rút Đao Trảm":
                 new RutDaoTram(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Tam Đoạn Trảm":
+                new TamDoanTram(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Kiếm Định Thiên Hạ":
+                new KiemDinhThienHa(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;
