@@ -30,6 +30,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
+import king.rpgtest.SkillSystem.Buff.BuffCommands;
 import king.rpgtest.SkillSystem.SkillCommand;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -183,6 +184,7 @@ public class Main extends JavaPlugin {
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
         getCommand("market").setExecutor(new MarketPlaceCommand(shopManager));
         getCommand("horse").setExecutor(new HorseCommand(horseManager));
+        getCommand("buff").setExecutor(new BuffCommands());
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {

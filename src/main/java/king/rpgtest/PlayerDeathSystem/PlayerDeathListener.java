@@ -48,7 +48,9 @@ public class PlayerDeathListener implements Listener {
 
     private void handlePlayerDeath(Player player, Player killer) {
         // Xóa tất cả buff của người chơi khi chết
-        Buff.removeAllBuffs(player);
+        if (Buff.hasAnyBuff(player)){
+            Buff.removeAllBuffs(player);
+        }
 
         Location deathLocation = player.getLocation();
 

@@ -46,6 +46,8 @@ public class SkillManager {
         skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông",  15,0, 0,0, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm",  1,1, 1,1, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ",  1,0, 1,1, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp",  1,0, 1,1, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 1,0, 1,1, kiemkhach, 1, 5));
         // Mage
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));

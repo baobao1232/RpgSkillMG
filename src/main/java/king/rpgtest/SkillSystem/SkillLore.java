@@ -27,6 +27,8 @@ public class SkillLore {
         skillInfoMap.put("KIếm Vũ Tinh Thông", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Tam Đoạn Trảm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Kiếm Định Thiên Hạ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Lưỡi Kiếm Bão Táp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Hồi Phong Thức", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //PHAPSUNGUYENTO
         skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
@@ -67,6 +69,9 @@ public class SkillLore {
                         case "Xiên Liên":
                             lore.add("&aĐây là test Xiên Liên");
                             break;
+                        case "Kiếm Định Thiên Hạ":
+                            lore.add("Khi kích hoạt, kỹ năng này sẽ tăng cường sức mạnh vật lý ");
+                            lore.add("tổng cộng của bạn lên 20%, giúp bạn mạnh mẽ hơn trong trận chiến!");
                         //MUc su
                         case "Linh Hồn Bất Diệt":
                             lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");

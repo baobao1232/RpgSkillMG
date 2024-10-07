@@ -256,8 +256,14 @@ public class ItemListener implements Listener {
     }
 
     private static boolean onCheckStatsRequierdWeap(Player player, ItemStack weap){
+
         PersistentDataContainer container = weap.getItemMeta().getPersistentDataContainer();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if(playerData == null){
+            player.sendMessage("Không tìm thấy dữ liệu người chơi.");
+            return false;
+        }
+
         int requiredlv = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "level_required"), PersistentDataType.INTEGER, 0);
         int requiredSTR = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER, 0);
         int requiredDEF = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_def"), PersistentDataType.INTEGER, 0);

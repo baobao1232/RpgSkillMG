@@ -941,11 +941,8 @@ public class PlayerDataManager {
 
 
     public static void sendCountdownTitle(Player player, int countdownTime) {
-        // Tạo chuỗi tiêu đề với các ký tự '=' có màu xám
-        String initialTitle = "";
-        for (int i = 0; i < countdownTime; i++) {
-            initialTitle += ChatColor.GRAY + "=";
-        }
+        // Tạo chuỗi tiêu đề ban đầu với các ký tự '=' màu xám
+        String initialTitle = ChatColor.GRAY + "=".repeat(countdownTime);
 
         // Gửi tiêu đề ban đầu
         player.sendTitle("§r", initialTitle, 10, 70, 20);
@@ -957,32 +954,28 @@ public class PlayerDataManager {
         // Tạo một BukkitRunnable để gửi tiêu đề cập nhật và hiển thị particle
         new BukkitRunnable() {
             int secondsLeft = countdownTime;
-            double angle = 0;
 
             @Override
             public void run() {
                 if (secondsLeft <= 0) {
-                    cancel(); // Hủy công việc khi đếm ngược xong
-
-                    // Loại bỏ hiệu ứng Slow khi kết thúc đếm ngược
+                    // Hủy công việc và loại bỏ hiệu ứng Slow khi kết thúc đếm ngược
+                    cancel();
                     player.removePotionEffect(PotionEffectType.SLOW);
-
-                    // Dừng particle khi countdown kết thúc
                     return;
                 }
 
                 // Tạo chuỗi tiêu đề với các ký tự '=' có màu xanh và xám
-                String title = "";
+                StringBuilder title = new StringBuilder();
                 for (int i = 0; i < countdownTime; i++) {
                     if (i < countdownTime - secondsLeft + 1) {
-                        title += ChatColor.BLUE + "="; // Ký tự '=' màu xanh
+                        title.append(ChatColor.BLUE).append("=");
                     } else {
-                        title += ChatColor.GRAY + "="; // Ký tự '=' màu xám
+                        title.append(ChatColor.GRAY).append("=");
                     }
                 }
 
                 // Gửi tiêu đề cập nhật
-                player.sendTitle("§r", title, 10, 70, 20);
+                player.sendTitle("§r", title.toString(), 10, 70, 20);
 
                 // Hiển thị particles quanh player
                 CastSkillParticles.createCastSkill(player);

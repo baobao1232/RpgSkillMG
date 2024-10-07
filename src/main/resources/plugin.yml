@@ -50,3 +50,8 @@ commands:
     usage: /horse
     permission: rpgtest.horse.admin
     aliases: [hr]
+  buff:
+    description: buff
+    usage: /buff
+    permission: rpgtest.buff
+    aliases: [bf]

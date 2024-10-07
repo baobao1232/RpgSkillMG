@@ -653,8 +653,9 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onQuitKhiCoBuff(PlayerQuitEvent event){
         Player player = event.getPlayer();
-
-        Buff.removeAllBuffs(player);
+        if(Buff.hasAnyBuff(player)){
+            Buff.removeAllBuffs(player);
+        }
     }
 
 }
