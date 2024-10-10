@@ -1,0 +1,94 @@
+package king.rpgtest.Class.KiemKhach.Skills.BuffSkills;
+
+import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
+
+import java.util.List;
+
+public class LuuTinhThuc extends Skill {
+
+    public LuuTinhThuc(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    }
+    private final int damage = super.getDamage();
+    private final int levelreq = super.getLevelRequired();
+    private final int cooldown = super.getCooldown();
+    private final int mana = super.getMana();
+    private final String getclass = super.getclassNAME();
+    private final String name = super.getName();
+    private final int level = super.getLevel();
+    private final int maxlevel = super.getmaxLevel();
+    private final int time = 10;
+    private final int castTime = 3;
+    @Override
+    public void use(Player caster) {
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
+
+        activateSkill(caster);
+
+        kickhoat(caster);
+    }
+
+    private void kickhoat(Player caster){
+        PlayerDataManager.sendCountdownTitle(caster, castTime);
+        PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,castTime,5);
+        caster.addPotionEffect(slows);
+
+        new BukkitRunnable(){
+            @Override
+            public void run(){
+                List<Player> partyMembers = PartyManager.getPartyMembers(caster);
+
+                for (Player member : partyMembers){
+                    PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
+                    int currentHP = memberData.getStats().getHP();
+                    //member.sendMessage("hp " + currentHP);
+                    int buffHPamout = currentHP >= 5 ? (int) (currentHP * 0.2) : 1; // Đảm bảo buffHPamount tối thiểu là 1
+                    int currentDEF = memberData.getStats().getDEF();
+                    //member.sendMessage("def " + currentDEF);
+                    int buffDEFamout = currentDEF >= 5 ? (int) (currentDEF * 0.2) : 1; // Đảm bảo buffHPamount tối thiểu là 1
+
+
+                    if(Buff.hasBuff(member, name)){
+                        continue;
+                    }
+
+                    caster.swingMainHand();
+
+                    Buff hpBuff = new Buff(name, "HP", buffHPamout, time);
+                    Buff defBuff = new Buff(name, "DEF", buffDEFamout, time);
+                    //member.sendMessage("amount HP " + buffHPamout);
+                    //member.sendMessage("amount DEF " + buffDEFamout);
+                    hpBuff.apply(member);
+                    defBuff.apply(member);
+
+                    PlayerDataManager.modifyStat(member.getUniqueId(), "HP", buffHPamout, true);
+                    PlayerDataManager.modifyStat(member.getUniqueId(), "DEF", buffDEFamout, true);
+                    member.sendMessage("Bạn nhận được buff tăng 20% " + buffHPamout + " máu và "+ buffDEFamout +" phòng thủ!");
+
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            PlayerDataManager.modifyStat(member.getUniqueId(), "HP", buffHPamout, false);
+                            PlayerDataManager.modifyStat(member.getUniqueId(), "DEF", buffDEFamout, false);
+                        }
+                    }.runTaskLater(Main.getPlugin(), time * 20L);
+
+                }
+                deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
+            }
+        }.runTaskLater(Main.getPlugin(), castTime * 20L);
+    }
+
+}
