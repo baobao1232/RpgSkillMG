@@ -48,6 +48,7 @@ public class SkillManager {
         skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ",  1,0, 1,1, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp",  1,0, 1,1, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 1,0, 1,1, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 1,0, 1,1, kiemkhach, 1, 5));
         // Mage
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
@@ -56,6 +57,7 @@ public class SkillManager {
 
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 1,1, 1,1, bacthayphaosung, 1, 5));
 
         //mucsu
         skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 10, 0, 3, 3, mucsu, 1, 5));

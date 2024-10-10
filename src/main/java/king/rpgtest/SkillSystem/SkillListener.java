@@ -35,6 +35,7 @@ public class SkillListener implements Listener {
     private static final List<String> PASSIVE_SKILLS = Arrays.asList(
         "Kiếm Vũ Tinh Thông"
     );
+
     @EventHandler
     public void onSkillTreeClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();

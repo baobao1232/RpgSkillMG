@@ -1,6 +1,7 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.Class.BacThayPhaoSung.Skills.BatKich;
+import king.rpgtest.Class.BacThayPhaoSung.Skills.PhaoChongTank;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -33,10 +34,10 @@ public class BacThayPhaoSungListener implements Listener {
         ItemStack item = player.getInventory().getItemInMainHand();
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
         // Kiểm tra nếu người chơi cầm cung và click chuột trái
         if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
-            String nameClass = playerData.getCLASS();
-            if(nameClass.equalsIgnoreCase("BACTHAYPHAOSUNG")){
+            if (playerData != null && playerData.getCLASS().equalsIgnoreCase("BACTHAYPHAOSUNG")) {
                 if (canShoot.getOrDefault(playerUUID, true)) {
                     // Tạo một mũi tên mới
                     Arrow arrow = player.launchProjectile(Arrow.class);
@@ -58,7 +59,7 @@ public class BacThayPhaoSungListener implements Listener {
                         }
                     }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
                 }
-            }else{
+            } else {
                 event.setCancelled(true);
             }
         }
@@ -80,10 +81,7 @@ public class BacThayPhaoSungListener implements Listener {
 
     @EventHandler
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
-        if (event.getEntity() instanceof Arrow) {
-            Arrow arrow = (Arrow) event.getEntity();
-            Player shooter = (Player) arrow.getShooter();
-
+        if (event.getEntity() instanceof Arrow arrow && arrow.getShooter() instanceof Player shooter) {
             // Tạo hiệu ứng particles loại FLAME tại vị trí mũi tên
             Vector direction = arrow.getVelocity().normalize();
             Vector offset = direction.multiply(-0.5); // Đặt offset từ vị trí mũi tên
@@ -92,12 +90,13 @@ public class BacThayPhaoSungListener implements Listener {
             // Bắt đầu một task đếm khoảng cách di chuyển của mũi tên
             new BukkitRunnable() {
                 double distance = 0;
+
                 @Override
                 public void run() {
                     if (arrow.isValid()) {
                         distance += arrow.getVelocity().length();
                         if (distance > 15) {
-                            arrow.remove(); // Xoá mũi tên nếu đã vượt quá 10m
+                            arrow.remove(); // Xoá mũi tên nếu đã vượt quá 15m
                             cancel(); // Dừng task
                         }
                     } else {
@@ -109,60 +108,73 @@ public class BacThayPhaoSungListener implements Listener {
     }
 
     @EventHandler
-    public void onProjectileHit(EntityDamageByEntityEvent event) {
+    public void onProjectileDamage(EntityDamageByEntityEvent event) {
         Entity damagerEntity = event.getDamager();
         Entity targetEntity = event.getEntity();
 
-        if (damagerEntity instanceof Arrow) {
-            Arrow arrow = (Arrow) damagerEntity;
+        if (damagerEntity instanceof Arrow arrow && arrow.getShooter() instanceof Player shooter) {
+            UUID shooterUUID = shooter.getUniqueId();
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooterUUID);
 
-            if (arrow.getShooter() instanceof Player) {
-                Player shooter = (Player) arrow.getShooter();
-                UUID shooterUUID = shooter.getUniqueId();
+            if (playerData != null) {
+                int playerSTR = playerData.getStats().getSTR();
+                int playerDEX = playerData.getStats().getDEX();
+                int damage = playerSTR * 2;
 
-                // Lấy dữ liệu của người chơi từ PlayerDataManager
-                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooterUUID);
-                if (playerData != null) {
-                    int playerSTR = playerData.getStats().getSTR();
-                    int playerDEX = playerData.getStats().getDEX();
-                    int damage = playerSTR * 2;
-
-                    int totalDamage;
-
-                    // Kiểm tra nếu đối tượng bị bắn là một người chơi
-                    if (targetEntity instanceof Player) {
-                        Player targetPlayer = (Player) targetEntity;
-                        totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, targetPlayer);
-                    } else if (targetEntity instanceof LivingEntity) {
-                        totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, targetEntity);
-                    } else {
-                        return;
-                    }
-
-                    shooter.sendMessage("Bạn đã gây " + totalDamage + " sát thương lên đối thủ");
-                    ((LivingEntity) targetEntity).damage(totalDamage); // Gây sát thương cho đối tượng
-                }
+                int totalDamage = calculateDamage(targetEntity, playerSTR, playerDEX, damage);
+                PlayerDataManager.showHologram(targetEntity, "attack", totalDamage);
+                ((LivingEntity) targetEntity).damage(totalDamage); // Gây sát thương cho đối tượng
             }
         }
     }
 
     @EventHandler
+    public void onPhaoChongTank(EntityDamageByEntityEvent event){
+        if (event.getDamager() instanceof Arrow arrow && arrow.getShooter() instanceof Player shooter){
+            if (PhaoChongTank.isPhaochongTankArrow(arrow)){
+               arrow.remove();
+
+               int damage = PhaoChongTank.getDamageForPhaochongTank();
+
+               if (damage > 0){
+                   PhaoChongTank.handlePhaochongTankEvent(shooter, event.getEntity(), arrow, damage);
+               } else {
+                   shooter.sendMessage("§cDamage của Pháo Chống Tank chưa được thiết lập.");
+
+               }
+            }
+        }
+    }
+
+
+    @EventHandler
     public void onBatKich(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Arrow) {
-            Arrow arrow = (Arrow) event.getDamager();
-            if (arrow.getShooter() instanceof Player) {
-                // Nếu mũi tên do người chơi bắn
-                Player shooter = (Player) arrow.getShooter();
-                // Kiểm tra xem mũi tên này có được tạo từ skill "Bạt Kích" không
-                if (BatKich.isBatkichArrow(arrow)) {
-                    arrow.remove();
-                    // Lấy giá trị damage từ kỹ năng "Bạt Kích"
-                    int damage = BatKich.getDamageForBatkich();
-                    // Gọi phương thức xử lý sự kiện từ class BacThayPhaoSungSkills
-                    BatKich.handleBatkichEvent(shooter, event.getEntity(), damage);
+        if (event.getDamager() instanceof Arrow arrow && arrow.getShooter() instanceof Player shooter) {
+            // Kiểm tra xem mũi tên này có được tạo từ skill "Bạt Kích" không
+            if (BatKich.isBatkichArrow(arrow)) {
+                // Xóa mũi tên khỏi thế giới sau khi gây sát thương
+                arrow.remove();
+
+                // Lấy damage từ kỹ năng "Bạt Kích"
+                int damage = BatKich.getDamageForBatkich();
+
+                // Kiểm tra xem damage có hợp lệ hay không
+                if (damage > 0) {
+                    // Gọi phương thức xử lý sự kiện từ class BatKich
+                    BatKich.handleBatkichEvent(shooter, event.getEntity(), arrow, damage);
+                } else {
+                    shooter.sendMessage("§cDamage của Bạt Kích chưa được thiết lập.");
                 }
             }
         }
     }
 
+    private int calculateDamage(Entity targetEntity, int playerSTR, int playerDEX, int baseDamage) {
+        if (targetEntity instanceof Player targetPlayer) {
+            return PlayerUntil.crit(playerSTR, playerDEX, baseDamage, targetPlayer);
+        } else if (targetEntity instanceof LivingEntity) {
+            return PlayerUntil.crit(playerSTR, playerDEX, baseDamage, targetEntity);
+        }
+        return 0; // Không gây sát thương nếu không phải là LivingEntity
+    }
 }

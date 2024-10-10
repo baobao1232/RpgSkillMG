@@ -1,6 +1,8 @@
 package king.rpgtest.Class.KiemKhach;
 
 import king.rpgtest.Class.KiemKhach.Skills.*;
+import king.rpgtest.Class.KiemKhach.Skills.BuffSkills.KiemDinhThienHa;
+import king.rpgtest.Class.KiemKhach.Skills.BuffSkills.LuuTinhThuc;
 import king.rpgtest.Class.KiemKhach.Skills.LuoiKiemBaoTap;
 import king.rpgtest.SkillSystem.Skill;
 
@@ -46,6 +48,9 @@ public class KiemKhachSkills extends Skill {
                 break;
             case "Hồi Phong Thức":
                 new HoiPhongThuc(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Lưu Tinh Thức":
+                new LuuTinhThuc(name,levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

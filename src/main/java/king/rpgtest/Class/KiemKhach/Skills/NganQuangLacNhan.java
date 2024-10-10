@@ -5,9 +5,8 @@ import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.List;
@@ -72,9 +71,6 @@ public class NganQuangLacNhan extends Skill {
 
                 // Gây sát thương
                 player.swingMainHand();
-
-                // In ra HP hiện tại của thực thể trước khi gây sát thương
-                double currentHealth = livingEntity.getHealth();
                 livingEntity.damage(damage);
             }
         }
@@ -102,40 +98,61 @@ public class NganQuangLacNhan extends Skill {
         Location playerLocation = player.getLocation();
         World world = player.getWorld();
 
-        // Tạo hiệu ứng nổ tại vị trí người chơi đáp
-        world.createExplosion(playerLocation, 0, false, false); // Nổ không gây sát thương hoặc phá hủy block
+        // Tạo hiệu ứng nổ tại vị trí người chơi đáp mà không gây sát thương hoặc phá hủy block
+        world.createExplosion(playerLocation, 0, false, false);
 
         // Vòng lặp để tạo hiệu ứng block nứt xung quanh người chơi
-        for (int x = -1; x <= 1; x++) {
-            for (int z = -1; z <= 1; z++) {
-                // Lấy block hiện tại
-                Block block = playerLocation.clone().add(x, -1, z).getBlock();
+        for (int i = 0; i < 10; i++) { // Số lượng block hiển thị
+            // Lấy vị trí ngẫu nhiên xung quanh người chơi trong khoảng 3-4m
+            double randomX = (Math.random() - 0.5) * 8; // Tạo tọa độ ngẫu nhiên trong khoảng -4 đến 4
+            double randomZ = (Math.random() - 0.5) * 8; // Tạo tọa độ ngẫu nhiên trong khoảng -4 đến 4
+            Block block = playerLocation.clone().add(randomX, -1, randomZ).getBlock();
 
-                // Kiểm tra xem block có phải là solid block không
-                if (!block.isEmpty() && block.getType().isSolid()) {
-                    // Tạo hiệu ứng BLOCK_CRACK với block dưới chân
-                    for (int i = 0; i < 10; i++) { // Số lượng particles
-                        // Tạo vị trí ngay trên block để tạo hiệu ứng nứt
-                        Location particleLocation = block.getLocation().clone().add(
-                                Math.random() - 0.5, // Vị trí ngẫu nhiên x
-                                0.5, // Vị trí bay lên một chút
-                                Math.random() - 0.5 // Vị trí ngẫu nhiên z
-                        );
-
-                        // Tạo hiệu ứng block nứt
-                        world.spawnParticle(
-                                Particle.BLOCK_CRACK, // Loại particle
-                                particleLocation, // Vị trí particle
-                                1, // Số lượng mỗi lần sinh ra
-                                0, 0, 0, // Không có tốc độ bay
-                                block.getBlockData() // Lấy thông tin block để tạo particle đúng loại
-                        );
-                    }
+            // Kiểm tra xem block có phải là solid block không
+            if (!block.isEmpty() && block.getType().isSolid()) {
+                // Tạo hiệu ứng block nứt
+                for (int j = 0; j < 10; j++) { // Số lượng particles
+                    Location particleLocation = block.getLocation().clone().add(
+                            Math.random() - 0.5, // Vị trí ngẫu nhiên x
+                            0.5, // Vị trí bay lên một chút
+                            Math.random() - 0.5 // Vị trí ngẫu nhiên z
+                    );
+                    // Hiệu ứng block nứt
+                    world.spawnParticle(Particle.BLOCK_CRACK, particleLocation, 1, 0, 0, 0, block.getBlockData());
                 }
+
+                // Làm cho block bay lên với vận tốc
+                Block finalBlock = block;
+                Location blockLocation = finalBlock.getLocation().clone().add(0.5, 0.5, 0.5); // Vị trí chính giữa của block
+
+                // Tạo item display cho block bay lên
+                ItemStack itemStack = new ItemStack(finalBlock.getType());
+                ItemDisplay itemDisplay = (ItemDisplay) world.spawnEntity(blockLocation, EntityType.ITEM_DISPLAY);
+                itemDisplay.setItemStack(itemStack);
+
+                new BukkitRunnable() {
+                    double t = 0;
+                    double ySpeed = 0.2; // Tốc độ block nhảy lên
+
+                    @Override
+                    public void run() {
+                        if (t > 20) { // Sau 20 ticks (1 giây), block sẽ rơi xuống và hiệu ứng kết thúc
+                            itemDisplay.remove(); // Xóa `ItemDisplay`
+                            cancel(); // Dừng `BukkitRunnable`
+                            return;
+                        }
+
+                        // Di chuyển `ItemDisplay` lên trên trong 10 ticks, sau đó rơi xuống
+                        Location loc = itemDisplay.getLocation();
+                        loc.add(0, ySpeed, 0); // Di chuyển block lên hoặc xuống
+                        itemDisplay.teleport(loc); // Cập nhật vị trí của `ItemDisplay`
+
+                        ySpeed -= 0.02; // Giảm tốc độ để tạo hiệu ứng rơi dần
+                        t++;
+                    }
+                }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi tick
             }
         }
     }
-
-
 
 }

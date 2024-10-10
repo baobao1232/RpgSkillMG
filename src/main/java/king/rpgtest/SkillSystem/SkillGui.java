@@ -83,13 +83,20 @@ public class SkillGui {
         int playerLevel = playerData.getLEVEL();
         Inventory gui = Bukkit.createInventory(player, 54, title + " (" + className + ")");
 
-        int slot = 0;
+        // Các slot mong muốn để hiện kỹ năng
+        int[] desiredSlots = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40, 41, 42};
 
         // Lấy danh sách kỹ năng của người chơi
         Map<String, Integer> playerSkills = playerData.getSkills();
 
+        int slotIndex = 0;
+
         // Duyệt qua danh sách kỹ năng của người chơi
         for (Map.Entry<String, Integer> entry : playerSkills.entrySet()) {
+            if (slotIndex >= desiredSlots.length) {
+                break; // Dừng lại nếu đã sử dụng hết các slot mong muốn
+            }
+
             String skillName = entry.getKey();
             int skillLevel = entry.getValue();
 
@@ -101,8 +108,11 @@ public class SkillGui {
                 ItemStack skillItem = createSkillItem(skill.getName());
                 // Thêm lore cho item
                 skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), player, "skill");
-                gui.setItem(slot, skillItem);
-                slot++;
+
+                // Đặt item vào slot mong muốn
+                int desiredSlot = desiredSlots[slotIndex];
+                gui.setItem(desiredSlot, skillItem);
+                slotIndex++;
             } else {
                 // Debug message if the skill is not found or player level is not sufficient
                 if (skill == null) {
@@ -148,8 +158,6 @@ public class SkillGui {
 
         return gui;
     }
-
-
 
 //    public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
 //        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());

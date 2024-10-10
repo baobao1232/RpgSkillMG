@@ -978,7 +978,7 @@ public class PlayerDataManager {
                 player.sendTitle("§r", title.toString(), 10, 70, 20);
 
                 // Hiển thị particles quanh player
-                CastSkillParticles.createCastSkill(player);
+                CastSkillParticles.createCastSkill(player,countdownTime);
                 secondsLeft--;
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây

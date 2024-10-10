@@ -1,6 +1,7 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.Class.BacThayPhaoSung.Skills.BatKich;
+import king.rpgtest.Class.BacThayPhaoSung.Skills.PhaoChongTank;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -34,6 +35,9 @@ public class BacThayPhaoSungSkills extends Skill {
         switch (name) {
             case "Bạt Kích":
                 new BatKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Pháo Chống Tank":
+                new PhaoChongTank(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

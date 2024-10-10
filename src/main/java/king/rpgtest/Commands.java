@@ -540,36 +540,7 @@ public class Commands implements CommandExecutor {
     }
 
     public static void startParticles(Player player) {
-        new BukkitRunnable() {
-            int ticks = 0;
 
-            @Override
-            public void run() {
-                if (ticks >= 20) { // Thời gian chạy hiệu ứng (40 ticks ~ 2 giây)
-                    cancel();
-                    return;
-                }
-
-                Location loc = player.getLocation().add(0, 2, 0); // Lấy vị trí trên đầu player
-
-                // Phần lưỡi kiếm (tạo đường thẳng đứng)
-                for (double y = 0; y <= 1.0; y += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
-                    double x = 0.0;  // Giữ cố định trục x
-                    double z = 0.0;  // Giữ cố định trục z
-                    Location particleLoc = loc.clone().add(x, y, z);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
-                }
-
-                // Phần chuôi kiếm (hình chữ thập ngang)
-                double yOffset = 0.1;  // Giảm khoảng cách giữa chuôi và lưỡi kiếm
-                for (double x = -0.25; x <= 0.25; x += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
-                    Location particleLoc = loc.clone().add(x, yOffset, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
-                }
-
-                ticks++;
-            }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // Thực hiện mỗi tick (20 tick = 1 giây)
     }
 
     public static void startParticles2(Player player) {
