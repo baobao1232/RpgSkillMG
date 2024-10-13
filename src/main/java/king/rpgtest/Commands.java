@@ -1,36 +1,21 @@
 package king.rpgtest;
 
-import com.cryptomorin.xseries.particles.ParticleDisplay;
-import king.rpgtest.Class.MucSu.MucSuListener;
-import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.PlayerData.Stats;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
-import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
-import king.rpgtest.effect.CircleMagicSpell;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.EulerAngle;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.UUID;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
@@ -369,8 +354,10 @@ public class Commands implements CommandExecutor {
 //                ItemStack paperitem = new ItemStack(Material.PAPER);
 //                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
 //                createAndRotateArmorStand(player);
-                    startParticles(player);
+//                    startParticles(player);
 //                player.setGravity(true);
+//                Location location = player.getLocation();
+//                new ParticleCrit().display(location);
                 return true;
             }
 

@@ -60,7 +60,7 @@ public class Main extends JavaPlugin {
         if (!setupDependencies()) {
             return;
         }
-
+        //ParticleSFX.setPlugin(this);
         saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
         FileConfiguration config = getConfig();
         PlayerData.loadExpRequirements(config);

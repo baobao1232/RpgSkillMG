@@ -15,6 +15,7 @@ import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -895,7 +896,7 @@ public class PlayerDataManager {
         }
     }
 
-    public static double getPlayerDamage(Player player, double baseDmg, Entity entity) {
+    public static double getPlayerDamage(Player player, double baseDmg, LivingEntity entity) {
         // Lấy UUID của người chơi
         UUID playerUUID = player.getUniqueId();
 
@@ -912,11 +913,11 @@ public class PlayerDataManager {
         String playerClass = playerData.getCLASS();
         ItemStack weapon = player.getInventory().getItemInMainHand();
 
-        if(!itemManager.isWeapon(weapon)){
+        if (!itemManager.isWeapon(weapon)) {
             return baseDmg;
         }
 
-        if(!isWeaponClass(playerClass, weapon)){
+        if (!isWeaponClass(playerClass, weapon)) {
             return baseDmg;
         }
 
@@ -930,6 +931,7 @@ public class PlayerDataManager {
             // Nếu lớp không phải PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm STR
             stats = playerData.getStats().getSTR();
         }
+
         int intBaseDmg = (int) baseDmg;
 
         // Tính sát thương cuối cùng với khả năng chí mạng

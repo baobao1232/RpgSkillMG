@@ -10,7 +10,9 @@ import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -49,25 +51,32 @@ public class XienLien extends Skill {
 
         // Lấy tất cả entity trong phạm vi tầm nhìn của người chơi
         List<Entity> nearbyEntities = player.getNearbyEntities(5, 5, 5);
-
-        // Tạo một RayTraceResult để lưu trữ thông tin về entity gần nhất
-        Entity nearestEntity = null;
+        LivingEntity nearestEntity = null; // Đổi thành LivingEntity
         double nearestDistanceSquared = Double.MAX_VALUE;
 
-        // Duyệt qua danh sách các entity và tìm entity gần nhất mà người chơi đang nhìn thấy
+        Vector direction = player.getEyeLocation().getDirection();
+        Location eyeLocation = player.getEyeLocation();
+
         for (Entity entity : nearbyEntities) {
             // Kiểm tra xem entity có phải là LivingEntity không
             if (entity instanceof LivingEntity) {
-                // Tính khoảng cách giữa người chơi và entity
-                double distanceSquared = entity.getLocation().distanceSquared(player.getLocation());
+                LivingEntity livingEntity = (LivingEntity) entity; // Chuyển đổi entity thành LivingEntity
 
-                // Nếu khoảng cách nhỏ hơn khoảng cách gần nhất hiện tại, cập nhật entity gần nhất
-                if (distanceSquared < nearestDistanceSquared) {
-                    nearestDistanceSquared = distanceSquared;
-                    nearestEntity = entity;
+                // Tính khoảng cách giữa người chơi và entity
+                double distanceSquared = livingEntity.getLocation().distanceSquared(eyeLocation);
+
+                // Kiểm tra xem entity có nằm trong tầm nhìn của người chơi không
+                if (livingEntity.getLocation().toVector().subtract(eyeLocation.toVector()).normalize().dot(direction) > 0.9) {
+                    // Nếu khoảng cách nhỏ hơn khoảng cách gần nhất hiện tại, cập nhật entity gần nhất
+                    if (distanceSquared < nearestDistanceSquared) {
+                        nearestDistanceSquared = distanceSquared;
+                        nearestEntity = livingEntity; // Cập nhật nearestEntity
+                    }
                 }
             }
         }
+
+        // nearestEntity giờ đây chứa LivingEntity gần nhất mà người chơi nhìn thấy
 
         // Kiểm tra xem có entity gần nhất nào không
         if (nearestEntity != null) {
@@ -92,5 +101,6 @@ public class XienLien extends Skill {
             player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy đối tượng để hất tung hoặc đối tượng không ở đủ gần!");
         }
     }
+
 
 }

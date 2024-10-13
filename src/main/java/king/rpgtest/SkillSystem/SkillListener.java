@@ -502,6 +502,13 @@ public class SkillListener implements Listener {
                     String line = lore.get(i);
                     if (line.contains("Level:")) {
                         String[] parts = line.split(" ");
+
+                        // Kiểm tra nếu phần level không phải là số
+                        if ("MAX".equals(parts[1])) {
+                            player.sendMessage(ChatColor.YELLOW + "Kỹ năng đã đạt cấp tối đa!");
+                            return; // Không thực hiện cập nhật level nữa
+                        }
+
                         int currentLevel = Integer.parseInt(parts[1]); // Lấy số level hiện tại
                         int newLevel = currentLevel + 1; // Tăng level lên 1
 
@@ -510,6 +517,7 @@ public class SkillListener implements Listener {
                             int incrementLevel = Integer.parseInt(parts[2].substring(1)); // Lấy số lần tăng hiện tại
                             newLevel = currentLevel + incrementLevel + 1; // Cập nhật newLevel
                         }
+
                         int cclevel = newLevel - currentLevel;
                         int totalskillP = getTotalSkillPointsFromLore(player);
 
@@ -522,9 +530,7 @@ public class SkillListener implements Listener {
                         meta.setLore(lore);
                         item.setItemMeta(meta);
                         decreaseTotalSkillPointsLore(player, cclevel);
-                        // Lưu level skill vào PlayerData (nếu cần)
-                        //String itemName = ChatColor.stripColor(item.getItemMeta().getDisplayName());
-                        //playerData.getSkills().setSkillLevel(itemName, newLevel);
+
                         break;
                     }
                 }

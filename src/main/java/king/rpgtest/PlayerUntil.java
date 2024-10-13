@@ -3,10 +3,12 @@ package king.rpgtest;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 public class PlayerUntil {
-    public static int crit(int stats, int dex, int damage, Entity entity) {
+
+    public static int crit(int stats, int dex, int damage, LivingEntity entity) {
         double critChance = dex * 0.30;
         int totalDamage = stats + damage;
         double random = Math.random() * 100;
@@ -17,20 +19,23 @@ public class PlayerUntil {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             if (playerData != null) {
                 int playerDef = playerData.getStats().getDEF();
-                // Trừ đi phòng thủ cho người chơi
+                // Tổng dmg giảm theo phòng thủ của đối phương
                 totalDamage -= playerDef;
             }
-            // Kiểm tra crit cho người chơi
-            if (random <= critChance) {
-                totalDamage *= 2; // Nhân đôi sát thương nếu crit
-            }
         } else {
-            // Kiểm tra crit cho mob
-            if (random <= critChance) {
-                totalDamage *= 2; // Nhân đôi sát thương nếu crit
-            }
+            // Kiểm tra phòng thủ cho mob nếu cần
+            // Nếu bạn có phương thức lấy phòng thủ của mob, có thể thêm vào đây
+        }
+
+        // Đảm bảo tổng sát thương không âm
+        totalDamage = Math.max(totalDamage, 1);
+
+        // Kiểm tra crit
+        if (random <= critChance) {
+            totalDamage *= 2; // Nhân đôi sát thương nếu crit
         }
 
         return totalDamage;
     }
+
 }

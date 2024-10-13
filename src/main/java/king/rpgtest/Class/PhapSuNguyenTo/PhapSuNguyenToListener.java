@@ -82,27 +82,32 @@ public class PhapSuNguyenToListener implements Listener {
                 // Spawn flame particles
                 player.getWorld().spawnParticle(Particle.FLAME, particleLocation, 0);
 
-                // Kiểm tra va chạm với block
+                // Check for block collision
                 if (particleLocation.getBlock().getType() != Material.AIR) {
                     // Spawn explosion particles at collision point
                     player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
-
                     this.cancel();
                     return;
                 }
 
-                // Kiểm tra va chạm với entity
+                // Check for entity collision
                 for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, entity);
-                        ((LivingEntity) entity).damage(damage);
+                        LivingEntity target = (LivingEntity) entity; // Cast to LivingEntity
+
+                        // Calculate damage
+                        double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, target);
+                        target.damage(damage);
 
                         // Spawn explosion particles at collision point
                         player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
+
+                        // Show damage hologram
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
                         int intbdDamage = bdDamage.intValue();
-                        PlayerDataManager.showHologram(entity, "attack", intbdDamage);
+                        PlayerDataManager.showHologram(target, "attack", intbdDamage);
+
                         this.cancel();
                         return;
                     }

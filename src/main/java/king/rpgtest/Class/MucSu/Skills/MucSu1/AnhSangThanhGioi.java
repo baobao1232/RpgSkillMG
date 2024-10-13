@@ -175,37 +175,37 @@ public class AnhSangThanhGioi extends Skill {
                         player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions); // Tạo particle
                     }
 
-                    // Kiểm tra các entity trong bán kính của particle
+                    // Kiểm tra các LivingEntity trong bán kính của particle
                     List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
                     for (Entity entity : player.getNearbyEntities(burstRadius, 15, burstRadius)) {
                         if (entity instanceof LivingEntity && !processedEntities.contains(entity)) {
+                            LivingEntity livingEntity = (LivingEntity) entity; // Ép kiểu thành LivingEntity
 
-                            if(entity.equals(player)){
+                            if (livingEntity.equals(player)) {
                                 continue;
                             }
 
                             // Tính toán khoảng cách từ particle đến entity
-                            double distance = entity.getLocation().distance(centerLocation);
+                            double distance = livingEntity.getLocation().distance(centerLocation);
                             if (distance <= burstRadius) { // Kiểm tra nếu entity nằm trong bán kính
-
                                 // Kiểm tra nếu entity là thành viên trong party
-                                if (entity instanceof Player && partyMembers.contains(entity)) {
+                                if (livingEntity instanceof Player && partyMembers.contains(livingEntity)) {
                                     // Nếu là thành viên trong party, không gây damage
                                     continue; // Bỏ qua entity này
                                 }
 
-                                System.out.println("Found LivingEntity: " + entity.getName());
+                                System.out.println("Found LivingEntity: " + livingEntity.getName());
 
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
-                                player.getWorld().strikeLightningEffect(entity.getLocation().add(0, 1, 0));
-                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, entity.getLocation(), 1);
-                                double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, entity);
+                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
+                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
+                                double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity);
                                 // Gây damage cho entity (ví dụ: 5 damage)
-                                ((LivingEntity) entity).damage(finalDmg); // Bạn có thể điều chỉnh giá trị damage
+                                livingEntity.damage(finalDmg); // Bạn có thể điều chỉnh giá trị damage
 
                                 // Thêm entity vào Set để đánh dấu đã được xử lý
-                                processedEntities.add(entity);
+                                processedEntities.add(livingEntity);
                             }
                         }
                     }

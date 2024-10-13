@@ -10,10 +10,17 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
@@ -25,6 +32,7 @@ public class SkillManager {
     private static final Set<Player> lockedPlayers = new HashSet<>();
     private static final Map<String, Boolean> skillStatus = new HashMap<>();
     private static final Map<Player, Long> lockExpireTimes = new HashMap<>();
+    private static HashMap<Player, ItemDisplay> stunDisplays = new HashMap<>();
 
     public SkillManager(JavaPlugin plugin){
         this.plugin = plugin;
@@ -58,6 +66,13 @@ public class SkillManager {
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 1,1, 1,1, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Nam Châm", 1,1,1,1, bacthayphaosung, 1, 1));
 
         //mucsu
         skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 10, 0, 3, 3, mucsu, 1, 5));
@@ -343,6 +358,55 @@ public class SkillManager {
         Bukkit.getLogger().info("Player " + player.getName() + " is " + (isLocked ? "locked" : "not locked"));
 
         return isLocked;
+    }
+
+    private static void createStunDisplay(Player player) {
+        // Lấy vị trí của người chơi và thêm 2 khối lên trên để hiển thị
+        Location location = player.getLocation().add(0, 2, 0);
+
+        // Tạo một ItemDisplay tại vị trí đã xác định
+        ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(location, ItemDisplay.class);
+
+        // Tạo item bạn muốn hiển thị
+        ItemStack itemStack = new ItemStack(Material.DIAMOND); // Hoặc item khác bạn muốn
+        itemDisplay.setItemStack(itemStack);
+
+        // Đặt tên hiển thị cho item
+        itemDisplay.setCustomName("Choáng!");
+        itemDisplay.setCustomNameVisible(true); // Cho phép hiển thị tên
+
+        // Lưu item display vào HashMap
+        stunDisplays.put(player, itemDisplay);
+    }
+
+    // Phương thức gỡ bỏ ItemDisplay
+    private static void removeStunDisplay(Player player) {
+        ItemDisplay itemDisplay = stunDisplays.remove(player);
+        if (itemDisplay != null) {
+            itemDisplay.remove(); // Xóa ItemDisplay khỏi thế giới
+        }
+    }
+
+    // Phương thức applyStun (như đã đề cập trước đó)
+    public static void applyStun(Player player, long durationMillis) {
+        lockAllSkills(player, durationMillis); // Khóa kỹ năng
+        createStunDisplay(player); // Tạo item display trên đầu
+
+        // Khóa cử động
+        player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis / 50, 1, false, false)); // Thêm hiệu ứng mù
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, (int) durationMillis / 50, 2, false, false)); // Thêm hiệu ứng chậm
+
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                unlockAllSkills(player); // Mở khóa kỹ năng
+
+                // Mở lại cử động và xóa hiệu ứng
+                player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù
+                player.removePotionEffect(PotionEffectType.SLOW); // Xóa hiệu ứng chậm
+                removeStunDisplay(player); // Gỡ bỏ item display
+            }
+        }.runTaskLater(Main.getPlugin(), durationMillis / 50L);
     }
 
 

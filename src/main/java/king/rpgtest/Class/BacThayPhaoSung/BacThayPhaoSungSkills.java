@@ -1,7 +1,6 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
-import king.rpgtest.Class.BacThayPhaoSung.Skills.BatKich;
-import king.rpgtest.Class.BacThayPhaoSung.Skills.PhaoChongTank;
+import king.rpgtest.Class.BacThayPhaoSung.Skills.*;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -38,6 +37,27 @@ public class BacThayPhaoSungSkills extends Skill {
                 break;
             case "Pháo Chống Tank":
                 new PhaoChongTank(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Cơn Thịnh Nộ":
+                new ConThinhNo(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Đạn Liên Hoàn":
+                new DanLienHoan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Nhiệt Cảm Phi Đạn":
+                new NhietCamPhiDan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Pháo Canon":
+                new PhaoCanon(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Pháo Hoả Tiễn":
+                new PhaoHoaTien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Pháo Đóng Băng":
+                new PhaoDongBang(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Pháo Nam Châm":
+                new PhaoNamCham(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

@@ -47,6 +47,9 @@ public class PlayerDataListener implements Listener {
     private final ItemManager itemManager;
 
     private int hologramCounter = 0; // Đặt biến đếm ở mức độ lớp
+    private final HashMap<UUID, Long> lastPressed = new HashMap<>(); // Lưu thời gian nhấn phím
+    private final long DOUBLE_TAP_TIME = 300; // Thời gian tối đa để nhấn phím hai lần (millisecond)
+
 
     public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager, ItemManager itemManager) {
         this.plugin = plugin;
