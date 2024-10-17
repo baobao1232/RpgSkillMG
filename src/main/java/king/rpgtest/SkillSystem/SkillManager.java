@@ -73,6 +73,8 @@ public class SkillManager {
         skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 1,1,1,1, bacthayphaosung, 1, 1));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 1,1,1,1, bacthayphaosung, 1, 1));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Nam Châm", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 1,0,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 20,0,0,0, bacthayphaosung, 1, 5));
 
         //mucsu
         skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 10, 0, 3, 3, mucsu, 1, 5));

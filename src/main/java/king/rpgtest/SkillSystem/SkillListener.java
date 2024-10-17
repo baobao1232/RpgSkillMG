@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -96,6 +97,11 @@ public class SkillListener implements Listener {
                                                         if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
                                                             KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5);
                                                             skill.applyPassiveKiemVuTinhThong(player);
+                                                        }
+
+                                                        if (itemName.equals("Khí Thế Bùng Nổ")){
+                                                            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5);
+                                                            skill.applyPassiveKhiTheBungNo(player);
                                                         }
 
                                                     } catch (NumberFormatException e) {

@@ -1,6 +1,8 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.Class.BacThayPhaoSung.Skills.*;
+import king.rpgtest.Class.BacThayPhaoSung.Skills.BuffSkills.KhongCheHoaLuc;
+import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -58,6 +60,12 @@ public class BacThayPhaoSungSkills extends Skill {
                 break;
             case "Pháo Nam Châm":
                 new PhaoNamCham(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Khống Chế Hoả Lực":
+                new KhongCheHoaLuc(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Khí Thế Bùng Nổ":
+                new KhiTheBungNo(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

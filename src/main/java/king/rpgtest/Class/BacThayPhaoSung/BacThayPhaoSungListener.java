@@ -43,11 +43,11 @@ public class BacThayPhaoSungListener implements Listener {
         double bonusDmg = playerSTR * 0.6;
         int bonusDmgInt = (int) bonusDmg;
 
-        // Check if the player is holding a crossbow and left-clicking
+        // Kiểm tra nếu người chơi đang cầm cung và nhấp chuột trái
         if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
             if (playerData != null && playerData.getCLASS().equalsIgnoreCase("BACTHAYPHAOSUNG")) {
                 if (canShoot.getOrDefault(playerUUID, true)) {
-                    // Create an ItemStack with custom model data
+                    // Tạo một ItemStack với dữ liệu mô hình tùy chỉnh
                     ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR);
                     ItemMeta meta = displayItem.getItemMeta();
                     if (meta != null) {
@@ -55,41 +55,41 @@ public class BacThayPhaoSungListener implements Listener {
                         displayItem.setItemMeta(meta);
                     }
 
-                    // Spawn the ItemDisplay
+                    // Spawn ItemDisplay
                     Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
                     ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
                     itemDisplay.setItemStack(displayItem);
 
-                    // Spawn flame particle effect
+                    // Tạo hiệu ứng particle ngọn lửa
                     player.getWorld().spawnParticle(Particle.FLAME, spawnLocation, 1);
 
-                    // Set flight direction and distance
+                    // Thiết lập hướng bay và khoảng cách
                     Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.7);
                     final int maxDistance = 10;
 
-                    // Use BukkitRunnable to move the item display
+                    // Sử dụng BukkitRunnable để di chuyển ItemDisplay
                     new BukkitRunnable() {
                         double distanceTravelled = 0;
-                        LivingEntity target = null; // Target declaration
+                        LivingEntity target = null; // Khai báo mục tiêu
 
                         @Override
                         public void run() {
-                            // Check for nearby entities
+                            // Kiểm tra các thực thể gần
                             List<Player> partyMembers = PartyManager.getPartyMembers(player);
                             for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
                                 if (entity instanceof LivingEntity && !entity.equals(player)) {
-                                    // Set the target only if it is not a party member
+                                    // Thiết lập mục tiêu chỉ khi nó không phải là thành viên trong nhóm
                                     if (!(entity instanceof Player && partyMembers.contains(entity))) {
                                         target = (LivingEntity) entity;
-                                        break; // Exit the loop after finding the first valid target
+                                        break; // Thoát vòng lặp sau khi tìm thấy mục tiêu hợp lệ đầu tiên
                                     }
                                 }
                             }
 
-                            // Check for block collision
+                            // Kiểm tra va chạm với khối
                             Location currentLocation = itemDisplay.getLocation();
                             if (currentLocation.getBlock().getType() != Material.AIR) {
-                                // Explode at item location
+                                // Nổ tại vị trí của item
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
                                 itemDisplay.remove();
@@ -98,38 +98,37 @@ public class BacThayPhaoSungListener implements Listener {
                             }
 
                             if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
-                                // Explode at item location
+                                // Nổ tại vị trí của item
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
-                                // Deal damage to target if available
+                                // Gây sát thương cho mục tiêu nếu có
                                 if (target != null) {
                                     int basedmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target);
-                                    player.sendMessage("base dmg la " + basedmg);
+                                    player.sendMessage("sát thương cơ bản là " + basedmg);
                                     target.damage(basedmg);
                                 }
 
                                 itemDisplay.remove();
                                 cancel();
                             } else {
-                                // Move itemDisplay in the specified direction
                                 currentLocation.add(direction);
                                 itemDisplay.teleport(currentLocation);
                                 distanceTravelled += direction.length();
                             }
                         }
-                    }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Check and update each tick
+                    }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Kiểm tra và cập nhật mỗi tick
 
-                    // Set shooting state to false
+                    // Thiết lập trạng thái bắn thành false
                     canShoot.put(playerUUID, false);
 
-                    // Start countdown to reset shooting state
+                    // Bắt đầu đếm ngược để đặt lại trạng thái bắn
                     new BukkitRunnable() {
                         @Override
                         public void run() {
                             canShoot.put(playerUUID, true);
                         }
-                    }.runTaskLater(Main.getPlugin(), 20L); // Run after 1 second
+                    }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
                 }
             } else {
                 event.setCancelled(true);

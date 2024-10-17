@@ -47,14 +47,15 @@ public class PhapSuNguyenToListener implements Listener {
             }
         }
     }
+
     @EventHandler
-    public void onMageDanhThuong(EntityDamageByEntityEvent event){
-        if (event.getDamager() instanceof Player){
+    public void onMageDanhThuong(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player) {
             Player player = (Player) event.getDamager();
             String playerCLASS = PlayerDataManager.getplayerCLASS(player);
 
-            if (playerCLASS.equals("PHAPSUNGUYENTO")){
-                if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE){
+            if (playerCLASS.equals("PHAPSUNGUYENTO")) {
+                if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE) {
                     event.setCancelled(true);
                 }
             }
@@ -67,7 +68,7 @@ public class PhapSuNguyenToListener implements Listener {
 
         new BukkitRunnable() {
             private int ticks = 0;
-            private final double speed = 1.0;
+            private final double speed = 1.5;
             private final double distance = 10;
 
             @Override
@@ -79,30 +80,30 @@ public class PhapSuNguyenToListener implements Listener {
 
                 Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
 
-                // Spawn flame particles
-                player.getWorld().spawnParticle(Particle.FLAME, particleLocation, 0);
+                // Hiển thị particles phù thủy
+                player.getWorld().spawnParticle(Particle.SPELL_WITCH, particleLocation, 0); // Sử dụng particle phù thủy
 
-                // Check for block collision
+                // Kiểm tra va chạm với block
                 if (particleLocation.getBlock().getType() != Material.AIR) {
-                    // Spawn explosion particles at collision point
+                    // Hiển thị particles nổ tại điểm va chạm
                     player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
                     this.cancel();
                     return;
                 }
 
-                // Check for entity collision
+                // Kiểm tra va chạm với entity
                 for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        LivingEntity target = (LivingEntity) entity; // Cast to LivingEntity
+                        LivingEntity target = (LivingEntity) entity; // Ép kiểu sang LivingEntity
 
-                        // Calculate damage
+                        // Tính toán sát thương
                         double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, target);
                         target.damage(damage);
 
-                        // Spawn explosion particles at collision point
+                        // Hiển thị particles nổ tại điểm va chạm
                         player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
 
-                        // Show damage hologram
+                        // Hiển thị hologram sát thương
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
                         int intbdDamage = bdDamage.intValue();
@@ -118,26 +119,26 @@ public class PhapSuNguyenToListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
-//    @EventHandler
-//    public void onProjectileHit(ProjectileHitEvent event) {
-//        Projectile projectile = event.getEntity();
-//        if (projectile instanceof Fireball) {
-//            // Loại bỏ cục lửa khi va chạm với block hoặc entity
-//            projectile.remove();
-//        }
-//    }
-//
-//    @EventHandler
-//    public void onEntityDamage(EntityDamageByEntityEvent event) {
-//        Entity damager = event.getDamager();
-//        if (damager instanceof Fireball && damager.hasMetadata("customDamage")) {
-//            // Lấy sát thương tùy chỉnh từ metadata
-//            int damage = damager.getMetadata("customDamage").get(0).asInt();
-//            // Áp dụng sát thương tùy chỉnh vào entity
-//            if (event.getEntity() instanceof LivingEntity) {
-//                LivingEntity target = (LivingEntity) event.getEntity();
-//                target.damage(damage);
-//            }
-//        }
-//    }
+    //    @EventHandler
+    //    public void onProjectileHit(ProjectileHitEvent event) {
+    //        Projectile projectile = event.getEntity();
+    //        if (projectile instanceof Fireball) {
+    //            // Loại bỏ cục lửa khi va chạm với block hoặc entity
+    //            projectile.remove();
+    //        }
+    //    }
+    //
+    //    @EventHandler
+    //    public void onEntityDamage(EntityDamageByEntityEvent event) {
+    //        Entity damager = event.getDamager();
+    //        if (damager instanceof Fireball && damager.hasMetadata("customDamage")) {
+    //            // Lấy sát thương tùy chỉnh từ metadata
+    //            int damage = damager.getMetadata("customDamage").get(0).asInt();
+    //            // Áp dụng sát thương tùy chỉnh vào entity
+    //            if (event.getEntity() instanceof LivingEntity) {
+    //                LivingEntity target = (LivingEntity) event.getEntity();
+    //                target.damage(damage);
+    //            }
+    //        }
+    //    }
 }

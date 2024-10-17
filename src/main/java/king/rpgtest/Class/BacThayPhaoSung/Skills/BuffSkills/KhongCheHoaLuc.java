@@ -1,7 +1,17 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills.BuffSkills;
 
+import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
+
+import java.util.List;
 
 public class KhongCheHoaLuc extends Skill {
 
@@ -18,9 +28,57 @@ public class KhongCheHoaLuc extends Skill {
     private final String name = super.getName();
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
-
+    private final int time = 10;
+    private final int timecast = 3;
     @Override
     public void use(Player caster){
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            return;
+        }
 
+        activateSkill(caster);
+
+        PlayerDataManager.sendCountdownTitle(caster,timecast);
+        PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,timecast,5);
+        caster.addPotionEffect(slows);
+
+        new BukkitRunnable(){
+            @Override
+            public void run() {
+                List<Player> memberPartys = PartyManager.getPartyMembers(caster);
+
+                for(Player member : memberPartys){
+                    PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
+                    int currentDex = memberData.getStats().getDEX();
+                    int buffAmount = 20; // Tính 20% sức mạnh
+
+                    if (Buff.hasBuff(member, name)) {
+                        member.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
+                        continue; // Nếu đã có buff, bỏ qua thành viên này
+                    }
+
+                    caster.swingMainHand();
+                    caster.getWorld().playSound(member.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
+// Tạo buff
+                    Buff dexBuff = new Buff(name, "DEX", buffAmount, time);
+
+                    // Áp dụng buff cho từng thành viên
+                    dexBuff.apply(member);
+
+                    // Tăng sức mạnh cho member
+                    PlayerDataManager.modifyStat(member.getUniqueId(), "DEX", buffAmount, true);
+                    member.sendMessage("Bạn nhận được buff tăng 10% tỉ lệ crit từ Khống Chế Hoả Lực!");
+
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            PlayerDataManager.modifyStat(member.getUniqueId(), "DEX", buffAmount, false);
+                        }
+                    }.runTaskLater(Main.getPlugin(), time * 20L);
+                }
+                deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
+            }
+        }.runTaskLater(Main.getPlugin(), timecast * 20L);
     }
 }

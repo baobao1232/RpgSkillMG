@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 public class PlayerUntil {
 
     public static int crit(int stats, int dex, int damage, LivingEntity entity) {
-        double critChance = dex * 0.30;
+        double critChance = dex * 0.005;
         int totalDamage = stats + damage;
         double random = Math.random() * 100;
 

@@ -56,7 +56,7 @@ public class KiemVuTinhThong extends Skill {
         }
 
         // Cập nhật điểm STR cho người chơi
-        playerData.getStats().setSTR(playerData.getStats().getSTR() + totalAdditionalSTR);
+        PlayerDataManager.modifyStat(player.getUniqueId(), "STR", totalAdditionalSTR, true);
     }
 
 }

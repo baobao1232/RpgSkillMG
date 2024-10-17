@@ -43,13 +43,36 @@ public class AmDaPhiAnh extends Skill {
             // Hất tung đối tượng lên
             target.setVelocity(new Vector(0, 1, 0)); // Điều chỉnh vector tùy theo độ mạnh muốn hất tung
 
-            // Quay đối tượng xung quanh trục y (tạo hiệu ứng quay vòng)
-            rotateEntityAroundAxis(target, caster.getLocation(), new Vector(0, 1, 0), Math.PI); // Góc quay 180 độ
-
-            // Tạo hiệu ứng hạt particles xung quanh đối tượng
+            // Tạo hiệu ứng hạt particles xung quanh đối tượng một lần
             attachParticlesToEntity(target);
+
+            // Tạo runnable để quay đối tượng
+            new BukkitRunnable() {
+                private int ticks = 0;
+                private final double rotationSpeed = 5; // Tốc độ quay (độ mỗi tick)
+
+                @Override
+                public void run() {
+                    ticks++;
+                    if (!target.isValid() || ticks >= 100) { // Hủy sau 5 giây (20 ticks * 5 giây = 100 ticks)
+                        cancel(); // Hủy runnable nếu đối tượng đã bị loại bỏ từ thế giới hoặc đã qua thời gian quy định
+                        return;
+                    }
+
+                    // Lấy vị trí hiện tại của đối tượng
+                    Location targetLocation = target.getLocation();
+
+                    // Quay đối tượng
+                    targetLocation.setYaw((float)(targetLocation.getYaw() + rotationSpeed)); // Quay yaw
+                    targetLocation.setPitch((float)(targetLocation.getPitch() + rotationSpeed / 2)); // Quay pitch (có thể điều chỉnh)
+
+                    // Thiết lập lại vị trí của đối tượng
+                    target.teleport(targetLocation);
+                }
+            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
         }
     }
+
 
     // Phương thức để tạo hiệu ứng hạt particles xung quanh đối tượng
     private void attachParticlesToEntity(Entity entity) {
