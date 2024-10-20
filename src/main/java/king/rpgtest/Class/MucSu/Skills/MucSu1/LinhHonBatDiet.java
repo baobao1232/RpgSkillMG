@@ -5,6 +5,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -51,9 +52,16 @@ public class LinhHonBatDiet extends Skill {
         PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, time, 5); // 1 = mức độ chậm
         player.addPotionEffect(slowness);
 
-        new BukkitRunnable(){
+        new BukkitRunnable() {
             @Override
-            public void run(){
+            public void run() {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                    player.sendMessage(ChatColor.RED + "Bạn đã chết và không thể hồi sinh ai đó.");
+                    deactivateSkill(player);
+                    cancel(); // Hủy runnable nếu caster đã chết
+                    return;
+                }
+
                 deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
                 for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
                     if (entity instanceof ArmorStand) {
@@ -69,28 +77,32 @@ public class LinhHonBatDiet extends Skill {
                                     .anyMatch(partyMember -> partyMember.getName().equals(playerName));
 
                             if (isInParty) {
-                                //player.sendMessage(ChatColor.GREEN + "Player " + playerName + " is in your party!");
-                                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                                int skillLevel = playerData.getSkillLevel(name);
-                                // Tìm player theo tên và hồi sinh họ với 1/10 số máu
                                 Player deadPlayer = player.getServer().getPlayer(playerName);
                                 if (deadPlayer != null) {
-                                    new BukkitRunnable() {
-                                        @Override
-                                        public void run() {
-                                            deadPlayer.teleport(location); // Di chuyển đến vị trí người chơi hiện tại
-                                            deadPlayer.setGameMode(org.bukkit.GameMode.SURVIVAL);
-                                            revivePlayer(deadPlayer, skillLevel);
-                                            deadPlayer.sendMessage(ChatColor.GREEN + "You have been revived with 1/10 health!");
-                                            // Xóa ArmorStand
-                                            armorStand.remove();
-                                            deadPlayer.resetTitle();
-                                        }
-                                    }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
+                                    // Kiểm tra trạng thái chết
+                                    if (PlayerDeathManager.isPlayerDead(deadPlayer.getUniqueId())) {
+                                        int skillLevel = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId()).getSkillLevel(name);
+
+                                        new BukkitRunnable() {
+                                            @Override
+                                            public void run() {
+                                                deadPlayer.teleport(location); // Di chuyển đến vị trí người chơi hiện tại
+                                                deadPlayer.setGameMode(org.bukkit.GameMode.SURVIVAL);
+                                                revivePlayer(deadPlayer, skillLevel);
+                                                deadPlayer.sendMessage(ChatColor.GREEN + "Bạn đã được hồi sinh với 1/10 sức khỏe!");
+                                                // Xóa ArmorStand
+                                                armorStand.remove();
+                                                deadPlayer.resetTitle();
+                                                // Xóa khỏi danh sách chết
+                                                PlayerDeathManager.removeDeadPlayer(deadPlayer.getUniqueId());
+                                            }
+                                        }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
+                                    } else {
+                                        player.sendMessage(ChatColor.RED + "Player " + playerName + " is not dead.");
+                                    }
                                 } else {
                                     player.sendMessage(ChatColor.RED + "Player " + playerName + " not found online.");
                                 }
-
                             } else {
                                 player.sendMessage(ChatColor.RED + "Player " + playerName + " is not in your party.");
                             }
@@ -100,6 +112,7 @@ public class LinhHonBatDiet extends Skill {
             }
         }.runTaskLater(Main.getPlugin(), 100L);
     }
+
 
     public void startParticles(Player player, int time) {
         // Thời gian duy trì hiệu ứng (5 giây)

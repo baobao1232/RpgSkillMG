@@ -1774,10 +1774,12 @@ public class ItemManager {
                     return "PHAPSUNGUYENTO";
                 case WOODEN_SWORD:
                     return "KIEMKHACH";
-                case BOW:
+                case CROSSBOW:
                     return "BACTHAYPHAOSUNG";
                 case IRON_HOE:
                     return "MUCSU";
+                case IRON_SWORD:
+                    return "KISI";
                 default:
                     return "Khác";
             }
@@ -1795,6 +1797,8 @@ public class ItemManager {
                 return "Bậc Thầy Pháo Súng";
             case "MUCSU":
                 return "Mục Sư";
+            case "KISI":
+                return "Kị Sĩ";
             default:
                 return "Khách";
         }

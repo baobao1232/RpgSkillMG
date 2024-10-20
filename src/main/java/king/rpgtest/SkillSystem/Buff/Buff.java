@@ -9,20 +9,26 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Buff {
+    public enum BuffType {
+        BUFF,
+        DEBUFF
+    }
     private String name;         // Tên của buff
     private int amount;          // Số lượng chỉ số được buff
     private int duration;        // Thời gian tồn tại của buff (giây)
     private long startTime;
     private String statType;
+    private BuffType buffType; // Thêm thuộc tính buffType
     private static Map<Player, Map<String, Buff>> activeBuffs = new HashMap<>(); // Lưu buff đang hoạt động của từng player
 
     // Constructor
-    public Buff(String name,String statType, int amount, int duration) {
+    public Buff(String name, String statType, int amount, int duration, BuffType buffType) {
         this.name = name;
         this.statType = statType;
         this.amount = amount;
         this.duration = duration;
         this.startTime = System.currentTimeMillis();
+        this.buffType = buffType;
     }
 
     // Getter cho các thuộc tính
@@ -46,20 +52,37 @@ public class Buff {
         return statType; // Thêm phương thức getter cho loại chỉ số
     }
 
+    public BuffType getBuffType() {
+        return buffType;
+    }
+
+
     // Phương thức áp dụng buff
     public void apply(Player player) {
+        // Kiểm tra nếu player đã có buff hoặc debuff cùng tên
         if (hasBuff(player, name)) {
-            player.sendMessage("Bạn đã có buff " + name + " rồi!");
+            player.sendMessage("Bạn đã có " + (buffType == BuffType.BUFF ? "buff" : "debuff") + " " + name + " rồi!");
             return;
         }
 
-        // Áp dụng buff
-        player.sendMessage("Đã áp dụng buff " + name + " tăng " + amount + " chỉ số.");
+        if (this.buffType == BuffType.DEBUFF) {
+            if (hasBuff(player, "Tĩnh Như Nước Đọng")) {
+                return; // Không áp dụng debuff
+            }
+        }
+
+        // Áp dụng buff hoặc debuff
+        if (buffType == BuffType.BUFF) {
+            player.sendMessage("Đã áp dụng buff " + name + " tăng " + amount + " chỉ số.");
+        } else {
+            player.sendMessage("Đã áp dụng debuff " + name + " giảm " + amount + " chỉ số.");
+        }
+
         Map<String, Buff> buffs = activeBuffs.getOrDefault(player, new HashMap<>());
         buffs.put(name, this);
         activeBuffs.put(player, buffs);
 
-        // Tự động xóa buff sau khi hết thời gian
+        // Tự động xóa buff hoặc debuff sau khi hết thời gian
         new BukkitRunnable() {
             @Override
             public void run() {

@@ -61,7 +61,7 @@ public class KhongCheHoaLuc extends Skill {
                     caster.swingMainHand();
                     caster.getWorld().playSound(member.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
 // Tạo buff
-                    Buff dexBuff = new Buff(name, "DEX", buffAmount, time);
+                    Buff dexBuff = new Buff(name, "DEX", buffAmount, time, Buff.BuffType.BUFF);
 
                     // Áp dụng buff cho từng thành viên
                     dexBuff.apply(member);

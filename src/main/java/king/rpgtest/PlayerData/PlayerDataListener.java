@@ -49,7 +49,7 @@ public class PlayerDataListener implements Listener {
     private int hologramCounter = 0; // Đặt biến đếm ở mức độ lớp
     private final HashMap<UUID, Long> lastPressed = new HashMap<>(); // Lưu thời gian nhấn phím
     private final long DOUBLE_TAP_TIME = 300; // Thời gian tối đa để nhấn phím hai lần (millisecond)
-
+    public static HashSet<UUID> phanDmg = new HashSet<>();
 
     public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager, ItemManager itemManager) {
         this.plugin = plugin;
@@ -370,7 +370,6 @@ public class PlayerDataListener implements Listener {
 
     private void handlePlayerDamage(EntityDamageByEntityEvent event) {
         Player damager = (Player) event.getDamager();
-        ItemStack itemInHand = damager.getItemInHand();
         LivingEntity victim = (LivingEntity) event.getEntity();
 
         // Lấy lượng sát thương và làm tròn số
@@ -379,11 +378,17 @@ public class PlayerDataListener implements Listener {
         BigDecimal roundedDamage = BigDecimal.valueOf(adjustedDamage).setScale(1, RoundingMode.HALF_UP);
         int displayDamage = roundedDamage.intValue();
 
+        // Kiểm tra nếu nạn nhân có trong phanDmg không
+        if (PlayerDataListener.phanDmg.contains(victim.getUniqueId())) {
+            // Gây sát thương cho chính người gây sát thương
+            damager.damage(adjustedDamage);
+            PlayerDataManager.showHologram(damager, "attack", displayDamage);
+            return; // Kết thúc hàm
+        }
+
         // Nếu nạn nhân là một Player
         if (victim instanceof Player) {
             Player victimPlayer = (Player) victim;
-
-            // Kiểm tra xem nạn nhân có nằm trong party của người gây sát thương không
             List<Player> partyMembers = PartyManager.getPartyMembers(damager);
             if (partyMembers.contains(victimPlayer)) {
                 event.setCancelled(true); // Không gây sát thương
@@ -392,17 +397,13 @@ public class PlayerDataListener implements Listener {
         }
 
         // Hiển thị hologram và áp dụng sát thương cuối cùng
-        if(!event.isCancelled()){
-            if(PlayerDataManager.getplayerCLASS(damager).contains("MUCSU")){
-                SlashEffect.ChemKiem(damager);
-            }
+        if (!event.isCancelled()) {
             PlayerDataManager.showHologram(victim, "attack", displayDamage);
         }
 
         event.setDamage(roundedDamage.doubleValue());
-
         // Giảm độ bền của vật phẩm trong tay người chơi
-        itemManager.setDurabilityItem(damager, itemInHand);
+        itemManager.setDurabilityItem(damager, damager.getItemInHand());
 
         // Giảm độ bền của giáp người chơi nếu người chơi bị tấn công
         if (victim instanceof Player) {
@@ -410,22 +411,35 @@ public class PlayerDataListener implements Listener {
         }
     }
 
-
     private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {
-        Player player = (Player) event.getEntity();
+        Player player = (Player) event.getEntity(); // Người chơi bị tấn công
         double rawDamage = event.getDamage();
 
         // Làm tròn sát thương
         BigDecimal roundedDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP);
         int displayDamage = roundedDamage.intValue();
 
+        // Kiểm tra xem player có trong phanDmg không
+        if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
+            // Gây sát thương cho kẻ tấn công (damager)
+            if (event.getDamager() instanceof LivingEntity) {
+                LivingEntity damager = (LivingEntity) event.getDamager();
+                damager.damage(rawDamage); // Gây sát thương cho kẻ tấn công
+                PlayerDataManager.showHologram(damager, "attack", displayDamage); // Hiển thị hologram cho kẻ tấn công
+            }
+
+            event.setCancelled(true); // Ngăn chặn sát thương từ player
+            return; // Kết thúc hàm
+        }
+
         // Hiển thị hologram sát thương
-        if (!event.isCancelled()){
+        if (!event.isCancelled()) {
             PlayerDataManager.showHologram(player, "attack", displayDamage);
         }
 
         reduceArmorDurability(player);
     }
+
 
     private void reduceArmorDurability(Player player) {
         ItemStack[] armorContents = player.getInventory().getArmorContents();

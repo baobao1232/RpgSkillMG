@@ -1,6 +1,7 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
+import king.rpgtest.Class.KiSi.KiSiSkills;
 import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
@@ -12,16 +13,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 
@@ -45,6 +44,7 @@ public class SkillManager {
         String bacthayphaosung = "BACTHAYPHAOSUNG";
         String mucsu = "MUCSU";
         String trieuhoisu = "TRIEUHOISU";
+        String kisi = "KISI";
 
         // Chiến binh
         skillsList.add(new KiemKhachSkills("Xiên Liên", 10,1, 5,10, kiemkhach, 1, 5));
@@ -90,6 +90,18 @@ public class SkillManager {
 
         //trieuhoisu
         skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói",1, 0, 1, 4, trieuhoisu, 1 , 5));
+
+        //kisi
+        skillsList.add(new KiSiSkills("Lạc Phượng Kích",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Thuẫn Kích",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Gầm Rú",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Khiêu Khích",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Thuẫn Phản",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Cố Thủ",20, 0, 0, 0, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Phản Công Bão Táp",1, 1, 20, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng",1, 1, 1, 1, kisi, 1 , 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -234,6 +246,12 @@ public class SkillManager {
 
     public void removeCooldown(Player player) {
         cooldowns.remove(player);
+    }
+
+    // Phương thức giả định để lấy tất cả kỹ năng
+    private List<Skill> getAllSkills() {
+        // Trả về danh sách tất cả kỹ năng
+        return new ArrayList<>(); // Cần được thay thế bằng logic thực tế để lấy kỹ năng
     }
 
     public long getRemainingCooldown(Player player, String skillName) {
@@ -432,4 +450,38 @@ public class SkillManager {
     public static void setSkillActive(String skillName, boolean isActive) {
         skillStatus.put(skillName, isActive);
     }
+
+    public static LivingEntity getTargetEntity(Player player, double range) {
+        // Lấy vị trí và hướng nhìn của player
+        Location eyeLocation = player.getEyeLocation();
+        Vector direction = eyeLocation.getDirection().normalize();
+
+        // Tính toán vị trí cuối cùng theo khoảng cách
+        Location targetLocation = eyeLocation.clone().add(direction.multiply(range));
+
+        // Quét các entity trong phạm vi của khoảng cách
+        for (Entity entity : player.getWorld().getNearbyEntities(eyeLocation, range, range, range)) {
+            // Kiểm tra xem entity có phải là LivingEntity không và không phải chính người chơi
+            if (entity instanceof LivingEntity && entity != player) {
+                LivingEntity livingEntity = (LivingEntity) entity;
+                // Kiểm tra xem entity có nằm trên đường thẳng giữa player và vị trí cuối không
+                if (isEntityInLineOfSight(eyeLocation, targetLocation, livingEntity)) {
+                    return livingEntity; // Trả về entity đầu tiên nằm trên đường ngắm
+                }
+            }
+        }
+        return null; // Không có entity nào trong tầm ngắm
+    }
+
+    private static boolean isEntityInLineOfSight(Location start, Location end, LivingEntity entity) {
+        // Kiểm tra nếu entity nằm trong vùng đường ngắm
+        Location entityLocation = entity.getLocation();
+        Vector lineToEntity = entityLocation.toVector().subtract(start.toVector());
+        Vector direction = end.toVector().subtract(start.toVector()).normalize();
+        double dotProduct = lineToEntity.normalize().dot(direction);
+
+        // Nếu dotProduct gần với 1 nghĩa là entity gần đường ngắm
+        return dotProduct > 0.99;
+    }
+
 }

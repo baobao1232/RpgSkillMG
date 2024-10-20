@@ -655,6 +655,8 @@ public class PlayerDataManager {
                 return "§dMS";
             case "TRIEUHOISU":
                 return "§6THS";
+            case "KISI":
+                return "§3KS";
             default:
                 return "§9NEW"; // Màu xám cho lớp mặc định
         }
@@ -997,6 +999,10 @@ public class PlayerDataManager {
                 return weapon.getType() == Material.WOODEN_SWORD;
             case "BACTHAYPHAOSUNG":
                 return weapon.getType() == Material.CROSSBOW;
+            case "TRIEUHOISU":
+                return weapon.getType() == Material.WOODEN_HOE;
+            case "KISI":
+                return weapon.getType() == Material.IRON_SWORD;
             // Thêm các class và vũ khí tương ứng khác nếu cần
             default:
                 return false;
@@ -1032,6 +1038,10 @@ public class PlayerDataManager {
         String playerClass = playerData.getCLASS();
 
         return playerClass;
+    }
+
+    public static boolean isInPhanDmg(UUID playerUUID) {
+        return PlayerDataListener.phanDmg.contains(playerUUID);
     }
 
 }

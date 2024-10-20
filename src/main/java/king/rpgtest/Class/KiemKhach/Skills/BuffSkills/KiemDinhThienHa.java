@@ -67,7 +67,7 @@ public class KiemDinhThienHa extends Skill {
                     startParticles(member);
 
                     // Tạo buff
-                    Buff strengthBuff = new Buff(name, "STR", buffAmount, time);
+                    Buff strengthBuff = new Buff(name, "STR", buffAmount, time, Buff.BuffType.BUFF);
 
                     // Áp dụng buff cho từng thành viên
                     strengthBuff.apply(member);

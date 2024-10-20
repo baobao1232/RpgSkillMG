@@ -81,7 +81,12 @@ public class ClassListener implements Listener {
                     }
                 } else if (className.equalsIgnoreCase("MUCSU") && itemManager.isWeapon(itemType)) {
                     if (itemweap != Material.IRON_HOE) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
+                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho mục sư");
+                        event.setCancelled(true);
+                    }
+                } else if (className.equalsIgnoreCase("KISI") && itemManager.isWeapon(itemType)) {
+                    if (itemweap != Material.IRON_SWORD && itemweap != Material.SHIELD) {
+                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho kị sĩ");
                         event.setCancelled(true);
                     }
                 }

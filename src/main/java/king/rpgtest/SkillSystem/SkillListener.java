@@ -1,6 +1,7 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
+import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -92,17 +93,7 @@ public class SkillListener implements Listener {
                                                         playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
                                                         // Gửi tin nhắn cho người chơi
                                                         player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
-
-                                                        // Gọi phương thức applyPassiveKiemVuTinhThong
-                                                        if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
-                                                            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5);
-                                                            skill.applyPassiveKiemVuTinhThong(player);
-                                                        }
-
-                                                        if (itemName.equals("Khí Thế Bùng Nổ")){
-                                                            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5);
-                                                            skill.applyPassiveKhiTheBungNo(player);
-                                                        }
+                                                        applySkillPassive(player, itemName, newlevel); //Call passive skill
 
                                                     } catch (NumberFormatException e) {
                                                         player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
@@ -153,7 +144,6 @@ public class SkillListener implements Listener {
             }
         }
     }
-
 
     @EventHandler
     public void clickGuiSkills(InventoryClickEvent event) {
@@ -415,6 +405,8 @@ public class SkillListener implements Listener {
                     return "MUCSU";
                 case "TRIEUHOISU":
                     return "TRIEUHOISU";
+                case "KISI":
+                    return "KISI";
                 default:
                     return "NEWBIE";
             }
@@ -441,6 +433,8 @@ public class SkillListener implements Listener {
                         return heldItem != null && heldItem.getType() == Material.IRON_HOE;
                     case "TRIEUHOISU":
                         return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
+                    case "KISI":
+                        return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
                 }
             }
         }
@@ -594,5 +588,23 @@ public class SkillListener implements Listener {
             }
         }
         return 0; // Trả về 0 nếu không tìm thấy lore "Tong diem ky nang"
+    }
+
+    private void applySkillPassive(Player player, String itemName, int newlevel){
+        // Gọi phương thức applyPassiveKiemVuTinhThong
+        if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
+            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5);
+            skill.applyPassiveKiemVuTinhThong(player);
+        }
+
+        if (itemName.equals("Khí Thế Bùng Nổ")){
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5);
+            skill.applyPassiveKhiTheBungNo(player);
+        }
+
+        if (itemName.equals("Cố Thủ")){
+            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5);
+            skill.applyCoThu(player);
+        }
     }
 }

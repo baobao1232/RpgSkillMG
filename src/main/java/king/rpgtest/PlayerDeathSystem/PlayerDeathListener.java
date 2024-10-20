@@ -51,6 +51,7 @@ public class PlayerDeathListener implements Listener {
         if (Buff.hasAnyBuff(player)){
             Buff.removeAllBuffs(player);
         }
+        PlayerDeathManager.addDeadPlayer(player.getUniqueId());
 
         Location deathLocation = player.getLocation();
 
@@ -99,7 +100,7 @@ public class PlayerDeathListener implements Listener {
                         player.setHealth(maxHealth / 2.0);
                         TakePlayerExp(player, killer);
                         player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
-
+                        PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
                         // Remove the ArmorStand
                         ArmorStand stand = armorStandMap.remove(player.getUniqueId());
                         if (stand != null) {

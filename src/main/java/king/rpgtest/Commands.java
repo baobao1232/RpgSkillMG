@@ -6,6 +6,9 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.HinhChuX;
+import king.rpgtest.effect.HinhThoi;
+import king.rpgtest.effect.HinhVuong;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.command.Command;
@@ -351,13 +354,16 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
-//                ItemStack paperitem = new ItemStack(Material.PAPER);
-//                PlayerDataManager.showHologramSkill(player, paperitem, 2752, 2760, 5);
-//                createAndRotateArmorStand(player);
-//                    startParticles(player);
-//                player.setGravity(true);
-//                Location location = player.getLocation();
-//                new ParticleCrit().display(location);
+                if (args.length < 2) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg test <vitri>");
+                    return true;
+                }
+                String vitri = args[1];
+
+                HinhVuong.hinhVuong(player, vitri, 3, 10);
+                HinhChuX.hinhChuX(player,vitri,3,10);
+                HinhThoi.hinhThoi(player, vitri, 3, 10);
+//                startParticles(player, "lung", 2, 10);
                 return true;
             }
 
@@ -526,8 +532,58 @@ public class Commands implements CommandExecutor {
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi 1 tick
     }
 
-    public static void startParticles(Player player) {
+    public static void startParticles(Player player, String vitri, int size, int timeInSeconds) {
+        // Tạo particles Redstone với màu đỏ
+        Particle.DustOptions dust = new Particle.DustOptions(Color.RED, 0.7f); // Kích cỡ particle 1.0 (có thể điều chỉnh)
 
+        // Lấy vị trí hiện tại của người chơi
+        Location location = player.getLocation();
+
+        switch (vitri.toLowerCase()) {
+            case "lung":
+                // Đặt particle phía sau lưng player
+                Vector direction = player.getLocation().getDirection().normalize();
+                location.add(direction.multiply(-1)); // Lùi ra phía sau lưng
+                location.add(0, 1.5, 0); // Đặt particle ngang với lưng
+                break;
+
+            case "chan":
+                // Đặt particle dưới chân player
+                location.add(0, 0, 0); // Giảm chiều cao để đặt particle dưới chân
+                break;
+
+            default:
+                // Nếu vị trí không hợp lệ, thoát khỏi hàm
+                player.sendMessage("Vị trí không hợp lệ! Vui lòng chọn 'lung' hoặc 'chan'.");
+                return;
+        }
+
+        // Tạo runnable để duy trì particles trong thời gian đã định
+        new BukkitRunnable() {
+            private int ticks = 0;
+            private final int maxTicks = timeInSeconds * 20; // Chuyển đổi thời gian từ giây sang ticks (1 giây = 20 ticks)
+
+            @Override
+            public void run() {
+                if (ticks >= maxTicks) {
+                    cancel(); // Hủy runnable khi đã hết thời gian
+                    return;
+                }
+
+                // Vẽ hình vuông với particles quanh vị trí đã xác định
+                for (double x = -size; x <= size; x += 0.5) {
+                    for (double z = -size; z <= size; z += 0.5) {
+                        // Tạo particles trên các cạnh của hình vuông
+                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, size), 1, dust);
+                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, -size), 1, dust);
+                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(size, 0, z), 1, dust);
+                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(-size, 0, z), 1, dust);
+                    }
+                }
+
+                ticks++; // Tăng số ticks đã trôi qua
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi tick (1L = 1 tick)
     }
 
     public static void startParticles2(Player player) {

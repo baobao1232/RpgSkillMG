@@ -1,6 +1,7 @@
 package king.rpgtest;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
@@ -206,6 +207,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new HorseListener(horseManager), this);
         getServer().getPluginManager().registerEvents(new KiemKhachListener(), this);
         getServer().getPluginManager().registerEvents(new TrieuHoiSuListener(), this);
+        getServer().getPluginManager().registerEvents(new KiSiListener(), this);
     }
 
     private void updatePlayerData() {

@@ -2,6 +2,7 @@ package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.XoanOcQuanhNguoiChoi;
@@ -127,6 +128,10 @@ public class NgonLuaThanThanh extends Skill {
                     playerInRange = true;
                     SkillManager.lockAllSkills(playertarget, 5000); //5s
                     XoanOcQuanhNguoiChoi.hieuUngXoanOc(entity, "54 255 148", 5);
+
+                    Buff lockSkillDebuff = new Buff("Khóa kỹ năng", "SkillLock", 0, 5, Buff.BuffType.DEBUFF);
+                    lockSkillDebuff.apply(playertarget); // Áp dụng debuff cho người chơi
+
                     entity.sendMessage("Ban da bi khoa skill trong 5s");
                     player.sendMessage("Ban da su dung skill dinh player " + entity.getName());
                     break;

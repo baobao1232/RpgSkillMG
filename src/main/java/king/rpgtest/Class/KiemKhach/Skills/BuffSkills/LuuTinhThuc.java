@@ -66,8 +66,8 @@ public class LuuTinhThuc extends Skill {
 
                     caster.swingMainHand();
 
-                    Buff hpBuff = new Buff(name, "HP", buffHPamout, time);
-                    Buff defBuff = new Buff(name, "DEF", buffDEFamout, time);
+                    Buff hpBuff = new Buff(name, "HP", buffHPamout, time, Buff.BuffType.BUFF);
+                    Buff defBuff = new Buff(name, "DEF", buffDEFamout, time, Buff.BuffType.BUFF);
                     //member.sendMessage("amount HP " + buffHPamout);
                     //member.sendMessage("amount DEF " + buffDEFamout);
                     hpBuff.apply(member);

@@ -2,6 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -37,7 +38,7 @@ public class AmDaPhiAnh extends Skill {
         Vector direction = eyeLocation.getDirection();
 
         // Lấy đối tượng gần nhất mà người chơi đang nhìn vào
-        LivingEntity target = getNearestLivingEntity(caster, direction);
+        LivingEntity target = SkillManager.getTargetEntity(caster, 20);
 
         if (target != null) {
             // Hất tung đối tượng lên

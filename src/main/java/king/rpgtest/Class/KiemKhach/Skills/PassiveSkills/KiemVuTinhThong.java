@@ -36,19 +36,19 @@ public class KiemVuTinhThong extends Skill {
         for (int level = 1; level <= currentLevel; level++) {
             switch (level) {
                 case 1:
-                    totalAdditionalSTR += 3;
+                    totalAdditionalSTR = 3;
                     break;
                 case 2:
-                    totalAdditionalSTR += 5;
+                    totalAdditionalSTR = 5;
                     break;
                 case 3:
-                    totalAdditionalSTR += 7;
+                    totalAdditionalSTR = 7;
                     break;
                 case 4:
-                    totalAdditionalSTR += 9;
+                    totalAdditionalSTR = 9;
                     break;
                 case 5:
-                    totalAdditionalSTR += 15;
+                    totalAdditionalSTR = 15;
                     break;
                 default:
                     break;

@@ -1,0 +1,71 @@
+package king.rpgtest.Class.KiSi.Skills;
+
+import king.rpgtest.Main;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+import java.util.List;
+
+public class GamRu extends Skill {
+
+    private final int radius = 10; // Bán kính tác dụng của skill
+
+    public GamRu(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    }
+
+    @Override
+    public void use(Player player) {
+        // Lấy danh sách các thực thể sống xung quanh trong bán kính 10 block
+        List<LivingEntity> nearbyEntities = player.getNearbyEntities(radius, radius, radius).stream()
+                .filter(entity -> entity instanceof LivingEntity)
+                .map(entity -> (LivingEntity) entity)
+                .toList();
+
+        // Tạo task cưỡng chế di chuyển trong 3 giây
+        new BukkitRunnable() {
+            long endTime = System.currentTimeMillis() + 3000; // 3 giây
+
+            @Override
+            public void run() {
+
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                    deactivateSkill(player);
+                    cancel(); // Hủy runnable nếu caster đã chết
+                    return;
+                }
+
+                if (System.currentTimeMillis() >= endTime) {
+                    cancel(); // Dừng task sau 3 giây
+                } else {
+                    for (LivingEntity entity : nearbyEntities) {
+                        if (!entity.isDead()) {
+                            // Nếu là mob (quái), chuyển mục tiêu sang player
+                            if (entity instanceof Mob) {
+                                ((Mob) entity).setTarget(player);
+                            } else {
+                                // Tính toán vector hướng đến player và kéo entity về phía player
+                                Vector direction = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
+                                entity.setVelocity(direction.multiply(0.5)); // Điều chỉnh lực kéo
+                            }
+
+                            // Nếu là player, khoá skill của họ trong 3 giây
+                            if (entity instanceof Player) {
+                                Player targetPlayer = (Player) entity;
+                                SkillManager.lockAllSkills(targetPlayer, 3000); // 3 giây khoá skill
+                            }
+                        }
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Chạy mỗi 2 tick (0.1 giây)
+    }
+}
