@@ -8,6 +8,7 @@ import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillLore;
 import king.rpgtest.effect.CastSkillParticles;
@@ -645,6 +646,8 @@ public class PlayerDataManager {
 
     public static String displayClass(String className) {
         switch (className) {
+            case "NEWBIE":
+                return "§2NB";
             case "PHAPSUNGUYENTO":
                 return "§cPS";
             case "KIEMKHACH":
@@ -946,16 +949,18 @@ public class PlayerDataManager {
 
     public static void sendCountdownTitle(Player player, int countdownTime) {
         // Tạo chuỗi tiêu đề ban đầu với các ký tự '=' màu xám
-        String initialTitle = ChatColor.GRAY + "=".repeat(countdownTime);
+        String initialSubtitle = ChatColor.GRAY + "=".repeat(countdownTime);
 
-        // Gửi tiêu đề ban đầu
-        player.sendTitle("§r", initialTitle, 10, 70, 20);
+        // Gửi subtitle ban đầu
+        player.sendTitle("§r", initialSubtitle, 10, 70, 20);
+        if (Buff.hasBuff(player, "ABC")) {
+            Buff.getActiveBuffForPlayer(player).get("ABC").remove(player);
+        } else {
+            PotionEffect slowEffect = new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 5); // 1 level, thời gian tính bằng ticks
+            player.addPotionEffect(slowEffect);
+        }
 
-        // Thêm hiệu ứng Slow cho player
-        PotionEffect slowEffect = new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 1); // 1 level, thời gian tính bằng ticks
-        player.addPotionEffect(slowEffect);
-
-        // Tạo một BukkitRunnable để gửi tiêu đề cập nhật và hiển thị particle
+        // Tạo một BukkitRunnable để gửi subtitle cập nhật và hiển thị particle
         new BukkitRunnable() {
             int secondsLeft = countdownTime;
 
@@ -968,21 +973,21 @@ public class PlayerDataManager {
                     return;
                 }
 
-                // Tạo chuỗi tiêu đề với các ký tự '=' có màu xanh và xám
-                StringBuilder title = new StringBuilder();
+                // Tạo chuỗi subtitle với các ký tự '=' có màu xanh và xám
+                StringBuilder subtitle = new StringBuilder();
                 for (int i = 0; i < countdownTime; i++) {
                     if (i < countdownTime - secondsLeft + 1) {
-                        title.append(ChatColor.BLUE).append("=");
+                        subtitle.append(ChatColor.BLUE).append("=");
                     } else {
-                        title.append(ChatColor.GRAY).append("=");
+                        subtitle.append(ChatColor.GRAY).append("=");
                     }
                 }
 
-                // Gửi tiêu đề cập nhật
-                player.sendTitle("§r", title.toString(), 10, 70, 20);
+                // Gửi subtitle cập nhật
+                player.sendTitle("§r", subtitle.toString(), 10, 70, 20);
 
                 // Hiển thị particles quanh player
-                CastSkillParticles.createCastSkill(player,countdownTime);
+                CastSkillParticles.createCastSkill(player, countdownTime);
                 secondsLeft--;
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây
@@ -991,6 +996,8 @@ public class PlayerDataManager {
     private static boolean isWeaponClass(String playerClass, ItemStack weapon) {
         // Kiểm tra loại vũ khí dựa trên class của người chơi
         switch (playerClass) {
+            case "NEWBIE":
+                return weapon.getType() == Material.GOLDEN_SWORD;
             case "PHAPSUNGUYENTO":
                 return weapon.getType() == Material.WOODEN_HOE;
             case "MUCSU":

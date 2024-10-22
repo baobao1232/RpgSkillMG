@@ -395,6 +395,8 @@ public class SkillListener implements Listener {
 
         if (playerClass != null) {
             switch (playerClass) {
+                case "NEWBIE":
+                    return "NEWBIE";
                 case "KIEMKHACH":
                     return "KIEMKHACH";
                 case "PHAPSUNGUYENTO":
@@ -423,6 +425,8 @@ public class SkillListener implements Listener {
             if (tenClass.equalsIgnoreCase(playerClass)) {
                 ItemStack heldItem = player.getInventory().getItemInMainHand();
                 switch (playerClass) {
+                    case "NEWBIE":
+                        return heldItem != null && heldItem.getType() == Material.GOLDEN_SWORD;
                     case "KIEMKHACH":
                         return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                     case "PHAPSUNGUYENTO":

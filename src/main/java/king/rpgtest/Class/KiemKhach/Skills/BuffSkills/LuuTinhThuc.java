@@ -73,15 +73,15 @@ public class LuuTinhThuc extends Skill {
                     hpBuff.apply(member);
                     defBuff.apply(member);
 
-                    PlayerDataManager.modifyStat(member.getUniqueId(), "HP", buffHPamout, true);
-                    PlayerDataManager.modifyStat(member.getUniqueId(), "DEF", buffDEFamout, true);
+                    PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), true);
+                    PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), true);
                     member.sendMessage("Bạn nhận được buff tăng 20% " + buffHPamout + " máu và "+ buffDEFamout +" phòng thủ!");
 
                     new BukkitRunnable() {
                         @Override
                         public void run() {
-                            PlayerDataManager.modifyStat(member.getUniqueId(), "HP", buffHPamout, false);
-                            PlayerDataManager.modifyStat(member.getUniqueId(), "DEF", buffDEFamout, false);
+                            PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), false);
+                            PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), false);
                         }
                     }.runTaskLater(Main.getPlugin(), time * 20L);
 

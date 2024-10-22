@@ -1780,6 +1780,8 @@ public class ItemManager {
                     return "MUCSU";
                 case IRON_SWORD:
                     return "KISI";
+                case GOLDEN_SWORD:
+                    return "NEWBIE";
                 default:
                     return "Khác";
             }
@@ -1789,6 +1791,8 @@ public class ItemManager {
 
     public static String convertTypeToLore(String type) {
         switch (type) {
+            case "NEWBIE":
+                return "Newbie";
             case "PHAPSUNGUYENTO":
                 return "Pháp Sư Nguyên Tố";
             case "KIEMKHACH":

@@ -60,6 +60,13 @@ public class ClassListener implements Listener {
                 String className = playerData.getCLASS();
                 ItemStack itemType = itemInHand;
                 Material itemweap = itemInHand.getType();
+
+                if (className.equalsIgnoreCase("NEWBIE") && itemManager.isWeapon(itemType)){
+                    if (itemweap != Material.GOLDEN_SWORD) {
+                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho newbie");
+                        event.setCancelled(true);
+                    }
+                }
                 // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Hiệp Khách
                 if (className.equalsIgnoreCase("KIEMKHACH") && itemManager.isWeapon(itemType)) {
                     // Nếu là hiệp khách và đang cầm vũ khí khác iron sword

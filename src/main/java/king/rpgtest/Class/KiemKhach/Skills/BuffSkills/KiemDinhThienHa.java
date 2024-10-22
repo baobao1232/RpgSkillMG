@@ -73,13 +73,13 @@ public class KiemDinhThienHa extends Skill {
                     strengthBuff.apply(member);
 
                     // Tăng sức mạnh cho member
-                    PlayerDataManager.modifyStat(member.getUniqueId(), "STR", buffAmount, true);
+                    PlayerDataManager.modifyStat(member.getUniqueId(), strengthBuff.getStatType(), buffAmount, true);
                     member.sendMessage("Bạn nhận được buff tăng 20% sức mạnh từ KiemDinhThienHa!");
 
                     new BukkitRunnable() {
                         @Override
                         public void run() {
-                            PlayerDataManager.modifyStat(member.getUniqueId(), "STR", buffAmount, false);
+                            PlayerDataManager.modifyStat(member.getUniqueId(), strengthBuff.getStatType(), buffAmount, false);
                         }
                     }.runTaskLater(Main.getPlugin(), time * 20L);
                 }

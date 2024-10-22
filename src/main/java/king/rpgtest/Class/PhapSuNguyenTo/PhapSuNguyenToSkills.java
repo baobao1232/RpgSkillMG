@@ -1,9 +1,7 @@
 package king.rpgtest.Class.PhapSuNguyenTo;
 
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.AmDaPhiAnh;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.BangSuongTuyetCau;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.HoaDiemBaoDan;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.VongQuangDien;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.*;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.BuffSkills.ChuyenTamToanPhan;
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.LamCham;
@@ -45,6 +43,12 @@ public class PhapSuNguyenToSkills extends Skill {
                 break;
             case "Ám Dạ Phi Ảnh":
                 new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Chuyên Tâm Toàn Phần":
+                new ChuyenTamToanPhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Dịch Chuyển":
+                new DichChuyen(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

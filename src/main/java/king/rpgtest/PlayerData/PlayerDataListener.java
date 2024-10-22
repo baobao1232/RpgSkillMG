@@ -277,7 +277,7 @@ public class PlayerDataListener implements Listener {
 
         // Cập nhật cấp độ của người chơi
         player.setLevel(playerData.getLEVEL());
-
+        updateNametag(player);
         // Tính toán EXP yêu cầu cho cấp độ tiếp theo
         int requiredExp = playerData.getEXPRequiredForNextLevel();
 

@@ -38,7 +38,7 @@ public class AmDaPhiAnh extends Skill {
         Vector direction = eyeLocation.getDirection();
 
         // Lấy đối tượng gần nhất mà người chơi đang nhìn vào
-        LivingEntity target = SkillManager.getTargetEntity(caster, 20);
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 20);
 
         if (target != null) {
             // Hất tung đối tượng lên

@@ -4,6 +4,7 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
 import king.rpgtest.Class.KiSi.KiSiSkills;
 import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
+import king.rpgtest.Class.Newbie.NewbieSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
@@ -20,6 +21,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -45,7 +47,11 @@ public class SkillManager {
         String mucsu = "MUCSU";
         String trieuhoisu = "TRIEUHOISU";
         String kisi = "KISI";
-
+        String newbie = "NEWBIE";
+        // Newbie
+        skillsList.add(new NewbieSkills("Chấn Động", 1,1, 1,1, newbie, 1, 5));
+        skillsList.add(new NewbieSkills("Xung Kích", 1,1, 1,1, newbie, 1, 5));
+        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1,1, 1,1, newbie, 1, 5));
         // Chiến binh
         skillsList.add(new KiemKhachSkills("Xiên Liên", 10,1, 5,10, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15,1, 10,10, kiemkhach, 1, 5));
@@ -62,7 +68,8 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, 1, 5));
-
+        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 1,0, 1,1, phapsunguyento, 1, 1));
+        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 1,0, 1,1, phapsunguyento, 1, 1));
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 1,1, 1,1, bacthayphaosung, 1, 5));
@@ -482,6 +489,22 @@ public class SkillManager {
 
         // Nếu dotProduct gần với 1 nghĩa là entity gần đường ngắm
         return dotProduct > 0.99;
+    }
+
+    public static LivingEntity LayTargetTrongTamNhin(Player player, double range) {
+        // Sử dụng ray tracing để tìm thực thể sống
+        RayTraceResult result = player.getWorld().rayTraceEntities(
+                player.getEyeLocation(), // Vị trí mắt của player
+                player.getEyeLocation().getDirection(), // Hướng nhìn của player
+                range, // Khoảng cách ray trace
+                entity -> entity instanceof LivingEntity && entity != player // Lọc chỉ lấy LivingEntity
+        );
+
+        if (result != null && result.getHitEntity() instanceof LivingEntity) {
+            return (LivingEntity) result.getHitEntity(); // Trả về LivingEntity đầu tiên tìm thấy
+        }
+
+        return null; // Không có thực thể nào trong tầm nhìn
     }
 
 }
