@@ -32,12 +32,16 @@ public class PlayerData {
 
     // Map để lưu số EXP yêu cầu cho từng level
     private static Map<Integer, Integer> expRequirements = new HashMap<>();
+    private int currentDeathId;
+    private Map<Integer, String> deathInventory;
+
 
     // Constructor
     public PlayerData(UUID UUID, String NAME, String REG_DATE, String CLASS, List<String> SUBCLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
                       Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
                       List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
-                      Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage, int KILL) {
+                      Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int currentFriendPage, int KILL,
+                      int currentDeathId, Map<Integer, String> deathInventory) { // Thêm các tham số mới vào constructor
         this.UUID = UUID;
         this.NAME = NAME;
         this.REG_DATE = REG_DATE;
@@ -60,7 +64,8 @@ public class PlayerData {
         this.SKILLS = SKILLS;
         this.currentFriendPage = currentFriendPage;
         this.KILL = KILL;
-
+        this.currentDeathId = currentDeathId;
+        this.deathInventory = deathInventory;
     }
 
     // Getters and setters
@@ -323,6 +328,21 @@ public class PlayerData {
         }
     }
 
+    public int getCurrentDeathId() {
+        return currentDeathId;
+    }
+
+    public void setCurrentDeathId(int currentDeathId) {
+        this.currentDeathId = currentDeathId;
+    }
+
+    public Map<Integer, String> getDeathInventory() {
+        return deathInventory;
+    }
+
+    public void setDeathInventory(Map<Integer, String> deathInventory) {
+        this.deathInventory = deathInventory;
+    }
 
     public static PlayerData fromJson(String json) {
         Gson gson = new Gson();

@@ -11,7 +11,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -28,12 +30,13 @@ public class PlayerDeathListener implements Listener {
     public void onEntityDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player) {
             Player player = (Player) event.getEntity();
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             Player killer = player.getKiller();
             double finalHealth = player.getHealth() - event.getFinalDamage();
             if (finalHealth <= 0) {
                 event.setCancelled(true); // Hủy bỏ sự kiện chết
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
-                handlePlayerDeath(player, killer);
+                handlePlayerDeath(player, killer, playerData);
             }
         }
     }
@@ -46,7 +49,7 @@ public class PlayerDeathListener implements Listener {
 //        }
 //    }
 
-    private void handlePlayerDeath(Player player, Player killer) {
+    private void handlePlayerDeath(Player player, Player killer, PlayerData playerData) {
         // Xóa tất cả buff của người chơi khi chết
         if (Buff.hasAnyBuff(player)){
             Buff.removeAllBuffs(player);
@@ -75,7 +78,14 @@ public class PlayerDeathListener implements Listener {
         container.set(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING, player.getName());
 
         // Give the armor stand an item
-        ItemStack item = new ItemStack(Material.DIAMOND_SWORD); // This can be any item you want
+        ItemStack item = new ItemStack(Material.PAPER); // Có thể thay đổi loại item
+
+        int currentDeathID = playerData.getCurrentDeathId();
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(currentDeathID); // Set model data ID
+            item.setItemMeta(meta); // Gán lại item meta đã cập nhật
+        }
         armorStand.getEquipment().setItemInMainHand(item);
 
         // Save the ArmorStand to the map
@@ -163,6 +173,28 @@ public class PlayerDeathListener implements Listener {
         } else {
             // Người chơi không có trong cache
             System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
+        }
+    }
+
+    @EventHandler
+    public void onClickGuiCostume(InventoryClickEvent event) {
+        // Kiểm tra xem người chơi có đang tương tác với Death Inventory hay không
+        if (event.getView().getTitle().equals("Kho bia mộ")) {
+            Player player = (Player) event.getWhoClicked();
+            event.setCancelled(true); // Ngăn chặn hành động mặc định
+
+            ItemStack clickedItem = event.getCurrentItem();
+            if (clickedItem != null && clickedItem.getType() != Material.AIR) {
+                // Lấy model data ID
+                int modelDataId = clickedItem.getItemMeta().getCustomModelData();
+
+                // Cập nhật currentDeathId
+                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                if (playerData != null) {
+                    playerData.setCurrentDeathId(modelDataId);
+                    event.getWhoClicked().sendMessage(ChatColor.GREEN + "Đã cập nhật Current Death ID thành: " + modelDataId);
+                }
+            }
         }
     }
 }

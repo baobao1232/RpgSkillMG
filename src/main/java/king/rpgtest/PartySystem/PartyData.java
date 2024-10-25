@@ -15,11 +15,6 @@ public class PartyData {
         return playerData.getLEVEL();
     }
 
-    public static int getCurrentHealth(Player player) {
-        PlayerData playerData = getPlayerData(player);
-        return playerData.getCURRENTHP();
-    }
-
     public static int getMaxHealth(Player player) {
         PlayerData playerData = getPlayerData(player);
         return playerData.getMAXHP();

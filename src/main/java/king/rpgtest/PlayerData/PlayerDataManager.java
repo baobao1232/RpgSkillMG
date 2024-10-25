@@ -75,6 +75,7 @@ public class PlayerDataManager {
                 try {
                     String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
                     PlayerData playerData = PlayerData.fromJson(jsonData);
+                    player.setHealth(playerData.getCURRENTHP());
                     playerDataCache.put(playerUUID, playerData);
                     sendPlayerStats(player, playerData);
                     displaySkills(player);
@@ -105,6 +106,7 @@ public class PlayerDataManager {
                 defaultElements.put("WATER", 0);
 
                 Map<String, Integer> defaultSkills = new HashMap<>();
+                Map<Integer, String> deathInventory = new HashMap<>(); // Hoặc kiểu dữ liệu khác nếu cần
 
                 // Tạo đối tượng PlayerData với thông tin mới
                 PlayerData playerData = new PlayerData(
@@ -129,7 +131,9 @@ public class PlayerDataManager {
                         defaultElements, // Thêm ELEMENTS mặc định
                         defaultSkills,
                         0,
-                        0
+                        0,
+                        1,
+                        deathInventory
                 );
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
@@ -221,14 +225,19 @@ public class PlayerDataManager {
 
         for (Map.Entry<UUID, PlayerData> entry : playerDataCache.entrySet()) {
             UUID playerUUID = entry.getKey();
+            Player player = Bukkit.getPlayer(playerUUID); // Lấy đối tượng Player
             PlayerData playerData = entry.getValue();
+
+            if (player != null) { // Kiểm tra xem người chơi có tồn tại không
+                // Cập nhật CURRENTHP từ sức khỏe hiện tại
+                playerData.setCURRENTHP((int) player.getHealth());
+            }
 
             ItemListener.removePlayerStats(playerUUID);
 
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(playerFolder, fileName);
-
 
             // Ghi dữ liệu người chơi vào tệp JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
@@ -372,14 +381,22 @@ public class PlayerDataManager {
                 case "mp":
                     if (isAddition) {
                         stats.setMP(stats.getMP() + value);
+                        playerData.setMAXMP(playerData.getMAXMP());
                     } else {
                         int currentMP = stats.getMP();
                         if (currentMP >= value) {
                             stats.setMP(currentMP - value);
+                            // Giảm MAXMP đi 5 mỗi lần trừ MP nếu MAXMP lớn hơn 5
+                            int currentMaxMP = playerData.getMAXMP();
+                            if (currentMaxMP > 5) {
+                                int newMaxMP = currentMaxMP - 5; // Giảm 5 MAXMP
+                                playerData.setMAXMP(newMaxMP); // Cập nhật MAXMP mới
+                            }
                         } else {
                             stats.setMP(1);
                         }
                     }
+
                     break;
                 case "str":
                     if (isAddition) {
@@ -493,6 +510,16 @@ public class PlayerDataManager {
                         }
                     }
                     break;
+                case "level":
+                    if (isAddition){
+                        int currentLevel = playerData.getLEVEL();
+                        int newLevel = currentLevel + value;
+                        playerData.setLEVEL(newLevel);
+                        player.setLevel(newLevel);
+                    }else{
+
+                    }
+                    break;
                 default:
                     System.out.println("Loại chỉ số không hợp lệ.");
                     return;
@@ -526,6 +553,7 @@ public class PlayerDataManager {
             playerData.setStats(new Stats( // Reset tất cả stats về mặc định
                     1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
             ));
+            playerData.setMAXHP(10);
             playerData.setMAXMP(5);      // Max MP
             playerData.setCURRENTHP(10);
             playerData.setCURRENTMP(5);  // MP hiện tại mặc định

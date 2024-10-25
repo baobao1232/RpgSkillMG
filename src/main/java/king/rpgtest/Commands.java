@@ -3,6 +3,7 @@ package king.rpgtest;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathGUI;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -232,19 +233,6 @@ public class Commands implements CommandExecutor {
 
 
                     UUID playerUUID = offlinePlayer.getUniqueId();
-                    // Xác định loại chỉ số và thêm vào tương ứng
-                    if (statType.equalsIgnoreCase("level")) {
-                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                        int currentLevel = playerData.getLEVEL();
-                        int newLevel = currentLevel + valueToAdd;
-                        playerData.setLEVEL(newLevel);
-                        player.setLevel(newLevel);
-                        PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData); // Assuming you need to update the cache
-
-                        //player.sendMessage(PlayerDataManager.rpgprefix + "Đã thêm §a" + valueToAdd + " điểm §cLEVEL cho người chơi §e" + playerName);
-                    } else {
-                        PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
-                    }
 
                     PlayerDataManager.modifyStat(playerUUID, statType, valueToAdd, true);
                     player.setTotalExperience(0);
@@ -313,7 +301,7 @@ public class Commands implements CommandExecutor {
                     cacheTargetPlayer.setLevel(cachedPlayerData.getLEVEL());
                     cacheTargetPlayer.setExp(expPercent);
 
-                    cacheTargetPlayer.setHealth(cachedPlayerData.getCURRENTMP());
+                    cacheTargetPlayer.setHealth(cachedPlayerData.getCURRENTHP());
                     cacheTargetPlayer.setMaxHealth(cachedPlayerData.getMAXHP());
 
                     if (cachedPlayerData != null) {
@@ -377,6 +365,10 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if(args[0].equalsIgnoreCase("costume")){
+                PlayerDeathGUI.openDeathInventory(player);
+                return true;
+            }
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;
