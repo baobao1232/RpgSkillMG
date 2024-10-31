@@ -46,11 +46,13 @@ public class SkillLore {
         skillInfoMap.put("Lưu Tinh Thức", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //PHAPSUNGUYENTO
         skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Băng Sương Tuyết Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Chuyên Tâm Toàn Phần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Dịch Chuyển", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Địa Ngục Sấm Sét", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Không Độ Tuyệt Đối", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Liệt Diễm Xung Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //MUCSU
         skillInfoMap.put("Hào Quang Hộ Mệnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Thánh Quang Trị Liệu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
@@ -77,6 +79,18 @@ public class SkillLore {
         skillInfoMap.put("Phản Công Bão Táp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Tinh Thần Kị Sĩ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Tĩnh Như Nước Đọng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+
+        //THUATSI
+        skillInfoMap.put("Tâm Thức Siêu Việt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Bóng Lửa", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Làn Sóng Hắc Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Tứ Tinh Lao Quang", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Mũi Tên Nguyền Rủa", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Mũi Tên Rút Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Quỷ Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thuật Hút Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("U Hồn Đeo Bám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Cánh Cửa Tử Vong", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
     }
 
     public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
@@ -95,6 +109,20 @@ public class SkillLore {
             switch (guiType) {
                 case "skill":
                     switch (skillNoColor) {
+                        //bacthayphaosung
+                        case "Bạt Kích":
+                            int skillLevel = playerData.getSkillLevel("Bạt Kích");
+                            int baseDamage = 5 + skillLevel * 3;
+                            int str = playerData.getStats().getSTR();
+
+                            lore.add("Level: " + skillLevel + " | Cooldown: " + SkillManager.getCoolDownBySkillName("Bạt Kích") + " | Mana: " + SkillManager.getManaSkill("Bạt Kích"));
+                            lore.add("");
+                            lore.add("&fBắn ra 1 viên đan về phía mục tiêu,");
+                            lore.add("&fkhi trúng sẽ phát nổ,");
+                            lore.add("&chất tung &emục tiêu &flên không");
+                            lore.add("&fgây ra &c"+ baseDamage + " &f+ (&c"+ str +" &f* &c1.5) &f+ (&c"+ skillLevel +" &f* &c2.0&f) &csát thương");
+                            break;
+
                         case "Xiên Liên":
                             lore.add("&aĐây là test Xiên Liên");
                             break;
@@ -175,7 +203,8 @@ public class SkillLore {
 
                             //bacthayphaosung
                         case "Bạt Kích":
-                            lore.add("cc");
+                            lore.add("Bắn ra 1 viên đan về phía mục tiêu, khi trúng sẽ phát nổ,");
+                            lore.add("hất tung mục tiêu lên không gây sát thương lên mục tiêu");
                             break;
                     }
 

@@ -1782,6 +1782,8 @@ public class ItemManager {
                     return "KISI";
                 case GOLDEN_SWORD:
                     return "NEWBIE";
+                case WOODEN_SHOVEL:
+                    return "THUATSI";
                 default:
                     return "Khác";
             }
@@ -1803,6 +1805,8 @@ public class ItemManager {
                 return "Mục Sư";
             case "KISI":
                 return "Kị Sĩ";
+            case "THUATSI":
+                return "Thuật Sĩ";
             default:
                 return "Khách";
         }

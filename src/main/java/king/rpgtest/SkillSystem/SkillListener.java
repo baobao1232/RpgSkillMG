@@ -409,6 +409,8 @@ public class SkillListener implements Listener {
                     return "TRIEUHOISU";
                 case "KISI":
                     return "KISI";
+                case "THUATSI":
+                    return "THUATSI";
                 default:
                     return "NEWBIE";
             }
@@ -439,6 +441,8 @@ public class SkillListener implements Listener {
                         return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
                     case "KISI":
                         return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
+                    case "THUATSI":
+                        return heldItem != null && heldItem.getType() == Material.WOODEN_SHOVEL;
                 }
             }
         }

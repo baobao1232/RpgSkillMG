@@ -10,6 +10,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HinhChuX;
 import king.rpgtest.effect.HinhThoi;
 import king.rpgtest.effect.HinhVuong;
+import king.rpgtest.effect.VongTronBungRa;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.command.Command;
@@ -342,16 +343,8 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg test <vitri>");
-                    return true;
-                }
-                String vitri = args[1];
-
-                HinhVuong.hinhVuong(player, vitri, 3, 10);
-                HinhChuX.hinhChuX(player,vitri,3,10);
-                HinhThoi.hinhThoi(player, vitri, 3, 10);
-//                startParticles(player, "lung", 2, 10);
+                //VongTronBungRa.VongTronBungRa(player, 5.0,0.5,100, 255, 100, 50); // Đây là giá trị hợp lệ
+                startParticles2(player, 3);
                 return true;
             }
 
@@ -578,83 +571,38 @@ public class Commands implements CommandExecutor {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi tick (1L = 1 tick)
     }
 
-    public static void startParticles2(Player player) {
+    public static void startParticles2(Player player, int time) {
+        int totalSteps = 100; // Tổng số bước trong hiệu ứng
+        double stepHeight = 3.0 / totalSteps; // Chiều cao di chuyển mỗi bước (từ chân đến đầu)
+        double radius = 1; // Bán kính vòng xoắn ốc
+        int totalRotations = (int) (time * 2); // Tổng số vòng xoắn ốc dựa theo thời gian
+
         new BukkitRunnable() {
-            int headTicks = 0;
-            int circleTicks = 0;
-            int shrinkTicks = 40; // Thời gian thu nhỏ vòng tròn (2 giây)
-            int followTime = 600; // 30 giây (600 ticks) cho hiệu ứng chấm đỏ
-            boolean headParticlesFinished = false; // Đánh dấu khi hiệu ứng hạt trên đầu kết thúc
-            boolean shrinkingCircles = false; // Đánh dấu khi vòng tròn bắt đầu thu nhỏ
-            Player playerToFollow = player;
+            int step = 0;
 
             @Override
             public void run() {
-                Location playerLocation = player.getLocation();
-
-                // Hiệu ứng hạt từ trên đầu
-                if (!headParticlesFinished) {
-                    for (int i = 0; i < 5; i++) {
-                        double x = (Math.random() - 0.5) * 0.5;
-                        double y = 3 - headTicks * 0.1;
-                        double z = (Math.random() - 0.5) * 0.5;
-
-                        Location particleLocation = playerLocation.clone().add(x, y, z);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 0.5f));
-                    }
-
-                    headTicks++;
-                    if (headTicks >= 40) { // Kết thúc hiệu ứng từ trên đầu sau 2 giây
-                        headParticlesFinished = true;
-                    }
+                if (step >= totalSteps || !player.isOnline()) {
+                    cancel(); // Dừng lại khi hoàn thành hoặc khi người chơi rời mạng
+                    return;
                 }
 
-                // Bắt đầu thu nhỏ các vòng tròn sau khi hiệu ứng trên đầu kết thúc
-                if (headParticlesFinished && !shrinkingCircles) {
-                    double scale = 1.0 - ((double) circleTicks / shrinkTicks); // Tính tỉ lệ thu nhỏ theo thời gian
+                // Cập nhật vị trí bắt đầu của người chơi tại mỗi bước
+                Location startLocation = player.getLocation().clone().subtract(0, 1, 0);
+                double angle = Math.toRadians(step * (360.0 / totalSteps * totalRotations)); // Góc mỗi bước
+                double x = radius * Math.cos(angle);
+                double z = radius * Math.sin(angle);
+                double y = startLocation.getY() + step * stepHeight;
 
-                    for (int j = 0; j < 3; j++) {
-                        double radius = (j == 1) ? 1.0 * scale : 0.5 * scale; // Vòng giữa lớn hơn
-                        double yOffset = (j == 0) ? 2 : (j == 1) ? 1 : 0;
+                Location particleLocation = new Location(startLocation.getWorld(),
+                        startLocation.getX() + x, y, startLocation.getZ() + z);
 
-                        for (int k = 0; k < 20; k++) { // Tạo vòng tròn với nhiều particles
-                            double angle = 2 * Math.PI * k / 20;
-                            double x = radius * Math.cos(angle);
-                            double z = radius * Math.sin(angle);
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
 
-                            Location circleParticleLocation = playerLocation.clone().add(x, yOffset, z);
-                            player.getWorld().spawnParticle(Particle.REDSTONE, circleParticleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 0.5f));
-                        }
-                    }
-
-                    circleTicks++;
-                    if (circleTicks >= shrinkTicks) { // Sau khi thu nhỏ xong vòng tròn
-                        shrinkingCircles = true;
-                    }
-                }
-
-                // Tạo chấm đỏ di chuyển theo player trong 30 giây
-                if (shrinkingCircles && followTime > 0) {
-                    // Lấy hướng của người chơi để xác định vị trí chấm đỏ kế bên
-                    Vector direction = playerLocation.getDirection(); // Lấy hướng của người chơi
-
-                    // Đẩy chấm đỏ về phía bên phải hoặc bên trái dựa trên vector hướng của player
-                    Vector right = direction.clone().crossProduct(new Vector(0, 1, 0)).normalize(); // Tính toán vector bên phải
-
-                    // Tạo vị trí mới cho chấm đỏ ở bên cạnh player, cách player 1 block
-                    Location followLocation = playerLocation.add(right.multiply(1)).add(0, 1, 0); // 1 block bên cạnh, 1 block trên cao
-
-                    // Tạo hiệu ứng hạt chấm đỏ ở vị trí kế bên player
-                    player.getWorld().spawnParticle(Particle.REDSTONE, followLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
-
-                    followTime--;
-                    if (followTime <= 0) {
-                        cancel(); // Kết thúc sau khi chấm đỏ chạy xong 30 giây
-                    }
-                }
-
+                step++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // Thực hiện mỗi tick
+        }.runTaskTimer(Main.getPlugin(), 0, time * 20 / totalSteps); // Chạy theo thời gian đã cho
     }
+
 
 }

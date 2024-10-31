@@ -12,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -41,35 +42,33 @@ public class PlayerDeathListener implements Listener {
         }
     }
 
-//    @EventHandler
-//    public void onPlayerMove(PlayerMoveEvent event) {
-//        Player player = event.getPlayer();
-//        if (player.getGameMode() == GameMode.SPECTATOR) {
-//            event.setCancelled(true); // Ngăn chặn di chuyển khi đang ở chế độ SPECTATOR
-//        }
-//    }
+    @EventHandler
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true); // Ngăn chặn di chuyển khi đang ở chế độ SPECTATOR
+        }
+    }
 
     private void handlePlayerDeath(Player player, Player killer, PlayerData playerData) {
         // Xóa tất cả buff của người chơi khi chết
-        if (Buff.hasAnyBuff(player)){
+        if (Buff.hasAnyBuff(player)) {
             Buff.removeAllBuffs(player);
         }
         PlayerDeathManager.addDeadPlayer(player.getUniqueId());
 
         Location deathLocation = player.getLocation();
 
+        ArmorStand armorStand = (ArmorStand) player.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
         // Set player to spectator mode
         player.setGameMode(GameMode.SPECTATOR);
         player.setFlying(false);
 
         // Spawn armor stand at the death location
-        ArmorStand armorStand = (ArmorStand) deathLocation.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
         armorStand.setCustomName(player.getName());
         armorStand.setCustomNameVisible(true);
-        armorStand.setInvulnerable(true);
-        armorStand.setGravity(false);
         armorStand.setVisible(false); // Make the armor stand invisible
-        armorStand.setSmall(true);
+        armorStand.setGravity(true); // Bật trọng lực cho armor stand
 
         setArmorStandPlayerHead(armorStand, player);
 
@@ -79,17 +78,18 @@ public class PlayerDeathListener implements Listener {
 
         // Give the armor stand an item
         ItemStack item = new ItemStack(Material.PAPER); // Có thể thay đổi loại item
-
         int currentDeathID = playerData.getCurrentDeathId();
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setCustomModelData(currentDeathID); // Set model data ID
             item.setItemMeta(meta); // Gán lại item meta đã cập nhật
         }
-        armorStand.getEquipment().setItemInMainHand(item);
+        armorStand.getEquipment().setHelmet(item);
 
         // Save the ArmorStand to the map
         armorStandMap.put(player.getUniqueId(), armorStand);
+
+        // Không cần dịch chuyển ArmorStand, để nó rơi tự do
 
         // Schedule a task to check if the player has been revived
         new BukkitRunnable() {

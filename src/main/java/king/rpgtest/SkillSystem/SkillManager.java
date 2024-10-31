@@ -6,10 +6,12 @@ import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
 import king.rpgtest.Class.Newbie.NewbieSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
+import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -33,7 +35,8 @@ public class SkillManager {
     private static final Set<Player> lockedPlayers = new HashSet<>();
     private static final Map<String, Boolean> skillStatus = new HashMap<>();
     private static final Map<Player, Long> lockExpireTimes = new HashMap<>();
-    private static HashMap<Player, ItemDisplay> stunDisplays = new HashMap<>();
+    private static HashMap<Player, ArmorStand> stunDisplays = new HashMap<>();
+    private static final Map<LivingEntity, ItemDisplay> freezeDisplays = new HashMap<>();
 
     public SkillManager(JavaPlugin plugin){
         this.plugin = plugin;
@@ -43,6 +46,7 @@ public class SkillManager {
     private static void initializeSkills(){
         String kiemkhach = "KIEMKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
+        String thuatsi = "THUATSI";
         String bacthayphaosung = "BACTHAYPHAOSUNG";
         String mucsu = "MUCSU";
         String trieuhoisu = "TRIEUHOISU";
@@ -66,10 +70,12 @@ public class SkillManager {
         // Mage
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
-        skillsList.add(new PhapSuNguyenToSkills("Băng Sương Tuyết Cầu", 15,1, 5,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, 1, 5));
         skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 1,0, 1,1, phapsunguyento, 1, 1));
         skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 1,0, 1,1, phapsunguyento, 1, 1));
+        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 1,0, 1,1, phapsunguyento, 1, 1));
+        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 1,0, 1,1, phapsunguyento, 1, 1));
+        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 1,0, 1,1, phapsunguyento, 1, 1));
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 1,1, 1,1, bacthayphaosung, 1, 5));
@@ -109,6 +115,18 @@ public class SkillManager {
         skillsList.add(new KiSiSkills("Phản Công Bão Táp",1, 1, 20, 1, kisi, 1 , 5));
         skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ",1, 1, 1, 1, kisi, 1 , 5));
         skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng",1, 1, 1, 1, kisi, 1 , 5));
+
+        //thuatsi
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Bóng Lửa",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Làn Sóng Hắc Ám",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Quỷ Ám",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Thuật Hút Máu",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong",1, 1, 1, 1, thuatsi, 1 , 5));
     }
 
     public static List<Skill> getSkillsList(){
@@ -179,6 +197,61 @@ public class SkillManager {
     }
 
 
+//    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
+//        ItemStack[] contents = player.getInventory().getContents();
+//        ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
+//
+//        if (skillItem == null || !skillItem.hasItemMeta()) {
+//            return; // Nếu không có item hoặc không có metadata thì không làm gì cả
+//        }
+//
+//        ItemMeta meta = skillItem.getItemMeta();
+//        if (meta == null) {
+//            return; // Nếu không có item meta thì không làm gì cả
+//        }
+//
+//        // Giữ lại tên hiển thị cũ
+//        String currentDisplayName = meta.getDisplayName();
+//
+//        // Lấy mã màu từ tên hiển thị cũ (nếu có)
+//        String color = ChatColor.getLastColors(currentDisplayName); // Lấy màu cuối cùng từ tên hiện tại
+//        String coloredDisplayName = color + skill.getName(); // Ghép màu với tên mới
+//
+//        // Cập nhật tên hiển thị mới với màu sắc giữ lại
+//        meta.setDisplayName(coloredDisplayName);
+//
+//        // Lấy lore cũ
+//        List<String> lore = meta.getLore();
+//        if (lore == null) {
+//            lore = new ArrayList<>();
+//        }
+//
+//        // Loại bỏ lore cũ liên quan đến cooldown
+//        List<String> newLore = new ArrayList<>();
+//        for (String line : lore) {
+//            if (!line.startsWith("Cooldown:")) { // Nếu dòng không bắt đầu bằng "Cooldown:"
+//                newLore.add(line); // Thêm dòng vào newLore
+//            }
+//        }
+//
+//        // Chỉ thêm lore cooldown nếu cooldown còn lại
+//        if (cooldown > 0) {
+//            String cooldownLore = "Cooldown: " + cooldown + " giây";
+//            newLore.add(cooldownLore); // Thêm dòng cooldown mới vào lore
+//        }
+//
+//        // Thiết lập lại lore cho item
+//        meta.setLore(newLore);
+//        skillItem.setItemMeta(meta);
+//
+//        // Cập nhật số lượng item trong hotbar
+//        // Chỉ cần cập nhật số lượng item nếu cooldown còn lại lớn hơn 0
+//        if (cooldown > 0) {
+//            skillItem.setAmount((int) cooldown);
+//            player.getInventory().setItem(hotbarSlot, skillItem);
+//        }
+//    }
+
     private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
         ItemStack[] contents = player.getInventory().getContents();
         ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
@@ -202,37 +275,18 @@ public class SkillManager {
         // Cập nhật tên hiển thị mới với màu sắc giữ lại
         meta.setDisplayName(coloredDisplayName);
 
-        // Lấy lore cũ
-        List<String> lore = meta.getLore();
-        if (lore == null) {
-            lore = new ArrayList<>();
-        }
-
-        // Loại bỏ lore cũ liên quan đến cooldown
-        List<String> newLore = new ArrayList<>();
-        for (String line : lore) {
-            if (!line.startsWith("Cooldown:")) { // Nếu dòng không bắt đầu bằng "Cooldown:"
-                newLore.add(line); // Thêm dòng vào newLore
-            }
-        }
-
-        // Chỉ thêm lore cooldown nếu cooldown còn lại
-        if (cooldown > 0) {
-            String cooldownLore = "Cooldown: " + cooldown + " giây";
-            newLore.add(cooldownLore); // Thêm dòng cooldown mới vào lore
-        }
-
-        // Thiết lập lại lore cho item
-        meta.setLore(newLore);
+        // Thiết lập lại item meta
         skillItem.setItemMeta(meta);
 
-        // Cập nhật số lượng item trong hotbar
-        // Chỉ cần cập nhật số lượng item nếu cooldown còn lại lớn hơn 0
+        // Chỉ cập nhật số lượng item trong hotbar nếu cooldown còn lại
         if (cooldown > 0) {
             skillItem.setAmount((int) cooldown);
-            player.getInventory().setItem(hotbarSlot, skillItem);
         }
+
+        // Cập nhật item trong hotbar
+        player.getInventory().setItem(hotbarSlot, skillItem);
     }
+
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
@@ -270,6 +324,25 @@ public class SkillManager {
         long remainingTime = cooldownTime - currentTime;
         return remainingTime > 0 ? remainingTime / 1000 : 0; // Chia cho 1000 để chuyển từ milliseconds thành giây
     }
+
+    public static int getCoolDownBySkillName(String skillName) {
+        for (Skill skill : SkillManager.getSkillsList()) {
+            if (skill.getName().equalsIgnoreCase(skillName)) {
+                return skill.getCooldown(); // Trả về cooldown tính bằng giây
+            }
+        }
+        return 0; // Nếu không tìm thấy, trả về 0
+    }
+
+    public static int getManaSkill(String skillName){
+        for (Skill skill : SkillManager.getSkillsList()){
+            if(skill.getName().equalsIgnoreCase(skillName)){
+                return skill.getMana();
+            }
+        }
+        return 0;
+    }
+
 
     public static boolean isSkillItem(ItemStack itemStack) {
         if (itemStack == null || !itemStack.hasItemMeta()) {
@@ -388,50 +461,110 @@ public class SkillManager {
     }
 
     private static void createStunDisplay(Player player) {
-        // Lấy vị trí của người chơi và thêm 2 khối lên trên để hiển thị
-        Location location = player.getLocation().add(0, 2, 0);
+        // Lấy vị trí của người chơi và thêm 1 khối lên trên để hiển thị ở khoảng giữa người chơi
+        Location location = player.getLocation().add(0, 0.7, 0);
 
-        // Tạo một ItemDisplay tại vị trí đã xác định
-        ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(location, ItemDisplay.class);
+        // Tạo một ArmorStand tại vị trí đã xác định
+        ArmorStand armorStand = (ArmorStand) player.getWorld().spawn(location, ArmorStand.class);
 
-        // Tạo item bạn muốn hiển thị
-        ItemStack itemStack = new ItemStack(Material.DIAMOND); // Hoặc item khác bạn muốn
-        itemDisplay.setItemStack(itemStack);
+        // Thiết lập thuộc tính của ArmorStand
+        //armorStand.setInvisible(true); // Ẩn armor stand
+        armorStand.setGravity(false); // Không bị rơi
+        armorStand.setMarker(true); // Đặt để armor stand không bị va chạm
 
-        // Đặt tên hiển thị cho item
-        itemDisplay.setCustomName("Choáng!");
-        itemDisplay.setCustomNameVisible(true); // Cho phép hiển thị tên
+        // Tạo item Paper với model data ID là 123
+        ItemStack paperItem = new ItemStack(Material.PAPER);
+        ItemMeta meta = paperItem.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(123); // Set model data ID
+            paperItem.setItemMeta(meta);
+        }
 
-        // Lưu item display vào HashMap
-        stunDisplays.put(player, itemDisplay);
+        // Đặt item Paper vào tay chính của ArmorStand
+        armorStand.getEquipment().setHelmet(paperItem);
+
+        // Lưu ArmorStand vào HashMap
+        stunDisplays.put(player, armorStand);
     }
 
     // Phương thức gỡ bỏ ItemDisplay
     private static void removeStunDisplay(Player player) {
-        ItemDisplay itemDisplay = stunDisplays.remove(player);
-        if (itemDisplay != null) {
-            itemDisplay.remove(); // Xóa ItemDisplay khỏi thế giới
+        ArmorStand armorStand = stunDisplays.remove(player); // Lấy ArmorStand từ stunDisplays
+        if (armorStand != null) {
+            armorStand.remove(); // Xóa ArmorStand khỏi thế giới
         }
     }
 
     // Phương thức applyStun (như đã đề cập trước đó)
     public static void applyStun(Player player, long durationMillis) {
+        player.sendMessage("Apply stun ne ban");
         lockAllSkills(player, durationMillis); // Khóa kỹ năng
         createStunDisplay(player); // Tạo item display trên đầu
 
         // Khóa cử động
-        player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis / 50, 1, false, false)); // Thêm hiệu ứng mù
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, (int) durationMillis / 50, 2, false, false)); // Thêm hiệu ứng chậm
-
+        player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis * 20, 1, false, false)); // Thêm hiệu ứng mù
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, (int) durationMillis * 20, 5));
+        Buff Stun = new Buff("Choáng", "None", 0,(int) durationMillis, Buff.BuffType.DEBUFF);
+        Stun.apply(player);
         new BukkitRunnable() {
             @Override
             public void run() {
                 unlockAllSkills(player); // Mở khóa kỹ năng
-
+                removeStunDisplay(player); // Gỡ bỏ item display
                 // Mở lại cử động và xóa hiệu ứng
                 player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù
                 player.removePotionEffect(PotionEffectType.SLOW); // Xóa hiệu ứng chậm
-                removeStunDisplay(player); // Gỡ bỏ item display
+                Stun.remove(player);
+            }
+        }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
+    }
+
+    private static void createFreezeDisplay(LivingEntity target) {
+        Location location = target.getLocation().add(0, 2, 0);
+        ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
+        ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
+        ItemMeta meta = itemStack.getItemMeta();
+        if(meta != null){
+            meta.setCustomModelData(1311501);
+            itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
+        }
+        itemDisplay.setItemStack(itemStack);
+        itemDisplay.setCustomName("Đóng Băng!");
+        itemDisplay.setCustomNameVisible(true);
+        freezeDisplays.put(target, itemDisplay);
+    }
+
+    // Xóa hiển thị đóng băng trên đầu mục tiêu
+    private static void removeFreezeDisplay(LivingEntity target) {
+        ItemDisplay itemDisplay = freezeDisplays.remove(target);
+        if (itemDisplay != null) {
+            itemDisplay.remove();
+        }
+    }
+
+    // Phương thức applyFreeze
+    public static void applyFreeze(LivingEntity target, long durationMillis) {
+        createFreezeDisplay(target); // Tạo hiển thị đóng băng trên đầu
+
+        if (target.getType() == EntityType.PLAYER) {
+            Player player = (Player) target;
+            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis / 50, 1, false, false)); // Thêm hiệu ứng mù
+            player.setFreezeTicks((int) (durationMillis / 50)); // Đóng băng người chơi
+        } else {
+            target.setAI(false); // Tắt AI cho mob
+        }
+
+        // Kết thúc hiệu ứng đóng băng sau thời gian
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (target.getType() == EntityType.PLAYER) {
+                    Player player = (Player) target;
+                    player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù cho người chơi
+                } else {
+                    target.setAI(true); // Bật lại AI cho mob
+                }
+                removeFreezeDisplay(target); // Xóa hiển thị đóng băng
             }
         }.runTaskLater(Main.getPlugin(), durationMillis / 50L);
     }

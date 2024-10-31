@@ -1,49 +1,47 @@
 package king.rpgtest.effect;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
 
 public class CastSkillParticles {
-    public static void createCastSkill(Player player, int durationInSeconds) {
-        // Tạo runnable để chạy particles lặp lại
+    public static void createCastSkill(Player player, int time) {
+        int totalSteps = 100; // Tổng số bước trong hiệu ứng
+        double stepHeight = 3.0 / totalSteps; // Chiều cao di chuyển mỗi bước (từ chân đến đầu)
+        double radius = 1; // Bán kính vòng xoắn ốc
+        int totalRotations = (int) (time * 2); // Tổng số vòng xoắn ốc dựa theo thời gian
+
         new BukkitRunnable() {
-            int ticks = 0; // Biến đếm thời gian chạy
-            double radius = 1.5; // Bán kính vòng tròn
-            double angle = 0; // Góc để tính vị trí trên vòng tròn
+            int step = 0;
 
             @Override
             public void run() {
-                if (ticks == 0) {
-                    // Khi bắt đầu, phát âm thanh báo hiệu cast skill
-                    player.getWorld().playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1, 1);
-                }
-
-                if (ticks >= durationInSeconds * 20) {
-                    cancel(); // Hủy task khi đủ thời gian
+                if (step >= totalSteps || !player.isOnline()) {
+                    cancel();
                     return;
                 }
 
-                // Lấy vị trí của player
-                Location location = player.getLocation();
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    cancel();
+                    return;
+                }
 
-                // Tính toán vị trí particles xung quanh player theo vòng tròn
-                angle += Math.PI / 8; // Tăng góc để tạo vòng tròn
+                // Cập nhật vị trí bắt đầu của người chơi tại mỗi bước
+                Location startLocation = player.getLocation().clone().subtract(0, 1, 0);
+                double angle = Math.toRadians(step * (360.0 / totalSteps * totalRotations)); // Góc mỗi bước
                 double x = radius * Math.cos(angle);
                 double z = radius * Math.sin(angle);
+                double y = startLocation.getY() + step * stepHeight;
 
-                // Vị trí mới cho particles
-                Location particleLocation = location.clone().add(x, 0.5, z);
+                Location particleLocation = new Location(startLocation.getWorld(),
+                        startLocation.getX() + x, y, startLocation.getZ() + z);
 
-                // Hiển thị các particles đẹp
-                player.getWorld().spawnParticle(Particle.SPELL_WITCH, particleLocation, 5, 0.2, 0.2, 0.2, 0.05);
-                player.getWorld().spawnParticle(Particle.TOTEM, particleLocation, 1, 0, 0, 0, 0.1);
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
 
-                // Tăng số ticks
-                ticks += 5; // Mỗi lần chạy cách nhau 5 ticks
+                step++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0, 5); // Chạy ngay lập tức và lặp lại mỗi 5 ticks
+        }.runTaskTimer(Main.getPlugin(), 0, time * 20 / totalSteps); // Chạy theo thời gian đã cho
     }
 }

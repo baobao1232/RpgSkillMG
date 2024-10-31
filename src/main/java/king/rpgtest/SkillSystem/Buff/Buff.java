@@ -3,6 +3,7 @@ package king.rpgtest.SkillSystem.Buff;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import java.util.HashMap;
@@ -58,10 +59,17 @@ public class Buff {
 
 
     // Phương thức áp dụng buff
-    public void apply(Player player) {
+    public void apply(LivingEntity entity) {
+        // Kiểm tra nếu entity không phải là Player
+        if (!(entity instanceof Player)) {
+            return; // Bỏ qua nếu không phải Player
+        }
+
+        Player player = (Player) entity; // Ép kiểu LivingEntity thành Player
+
         // Kiểm tra nếu player đã có buff hoặc debuff cùng tên
         if (hasBuff(player, name)) {
-            player.sendMessage("Bạn đã có " + (buffType == BuffType.BUFF ? "buff" : "debuff") + " " + name + " rồi!");
+            entity.sendMessage("Bạn đã có " + (buffType == BuffType.BUFF ? "buff" : "debuff") + " " + name + " rồi!");
             return;
         }
 

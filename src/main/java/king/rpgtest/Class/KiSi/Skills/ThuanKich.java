@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -48,6 +49,7 @@ public class ThuanKich extends Skill {
 
             @Override
             public void run() {
+                deactivateSkill(player);
                 // Hủy task nếu người chơi chết
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     deactivateSkill(player);
@@ -67,6 +69,10 @@ public class ThuanKich extends Skill {
                 Block blockInFront = itemDisplay.getLocation().getBlock(); // Kiểm tra block phía trước
 
                 if (target != null) {
+                    if (target instanceof Player){
+                        target.sendMessage("A du");
+                        SkillManager.applyStun((Player) target, 3);
+                    }
                     triggerExplosion(player, itemDisplay.getLocation());
                     dealDamage(target); // Gây damage
                     applySlowEffect(target); // Áp dụng hiệu ứng Slow
@@ -85,6 +91,7 @@ public class ThuanKich extends Skill {
                     moveItem(itemDisplay, direction.clone().multiply(speed));
                     distanceTravelled += speed;
                 }
+
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
     }
@@ -128,11 +135,16 @@ public class ThuanKich extends Skill {
         Collection<Entity> nearbyEntities = player.getWorld().getNearbyEntities(location, 3.0, 3.0, 3.0); // Bán kính 3m
         for (Entity entity : nearbyEntities) {
             if (entity instanceof LivingEntity && !entity.equals(player)) {
-                Vector knockback = entity.getLocation().toVector().subtract(location.toVector()).normalize().multiply(1.0).setY(1.0);
+                Vector knockback = entity.getLocation().toVector()
+                        .subtract(location.toVector())
+                        .normalize()
+                        .multiply(1.0) // Độ mạnh của lực đẩy theo chiều ngang
+                        .setY(0.5); // Độ mạnh của lực đẩy theo chiều cao, đã giảm xuống
                 entity.setVelocity(knockback); // Hất các entity xung quanh
             }
         }
     }
+
 
     private void moveItem(ItemDisplay itemDisplay, Vector direction) {
         Location currentLocation = itemDisplay.getLocation().add(direction);

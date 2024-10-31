@@ -3,10 +3,6 @@ package king.rpgtest.Class.Newbie;
 import king.rpgtest.Class.Newbie.Skills.ChanDong;
 import king.rpgtest.Class.Newbie.Skills.ThuatHoiMau;
 import king.rpgtest.Class.Newbie.Skills.XungKich;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.AmDaPhiAnh;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.BangSuongTuyetCau;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.HoaDiemBaoDan;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.VongQuangDien;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 

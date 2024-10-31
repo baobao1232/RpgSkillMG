@@ -3,8 +3,10 @@ package king.rpgtest;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -56,6 +58,10 @@ public class ClassListener implements Listener {
 
         if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
             if (itemInHand != null) {
+                if(player.getGameMode() == GameMode.CREATIVE){
+                    return;
+                }
+
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
                 String className = playerData.getCLASS();
                 ItemStack itemType = itemInHand;
@@ -86,6 +92,12 @@ public class ClassListener implements Listener {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
                         event.setCancelled(true);
                     }
+                } else if (className.equalsIgnoreCase("THUATSI") && itemManager.isWeapon(itemType)) {
+                    // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Pháp Sư Nguyên Tố
+                    if (itemweap != Material.WOODEN_SHOVEL) {
+                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho thuật sĩ");
+                        event.setCancelled(true);
+                    }
                 } else if (className.equalsIgnoreCase("MUCSU") && itemManager.isWeapon(itemType)) {
                     if (itemweap != Material.IRON_HOE) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho mục sư");
@@ -107,6 +119,12 @@ public class ClassListener implements Listener {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData != null) {
             String playerName = player.getName();
+
+            if(PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                player.sendMessage("Bạn đang chết không thể chat");
+                event.setCancelled(true);
+                return;
+            }
             String message = event.getMessage();
 
             Bukkit.getLogger().info(playerName + ": " + message);

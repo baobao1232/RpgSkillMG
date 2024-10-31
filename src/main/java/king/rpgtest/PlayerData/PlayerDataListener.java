@@ -285,16 +285,21 @@ public class PlayerDataListener implements Listener {
         int currentExp = playerData.getEXP();
 
         // Tính toán tiến trình
-        double progress = (double) currentExp / requiredExp;
-
-        // Đảm bảo giá trị tiến trình nằm trong khoảng từ 0.0 đến 1.0
-        if (progress < 0.0) {
-            progress = 0.0; // Giá trị tối thiểu
-        } else if (progress > 1.0) {
-            progress = 1.0; // Giá trị tối đa
+        double progress;
+        if (requiredExp == 0) {
+            progress = 1.0; // Hoàn thành cấp độ nếu không yêu cầu kinh nghiệm thêm
+        } else {
+            progress = (double) currentExp / requiredExp;
         }
 
-        // Thiết lập tiến trình kinh nghiệm
+// Đảm bảo giá trị tiến trình nằm trong khoảng từ 0.0 đến 1.0
+        if (progress < 0.0) {
+            progress = 0.0;
+        } else if (progress > 1.0) {
+            progress = 1.0;
+        }
+
+// Thiết lập tiến trình kinh nghiệm
         player.setExp((float) progress);
     }
 
@@ -370,6 +375,7 @@ public class PlayerDataListener implements Listener {
 
     private void handlePlayerDamage(EntityDamageByEntityEvent event) {
         Player damager = (Player) event.getDamager();
+        damager.sendMessage("1");
         LivingEntity victim = (LivingEntity) event.getEntity();
 
         // Lấy lượng sát thương và làm tròn số
@@ -404,11 +410,7 @@ public class PlayerDataListener implements Listener {
         event.setDamage(roundedDamage.doubleValue());
         // Giảm độ bền của vật phẩm trong tay người chơi
         itemManager.setDurabilityItem(damager, damager.getItemInHand());
-
-        // Giảm độ bền của giáp người chơi nếu người chơi bị tấn công
-        if (victim instanceof Player) {
-            reduceArmorDurability((Player) victim);
-        }
+        reduceArmorDurability((Player) victim);
     }
 
     private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {

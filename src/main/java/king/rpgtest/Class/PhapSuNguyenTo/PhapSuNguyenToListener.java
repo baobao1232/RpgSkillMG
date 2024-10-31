@@ -26,11 +26,12 @@ public class PhapSuNguyenToListener implements Listener {
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
+        String playerCLASS = PlayerDataManager.getplayerCLASS(player);
 
         if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.LEFT_CLICK_AIR) {
 
-            if (!player.hasPermission("rpg.class.mage")) {
-                player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng kiếm này.");
+            if (!playerCLASS.equals("PHAPSUNGUYENTO")) {
+                player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng vật phẩm này.");
                 return;
             }
 

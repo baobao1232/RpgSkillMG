@@ -22,7 +22,6 @@ public class ChuyenTamToanPhan extends Skill {
             return;
         }
 
-        // Kích hoạt buff cho tất cả thành viên trong party
         activateSkill(caster);
         caster.sendMessage("skill ten la " + getName());
         //Sao khi buff duy trì 60s, kĩ năng tiếp theo sử dụng sẽ bỏ qua cast, sau khi sử dụng sẽ mất buff.

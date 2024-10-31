@@ -38,9 +38,6 @@ public class PhapSuNguyenToSkills extends Skill {
             case "Hoả Diễm Bạo Đạn":
                 new HoaDiemBaoDan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Băng Sương Tuyết Cầu":
-                new BangSuongTuyetCau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
-                break;
             case "Ám Dạ Phi Ảnh":
                 new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
@@ -49,6 +46,15 @@ public class PhapSuNguyenToSkills extends Skill {
                 break;
             case "Dịch Chuyển":
                 new DichChuyen(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Địa Ngục Sấm Sét":
+                new DiaNgucSamSet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Không Độ Tuyệt Đối":
+                new KhongDoTuyetDoi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                break;
+            case "Liệt Diễm Xung Kích":
+                new LietDiemXungKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

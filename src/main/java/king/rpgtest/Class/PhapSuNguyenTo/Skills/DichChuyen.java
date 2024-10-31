@@ -24,12 +24,18 @@ public class DichChuyen extends Skill {
 
         // Kiểm tra vị trí có hợp lệ không
         if (newLocation.getBlock().isEmpty() || newLocation.getBlock().isLiquid()) {
-            caster.teleport(newLocation); // Dịch chuyển người chơi
-            caster.sendMessage("Bạn đã dịch chuyển tới vị trí mới!");
+            // Kiểm tra khối bên dưới
+            if (newLocation.getBlock().getRelative(0, -1, 0).getType().isSolid()) {
+                caster.teleport(newLocation); // Dịch chuyển người chơi
+                caster.sendMessage("Bạn đã dịch chuyển tới vị trí mới!");
+            } else {
+                caster.sendMessage("Không thể dịch chuyển tới vị trí đó!");
+            }
         } else {
             caster.sendMessage("Không thể dịch chuyển tới vị trí đó!");
         }
 
         deactivateSkill(caster);
     }
+
 }

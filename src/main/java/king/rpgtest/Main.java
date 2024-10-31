@@ -6,6 +6,7 @@ import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener;
 import king.rpgtest.FriendAndEnemySystem.FaECommand;
 import king.rpgtest.FriendAndEnemySystem.FaEListener;
@@ -210,6 +211,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TrieuHoiSuListener(), this);
         getServer().getPluginManager().registerEvents(new KiSiListener(), this);
         getServer().getPluginManager().registerEvents(new NewbieListener(), this);
+        getServer().getPluginManager().registerEvents(new ThuatSiListener(), this);
     }
 
     private void updatePlayerData() {

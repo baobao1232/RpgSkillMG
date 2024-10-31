@@ -7,6 +7,7 @@ import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
@@ -688,6 +689,8 @@ public class PlayerDataManager {
                 return "§6THS";
             case "KISI":
                 return "§3KS";
+            case "THUATSI":
+                return "TS";
             default:
                 return "§9NEW"; // Màu xám cho lớp mặc định
         }
@@ -981,11 +984,14 @@ public class PlayerDataManager {
 
         // Gửi subtitle ban đầu
         player.sendTitle("§r", initialSubtitle, 10, 70, 20);
-        if (Buff.hasBuff(player, "ABC")) {
-            Buff.getActiveBuffForPlayer(player).get("ABC").remove(player);
+        if (Buff.hasBuff(player, "Chuyên Tâm Toàn Phần") || Buff.hasBuff(player, "Tâm Thức Siêu Việt")) {
+            if (Buff.hasBuff(player, "Chuyên Tâm Toàn Phần")) {
+//                Buff.getActiveBuffForPlayer(player).get("Chuyên Tâm Toàn Phần").remove(player);
+            } else if (Buff.hasBuff(player, "Tâm Thức Siêu Việt")) {
+//                Buff.getActiveBuffForPlayer(player).get("Tâm Thức Siêu Việt").remove(player);
+            }
         } else {
-            PotionEffect slowEffect = new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 5); // 1 level, thời gian tính bằng ticks
-            player.addPotionEffect(slowEffect);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 5));
         }
 
         // Tạo một BukkitRunnable để gửi subtitle cập nhật và hiển thị particle
@@ -997,7 +1003,11 @@ public class PlayerDataManager {
                 if (secondsLeft <= 0) {
                     // Hủy công việc và loại bỏ hiệu ứng Slow khi kết thúc đếm ngược
                     cancel();
-                    player.removePotionEffect(PotionEffectType.SLOW);
+                    return;
+                }
+
+                if(PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    cancel();
                     return;
                 }
 
@@ -1038,6 +1048,8 @@ public class PlayerDataManager {
                 return weapon.getType() == Material.WOODEN_HOE;
             case "KISI":
                 return weapon.getType() == Material.IRON_SWORD;
+            case "THUATSI":
+                return weapon.getType() == Material.WOODEN_SHOVEL;
             // Thêm các class và vũ khí tương ứng khác nếu cần
             default:
                 return false;

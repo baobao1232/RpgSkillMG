@@ -7,10 +7,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -70,7 +67,7 @@ public class BacThayPhaoSungListener implements Listener {
                     // Sử dụng BukkitRunnable để di chuyển ItemDisplay
                     new BukkitRunnable() {
                         double distanceTravelled = 0;
-                        LivingEntity target = null; // Khai báo mục tiêu
+                        LivingEntity target = null;
 
                         @Override
                         public void run() {
@@ -78,18 +75,17 @@ public class BacThayPhaoSungListener implements Listener {
                             List<Player> partyMembers = PartyManager.getPartyMembers(player);
                             for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
                                 if (entity instanceof LivingEntity && !entity.equals(player)) {
-                                    // Thiết lập mục tiêu chỉ khi nó không phải là thành viên trong nhóm
                                     if (!(entity instanceof Player && partyMembers.contains(entity))) {
                                         target = (LivingEntity) entity;
-                                        break; // Thoát vòng lặp sau khi tìm thấy mục tiêu hợp lệ đầu tiên
+                                        break;
                                     }
                                 }
                             }
 
-                            // Kiểm tra va chạm với khối
                             Location currentLocation = itemDisplay.getLocation();
+
+                            // Kiểm tra va chạm với khối
                             if (currentLocation.getBlock().getType() != Material.AIR) {
-                                // Nổ tại vị trí của item
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
                                 itemDisplay.remove();
@@ -98,11 +94,9 @@ public class BacThayPhaoSungListener implements Listener {
                             }
 
                             if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
-                                // Nổ tại vị trí của item
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
-                                // Gây sát thương cho mục tiêu nếu có
                                 if (target != null) {
                                     int basedmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target);
                                     player.sendMessage("sát thương cơ bản là " + basedmg);
@@ -115,9 +109,18 @@ public class BacThayPhaoSungListener implements Listener {
                                 currentLocation.add(direction);
                                 itemDisplay.teleport(currentLocation);
                                 distanceTravelled += direction.length();
+
+                                // Tạo particles redstone màu đỏ tại vị trí hiện tại của itemDisplay
+                                player.getWorld().spawnParticle(
+                                        Particle.REDSTONE,
+                                        currentLocation,
+                                        1,
+                                        new Particle.DustOptions(Color.RED, 1)
+                                );
                             }
                         }
                     }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Kiểm tra và cập nhật mỗi tick
+
 
                     // Thiết lập trạng thái bắn thành false
                     canShoot.put(playerUUID, false);

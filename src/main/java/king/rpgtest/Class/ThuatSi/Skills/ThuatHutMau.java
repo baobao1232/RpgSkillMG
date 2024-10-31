@@ -1,0 +1,85 @@
+package king.rpgtest.Class.ThuatSi.Skills;
+
+import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.Color;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class ThuatHutMau extends Skill {
+
+    public ThuatHutMau(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    }
+
+    public void use(Player caster) {
+        double radius = 5.0; // Bán kính để hút máu
+        double totalHealthStolen = 0; // Tổng số máu đã hút
+
+        // Lấy danh sách các LivingEntity trong bán kính
+        List<LivingEntity> entitiesInRange = caster.getWorld().getLivingEntities().stream()
+                .filter(entity -> entity.getLocation().distance(caster.getLocation()) <= radius && entity != caster)
+                .collect(Collectors.toList());
+
+        // Hút 5% máu từ mỗi LivingEntity
+        for (LivingEntity entity : entitiesInRange) {
+            double healthToSteal = entity.getHealth() * 0.05; // 5% máu
+            totalHealthStolen += healthToSteal;
+
+            // Giảm máu của LivingEntity
+            entity.setHealth(Math.max(entity.getHealth() - healthToSteal, 0));
+
+            // Lấy vị trí của LivingEntity
+            Location entityLocation = entity.getLocation();
+
+            // Sử dụng Runnable để tạo particles bay lên và về caster
+            new BukkitRunnable() {
+                int ticks = 0; // Đếm số ticks đã trôi qua
+
+                @Override
+                public void run() {
+                    // Lấy vị trí hiện tại của caster mỗi lần lặp
+                    Location casterLocation = caster.getLocation();
+
+                    // Phần 1: Tạo particles bay lên
+                    if (ticks < 10) { // 10 ticks để particles bay lên
+                        entity.getWorld().spawnParticle(Particle.REDSTONE,
+                                entityLocation.add(0, 0.2, 0), // Tạo particles bay lên
+                                1, new Particle.DustOptions(Color.fromRGB(255, 0, 0), 1.0f));
+                    }
+                    // Phần 2: Tạo particles bay từ entity về caster
+                    else if (ticks < 30) { // Từ tick 10 đến tick 30 để particles quay về
+                        // Tính toán vector hướng từ entity đến caster tại thời điểm này
+                        Vector direction = casterLocation.toVector().subtract(entityLocation.toVector()).normalize();
+
+                        double progress = (ticks - 10) / 20.0; // Tính toán tiến trình từ 0 đến 1
+                        double offsetX = direction.getX() * progress * 0.5; // Độ lệch theo trục X
+                        double offsetY = direction.getY() * progress * 0.5; // Độ lệch theo trục Y
+                        double offsetZ = direction.getZ() * progress * 0.5; // Độ lệch theo trục Z
+
+                        entity.getWorld().spawnParticle(Particle.REDSTONE,
+                                entityLocation.add(offsetX, offsetY, offsetZ), // Đổi vị trí particles
+                                1, new Particle.DustOptions(Color.fromRGB(255, 0, 0), 1.0f));
+                    } else {
+                        cancel(); // Dừng runnable sau khi hoàn thành
+                    }
+                    ticks++;
+                }
+            }.runTaskTimer(Main.getPlugin(), 0, 1); // Thay 'Main.getPlugin()' bằng instance của plugin của bạn
+        }
+
+        // Hồi máu cho caster
+        if (totalHealthStolen > 0) {
+            double newHealth = Math.min(caster.getMaxHealth(), caster.getHealth() + totalHealthStolen);
+            caster.setHealth(newHealth);
+        }
+    }
+
+}
