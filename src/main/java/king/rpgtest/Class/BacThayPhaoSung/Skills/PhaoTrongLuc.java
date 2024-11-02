@@ -1,6 +1,10 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.*;
 import org.bukkit.entity.Entity;
@@ -15,16 +19,17 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
-public class PhaoNamCham extends Skill {
-    public PhaoNamCham(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+public class PhaoTrongLuc extends Skill {
+    public PhaoTrongLuc(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
     private double distanceTravelled = 0; // Chuyển biến thành thuộc tính của lớp
     private final int time = 10; // Thời gian duy trì hiệu ứng (giây)
-
+    private final String name = super.getName();
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -40,12 +45,19 @@ public class PhaoNamCham extends Skill {
 
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
         final double maxDistance = 10;
-
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int skillLevel = playerData.getSkillLevel(name);
         new BukkitRunnable() {
             @Override
             public void run() {
                 deactivateSkill(player);
                 if (!itemDisplay.isValid() || player.isDead() || distanceTravelled >= maxDistance) {
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
                     itemDisplay.remove();
                     cancel();
                     return;
@@ -58,12 +70,15 @@ public class PhaoNamCham extends Skill {
 
                 // Kiểm tra va chạm với LivingEntity
                 Set<LivingEntity> affectedEntities = new HashSet<>();
+                List<Player> partyMembers = PartyManager.getPartyMembers(player);
                 for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) { // Kiểm tra vùng 1 khối xung quanh
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-
+                        if(partyMembers.contains(entity)){
+                            continue;
+                        }
                         player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, itemLocation, 1);
                         player.getWorld().playSound(itemLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-                        triggerSlowEffect(itemLocation, affectedEntities, player);
+                        triggerSlowEffect(itemLocation, affectedEntities, player, skillLevel);
                         itemDisplay.remove();
                         cancel();
                     }
@@ -84,9 +99,9 @@ public class PhaoNamCham extends Skill {
         return item;
     }
 
-    private void triggerSlowEffect(Location location, Set<LivingEntity> affectedEntities, Player player) {
+    private void triggerSlowEffect(Location location, Set<LivingEntity> affectedEntities, Player player, int levelSkill) {
         // Hiển thị particles tại vị trí viên pháo va chạm
-        double radius = 5.0; // Đường kính vùng ảnh hưởng
+        double radius = 2.0 * levelSkill; // Đường kính vùng ảnh hưởng
         int particles = 30; // Số lượng particles hiển thị
         int particleDuration = time * 20; // Thời gian duy trì particles (ticks)
 
@@ -116,13 +131,42 @@ public class PhaoNamCham extends Skill {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Tạo particles mỗi tick
 
-        // Tạo một hình tròn xung quanh vị trí để kiểm tra các LivingEntity
+        // Tạo một hình tròn xung quanh vị trí
         for (Entity entity : location.getWorld().getEntities()) {
             if (entity instanceof LivingEntity && entity.getLocation().distance(location) <= radius && !entity.equals(player)) {
                 // Áp dụng hiệu ứng làm chậm
                 ((LivingEntity) entity).addPotionEffect(new PotionEffect(PotionEffectType.SLOW, time * 20, 3)); // Thời gian duy trì hiệu ứng
             }
         }
+
+        new BukkitRunnable() {
+            int ticksElapsed = 0; // Theo dõi thời gian đã trôi qua
+
+            @Override
+            public void run() {
+                if (ticksElapsed >= particleDuration) {
+                    cancel();
+                    return;
+                }
+
+                // Thêm hạt ngẫu nhiên trong vòng tròn
+                int particleCount = 10; // Số lượng hạt bạn muốn tạo mỗi lần
+                for (int i = 0; i < particleCount; i++) {
+                    double xOffset = (Math.random() * 2 - 1) * radius; // Tọa độ X ngẫu nhiên
+                    double zOffset = (Math.random() * 2 - 1) * radius; // Tọa độ Z ngẫu nhiên
+
+                    // Kiểm tra xem điểm có nằm trong vòng tròn không
+                    if (xOffset * xOffset + zOffset * zOffset <= radius * radius) {
+                        Location particleLocation = location.clone().add(xOffset, 0, zOffset); // Tọa độ của hạt
+
+                        // Tạo hạt tại vị trí đã tính toán
+                        location.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, new Particle.DustOptions(Color.RED, 1)); // Thay đổi loại hạt và màu sắc nếu cần
+                    }
+                }
+
+                ticksElapsed++; // Tăng thời gian đã trôi qua
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 1L); // Tạo particles mỗi 5 ticks
 
         // Phát âm thanh tại vị trí viên pháo va chạm
         location.getWorld().playSound(location, Sound.ENTITY_SLIME_JUMP, 1.0f, 1.0f);

@@ -3,6 +3,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -22,6 +23,8 @@ public class PhaoCanon extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
+    String name = super.getName();
+    int damage = super.getDamage();
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -41,13 +44,18 @@ public class PhaoCanon extends Skill {
         final int maxDistance = 10;
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        int skillLevel = playerData.getSkillLevel(super.getName());
+        int skillLevel = playerData.getSkillLevel(name);
 
         new BukkitRunnable() {
             double distanceTravelled = 0;
 
             @Override
             public void run() {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
                 if (!itemDisplay.isValid() || player.isDead()) {
                     itemDisplay.remove();
                     cancel();
@@ -60,7 +68,7 @@ public class PhaoCanon extends Skill {
                 LivingEntity target = findTarget(itemDisplay, player);
                 // Kiểm tra nếu tìm thấy target hoặc đã đạt đến maxDistance
                 if (target != null) {
-                    triggerExplosionEffect(target, skillLevel);
+                    triggerExplosionEffect(player, target, skillLevel);
                     itemDisplay.remove();
                     deactivateSkill(player);
                     cancel();
@@ -97,20 +105,20 @@ public class PhaoCanon extends Skill {
     }
 
 
-    private void triggerExplosionEffect(LivingEntity target, int skillLevel) {
+    private void triggerExplosionEffect(Player player, LivingEntity target, int skillLevel) {
         // Tạo particles Redstone màu đỏ
         Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1); // Tạo particle REDSTONE với màu đỏ
 
         // Hiển thị particles xung quanh mục tiêu với hiệu ứng hình cầu
         new BukkitRunnable() {
-            double scale = 2.0; // Bắt đầu với hình cầu lớn
-            double maxScale = 2.0; // Kích thước tối đa của hình cầu
+            double scale = 1.0; // Bắt đầu với hình cầu lớn
+            double maxScale = skillLevel * 2.0; // Kích thước tối đa của hình cầu
 
             @Override
             public void run() {
                 if (scale <= 0) {
                     // Bung vòng tròn ra sau khi hình cầu thu nhỏ hết cỡ
-                    explodeAroundTarget(target, skillLevel);
+                    explodeAroundTarget(player, target, skillLevel);
                     cancel();
                     return;
                 }
@@ -135,7 +143,7 @@ public class PhaoCanon extends Skill {
         }
     }
 
-    private void explodeAroundTarget(LivingEntity target, int skillLevel) {
+    private void explodeAroundTarget(Player player, LivingEntity target, int skillLevel) {
 
         double radius = skillLevel * 1.5; // Đường kính ảnh hưởng khi bùng nổ
         target.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, target.getLocation(), 1);
@@ -143,7 +151,10 @@ public class PhaoCanon extends Skill {
 
         // Bung vòng tròn hạt particles ra xung quanh sau khi bùng nổ
         spawnExplosionCircle(target.getLocation(), radius);
-        target.damage(5.0);
+        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.3, 1.7, target);
+        PlayerDataManager.showHologram(target, "attack", finaldmg);
+        target.damage(finaldmg);
+
         for (Entity nearbyEntity : target.getNearbyEntities(radius, radius, radius)) {
             if (nearbyEntity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) nearbyEntity;

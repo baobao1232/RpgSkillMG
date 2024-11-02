@@ -2,7 +2,11 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -29,6 +33,8 @@ public class PhaoDongBang extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
+    String name = super.getName();
+
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -43,14 +49,20 @@ public class PhaoDongBang extends Skill {
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
         itemDisplay.setItemStack(displayItem);
-
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelskill = playerData.getSkillLevel(name);
         // Thực hiện chuyển động của ItemDisplay
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
         new BukkitRunnable() {
             @Override
             public void run() {
                 deactivateSkill(player);
-                if (!itemDisplay.isValid() || player.isDead()) {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+                if (!itemDisplay.isValid()) {
                     itemDisplay.remove();
                     cancel();
                     return;
@@ -63,7 +75,8 @@ public class PhaoDongBang extends Skill {
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
                 if (target != null) {
 //                    player.sendMessage("Đã trúng mục tiêu: " + target.getName());
-                    freezeGround(target.getLocation()); // Đóng băng tại vị trí của mục tiêu
+                    freezeGround(target.getLocation(), levelskill); // Đóng băng tại vị trí của mục tiêu
+                    target.setFreezeTicks(time);
                     itemDisplay.remove();
                     deactivateSkill(player);
                     cancel();
@@ -84,8 +97,8 @@ public class PhaoDongBang extends Skill {
         return null; // Không có mục tiêu nào
     }
 
-    private void freezeGround(Location location) {
-        int radius = 5; // Bán kính đóng băng
+    private void freezeGround(Location location, int levelSkill) {
+        int radius = 3 * levelSkill;
         boolean[] hasFrozen = {false}; // Sử dụng mảng boolean để kiểm tra có block nào được đóng băng không
 
         // Lưu lại các block đã đóng băng và khôi phục sau thời gian
@@ -124,7 +137,7 @@ public class PhaoDongBang extends Skill {
 
                 count++;
                 // Dừng sau khi đã thực hiện một số lần nhất định (ví dụ 30 lần)
-                if (count >= 30) {
+                if (count >= 40) {
                     this.cancel();
                 }
             }
@@ -132,7 +145,7 @@ public class PhaoDongBang extends Skill {
 
         // Thêm hiệu ứng tuyết rơi từ từ trong toàn bộ khu vực
         new BukkitRunnable() {
-            int ticksPassed = 0; // Biến đếm số ticks đã trôi qua
+            int ticksPassed = 0;
 
             @Override
             public void run() {
@@ -140,18 +153,30 @@ public class PhaoDongBang extends Skill {
                 for (int x = -radius; x <= radius; x++) {
                     for (int z = -radius; z <= radius; z++) {
                         Location effectLocation = location.clone().add(x, 5, z); // Tạo tuyết từ cao xuống
-                        effectLocation.getWorld().spawnParticle(Particle.SNOWFLAKE, effectLocation, 1, 0, -1, 0, 0.01); // Tạo hiệu ứng tuyết rơi từ từ, 1 hạt tuyết mỗi lần
+                        effectLocation.getWorld().spawnParticle(Particle.SNOWFLAKE, effectLocation, 1, 0, -1, 0, 0.01); // Tạo hiệu ứng tuyết rơi từ từ
                     }
                 }
 
-                ticksPassed++; // Tăng biến đếm
+                ticksPassed++;
 
                 // Dừng lại sau khi đã chạy đủ thời gian
                 if (ticksPassed >= time) {
-                    this.cancel(); // Dừng Runnable
+                    this.cancel();
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 10L); // Hiệu ứng chạy mỗi 10 ticks (~ nửa giây)
+
+        // Đóng băng các LivingEntity trong bán kính
+        for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
+            if (entity instanceof LivingEntity && !(entity instanceof Player)) {
+                LivingEntity livingEntity = (LivingEntity) entity;
+                livingEntity.setFreezeTicks(time * 20); // Đặt số ticks bị đóng băng
+                // Kiểm tra 30% cơ hội để dính hiệu ứng đóng băng
+                if (Math.random() <= 0.1) { // 30% cơ hội
+                    SkillManager.applyFreeze(livingEntity, 3000);
+                }
+            }
+        }
 
         // Khôi phục lại block cũ và xóa tuyết sau thời gian đã chỉ định
         new BukkitRunnable() {
@@ -160,20 +185,18 @@ public class PhaoDongBang extends Skill {
                 for (Map.Entry<Location, Material> entry : frozenBlocks.entrySet()) {
                     Location loc = entry.getKey();
                     Material material = entry.getValue();
-                    // Khôi phục block mà không cần kiểm tra kiểu hiện tại
                     loc.getBlock().setType(material);
 
-                    // Xóa tuyết nếu có
                     Location snowLocation = loc.clone().add(0, 1, 0);
                     if (snowLocation.getBlock().getType() == Material.SNOW) {
-                        snowLocation.getBlock().setType(Material.AIR); // Xóa tuyết
+                        snowLocation.getBlock().setType(Material.AIR);
                     }
                 }
-                // Xóa tất cả các entry trong frozenBlocks sau khi đã khôi phục
                 frozenBlocks.clear();
             }
         }.runTaskLater(Main.getPlugin(), time * 20L); // time * 20L để chuyển từ giây sang ticks
     }
+
 
 
     private ItemStack createCustomItem(Material material, int customModelData) {

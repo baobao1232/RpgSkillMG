@@ -28,7 +28,6 @@ public class KhongCheHoaLuc extends Skill {
     private final String name = super.getName();
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
-    private final int time = 10;
     private final int timecast = 3;
     @Override
     public void use(Player caster){
@@ -42,7 +41,28 @@ public class KhongCheHoaLuc extends Skill {
         PlayerDataManager.sendCountdownTitle(caster,timecast);
         PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,timecast,5);
         caster.addPotionEffect(slows);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        int time = 3 * levelSkill;
+        int buffAmount;
 
+        switch (levelSkill) {
+            case 1:
+                buffAmount = 5; // 10% tỉ lệ crit cho level 1
+                break;
+            case 2:
+                buffAmount = 10; // 15% tỉ lệ crit cho level 2
+                break;
+            case 3:
+                buffAmount = 20; // 20% tỉ lệ crit cho level 3
+                break;
+            case 4:
+                buffAmount = 40; // 30% tỉ lệ crit cho level 4
+                break;
+            default:
+                buffAmount = 0; // Nếu không có level phù hợp, không tăng buff
+                break;
+        }
         new BukkitRunnable(){
             @Override
             public void run() {
@@ -50,8 +70,6 @@ public class KhongCheHoaLuc extends Skill {
 
                 for(Player member : memberPartys){
                     PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
-                    int currentDex = memberData.getStats().getDEX();
-                    int buffAmount = 20; // Tính 20% sức mạnh
 
                     if (Buff.hasBuff(member, name)) {
                         member.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
@@ -60,7 +78,7 @@ public class KhongCheHoaLuc extends Skill {
 
                     caster.swingMainHand();
                     caster.getWorld().playSound(member.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
-// Tạo buff
+                    // Tạo buff
                     Buff dexBuff = new Buff(name, "DEX", buffAmount, time, Buff.BuffType.BUFF);
 
                     // Áp dụng buff cho từng thành viên

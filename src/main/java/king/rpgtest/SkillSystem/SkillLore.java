@@ -30,7 +30,7 @@ public class SkillLore {
         skillInfoMap.put("Nhiệt Cảm Phi Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Pháo Hoả Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Pháo Đóng Băng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Pháo Nam Châm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Pháo Trọng Lực", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Khống Chế Hoả Lực", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Khí Thế Bùng Nổ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         //KIEMKHACH
@@ -95,34 +95,153 @@ public class SkillLore {
 
     public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
         if (item != null && item.hasItemMeta()) {
+            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             ItemMeta meta = item.getItemMeta();
 
-            // Đặt tên kỹ năng với màu sắc
-            String skillDisplayName = ChatColor.YELLOW + skillName; // Thay đổi màu sắc ở đây
+            String skillDisplayName;
+            String playerClass = playerData.getCLASS();
+            if (playerClass.equals("BACTHAYPHAOSUNG")) {
+                skillDisplayName = ChatColor.GREEN + skillName; // Màu xanh cho BACTHAYPHAPSUNG
+            } else {
+                skillDisplayName = ChatColor.YELLOW + skillName; // Màu vàng cho các class khác
+            }
+
             meta.setDisplayName(skillDisplayName);
 
+
             List<String> lore = new ArrayList<>();
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-            String[] skillInfo = skillInfoMap.get(skillName);
             String skillNoColor = ChatColor.stripColor(skillDisplayName);
+            int str = playerData.getStats().getSTR();
             // Thêm mô tả kỹ năng với mã màu tùy theo loại GUI
             switch (guiType) {
+
                 case "skill":
                     switch (skillNoColor) {
                         //bacthayphaosung
                         case "Bạt Kích":
-                            int skillLevel = playerData.getSkillLevel("Bạt Kích");
-                            int baseDamage = 5 + skillLevel * 3;
-                            int str = playerData.getStats().getSTR();
+                            int levelSkillBatKich = playerData.getSkillLevel("Bạt Kích");
+                            int baseDmgBatKich = damage + levelSkillBatKich * 3;
 
-                            lore.add("Level: " + skillLevel + " | Cooldown: " + SkillManager.getCoolDownBySkillName("Bạt Kích") + " | Mana: " + SkillManager.getManaSkill("Bạt Kích"));
+                            lore.add("&aLevel: &f" + levelSkillBatKich + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
                             lore.add("");
-                            lore.add("&fBắn ra 1 viên đan về phía mục tiêu,");
-                            lore.add("&fkhi trúng sẽ phát nổ,");
-                            lore.add("&chất tung &emục tiêu &flên không");
-                            lore.add("&fgây ra &c"+ baseDamage + " &f+ (&c"+ str +" &f* &c1.5) &f+ (&c"+ skillLevel +" &f* &c2.0&f) &csát thương");
+                            lore.add("&7➤ &fBắn ra một viên đạn về phía mục tiêu.");
+                            lore.add("&7➤ &fKhi trúng đích, viên đạn sẽ phát nổ");
+                            lore.add("&fvà &chất tung &eMục Tiêu &flên không.");
+                            lore.add("");
+                            lore.add("&7➤ &fGây sát thương:");
+                            lore.add("&r&f᎕ &c" + baseDmgBatKich + " &f+ (&c" + str + " &f* &c1.5&f) &f+ (&c" + levelSkillBatKich + " &f* &c2.0&f)");
+                            lore.add("");
                             break;
 
+                        case "Pháo Chống Tank":
+                            int levelSkillPhaoChongtank = playerData.getSkillLevel("Pháo Chống Tank");
+                            int baseDmgPhao = damage + levelSkillPhaoChongtank * 3;
+
+                            lore.add("&aLevel: &f" + levelSkillPhaoChongtank + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤ &fBắn ra một viên đạn về phía &emục tiêu&f.");
+                            lore.add("&7➤ &fKhi trúng đích, viên đạn có thể gây");
+                            lore.add("&fngẫu nhiên một trong các hiệu ứng:");
+                            lore.add("&7➤ &cThiêu Đốt&f, &8Mù&f, hoặc &eHất Tung&f.");
+                            lore.add("");
+                            lore.add("&7➤ &fGây sát thương:");
+                            lore.add("&r&f᎕ &c" + baseDmgPhao + " &f+ (&c" + str + " &f* &c1.0&f) &f+ (&c" + levelSkillPhaoChongtank + " &f* &c1.2&f)");
+                            lore.add("");
+                            break;
+                        case "Cơn Thịnh Nộ":
+                            int levelSkillConThinhNo = playerData.getSkillLevel("Cơn Thịnh Nộ");
+
+                            lore.add("&aLevel: &f" + levelSkillConThinhNo + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤ &fTạo một vụ nổ xung quanh bản thân.");
+                            lore.add("&7➤ &eHất tung&f tất cả &emục tiêu&f văng ra xa");
+                            break;
+                        case "Đạn Liên Hoàn":
+                            int levelSkillDanLienHoan = playerData.getSkillLevel("Đạn Liên Hoàn");
+                            int baseDmgDanLienHoan = damage + levelSkillDanLienHoan * 3;
+                            int cosoDan = levelSkillDanLienHoan * 3;
+                            lore.add("&aLevel: &f" + levelSkillDanLienHoan + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+
+                            lore.add("&7➤ &fBắn liên tục &c" + cosoDan + "&f viên đạn siêu tốc về trước");
+                            lore.add("&7➤ &fGây sát thương lên các &emục tiêu&f bị dính đạn");
+                            lore.add("");
+                            lore.add("&7➤ &fGây sát thương:");
+                            lore.add("&r&f᎕ &c" + baseDmgDanLienHoan + " &f+ (&c" + str + " &f* &c1.2&f) &f+ (&c" + levelSkillDanLienHoan + " &f* &c1.4&f)");
+                            lore.add("");
+                            break;
+                        case "Pháo Canon":
+                            int levelSkillPhaoCanon = playerData.getSkillLevel("Pháo Canon");
+                            int baseDmgPhaoCanon = damage + levelSkillPhaoCanon * 3;
+                            lore.add("&aLevel: &f" + levelSkillPhaoCanon + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+
+                            lore.add("&7➤ &fTriệu hồi đại pháo bay thẳng về trước");
+                            lore.add("&7➤ &fGây sát thương khi trúng &emục tiêu");
+                            lore.add("&7➤ &fSau đó phát nổ &chất tung &fmọi &emục tiêu&f xung quanh");
+                            lore.add("");
+                            lore.add("&7➤ &fGây sát thương:");
+                            lore.add("&r&f᎕ &c" + baseDmgPhaoCanon + " &f+ (&c" + str + " &f* &c1.3&f) &f+ (&c" + levelSkillPhaoCanon + " &f* &c1.7&f)");
+                            lore.add("");
+                            break;
+                        case "Khí Thế Bùng Nổ":
+                            int levelSkillKhiTheBungNo = playerData.getSkillLevel("Khí Thế Bùng Nổ");
+                            lore.add("&aLevel: &f" + levelSkillKhiTheBungNo + "&7/&f"+ maxlevel +" &7| &9Passive skill");
+                            lore.add("");
+                            lore.add("&7➤ &fGia tăng tốc độ di chuyển,");
+                            lore.add("&7➤ &fGiúp bạn linh hoạt và né tránh dễ dàng hơn.");
+                            lore.add("&7➤ &fSức mạnh bùng nổ theo từng cấp độ.");
+                            lore.add("");
+                            lore.add("&7➤ &fTăng theo cấp độ:");
+                            lore.add("&fTăng SPD: &a2&7/&a2&7/&a3&7/&a4&7/&a7");
+                            lore.add("");
+                            break;
+                        case "Nhiệt Cảm Phi Đạn":
+                            int levelSkillNhietCamPhiDan = playerData.getSkillLevel("Nhiệt Cảm Phi Đạn");
+                            int baseDmgNhietCam = damage + levelSkillNhietCamPhiDan * 3;
+                            lore.add("&aLevel: &f" + levelSkillNhietCamPhiDan + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤ &fNém &chộp quẹt&f xuống đất,");
+                            lore.add("&ftạo ra cơn mưa đạn kinh hoàng.");
+                            lore.add("&7➤ &fTừng viên đạn rơi xuống,");
+                            lore.add("&fgây sát thương mạnh mẽ cho &ekẻ thù");
+                            lore.add("&ftrong bán kính xung quanh.");
+                            lore.add("");
+                            lore.add("&7➤ &fGây sát thương:");
+                            lore.add("&r&f᎕ &c" + baseDmgNhietCam + " &f+ (&c" + str + " &f* &c1.5&f) &f+ (&c" + levelSkillNhietCamPhiDan + " &f* &c2.0&f)");
+                            lore.add("");
+                            break;
+                        case "Pháo Đóng Băng":
+                            int levelSkillPhaoDongBang = playerData.getSkillLevel("Pháo Đóng Băng");
+                            lore.add("&aLevel: &f" + levelSkillPhaoDongBang + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤ &fBắn một viên pháo về phía trước");
+                            lore.add("&7➤ &fKhi đụng &emục tiêu&f hoặc xuống đất");
+                            lore.add("&7➤ &bĐóng băng &fmặt đất xung quanh &emục tiêu");
+                            lore.add("&7➤ &fCó tỉ lệ &c10%&f mục tiêu bị &bĐóng băng");
+                            lore.add("");
+                            break;
+                        case "Pháo Trọng Lực":
+                            int levelSkillPhaoTrongLuc = playerData.getSkillLevel("Pháo Trọng Lực");
+                            lore.add("&aLevel: &f" + levelSkillPhaoTrongLuc + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤ &fViên pháo này mang trong mình sức mạnh");
+                            lore.add("&ftrọng lực, khiến &ekẻ thù&f không thể thoát.");
+                            lore.add("&7➤ &fKhi phát nổ, nó sẽ tạo ra");
+                            lore.add("hiệu ứng làm &6chậm&f, khiến địch");
+                            lore.add("&fphải chật vật di chuyển.");
+                            break;
+                        case "Khống Chế Hoả Lực":
+                            int levelSkillKCHL = playerData.getSkillLevel("Khống Chế Hoả Lực");
+                            int time = 3 * levelSkillKCHL;
+                            lore.add("&aLevel: &f" + levelSkillKCHL + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("");
+                            lore.add("&7➤&f Tăng cường tỉ lệ &eCrit&f cho bản thân và đồng đội.");
+                            lore.add("&7➤&f Buff được duy trì trong &a" + time + " giây");
+                            lore.add("");
+                            lore.add("&7➤ &fTăng theo cấp độ:");
+                            lore.add("&fTăng CRIT: &f5%&7/&a10%&7/&e15%&7/&620%&7/&c40%");
+                            break;
                         case "Xiên Liên":
                             lore.add("&aĐây là test Xiên Liên");
                             break;
@@ -152,6 +271,78 @@ public class SkillLore {
 
                 case "skillTree":
                     switch (skillName){
+                        //bacthayphaosung
+                        case "Bạt Kích":
+                            lore.add("");
+                            lore.add("&7➤ &fBắn ra một viên đạn về phía mục tiêu.");
+                            lore.add("&7➤ &fKhi trúng đích, viên đạn sẽ phát nổ");
+                            lore.add("&fvà &chất tung &eMục Tiêu &flên không.");
+                            lore.add("");
+                            break;
+                        case "Pháo Chống Tank":
+                            lore.add("");
+                            lore.add("&7➤ &fBắn ra một viên đạn về phía &emục tiêu&f.");
+                            lore.add("&7➤ &fKhi trúng đích, viên đạn có thể gây");
+                            lore.add("&fngẫu nhiên một trong các hiệu ứng:");
+                            lore.add("&7➤ &cThiêu Đốt&f, &8Mù&f, hoặc &eHất Tung&f.");
+                            lore.add("");
+                            break;
+                        case "Cơn Thịnh Nộ":
+                            lore.add("");
+                            lore.add("&7➤ &fTạo một vụ nổ xung quanh bản thân.");
+                            lore.add("&7➤ &eHất tung&f tất cả &emục tiêu&f văng ra xa");
+                            lore.add("");
+                            break;
+                        case "Đạn Liên Hoàn":
+                            lore.add("");
+                            lore.add("&7➤ &fBắn liên tục các viên đạn siêu tốc về trước");
+                            lore.add("&7➤ &fGây sát thương lên các &emục tiêu&f bị dính đạn");
+                            lore.add("");
+                            break;
+                        case "Pháo Canon":
+                            lore.add("");
+                            lore.add("&7➤ &fTriệu hồi đại pháo bay thẳng về trước");
+                            lore.add("&7➤ &fGây sát thương khi trúng &emục tiêu");
+                            lore.add("&7➤ &fSau đó phát nổ &chất tung &fmọi &emục tiêu&f xung quanh");
+                            lore.add("");
+                            break;
+                        case "Khí Thế Bùng Nổ":
+                            lore.add("");
+                            lore.add("&7➤&f Gia tăng tốc độ di chuyển,");
+                            lore.add("&7➤&f Giúp bạn linh hoạt và né tránh dễ dàng hơn.");
+                            lore.add("&7➤&f Sức mạnh bùng nổ theo từng cấp độ.");
+                            lore.add("");
+                            break;
+                        case "Nhiệt Cảm Phi Đạn":
+                            lore.add("");
+                            lore.add("&7➤ &fNém hộp quẹt xuống đất,");
+                            lore.add("&ftạo ra cơn mưa đạn kinh hoàng.");
+                            lore.add("&7➤ &fTừng viên đạn rơi xuống,");
+                            lore.add("&fgây sát thương mạnh mẽ cho &ekẻ thù");
+                            lore.add("&ftrong bán kính xung quanh.");
+                            lore.add("");
+                            break;
+                        case "Pháo Đóng Băng":
+                            lore.add("");
+                            lore.add("&7➤ &fBắn một viên pháo về phía trước");
+                            lore.add("&7➤ &fKhi đụng &emục tiêu&f hoặc xuống đất");
+                            lore.add("&7➤ &bĐóng băng &fmặt đất xung quanh &emục tiêu");
+                            lore.add("&7➤ &fCó tỉ lệ &c10%&f mục tiêu bị &bĐóng băng");
+                            lore.add("");
+                            break;
+                        case "Pháo Trọng Lực":
+                            lore.add("");
+                            lore.add("&7➤ &fViên pháo này mang trong mình sức mạnh");
+                            lore.add("&ftrọng lực, khiến &ekẻ thù&f không thể thoát.");
+                            lore.add("&7➤ &fKhi phát nổ, nó sẽ tạo ra");
+                            lore.add("hiệu ứng làm &6chậm&f, khiến địch");
+                            lore.add("&fphải chật vật di chuyển.");
+                            lore.add("");
+                            break;
+                        case "Khống Chế Hoả Lực":
+                            lore.add("");
+                            lore.add("&7➤ &fTăng cường tỉ lệ &eCrit &fcho bản thân và đồng đội.");
+                            lore.add("");
                         //mucsu
                         case "Ánh Sáng Phước Lành":
                             lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
@@ -200,12 +391,6 @@ public class SkillLore {
                             lore.add("mạnh mẽ. Sau 3 giây, thánh giá rơi xuống và tạo thành một vòng tròn ánh sáng");
                             lore.add("Tất cả mục tiêu nằm trong vòng tròn sẽ chịu sát thương theo thời gian");
                             break;
-
-                            //bacthayphaosung
-                        case "Bạt Kích":
-                            lore.add("Bắn ra 1 viên đan về phía mục tiêu, khi trúng sẽ phát nổ,");
-                            lore.add("hất tung mục tiêu lên không gây sát thương lên mục tiêu");
-                            break;
                     }
 
                     int playerLevel = 0;
@@ -219,14 +404,15 @@ public class SkillLore {
                         playerLevel = 0;
                     }
                     if (playerLevel == maxlevel) {
-                        lore.add("&aLevel: MAX");
+                        lore.add("&aLevel: &fMAX");
                     } else {
-                        lore.add("&aLevel: " + playerLevel);
+                        lore.add("&aLevel: &f" + playerLevel);
                     }
-                    lore.add("&bMaxLevel: " + maxlevel);
-                    lore.add("&7Level required: " + levelRequired);
-                    lore.add("&2Tổng điểm kỹ năng: " + playerData.getStats().getSkillPoints());
-                    lore.add("&5Click phải để tăng điểm vào kỹ năng");
+                    lore.add("&bMax Level: &f" + maxlevel);
+                    lore.add("&7Level Required: &f" + levelRequired);
+                    lore.add("&2Skill Points: &f" + playerData.getStats().getSkillPoints());
+                    lore.add("");
+                    lore.add("&7➤ &f᎘᎙ &5Để tăng điểm kỹ năng!");
                     break;
             }
 

@@ -20,10 +20,10 @@ public class KhiTheBungNo extends Skill {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int currentLevel = playerData.getSkillLevel(super.getName());
 
-        // Tổng điểm STR cần thêm
+        // Tổng điểm SPD cần thêm
         int totalAdditionalSPD = 0;
 
-        // Tính tổng điểm STR từ tất cả các cấp độ đã đạt được
+        // Tính tổng điểm SPD từ tất cả các cấp độ đã đạt được
         for (int level = 1; level <= currentLevel; level++) {
             switch (level) {
                 case 1:
@@ -33,10 +33,10 @@ public class KhiTheBungNo extends Skill {
                     totalAdditionalSPD += 2;
                     break;
                 case 3:
-                    totalAdditionalSPD += 2;
+                    totalAdditionalSPD += 3;
                     break;
                 case 4:
-                    totalAdditionalSPD += 2;
+                    totalAdditionalSPD += 4;
                     break;
                 case 5:
                     totalAdditionalSPD += 7;

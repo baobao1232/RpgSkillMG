@@ -2,7 +2,11 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -16,6 +20,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DanLienHoan extends Skill {
@@ -25,59 +30,62 @@ public class DanLienHoan extends Skill {
     }
 
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     @Override
-    public void use(Player player) {
-        int numBullets = level * 3; // Số đạn sẽ bằng level của skill * 5
+    public void use(Player caster) {
+        if (!canActiveSkill(caster)) {
+            return;
+        }
+
+        activateSkill(caster);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int numBullets = playerData.getSkillLevel(name) * 3; // Số đạn sẽ bằng level của skill * 3
         double maxDistance = 10.0; // Đạn bay tối đa 10m
-        double bulletSpeed = 2.0; // Tốc độ bay của đạn (có thể điều chỉnh)
+        double bulletSpeed = 2.2; // Tốc độ bay của đạn
 
         // Tạo ItemStack cho đạn với CustomModelData
         ItemStack bulletItem = new ItemStack(Material.PAPER);
         ItemMeta meta = bulletItem.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123456); // CustomModelData cho item
+            meta.setCustomModelData(123456);
             bulletItem.setItemMeta(meta);
         }
 
-        List<Player> partyMembers = PartyManager.getPartyMembers(player);
+        List<Player> partyMembers = PartyManager.getPartyMembers(caster);
+        caster.getWorld().playSound(caster.getLocation(), "entity.arrow.shoot", 1.0f, 1.0f);
 
+        // Sử dụng một runnable để bắn viên đạn
         new BukkitRunnable() {
             int count = 0;
 
             @Override
             public void run() {
                 if (count >= numBullets) {
-                    cancel(); // Dừng khi đã bắn đủ số đạn
+                    cancel(); // Dừng nếu đã bắn đủ số đạn
                     return;
                 }
 
                 // Lấy vị trí tay phải của người chơi
-                Location eyeLocation = player.getEyeLocation();
-                Vector direction = eyeLocation.getDirection().normalize().multiply(bulletSpeed); // Tăng tốc độ tại đây
+                Location eyeLocation = caster.getEyeLocation();
+                Vector direction = eyeLocation.getDirection().normalize().multiply(bulletSpeed);
+                Vector right = direction.clone().crossProduct(new Vector(0, 1, 0)).normalize().multiply(0.5);
 
-                // Tính toán vector tay phải
-                Vector right = direction.clone().crossProduct(new Vector(0, 1, 0)).normalize().multiply(0.5); // Điều chỉnh khoảng cách
-
-                // Lấy vị trí tay phải với độ lệch ngẫu nhiên
-                double randomXOffset = (Math.random() - 0.5) * 0.5; // Độ lệch ngẫu nhiên trong khoảng -0.25 đến 0.25
+                // Định vị trí đạn với độ lệch ngẫu nhiên
+                double randomXOffset = (Math.random() - 0.5) * 0.5;
                 double randomYOffset = (Math.random() - 0.5) * 0.5;
                 double randomZOffset = (Math.random() - 0.5) * 0.5;
                 Location bulletSpawnLoc = eyeLocation.clone().add(right).add(randomXOffset, randomYOffset, randomZOffset);
 
-                // Spawn ItemDisplay ở vị trí đã điều chỉnh
-                ItemDisplay bullet = (ItemDisplay) player.getWorld().spawn(bulletSpawnLoc, ItemDisplay.class);
-                bullet.setItemStack(bulletItem); // Đặt item với CustomModelData làm đạn
-                bullet.setGravity(false); // Tắt trọng lực nếu muốn đạn bay thẳng
+                // Spawn ItemDisplay cho viên đạn
+                ItemDisplay bullet = (ItemDisplay) caster.getWorld().spawn(bulletSpawnLoc, ItemDisplay.class);
+                bullet.setItemStack(bulletItem);
+                bullet.setGravity(false);
 
-                // Đặt hướng bay cho đạn
+                // Phát âm thanh mỗi khi bắn viên đạn
+                bullet.getWorld().playSound(bullet.getLocation(), "entity.arrow.shoot", 1.0f, 1.0f);
+
+                // Tạo runnable để xử lý ray tracing
                 new BukkitRunnable() {
                     double distanceTravelled = 0;
 
@@ -87,43 +95,41 @@ public class DanLienHoan extends Skill {
                         bullet.teleport(bullet.getLocation().add(direction));
 
                         // Kiểm tra va chạm bằng ray trace
-                        RayTraceResult result = bullet.getWorld().rayTrace(bullet.getLocation(), direction, 0.5, FluidCollisionMode.NEVER, true, 0.5, entity -> entity instanceof LivingEntity && entity != player);
+                        RayTraceResult result = bullet.getWorld().rayTrace(bullet.getLocation(), direction, 0.5, FluidCollisionMode.NEVER, true, 0.5, entity -> entity instanceof LivingEntity && entity != caster);
 
                         if (result != null) {
+                            // Xử lý va chạm
                             if (result.getHitEntity() instanceof LivingEntity) {
                                 LivingEntity hitEntity = (LivingEntity) result.getHitEntity();
-
                                 // Kiểm tra nếu hitEntity là thành viên trong party
-                                if (hitEntity instanceof Player && partyMembers.contains((Player) hitEntity)) {
-                                    // Nếu là thành viên trong party, bỏ qua va chạm và tiếp tục bay
-                                    return;
+                                if (!(hitEntity instanceof Player && partyMembers.contains((Player) hitEntity))) {
+                                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.2, 1.4, hitEntity);
+                                    hitEntity.damage(finaldmg);
+                                    PlayerDataManager.showHologram(hitEntity, "attack", finaldmg);
+                                    bullet.getWorld().createExplosion(bullet.getLocation(), 0, false, false);
+                                    bullet.remove();
+                                    cancel();
                                 }
-
-                                // Nếu va chạm với thực thể không phải thành viên trong party
-                                hitEntity.damage(damage); // Gây sát thương
-                                bullet.getWorld().createExplosion(bullet.getLocation(), 0, false); // Tạo hiệu ứng nổ (chỉ hình ảnh, không phá hủy block)
-                                bullet.remove(); // Xóa đạn sau va chạm
-                                cancel();
                             } else if (result.getHitBlock() != null) {
-                                // Nếu va chạm với block
-                                bullet.getWorld().createExplosion(bullet.getLocation(), 0, false); // Tạo hiệu ứng nổ (chỉ hình ảnh, không phá hủy block)
-                                bullet.remove(); // Xóa đạn
+                                bullet.getWorld().createExplosion(bullet.getLocation(), 0, false, false);
+                                bullet.remove();
                                 cancel();
                             }
                         }
 
-                        // Kiểm tra nếu đã bay hết 10m
-                        distanceTravelled += 0.5; // Mỗi bước ray trace đi 0.5m
+                        // Kiểm tra khoảng cách bay
+                        distanceTravelled += bulletSpeed; // Tăng khoảng cách bay
                         if (distanceTravelled >= maxDistance) {
-                            bullet.remove(); // Xóa đạn khi hết tầm
+                            bullet.remove();
                             cancel();
                         }
                     }
-                }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy task kiểm tra va chạm mỗi tick
+                }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy kiểm tra va chạm mỗi tick
 
-                count++;
+                count++; // Tăng số lượng viên đạn sau khi đã bắn một viên
             }
-        }.runTaskTimer(Main.getPlugin(), 0, 2); // Lặp lại task mỗi 2 ticks để bắn liên tục
+        }.runTaskTimer(Main.getPlugin(), 0, 2); // Bắn mỗi 2 ticks
+        deactivateSkill(caster);
     }
 
 }

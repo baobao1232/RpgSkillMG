@@ -3,18 +3,8 @@ package king.rpgtest.Class.BacThayPhaoSung;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.*;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.BuffSkills.KhongCheHoaLuc;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
-import king.rpgtest.PlayerData.PlayerData;
-import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.Location;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
 
 public class BacThayPhaoSungSkills extends Skill {
 
@@ -58,8 +48,8 @@ public class BacThayPhaoSungSkills extends Skill {
             case "Pháo Đóng Băng":
                 new PhaoDongBang(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Pháo Nam Châm":
-                new PhaoNamCham(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Pháo Trọng Lực":
+                new PhaoTrongLuc(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Khống Chế Hoả Lực":
                 new KhongCheHoaLuc(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);

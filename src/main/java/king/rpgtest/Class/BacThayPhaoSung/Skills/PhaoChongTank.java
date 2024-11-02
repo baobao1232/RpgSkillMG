@@ -2,7 +2,10 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -28,15 +31,16 @@ public class PhaoChongTank extends Skill {
     }
 
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
+
 
     public void use(Player player) {
+        if (!canActiveSkill(player)) {
+            return;
+        }
+
+        activateSkill(player);
+
         // Tạo ItemStack với CustomModelData cho ItemDisplay
         ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR); // Chọn item để hiển thị
         ItemMeta meta = displayItem.getItemMeta();
@@ -61,6 +65,7 @@ public class PhaoChongTank extends Skill {
 
             @Override
             public void run() {
+                deactivateSkill(player);
                 // Kiểm tra nếu ItemDisplay chạm vào bất kỳ LivingEntity nào
                 LivingEntity target = null;
                 for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
@@ -97,19 +102,23 @@ public class PhaoChongTank extends Skill {
     }
 
     private void handleCollisionEffect(Player shooter, LivingEntity target) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooter.getUniqueId());
         // Chọn ngẫu nhiên một trong ba hiệu ứng
+        int durationTime = 1 * playerData.getSkillLevel(name);
+
+
         Random random = new Random();
         int effectChoice = random.nextInt(3); // Ngẫu nhiên giữa 0, 1, 2
 
         switch (effectChoice) {
             case 0:
                 // Thiêu đốt đối tượng (Fire)
-                target.setFireTicks(100); // Thiêu đốt trong 5 giây
+                target.setFireTicks(durationTime); // Thiêu đốt trong 5 giây
                 shooter.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1.0f, 1.0f);
                 break;
             case 1:
                 // Gây hiệu ứng mù (Blindness)
-                target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 100, 1)); // Mù trong 5 giây
+                target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, durationTime, 1)); // Mù trong 5 giây
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ENDERMAN_SCREAM, 1.0f, 1.0f);
                 break;
             case 2:
@@ -119,9 +128,10 @@ public class PhaoChongTank extends Skill {
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1.0f, 1.0f);
                 break;
         }
-
+        int finaldmg = SkillManager.tinhDmgSkill(shooter, damage, name, 1.0, 1.2, target);
         // Gây sát thương
-        target.damage(damage);
+        PlayerDataManager.showHologram(target, "attack", finaldmg);
+        target.damage(finaldmg);
     }
 
     private boolean isTargetInParty(Player shooter, LivingEntity target) {

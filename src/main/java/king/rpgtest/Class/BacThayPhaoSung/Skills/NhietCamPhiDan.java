@@ -1,7 +1,10 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -10,8 +13,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class NhietCamPhiDan extends Skill {
 
@@ -19,6 +21,11 @@ public class NhietCamPhiDan extends Skill {
                           String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
+
+    String name = super.getName();
+    int damage = super.getDamage();
+    private final Set<UUID> affectedEntities = new HashSet<>(); // Lưu trữ các thực thể bị ảnh hưởng gần đây
+    private final long cooldownTime = 20L; // Thời gian chờ trước khi một thực thể có thể bị ảnh hưởng lại (1 giây)
 
     @Override
     public void use(Player caster) {
@@ -125,7 +132,7 @@ public class NhietCamPhiDan extends Skill {
                 bullets.add(bullet);
 
                 // Di chuyển viên đạn xuống và gây sát thương nếu cần
-                moveAndDamageBullet(bullet, caster, 5);
+                moveAndDamageBullet(bullet, caster, 5, armorStand);
 
                 bulletCount++; // Tăng số lượng đạn đã rơi
             }
@@ -145,26 +152,41 @@ public class NhietCamPhiDan extends Skill {
         return bullet;
     }
 
-    private void moveAndDamageBullet(ItemDisplay bullet, Player caster, int radius) {
+    private void moveAndDamageBullet(ItemDisplay bullet, Player caster, int radius, ArmorStand armorstand) {
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (!bullet.isValid()) {
-                    cancel(); // Dừng nếu viên đạn bị xóa
+                    cancel();
                     return;
                 }
 
                 // Di chuyển đạn xuống mỗi tick
                 Location loc = bullet.getLocation();
-                loc.add(0, -0.9, 0); // Di chuyển xuống chậm hơn
+                loc.add(0, -0.9, 0);
                 bullet.teleport(loc);
 
                 // Kiểm tra va chạm với tất cả LivingEntity trong bán kính
                 List<Entity> nearbyEntities = bullet.getNearbyEntities(radius, radius, radius);
-
+                List<Player> partymembers = PartyManager.getPartyMembers(caster);
                 for (Entity entity : nearbyEntities) {
-                    if (entity instanceof LivingEntity && !entity.equals(caster)) {
-                        ((LivingEntity) entity).damage(5.0); // Gây sát thương
+                    if (entity instanceof LivingEntity && !entity.equals(caster) && !entity.equals(armorstand)) {
+                        LivingEntity target = (LivingEntity) entity;
+                        UUID targetId = target.getUniqueId();
+
+                        if (target instanceof Player && partymembers.contains(target)){
+                            continue;
+                        }
+
+                        // Kiểm tra xem thực thể có trong danh sách bị ảnh hưởng gần đây không
+                        if (!affectedEntities.contains(targetId)) {
+                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.5, 2.0, target);
+                            PlayerDataManager.showHologram(target, "attack", finaldmg);
+                            target.damage(finaldmg);
+
+                            affectedEntities.add(targetId); // Thêm thực thể vào danh sách
+                            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> affectedEntities.remove(targetId), cooldownTime);
+                        }
                     }
                 }
 
@@ -178,7 +200,6 @@ public class NhietCamPhiDan extends Skill {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Di chuyển và kiểm tra mỗi tick
     }
-
 
     private void explode(Location location) {
         location.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, location, 1);

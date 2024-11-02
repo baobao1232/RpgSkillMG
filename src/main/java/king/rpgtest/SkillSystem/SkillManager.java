@@ -11,6 +11,7 @@ import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -77,17 +78,17 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 1,0, 1,1, phapsunguyento, 1, 1));
         skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 1,0, 1,1, phapsunguyento, 1, 1));
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,1, 3,1, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 1,1, 1,1, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 1,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,5, 5,3, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15,3, 7,3, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18,0,10,5, bacthayphaosung, 1, 3));
+        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25,3,13,8, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30,0,20,15, bacthayphaosung, 1, 4));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33,5,10,5, bacthayphaosung, 1, 3));
+        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35,0,0,0, bacthayphaosung, 1, 5));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Nam Châm", 1,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 1,0,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 20,0,0,0, bacthayphaosung, 1, 5));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38,0,15,10, bacthayphaosung, 1, 3));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43,1,1,1, bacthayphaosung, 1, 1));
+        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45,7,33,15, bacthayphaosung, 1, 3));
 
         //mucsu
         skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 10, 0, 3, 3, mucsu, 1, 5));
@@ -407,8 +408,10 @@ public class SkillManager {
 
     public static int getMaxSkillLevel(String skillName) {
         int maxLevel = 0; // Khởi tạo maxLevel bằng 0
+        String strippedName = ChatColor.stripColor(skillName);
+
         for (Skill skill : skillsList) {
-            if (skill.getName().equals(skillName)) {
+            if (skill != null && skill.getName() != null && ChatColor.stripColor(skill.getName()).equals(strippedName)){
                 maxLevel = skill.getmaxLevel();
             }
         }
@@ -638,6 +641,38 @@ public class SkillManager {
         }
 
         return null; // Không có thực thể nào trong tầm nhìn
+    }
+
+    public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoStats, double heSoLevel, LivingEntity target) {
+        // Kiểm tra xem playerData có null không
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData == null) {
+            System.out.println("PlayerData is null. Cannot calculate skill damage.");
+            return 0; // Trả về 0 nếu playerData là null
+        }
+
+        // Lấy cấp độ kỹ năng
+        int skillLevel = playerData.getSkillLevel(nameSkill);
+        if (skillLevel == 0) {
+            System.out.println("Skill level is 0. No skill level data found.");
+            return 0; // Trả về 0 nếu không tìm thấy cấp độ kỹ năng
+        }
+
+        String playerClass = playerData.getCLASS();
+        int power;
+        if (playerClass.equalsIgnoreCase("MUCSU") ||
+                playerClass.equalsIgnoreCase("PHAPSUNGUYENTO") ||
+                    playerClass.equalsIgnoreCase("THUATSI")){
+            power = playerData.getStats().getAP();
+        }else {
+            power = playerData.getStats().getSTR();
+        }
+        int dex = playerData.getStats().getDEX();
+        // Tính toán sát thương
+        double damage = baseDamage + (power * heSoStats) + (skillLevel * heSoLevel);
+        int finaldmg = PlayerUntil.crit(power, dex, (int) damage, target);
+        // Trả về kết quả, ép kiểu về int
+        return finaldmg;
     }
 
 }

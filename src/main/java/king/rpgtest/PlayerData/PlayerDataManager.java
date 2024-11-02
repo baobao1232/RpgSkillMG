@@ -770,7 +770,7 @@ public class PlayerDataManager {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            }, 20L);
+            }, 40L);
         } catch (Exception e) {
             e.printStackTrace();
         }

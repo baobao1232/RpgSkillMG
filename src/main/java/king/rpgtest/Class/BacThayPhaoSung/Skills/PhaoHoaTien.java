@@ -1,30 +1,33 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
+import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.entity.Arrow;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.Vector;
+import org.bukkit.scheduler.BukkitRunnable;
 import java.util.HashSet;
 import java.util.Set;
 
 public class PhaoHoaTien extends Skill {
 
-    // Bắn ra 8 quả hoả tiễn bay lại tất cả livingEntity trong tầm
     public PhaoHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
+    private final int radius = 10; // Bán kính tìm kiếm LivingEntity
 
-    public void use(Player player) {
-        player.sendMessage("A du chua code");
+    public void use(Player caster) {
+        // check all livinEntity trong radius laasy cater lafm trung tam
+        // sao do voi moi LivingEntity thi call 1 itemdisplay hoa tien
+        // bay toi vi tri cua target do roi no gay dmg, hat tung
+
     }
 }

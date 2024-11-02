@@ -35,7 +35,8 @@ public class SkillListener implements Listener {
     }
 
     private static final List<String> PASSIVE_SKILLS = Arrays.asList(
-        "Kiếm Vũ Tinh Thông"
+        "Kiếm Vũ Tinh Thông", "Khí Thế Bùng Nổ", "Cố Thủ", "Di Chuyển Ngâm Phép", "Tinh Hoa Pháp Thuật"
+
     );
 
     @EventHandler
@@ -64,15 +65,22 @@ public class SkillListener implements Listener {
                                         for (int i = 0; i < lore.size(); i++) {
                                             String line = lore.get(i);
                                             if (line.contains("Level:")) {
-                                                String[] parts = line.split(" ");
+                                                // Loại bỏ mã màu khỏi chuỗi
+                                                String strippedLine = ChatColor.stripColor(line);
+                                                String[] parts = strippedLine.split(" ");
+
                                                 if (parts.length == 3) {
                                                     try {
-                                                        int currentLevel = Integer.parseInt(parts[1]); // Lấy số level hiện tại
-                                                        int clickCount = Integer.parseInt(parts[2].substring(1)); // Lấy số lần click từ lore
+                                                        // Lấy giá trị level và số lần click từ chuỗi đã loại bỏ mã màu
+                                                        int currentLevel = Integer.parseInt(parts[1]); // Current level
 
-                                                        // Nếu kỹ năng không tồn tại, thêm vào
+                                                        // Chỉnh sửa ở đây: loại bỏ ký tự '+' và ')' trước khi phân tích
+                                                        String incrementString = parts[2].replace("(", "").replace(")", "").replace("+", "").trim();
+                                                        int clickCount = Integer.parseInt(incrementString); // Click count
+
+                                                        // Logic cập nhật level của kỹ năng và kiểm tra max level
                                                         if (!playerData.getSkills().containsKey(itemName)) {
-                                                            playerData.setSkillLevel(itemName, 0); // Hoặc giá trị mặc định khác
+                                                            playerData.setSkillLevel(itemName, 0);
                                                         }
 
                                                         Integer skillLevel = playerData.getSkillLevel(itemName);
@@ -81,29 +89,30 @@ public class SkillListener implements Listener {
                                                             playerData.setSkillLevel(itemName, skillLevel);
                                                         }
 
-                                                        int newlevel = currentLevel + clickCount;
+                                                        int newLevel = currentLevel + clickCount;
+                                                        Integer maxLevel = SkillManager.getMaxSkillLevel(itemName);
 
-                                                        Integer maxlevel = SkillManager.getMaxSkillLevel(itemName);
-                                                        if (newlevel > maxlevel) {
+                                                        if (newLevel > maxLevel) {
                                                             player.sendMessage(ChatColor.RED + "Bạn đã đạt mức tối đa cho kỹ năng này.");
-                                                            return; // Ngừng xử lý nếu level mới vượt quá maxLevel
+                                                            return;
                                                         }
 
-                                                        playerData.setSkillLevel(itemName, newlevel);
+                                                        playerData.setSkillLevel(itemName, newLevel);
                                                         playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
-                                                        // Gửi tin nhắn cho người chơi
                                                         player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
-                                                        applySkillPassive(player, itemName, newlevel); //Call passive skill
+                                                        applySkillPassive(player, itemName, newLevel); // Call passive skill
 
                                                     } catch (NumberFormatException e) {
                                                         player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
                                                         e.printStackTrace();
                                                     }
                                                 }
+
                                                 break;
                                             }
                                         }
                                     }
+
                                 }
                             }
                             PlayerDataManager.savePlayerData(playerData);
@@ -127,8 +136,8 @@ public class SkillListener implements Listener {
                                 updateSkillItemLore(clickedItem, player);
                             } else {
                                 player.sendMessage("Bạn chưa đủ cấp độ để nâng cấp kỹ năng này!");
-                                player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
-                                player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
+//                                player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
+//                                player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
                             }
                         } else {
                             player.sendMessage("Đây không phải là một item kỹ năng hợp lệ!");
@@ -501,45 +510,84 @@ public class SkillListener implements Listener {
     }
 
     private void updateSkillItemLore(ItemStack item, Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         ItemMeta meta = item.getItemMeta();
+
         if (meta != null) {
+            String itemName = meta.getDisplayName();
             List<String> lore = meta.getLore();
+            int maxSkillLevel = SkillManager.getMaxSkillLevel(itemName); // Lấy cấp độ tối đa cho kỹ năng này
+
             if (lore != null) {
                 for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
+                    // Loại bỏ mã màu khỏi dòng văn bản
+                    String line = ChatColor.stripColor(lore.get(i));
+
                     if (line.contains("Level:")) {
                         String[] parts = line.split(" ");
 
-                        // Kiểm tra nếu phần level không phải là số
+                        // Kiểm tra nếu phần level là "MAX"
                         if ("MAX".equals(parts[1])) {
-                            player.sendMessage(ChatColor.YELLOW + "Kỹ năng đã đạt cấp tối đa!");
+                            player.sendMessage(ChatColor.YELLOW + "Kỹ năng đã đạt cấp tối đa! 1");
                             return; // Không thực hiện cập nhật level nữa
                         }
 
-                        int currentLevel = Integer.parseInt(parts[1]); // Lấy số level hiện tại
-                        int newLevel = currentLevel + 1; // Tăng level lên 1
+                        try {
+                            // Lấy số level hiện tại
+                            int currentLevel = Integer.parseInt(parts[1]);
 
-                        // Kiểm tra xem dòng hiện tại có "+newLevel" hay không
-                        if (parts.length > 2 && parts[2].startsWith("+")) {
-                            int incrementLevel = Integer.parseInt(parts[2].substring(1)); // Lấy số lần tăng hiện tại
-                            newLevel = currentLevel + incrementLevel + 1; // Cập nhật newLevel
-                        }
+                            int newLevel = 1;
 
-                        int cclevel = newLevel - currentLevel;
-                        int totalskillP = getTotalSkillPointsFromLore(player);
+                            // Kiểm tra xem dòng hiện tại có "+newLevel" hay không
+                            if (parts.length > 2 && parts[2].startsWith("(+")) {
+                                // Lấy số tăng hiện tại từ chuỗi, loại bỏ ký tự '(', ký tự '+' và ký tự ')'
+                                String incrementString = parts[2].substring(2, parts[2].length() - 1); // Lấy số từ "(+x)"
 
-                        if (totalskillP == 0){
-                            player.sendMessage(ChatColor.RED + "Bạn không đủ điểm kỹ năng để thực hiện tăng cấp!");
+                                // Chuyển đổi thành số nguyên
+                                int incrementLevel;
+                                try {
+                                    incrementLevel = Integer.parseInt(incrementString);
+                                } catch (NumberFormatException e) {
+                                    player.sendMessage(ChatColor.RED + "Lỗi: Không thể phân tích cú pháp tăng cấp độ.");
+                                    e.printStackTrace();
+                                    return;
+                                }
+
+                                newLevel = incrementLevel + 1; // Cập nhật newLevel với số tăng
+                            }
+
+
+                            // Kiểm tra xem newLevel có vượt quá maxSkillLevel không
+                            int caculateLevel = newLevel + currentLevel;
+                            if (caculateLevel > maxSkillLevel) {
+
+                                player.sendMessage(ChatColor.YELLOW + "Kỹ năng đã đạt cấp tối đa!");
+                                return; // Không cho phép tăng level nữa
+                            }
+
+                            int totalskillP = getTotalSkillPointsFromLore(player);
+
+                            if (totalskillP == 0) {
+                                player.sendMessage(ChatColor.RED + "Bạn không đủ điểm kỹ năng để thực hiện tăng cấp!");
+                                return;
+                            }
+
+                            // Cập nhật lore với level mới
+//                            player.sendMessage("new level: " + newLevel);
+//                            player.sendMessage("maxskill level: " + maxSkillLevel);
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&aLevel: &f" + currentLevel + " &7(&9+" + newLevel + "&7)"));
+
+                            meta.setLore(lore);
+                            item.setItemMeta(meta);
+
+                            // Giảm điểm kỹ năng của người chơi
+                            decreaseTotalSkillPointsLore(player, 1);
+
+                            break;
+                        } catch (NumberFormatException e) {
+                            player.sendMessage(ChatColor.RED + "Lỗi: Không thể chuyển đổi cấp độ kỹ năng. Kiểm tra dữ liệu.");
+                            e.printStackTrace();
                             return;
                         }
-
-                        lore.set(i, "Level: " + currentLevel + " +" + (newLevel - currentLevel));
-                        meta.setLore(lore);
-                        item.setItemMeta(meta);
-                        decreaseTotalSkillPointsLore(player, cclevel);
-
-                        break;
                     }
                 }
             }
@@ -557,12 +605,19 @@ public class SkillListener implements Listener {
                     boolean updated = false;
                     for (int i = 0; i < lore.size(); i++) {
                         String line = lore.get(i);
-                        if (line.contains("Tong diem ky nang:")) {
-                            String[] parts = line.split(": ");
-                            int currentPoints = Integer.parseInt(parts[1]);
+                        String strippedLine = ChatColor.stripColor(line); // Loại bỏ mã màu
+                        if (strippedLine.contains("Skill Points:")) {
+                            String[] parts = strippedLine.split(": ");
+                            int currentPoints = Integer.parseInt(parts[1]); // Phân tích số điểm hiện tại
 
-                            int newPoints = currentPoints - 1;
-                            lore.set(i, "Tong diem ky nang: " + newPoints); // Chỉ cập nhật lại số điểm kỹ năng
+                            // Kiểm tra để đảm bảo không giảm điểm xuống dưới 0
+                            if (currentPoints < decreaseAmount) {
+                                player.sendMessage(ChatColor.RED + "Bạn không đủ điểm kỹ năng để giảm!");
+                                return; // Không thực hiện giảm nếu không đủ điểm
+                            }
+
+                            int newPoints = currentPoints - decreaseAmount; // Giảm điểm kỹ năng
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&2Skill Points: &f" + newPoints));
                             meta.setLore(lore);
                             item.setItemMeta(meta);
                             updated = true;
@@ -578,6 +633,7 @@ public class SkillListener implements Listener {
         }
     }
 
+
     private int getTotalSkillPointsFromLore(Player player) {
         Inventory inventory = player.getOpenInventory().getTopInventory();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
@@ -587,16 +643,25 @@ public class SkillListener implements Listener {
                 if (meta != null && meta.hasLore()) {
                     List<String> lore = meta.getLore();
                     for (String line : lore) {
-                        if (line.contains("Tổng điểm kỹ năng:")) {
-                            String[] parts = line.split(": ");
-                            return Integer.parseInt(parts[1]);
+                        // Loại bỏ mã màu trước khi phân tích cú pháp
+                        String strippedLine = ChatColor.stripColor(line);
+
+                        if (strippedLine.contains("Skill Points:")) {
+                            String[] parts = strippedLine.split(": ");
+                            try {
+                                return Integer.parseInt(parts[1]);
+                            } catch (NumberFormatException e) {
+                                player.sendMessage(ChatColor.RED + "Lỗi: Không thể lấy điểm kỹ năng từ lore.");
+                                e.printStackTrace();
+                            }
                         }
                     }
                 }
             }
         }
-        return 0; // Trả về 0 nếu không tìm thấy lore "Tong diem ky nang"
+        return 0; // Trả về 0 nếu không tìm thấy lore "Skill Points:"
     }
+
 
     private void applySkillPassive(Player player, String itemName, int newlevel){
         // Gọi phương thức applyPassiveKiemVuTinhThong

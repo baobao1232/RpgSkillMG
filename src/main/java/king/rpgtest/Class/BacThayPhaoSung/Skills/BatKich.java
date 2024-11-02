@@ -51,7 +51,6 @@ public class BatKich extends Skill {
 
             @Override
             public void run() {
-                deactivateSkill(player);
                 if (!itemDisplay.isValid() || player.isDead()) {
                     itemDisplay.remove();
                     cancel();
@@ -65,7 +64,7 @@ public class BatKich extends Skill {
                 }
 
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
-                if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
+                if (target != null || distanceTravelled >= maxDistance) {
                     triggerExplosion(player, itemDisplay.getLocation());
 
                     if (target != null) {
@@ -76,11 +75,12 @@ public class BatKich extends Skill {
                     cancel();
                 } else {
                     moveItem(itemDisplay, direction);
-                    distanceTravelled += direction.length();
+                    distanceTravelled += direction.length(); // Cập nhật khoảng cách di chuyển
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
     }
+
 
     private ItemStack createCustomItem(Material material, int customModelData) {
         ItemStack item = new ItemStack(material);
