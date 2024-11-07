@@ -128,7 +128,7 @@ public class PhaoChongTank extends Skill {
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1.0f, 1.0f);
                 break;
         }
-        int finaldmg = SkillManager.tinhDmgSkill(shooter, damage, name, 1.0, 1.2, target);
+        int finaldmg = SkillManager.tinhDmgSkill(shooter, damage, name, 1.2, target);
         // Gây sát thương
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         target.damage(finaldmg);

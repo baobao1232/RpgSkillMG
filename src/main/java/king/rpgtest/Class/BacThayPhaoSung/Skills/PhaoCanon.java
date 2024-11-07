@@ -151,7 +151,7 @@ public class PhaoCanon extends Skill {
 
         // Bung vòng tròn hạt particles ra xung quanh sau khi bùng nổ
         spawnExplosionCircle(target.getLocation(), radius);
-        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.3, 1.7, target);
+        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.7, target);
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         target.damage(finaldmg);
 

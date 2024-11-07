@@ -84,7 +84,7 @@ public class TamDoanTram extends Skill {
                 if (entity instanceof LivingEntity && !entity.equals(caster)) {
                     LivingEntity target = (LivingEntity) entity;
 
-                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target);
+                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target, "skill");
 
                     // Gây sát thương
                     target.damage(finalDmg); // Gây sát thương

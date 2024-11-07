@@ -200,7 +200,7 @@ public class AnhSangThanhGioi extends Skill {
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
                                 player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
-                                double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity);
+                                double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity, "skill");
                                 // Gây damage cho entity (ví dụ: 5 damage)
                                 livingEntity.damage(finalDmg); // Bạn có thể điều chỉnh giá trị damage
 

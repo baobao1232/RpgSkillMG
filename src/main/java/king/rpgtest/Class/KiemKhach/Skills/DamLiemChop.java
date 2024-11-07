@@ -58,7 +58,7 @@ public class DamLiemChop extends Skill {
         if (!targets.isEmpty()) {
             // Nếu có mục tiêu, gây sát thương cho mục tiêu đầu tiên
             LivingEntity target = targets.get(0);
-            double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target);
+            double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target, "skill");
             // Gây sát thương cho mục tiêu
             for (int j = 0; j < 3; j++) { // Gây sát thương 3 lần
                 new BukkitRunnable() {

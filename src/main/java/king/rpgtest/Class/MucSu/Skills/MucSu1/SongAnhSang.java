@@ -59,7 +59,7 @@ public class SongAnhSang extends Skill {
                         // Kiểm tra nếu entity nằm gần vị trí trước mặt người chơi
                         if (livingEntity.getLocation().distance(locationInFront) < 2) {
                             // Gây sát thương cho đối tượng
-                            double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity);
+                            double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity, "skill");
                             livingEntity.damage(finalDmg); // Sát thương 10 điểm (thay đổi theo yêu cầu của bạn)
                             PlayerDataManager.showHologram(livingEntity, "attack", (int) finalDmg);
                             // Tính toán knockback

@@ -12,6 +12,7 @@ import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillLore;
+import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
@@ -599,7 +600,7 @@ public class PlayerDataManager {
             for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
                 // Kiểm tra xem tên kỹ năng không rỗng
                 if (slotSkills.containsKey(cacheSlot)) {
-                    String skillName = slotSkills.get(cacheSlot);
+                    String skillName = SkillManager.extractName(ChatColor.stripColor(slotSkills.get(cacheSlot)));
                     // Kiểm tra xem tên kỹ năng có null không
                     if (skillName != null) {
                         Skill skill = getSkillByName(skillName);
@@ -971,7 +972,7 @@ public class PlayerDataManager {
         int intBaseDmg = (int) baseDmg;
 
         // Tính sát thương cuối cùng với khả năng chí mạng
-        double finalDamage = PlayerUntil.crit(stats, playerData.getStats().getDEX(), intBaseDmg, entity);
+        double finalDamage = PlayerUntil.crit(stats, playerData.getStats().getDEX(), intBaseDmg, entity, "attack");
 
         // Trả về lượng sát thương cuối cùng
         return finalDamage;

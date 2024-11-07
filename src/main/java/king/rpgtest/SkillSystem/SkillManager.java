@@ -10,6 +10,7 @@ import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -28,6 +29,8 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class SkillManager {
     private final JavaPlugin plugin;
@@ -171,7 +174,7 @@ public class SkillManager {
             skill.use(player);
             long cooldown = skill.getCooldown();
             setCooldown(player, skill.getName(), cooldown);
-
+//            player.sendMessage("Skill: " + skill.getName());
             // Cập nhật số lượng item stack trên hotbar với số cooldown
             updateItemStack(player, skill, cooldown, hotbarSlot);
 
@@ -269,12 +272,8 @@ public class SkillManager {
         // Giữ lại tên hiển thị cũ
         String currentDisplayName = meta.getDisplayName();
 
-        // Lấy mã màu từ tên hiển thị cũ (nếu có)
-        String color = ChatColor.getLastColors(currentDisplayName); // Lấy màu cuối cùng từ tên hiện tại
-        String coloredDisplayName = color + skill.getName(); // Ghép màu với tên mới
 
-        // Cập nhật tên hiển thị mới với màu sắc giữ lại
-        meta.setDisplayName(coloredDisplayName);
+        meta.setDisplayName(currentDisplayName);
 
         // Thiết lập lại item meta
         skillItem.setItemMeta(meta);
@@ -291,19 +290,21 @@ public class SkillManager {
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
-        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(skillName)) {
+        String realname = extractName(skillName);
+        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(realname)) {
             return false;
         }
-        long cooldownTime = cooldowns.get(player).get(skillName);
+        long cooldownTime = cooldowns.get(player).get(realname);
         long currentTime = System.currentTimeMillis();
         return cooldownTime > currentTime;
     }
 
     public void setCooldown(Player player, String skillName, long cooldown) {
+        String realname = extractName(skillName);
         Map<String, Long> playerCooldowns = cooldowns.computeIfAbsent(player, k -> new HashMap<>());
         long currentTime = System.currentTimeMillis();
         long cooldownTime = currentTime + (cooldown * 1000);
-        playerCooldowns.put(skillName, cooldownTime);
+        playerCooldowns.put(realname, cooldownTime);
     }
 
     public void removeCooldown(Player player) {
@@ -317,33 +318,15 @@ public class SkillManager {
     }
 
     public long getRemainingCooldown(Player player, String skillName) {
-        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(skillName)) {
+        String realname = extractName(skillName);
+        if (!cooldowns.containsKey(player) || !cooldowns.get(player).containsKey(realname)) {
             return 0; // Trả về 0 nếu không có cooldown hoặc không có cooldown cho kỹ năng này
         }
-        long cooldownTime = cooldowns.get(player).get(skillName);
+        long cooldownTime = cooldowns.get(player).get(realname);
         long currentTime = System.currentTimeMillis();
         long remainingTime = cooldownTime - currentTime;
         return remainingTime > 0 ? remainingTime / 1000 : 0; // Chia cho 1000 để chuyển từ milliseconds thành giây
     }
-
-    public static int getCoolDownBySkillName(String skillName) {
-        for (Skill skill : SkillManager.getSkillsList()) {
-            if (skill.getName().equalsIgnoreCase(skillName)) {
-                return skill.getCooldown(); // Trả về cooldown tính bằng giây
-            }
-        }
-        return 0; // Nếu không tìm thấy, trả về 0
-    }
-
-    public static int getManaSkill(String skillName){
-        for (Skill skill : SkillManager.getSkillsList()){
-            if(skill.getName().equalsIgnoreCase(skillName)){
-                return skill.getMana();
-            }
-        }
-        return 0;
-    }
-
 
     public static boolean isSkillItem(ItemStack itemStack) {
         if (itemStack == null || !itemStack.hasItemMeta()) {
@@ -356,7 +339,7 @@ public class SkillManager {
         }
 
         // Lấy display name và loại bỏ màu sắc
-        String displayName = ChatColor.stripColor(meta.getDisplayName());
+        String displayName = ChatColor.stripColor(extractName(meta.getDisplayName()));
 
         // Kiểm tra xem display name có trùng với tên của bất kỳ skill nào hay không
         for (Skill skill : getSkillsList()) {
@@ -395,7 +378,7 @@ public class SkillManager {
             return null; // Trả về null nếu tên không hợp lệ
         }
 
-        String strippedName = ChatColor.stripColor(name); // Loại bỏ màu sắc khỏi tên tìm kiếm
+        String strippedName = ChatColor.stripColor(extractName(name)); // Loại bỏ màu sắc khỏi tên tìm kiếm
 
         for (Skill skill : skillsList) {
             if (skill != null && skill.getName() != null &&
@@ -408,7 +391,7 @@ public class SkillManager {
 
     public static int getMaxSkillLevel(String skillName) {
         int maxLevel = 0; // Khởi tạo maxLevel bằng 0
-        String strippedName = ChatColor.stripColor(skillName);
+        String strippedName = ChatColor.stripColor(extractName(skillName));
 
         for (Skill skill : skillsList) {
             if (skill != null && skill.getName() != null && ChatColor.stripColor(skill.getName()).equals(strippedName)){
@@ -587,11 +570,13 @@ public class SkillManager {
     }
 
     public static boolean isSkillActive(String skillName) {
-        return skillStatus.getOrDefault(skillName, false);
+        String realName = extractName(skillName);
+        return skillStatus.getOrDefault(realName, false);
     }
 
     public static void setSkillActive(String skillName, boolean isActive) {
-        skillStatus.put(skillName, isActive);
+        String realName = extractName(skillName);
+        skillStatus.put(realName, isActive);
     }
 
     public static LivingEntity getTargetEntity(Player player, double range) {
@@ -643,7 +628,7 @@ public class SkillManager {
         return null; // Không có thực thể nào trong tầm nhìn
     }
 
-    public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoStats, double heSoLevel, LivingEntity target) {
+    public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoLevel, LivingEntity target) {
         // Kiểm tra xem playerData có null không
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData == null) {
@@ -652,7 +637,7 @@ public class SkillManager {
         }
 
         // Lấy cấp độ kỹ năng
-        int skillLevel = playerData.getSkillLevel(nameSkill);
+        int skillLevel = playerData.getSkillLevel(SkillManager.extractName(nameSkill));
         if (skillLevel == 0) {
             System.out.println("Skill level is 0. No skill level data found.");
             return 0; // Trả về 0 nếu không tìm thấy cấp độ kỹ năng
@@ -669,10 +654,66 @@ public class SkillManager {
         }
         int dex = playerData.getStats().getDEX();
         // Tính toán sát thương
-        double damage = baseDamage + (power * heSoStats) + (skillLevel * heSoLevel);
-        int finaldmg = PlayerUntil.crit(power, dex, (int) damage, target);
+        double damage = baseDamage + power + (skillLevel * heSoLevel);
+        int finaldmg = PlayerUntil.crit(power, dex, (int) damage, target, "skill");
         // Trả về kết quả, ép kiểu về int
         return finaldmg;
     }
+
+    public static Set<Material> passThroughBlocks = new HashSet<>(Arrays.asList(
+            // Glass và các biến thể
+            Material.GLASS, Material.GLASS_PANE, Material.WHITE_STAINED_GLASS, Material.WHITE_STAINED_GLASS_PANE,
+            Material.BLACK_STAINED_GLASS, Material.BLACK_STAINED_GLASS_PANE, Material.BLUE_STAINED_GLASS,
+            Material.BLUE_STAINED_GLASS_PANE, Material.BROWN_STAINED_GLASS, Material.BROWN_STAINED_GLASS_PANE,
+            Material.CYAN_STAINED_GLASS, Material.CYAN_STAINED_GLASS_PANE, Material.GRAY_STAINED_GLASS,
+            Material.GRAY_STAINED_GLASS_PANE, Material.GREEN_STAINED_GLASS, Material.GREEN_STAINED_GLASS_PANE,
+            Material.LIGHT_BLUE_STAINED_GLASS, Material.LIGHT_BLUE_STAINED_GLASS_PANE,
+            Material.LIGHT_GRAY_STAINED_GLASS, Material.LIGHT_GRAY_STAINED_GLASS_PANE,
+            Material.LIME_STAINED_GLASS, Material.LIME_STAINED_GLASS_PANE, Material.MAGENTA_STAINED_GLASS,
+            Material.MAGENTA_STAINED_GLASS_PANE, Material.ORANGE_STAINED_GLASS, Material.ORANGE_STAINED_GLASS_PANE,
+            Material.PINK_STAINED_GLASS, Material.PINK_STAINED_GLASS_PANE, Material.PURPLE_STAINED_GLASS,
+            Material.PURPLE_STAINED_GLASS_PANE, Material.RED_STAINED_GLASS, Material.RED_STAINED_GLASS_PANE,
+            Material.YELLOW_STAINED_GLASS, Material.YELLOW_STAINED_GLASS_PANE,
+
+            // Fences và các biến thể
+            Material.OAK_FENCE, Material.SPRUCE_FENCE, Material.BIRCH_FENCE, Material.JUNGLE_FENCE,
+            Material.ACACIA_FENCE, Material.DARK_OAK_FENCE, Material.NETHER_BRICK_FENCE, Material.WARPED_FENCE,
+            Material.CRIMSON_FENCE,
+
+            // Walls và các biến thể
+            Material.COBBLESTONE_WALL, Material.MOSSY_COBBLESTONE_WALL, Material.BRICK_WALL, Material.PRISMARINE_WALL,
+            Material.RED_SANDSTONE_WALL, Material.MOSSY_STONE_BRICK_WALL, Material.GRANITE_WALL, Material.STONE_BRICK_WALL,
+            Material.NETHER_BRICK_WALL, Material.SANDSTONE_WALL, Material.RED_NETHER_BRICK_WALL, Material.END_STONE_BRICK_WALL,
+            Material.DIORITE_WALL, Material.BLACKSTONE_WALL, Material.POLISHED_BLACKSTONE_WALL,
+            Material.POLISHED_BLACKSTONE_BRICK_WALL,
+
+            // Các block bán trong suốt khác
+            Material.IRON_BARS, Material.CHAIN, Material.COBWEB
+    ));
+
+    public static String extractName(String displayName) {
+        // Loại bỏ các ký tự màu trong displayName
+        String plainName = displayName.replaceAll("&[0-9a-fk-or]", "");
+
+        // Biểu thức regex để bắt phần tên giữa các dấu ngoặc vuông
+        String regex = "\\[SKILL\\] (.*?) \\[Mana";
+
+        // Tạo pattern và matcher
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(plainName);
+
+        // Kiểm tra và trả về kết quả nếu có match
+        if (matcher.find()) {
+            return matcher.group(1); // Lấy phần tên
+        }
+
+        return plainName; // Trả về displayName đã được xử lý nếu không tìm thấy
+    }
+
+
+    public static boolean onPhanDmg(Player target) {
+            return PlayerDataListener.phanDmg.contains(target);
+    }
+
 
 }

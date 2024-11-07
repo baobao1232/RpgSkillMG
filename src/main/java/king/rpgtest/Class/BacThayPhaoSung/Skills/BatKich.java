@@ -3,9 +3,11 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -27,7 +29,8 @@ public class BatKich extends Skill {
                    String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -51,36 +54,47 @@ public class BatKich extends Skill {
 
             @Override
             public void run() {
-                if (!itemDisplay.isValid() || player.isDead()) {
-                    itemDisplay.remove();
-                    cancel();
-                    return;
-                }
-
-                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                deactivateSkill(player);
+                if (!itemDisplay.isValid() || player.isDead() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     itemDisplay.remove();
                     cancel();
                     return;
                 }
 
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
-                if (target != null || distanceTravelled >= maxDistance) {
-                    triggerExplosion(player, itemDisplay.getLocation());
+                int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.6, target);
 
-                    if (target != null) {
-                        dealDamageAndKnockback(player, target);
-                    }
-
+                // Kiểm tra nếu đã đạt maxDistance mà chưa có target
+                if (distanceTravelled >= maxDistance && target == null) {
+                    player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, itemDisplay.getLocation(), 1);
                     itemDisplay.remove();
                     cancel();
+                    return;
+                }
+
+                if (target != null) {
+                    // Nếu target là Player và thuộc phanDmg, dừng lại ngay lập tức
+                    if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
+                        player.damage(finaldmg, target);
+                        itemDisplay.remove();
+                        cancel();
+                        return;
+                    }
+
+                    // Nếu target không thuộc phanDmg, thực hiện nổ và gây sát thương
+                    triggerExplosion(player, itemDisplay.getLocation());
+                    target.damage(finaldmg, player);
+                    itemDisplay.remove();
+                    cancel();
+
                 } else {
+                    // Nếu chưa có target và chưa vượt quá maxDistance, di chuyển tiếp viên đạn
                     moveItem(itemDisplay, direction);
                     distanceTravelled += direction.length(); // Cập nhật khoảng cách di chuyển
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
     }
-
 
     private ItemStack createCustomItem(Material material, int customModelData) {
         ItemStack item = new ItemStack(material);
@@ -107,37 +121,6 @@ public class BatKich extends Skill {
     private void triggerExplosion(Player player, Location location) {
         player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, location, 1);
         player.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-    }
-
-    private void dealDamageAndKnockback(Player player, LivingEntity target) {
-        // Lấy dữ liệu của người chơi
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData == null) {
-            return; // Nếu không có dữ liệu, không thực hiện gì
-        }
-
-        // Lấy các giá trị cần thiết
-        int skillLevel = playerData.getSkillLevel(super.getName());
-        int baseDamage = getBaseDamageForLevel(skillLevel); // Lấy sát thương cơ bản dựa trên cấp độ kỹ năng
-        int str = playerData.getStats().getSTR(); // Lấy chỉ số sức mạnh từ dữ liệu người chơi
-        double strengthMultiplier = 1.5; // Hệ số sức mạnh, bạn có thể điều chỉnh
-        double skillLevelMultiplier = 2.0; // Hệ số cấp độ kỹ năng, bạn có thể điều chỉnh
-
-        // Tính sát thương
-        double damage = baseDamage + (str * strengthMultiplier) + (skillLevel * skillLevelMultiplier);
-
-        // Gây sát thương cho mục tiêu
-        target.damage(damage);
-        Vector knockback = new Vector(0, 1.0, 0); // Hất mạnh hơn theo trục Y
-        target.setVelocity(knockback);
-        PlayerDataManager.showHologram(target, "attack", (int) damage);
-    }
-
-    // Phương thức để lấy sát thương cơ bản theo cấp độ
-    private int getBaseDamageForLevel(int level) {
-        // Ví dụ: Sát thương cơ bản tăng theo cấp độ
-        // Bạn có thể thay đổi công thức này theo ý muốn
-        return 5 + (level * 3); // Sát thương cơ bản bắt đầu từ 5, tăng 3 mỗi cấp độ
     }
 
     private void moveItem(ItemDisplay itemDisplay, Vector direction) {

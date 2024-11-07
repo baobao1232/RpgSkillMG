@@ -12,12 +12,9 @@ king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoChongTank$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhTrung$1$3.class
 king\rpgtest\QuestsSystem\QuestsGuiListener$1.class
 king\rpgtest\Class\ThuatSi\Skills\BuffSkills\TamThucSieuViet.class
-king\rpgtest\PlayerData\Stats.class
 king\rpgtest\effect\HinhThoi.class
-king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$2.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
-king\rpgtest\PlayerData\PlayerDataManager$3.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\CircleEffect$2.class
 king\rpgtest\effect\ThanhGia.class
@@ -51,10 +48,8 @@ king\rpgtest\effect\CircleEffect$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BuffSkills\KhongCheHoaLuc$1$1.class
 king\rpgtest\Class\KiSi\Skills\AnhDungBatNhay$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LoiNguyenCau.class
-king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\Commands$3.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
-king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhNhuNuocDong$1.class
 king\rpgtest\Class\BacThayPhaoSung\BacThayPhaoSungListener$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoTrongLuc.class
@@ -77,7 +72,6 @@ king\rpgtest\Class\KiSi\Skills\LacPhuongKich$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$1$1.class
-king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\SkillSystem\SkillManager$2.class
 king\rpgtest\Class\Newbie\NewbieSkills.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich.class
@@ -114,12 +108,10 @@ king\rpgtest\Class\ThuatSi\ThuatSiListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$1.class
 king\rpgtest\SkillSystem\Buff\Buff$BuffType.class
 king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class
-king\rpgtest\PlayerData\PlayerDataListener$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoCanon$1.class
 king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuSkills.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhTrung$1$1.class
 king\rpgtest\SkillSystem\SkillLore.class
-king\rpgtest\PlayerDeathSystem\PlayerDeathManager.class
 king\rpgtest\SkillSystem\Buff\BuffCommands.class
 king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\MucSu\MucSuSkills.class
@@ -190,7 +182,6 @@ king\rpgtest\Class\KiemKhach\Skills\XienLien.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateCommand.class
 king\rpgtest\Commands$4.class
 king\rpgtest\effect\VongTronBungRa.class
-king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AmChuThanhGia$2.class
 king\rpgtest\ItemSystem\ItemListener$2.class
@@ -233,7 +224,6 @@ king\rpgtest\Main.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathGUI.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$3.class
 king\rpgtest\MarketPlaceSystem\MarketPlaceCommand.class
-king\rpgtest\PlayerDeathSystem\PlayerDeathListener$1.class
 king\rpgtest\SkillSystem\SkillGui.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoCanon.class
 king\rpgtest\ItemSystem\RuneSystem\RuneGUI.class

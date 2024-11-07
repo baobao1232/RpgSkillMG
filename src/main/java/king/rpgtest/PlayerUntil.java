@@ -8,10 +8,16 @@ import org.bukkit.entity.Player;
 
 public class PlayerUntil {
 
-    public static int crit(int stats, int dex, int baseDamage, LivingEntity entity) {
+    public static int crit(int stats, int dex, int baseDamage, LivingEntity entity, String type) {
         // Tính xác suất chí mạng từ DEX
         double critChance = Math.min(dex * 0.005, 1.0); // Tối đa 100%
-        int totalDamage = stats + baseDamage;
+        int totalDamage;
+
+        if(type.contains("skill")){
+            totalDamage = baseDamage;
+        }else{
+            totalDamage = stats + baseDamage;
+        }
 
         // Kiểm tra nếu thực thể là người chơi
         if (entity instanceof Player) {

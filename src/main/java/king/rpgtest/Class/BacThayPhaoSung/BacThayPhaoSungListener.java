@@ -7,6 +7,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -37,7 +38,7 @@ public class BacThayPhaoSungListener implements Listener {
 
         int playerDEX = playerData.getStats().getDEX();
         int playerSTR = playerData.getStats().getSTR();
-        double bonusDmg = playerSTR * 0.6;
+        double bonusDmg = playerSTR;
         int bonusDmgInt = (int) bonusDmg;
 
         // Kiểm tra nếu người chơi đang cầm cung và nhấp chuột trái
@@ -77,7 +78,7 @@ public class BacThayPhaoSungListener implements Listener {
                                 if (entity instanceof LivingEntity && !entity.equals(player)) {
                                     if (!(entity instanceof Player && partyMembers.contains(entity))) {
                                         target = (LivingEntity) entity;
-                                        break;
+                                        continue;
                                     }
                                 }
                             }
@@ -94,13 +95,31 @@ public class BacThayPhaoSungListener implements Listener {
                             }
 
                             if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
+                                if(target instanceof Player && SkillManager.onPhanDmg((Player) target)){
+                                    Vector direction = player.getLocation().toVector().subtract(currentLocation.toVector()).normalize().multiply(2.0);
+
+                                    // Nếu đạn quay ngược và va chạm với người bắn, thì gây sát thương cho chính người bắn
+                                    if (currentLocation.distance(player.getLocation()) < 1.0) {
+                                        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
+                                        player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+
+                                        int selfDamage = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, player, "attack");
+                                        player.sendMessage("Bạn bị phản đòn! Sát thương nhận vào là " + selfDamage);
+                                        player.damage(selfDamage);
+
+                                        itemDisplay.remove();
+                                        cancel();
+                                        return;
+                                    }
+                                }
+
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
                                 if (target != null) {
-                                    int basedmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target);
+                                    int basedmg = PlayerUntil.crit(playerSTR, playerDEX, 1,target,"attack");
                                     player.sendMessage("sát thương cơ bản là " + basedmg);
-                                    target.damage(basedmg);
+                                    target.damage(basedmg, player);
                                 }
 
                                 itemDisplay.remove();

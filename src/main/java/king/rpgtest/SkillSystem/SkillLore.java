@@ -94,23 +94,41 @@ public class SkillLore {
     }
 
     public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
+        if (item == null || !item.hasItemMeta()) {
+            return item;
+        }
+
+        if (skillName == null || guiType == null || player == null) {
+            throw new IllegalArgumentException("skillName, guiType, hoặc player không được là null.");
+        }
+
+        // Lấy dữ liệu của người chơi, kiểm tra null
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData == null) {
+            throw new IllegalStateException("Dữ liệu của người chơi không tồn tại.");
+        }
+
+        ItemMeta meta = item.getItemMeta();
+
         if (item != null && item.hasItemMeta()) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-            ItemMeta meta = item.getItemMeta();
 
             String skillDisplayName;
             String playerClass = playerData.getCLASS();
-            if (playerClass.equals("BACTHAYPHAOSUNG")) {
-                skillDisplayName = ChatColor.GREEN + skillName; // Màu xanh cho BACTHAYPHAPSUNG
-            } else {
-                skillDisplayName = ChatColor.YELLOW + skillName; // Màu vàng cho các class khác
+            if(guiType.equalsIgnoreCase("skilltree")){
+                skillDisplayName = "&a"+skillName;
+            }else{
+                if (playerClass.equals("BACTHAYPHAOSUNG")) {
+                    skillDisplayName = "&8[&c&lSKILL&8] &a" + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&c" + maxlevel + "&8]";
+                } else {
+                    skillDisplayName = "&8[&c&lSKILL&8] &c" + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&c" + maxlevel + "&8]";
+                }
             }
 
-            meta.setDisplayName(skillDisplayName);
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&',skillDisplayName));
 
 
             List<String> lore = new ArrayList<>();
-            String skillNoColor = ChatColor.stripColor(skillDisplayName);
+            String skillNoColor = ChatColor.stripColor(SkillManager.extractName(skillDisplayName));
             int str = playerData.getStats().getSTR();
             // Thêm mô tả kỹ năng với mã màu tùy theo loại GUI
             switch (guiType) {
@@ -119,17 +137,14 @@ public class SkillLore {
                     switch (skillNoColor) {
                         //bacthayphaosung
                         case "Bạt Kích":
-                            int levelSkillBatKich = playerData.getSkillLevel("Bạt Kích");
-                            int baseDmgBatKich = damage + levelSkillBatKich * 3;
+                            int baseDmgBatKich = damage + level * 3;
 
-                            lore.add("&aLevel: &f" + levelSkillBatKich + "&7/&f"+ maxlevel +" &7| &9Cooldown: &f" + cooldown + " &7| &bMana: &f" + mana + "&rᎤ");
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
-                            lore.add("&7➤ &fBắn ra một viên đạn về phía mục tiêu.");
-                            lore.add("&7➤ &fKhi trúng đích, viên đạn sẽ phát nổ");
-                            lore.add("&fvà &chất tung &eMục Tiêu &flên không.");
-                            lore.add("");
-                            lore.add("&7➤ &fGây sát thương:");
-                            lore.add("&r&f᎕ &c" + baseDmgBatKich + " &f+ (&c" + str + " &f* &c1.5&f) &f+ (&c" + levelSkillBatKich + " &f* &c2.0&f)");
+                            lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");
+                            lore.add(" &7Khi trúng đích, viên đạn sẽ phát nổ");
+                            lore.add(" &7và &chất tung &eMục Tiêu &7lên không.");
+                            lore.add(" &8[&c" + baseDmgBatKich + " &f+ (&c" + str + " &f* &c1.5&f) &f+ (&c" + level + " &f* &c2.0&f)&8] &7sát thương");
                             lore.add("");
                             break;
 
@@ -270,13 +285,14 @@ public class SkillLore {
                     break;
 
                 case "skillTree":
-                    switch (skillName){
+                    switch (skillNoColor){
                         //bacthayphaosung
                         case "Bạt Kích":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
-                            lore.add("&7➤ &fBắn ra một viên đạn về phía mục tiêu.");
-                            lore.add("&7➤ &fKhi trúng đích, viên đạn sẽ phát nổ");
-                            lore.add("&fvà &chất tung &eMục Tiêu &flên không.");
+                            lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");
+                            lore.add(" &7Khi trúng đích, viên đạn sẽ phát nổ");
+                            lore.add(" &7và &chất tung &eMục Tiêu &flên không.");
                             lore.add("");
                             break;
                         case "Pháo Chống Tank":
@@ -400,19 +416,24 @@ public class SkillLore {
                             playerLevel = skillLevel;
                         }
                     }
+                    lore.add(" &cThông tin:");
+                    lore.add("");
                     if (playerLevel <= 0) {
                         playerLevel = 0;
                     }
                     if (playerLevel == maxlevel) {
-                        lore.add("&aLevel: &fMAX");
+                        lore.add("  &c• &fLevel: &cMAX");
                     } else {
-                        lore.add("&aLevel: &f" + playerLevel);
+                        lore.add("  &c• &fLevel: &a" + playerLevel);
                     }
-                    lore.add("&bMax Level: &f" + maxlevel);
-                    lore.add("&7Level Required: &f" + levelRequired);
-                    lore.add("&2Skill Points: &f" + playerData.getStats().getSkillPoints());
+                    lore.add("  &c• &fMax Levels: &a" + maxlevel);
                     lore.add("");
-                    lore.add("&7➤ &f᎘᎙ &5Để tăng điểm kỹ năng!");
+                    lore.add(" &cYêu cầu:");
+                    lore.add("");
+                    lore.add("  &c• &fLevels req: &e" + levelRequired);
+                    lore.add("  &c• &fSkill Points: &a" + playerData.getStats().getSkillPoints());
+                    lore.add("");
+                    lore.add("&8[&f᎘&8/&f᎙&8] &fCộng điểm");
                     break;
             }
 
@@ -429,8 +450,6 @@ public class SkillLore {
         }
         return item;
     }
-
-
 
 }
 

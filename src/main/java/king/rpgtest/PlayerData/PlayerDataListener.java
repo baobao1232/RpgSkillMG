@@ -375,7 +375,7 @@ public class PlayerDataListener implements Listener {
 
     private void handlePlayerDamage(EntityDamageByEntityEvent event) {
         Player damager = (Player) event.getDamager();
-        damager.sendMessage("1");
+//        damager.sendMessage("1");
         LivingEntity victim = (LivingEntity) event.getEntity();
 
         // Lấy lượng sát thương và làm tròn số
@@ -409,8 +409,11 @@ public class PlayerDataListener implements Listener {
 
         event.setDamage(roundedDamage.doubleValue());
         // Giảm độ bền của vật phẩm trong tay người chơi
-        itemManager.setDurabilityItem(damager, damager.getItemInHand());
-        reduceArmorDurability((Player) victim);
+        if (victim instanceof Player){
+            itemManager.setDurabilityItem(damager, damager.getItemInHand());
+            reduceArmorDurability((Player) victim);
+        }
+
     }
 
     private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {

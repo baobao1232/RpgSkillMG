@@ -56,7 +56,7 @@ public abstract class Skill {
 
     protected boolean canActiveSkill(Player player){
         for(Skill skill : SkillManager.getSkillsList()){
-            if(skill != this && SkillManager.isSkillActive(skill.getName())){
+            if(skill != this && SkillManager.isSkillActive(SkillManager.extractName(skill.getName()))){
                 player.sendMessage("Một kỹ năng khác đang được kích hoạt. Vui lòng đợi.");
                 return false;
             }

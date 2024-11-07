@@ -97,11 +97,11 @@ public class SkillGui {
                 break; // Dừng lại nếu đã sử dụng hết các slot mong muốn
             }
 
-            String skillName = entry.getKey();
+            String skillName = SkillManager.extractName(entry.getKey());
             int skillLevel = entry.getValue();
 
             // Giả sử bạn có phương thức để lấy thông tin kỹ năng từ tên kỹ năng
-            Skill skill = getSkillByName(skillName);
+            Skill skill = getSkillByName(SkillManager.extractName(skillName));
 
             // Kiểm tra nếu người chơi đạt yêu cầu về cấp độ cho kỹ năng
             if (skill != null && playerLevel >= skill.getLevelRequired()) {
@@ -127,7 +127,7 @@ public class SkillGui {
 
         for (Map.Entry<Integer, String> entry : slotSkills.entrySet()) {
             int cacheSlot = entry.getKey();
-            String skillName = entry.getValue();
+            String skillName = SkillManager.extractName(entry.getValue());
 
             if (!skillName.isEmpty() && cacheSlot >= 45 && cacheSlot <= 50) {
                 // Lấy thông tin kỹ năng từ tên kỹ năng

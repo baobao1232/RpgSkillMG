@@ -587,7 +587,7 @@ public class ItemListener implements Listener {
 
         if(entity instanceof Player){
             Player player = (Player) entity;
-            player.sendMessage("Bạn đã giết " + mobName);
+            //player.sendMessage("Bạn đã giết " + mobName);
         }
 
 

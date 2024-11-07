@@ -103,7 +103,7 @@ public class DanLienHoan extends Skill {
                                 LivingEntity hitEntity = (LivingEntity) result.getHitEntity();
                                 // Kiểm tra nếu hitEntity là thành viên trong party
                                 if (!(hitEntity instanceof Player && partyMembers.contains((Player) hitEntity))) {
-                                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.2, 1.4, hitEntity);
+                                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, hitEntity);
                                     hitEntity.damage(finaldmg);
                                     PlayerDataManager.showHologram(hitEntity, "attack", finaldmg);
                                     bullet.getWorld().createExplosion(bullet.getLocation(), 0, false, false);

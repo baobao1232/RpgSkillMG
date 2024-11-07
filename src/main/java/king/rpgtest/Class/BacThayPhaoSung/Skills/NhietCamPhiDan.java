@@ -180,7 +180,7 @@ public class NhietCamPhiDan extends Skill {
 
                         // Kiểm tra xem thực thể có trong danh sách bị ảnh hưởng gần đây không
                         if (!affectedEntities.contains(targetId)) {
-                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.5, 2.0, target);
+                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 2.0, target);
                             PlayerDataManager.showHologram(target, "attack", finaldmg);
                             target.damage(finaldmg);
 

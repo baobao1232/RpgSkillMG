@@ -75,7 +75,7 @@ public class RutDaoTram extends Skill {
 
                     LivingEntity livingEntity = (LivingEntity) entity;
 
-                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, livingEntity);
+                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, livingEntity, "skill");
 
                     // Chơi âm thanh tấn công
                     caster.getWorld().playSound(livingEntity.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);

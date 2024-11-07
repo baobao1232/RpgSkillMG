@@ -81,7 +81,7 @@ public class XienLien extends Skill {
         // Kiểm tra xem có entity gần nhất nào không
         if (nearestEntity != null) {
             // Tính sát thương cho đối tượng gần nhất
-            int totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, nearestEntity);
+            int totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, nearestEntity, "skill");
 
             // Hất tung entity lên
             Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 4 mét
