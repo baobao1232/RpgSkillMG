@@ -9,6 +9,7 @@ import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -88,8 +89,8 @@ public class SkillManager {
         skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30,0,20,15, bacthayphaosung, 1, 4));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33,5,10,5, bacthayphaosung, 1, 3));
         skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35,0,0,0, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 1,1,1,1, bacthayphaosung, 1, 1));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38,0,15,10, bacthayphaosung, 1, 3));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40,5,30,12, bacthayphaosung, 1, 5));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43,1,1,1, bacthayphaosung, 1, 1));
         skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45,7,33,15, bacthayphaosung, 1, 3));
 
@@ -489,7 +490,6 @@ public class SkillManager {
 
         // Khóa cử động
         player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis * 20, 1, false, false)); // Thêm hiệu ứng mù
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, (int) durationMillis * 20, 5));
         Buff Stun = new Buff("Choáng", "None", 0,(int) durationMillis, Buff.BuffType.DEBUFF);
         Stun.apply(player);
         new BukkitRunnable() {
@@ -499,7 +499,6 @@ public class SkillManager {
                 removeStunDisplay(player); // Gỡ bỏ item display
                 // Mở lại cử động và xóa hiệu ứng
                 player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù
-                player.removePotionEffect(PotionEffectType.SLOW); // Xóa hiệu ứng chậm
                 Stun.remove(player);
             }
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
@@ -531,11 +530,12 @@ public class SkillManager {
     // Phương thức applyFreeze
     public static void applyFreeze(LivingEntity target, long durationMillis) {
         createFreezeDisplay(target); // Tạo hiển thị đóng băng trên đầu
+        Buff Freeze = new Buff("Đóng Băng", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
 
         if (target.getType() == EntityType.PLAYER) {
             Player player = (Player) target;
-            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) durationMillis / 50, 1, false, false)); // Thêm hiệu ứng mù
             player.setFreezeTicks((int) (durationMillis / 50)); // Đóng băng người chơi
+            Freeze.apply(target);
         } else {
             target.setAI(false); // Tắt AI cho mob
         }
@@ -547,6 +547,7 @@ public class SkillManager {
                 if (target.getType() == EntityType.PLAYER) {
                     Player player = (Player) target;
                     player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù cho người chơi
+                    Freeze.remove(player);
                 } else {
                     target.setAI(true); // Bật lại AI cho mob
                 }
@@ -715,5 +716,9 @@ public class SkillManager {
             return PlayerDataListener.phanDmg.contains(target);
     }
 
-
+    public static boolean isTargetInParty(Player shooter, LivingEntity target) {
+        // Kiểm tra xem mục tiêu có trong party không
+        List<Player> partyMembers = PartyManager.getPartyMembers(shooter);
+        return partyMembers.contains(target);
+    }
 }

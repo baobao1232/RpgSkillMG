@@ -6,6 +6,7 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
@@ -30,6 +31,7 @@ public class PhaoTrongLuc extends Skill {
     private double distanceTravelled = 0; // Chuyển biến thành thuộc tính của lớp
     private final int time = 10; // Thời gian duy trì hiệu ứng (giây)
     private final String name = super.getName();
+    private final int level = super.getLevel();
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -70,10 +72,9 @@ public class PhaoTrongLuc extends Skill {
 
                 // Kiểm tra va chạm với LivingEntity
                 Set<LivingEntity> affectedEntities = new HashSet<>();
-                List<Player> partyMembers = PartyManager.getPartyMembers(player);
                 for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) { // Kiểm tra vùng 1 khối xung quanh
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        if(partyMembers.contains(entity)){
+                        if(SkillManager.isTargetInParty(player, (LivingEntity) entity)){
                             continue;
                         }
                         player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, itemLocation, 1);

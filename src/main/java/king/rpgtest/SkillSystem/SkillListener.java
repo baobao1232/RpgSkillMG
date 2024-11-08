@@ -5,16 +5,15 @@ import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.GameMode;
-import org.bukkit.Material;
+import king.rpgtest.SkillSystem.Buff.Buff;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerItemHeldEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -68,8 +67,6 @@ public class SkillListener implements Listener {
                                             String line = lore.get(i);
 
                                             if (line.contains("Level:")) {
-                                                player.sendMessage("4"); // Debug thông báo để kiểm tra vào tới đây chưa
-
                                                 // Loại bỏ mã màu khỏi chuỗi
                                                 String strippedLine = ChatColor.stripColor(line);
                                                 Pattern levelPattern = Pattern.compile("Level:\\s*(\\d+|MAX)");
@@ -116,7 +113,7 @@ public class SkillListener implements Listener {
 //                                                        player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
                                                         applySkillPassive(player, itemName, newLevel); // Call passive skill
                                                     } else {
-                                                        player.sendMessage(ChatColor.RED + "Không tìm thấy số lần click hợp lệ trong dòng lore!");
+//                                                        player.sendMessage(ChatColor.RED + "Không tìm thấy số lần click hợp lệ trong dòng lore!");
                                                     }
                                                 } catch (NumberFormatException e) {
                                                     player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
@@ -349,6 +346,15 @@ public class SkillListener implements Listener {
                     PlayerDataManager.displaySkills(player);
                 }
             }
+        }
+    }
+
+    @EventHandler
+    public void onJump(PlayerMoveEvent event){
+        Player player = event.getPlayer();
+
+        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng")) {
+            event.setCancelled(true);
         }
     }
 
@@ -642,7 +648,7 @@ public class SkillListener implements Listener {
                             }
 
                             int newPoints = currentPoints - decreaseAmount; // Giảm điểm kỹ năng
-                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&2Skill Points: &f" + newPoints));
+                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "  &c• &fSkill Points: &a" + newPoints));
                             meta.setLore(lore);
                             item.setItemMeta(meta);
                             updated = true;

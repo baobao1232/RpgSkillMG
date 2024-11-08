@@ -83,6 +83,7 @@ public class BatKich extends Skill {
 
                     // Nếu target không thuộc phanDmg, thực hiện nổ và gây sát thương
                     triggerExplosion(player, itemDisplay.getLocation());
+                    target.setVelocity(target.getVelocity().setY(1.0));
                     target.damage(finaldmg, player);
                     itemDisplay.remove();
                     cancel();

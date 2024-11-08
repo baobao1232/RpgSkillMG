@@ -3,6 +3,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -71,6 +72,11 @@ public class PhaoChongTank extends Skill {
                 for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
                         target = (LivingEntity) entity;
+
+                        if(target instanceof Player && SkillManager.isTargetInParty(player, target)){
+                            continue;
+                        }
+
                         break;
                     }
                 }
@@ -80,11 +86,11 @@ public class PhaoChongTank extends Skill {
                     // Hiệu ứng va chạm
                     player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, itemDisplay.getLocation(), 1);
                     player.getWorld().playSound(itemDisplay.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, target);
 
-                    // Kiểm tra xem mục tiêu có trong party không
-                    if (target != null && !isTargetInParty(player, target)) {
+                    if (target != null) {
                         // Xử lý hiệu ứng khi trúng mục tiêu
-                        handleCollisionEffect(player, target);
+                        handleCollisionEffect(player, target, finaldmg);
                     }
 
                     // Xóa ItemDisplay sau khi xử lý
@@ -101,7 +107,7 @@ public class PhaoChongTank extends Skill {
         }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Kiểm tra và cập nhật mỗi tick
     }
 
-    private void handleCollisionEffect(Player shooter, LivingEntity target) {
+    private void handleCollisionEffect(Player shooter, LivingEntity target, int finaldmg) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooter.getUniqueId());
         // Chọn ngẫu nhiên một trong ba hiệu ứng
         int durationTime = 1 * playerData.getSkillLevel(name);
@@ -128,15 +134,6 @@ public class PhaoChongTank extends Skill {
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1.0f, 1.0f);
                 break;
         }
-        int finaldmg = SkillManager.tinhDmgSkill(shooter, damage, name, 1.2, target);
-        // Gây sát thương
-        PlayerDataManager.showHologram(target, "attack", finaldmg);
-        target.damage(finaldmg);
-    }
-
-    private boolean isTargetInParty(Player shooter, LivingEntity target) {
-        // Kiểm tra xem mục tiêu có trong party không
-        List<Player> partyMembers = PartyManager.getPartyMembers(shooter);
-        return partyMembers.contains(target);
+        target.damage(finaldmg, shooter);
     }
 }

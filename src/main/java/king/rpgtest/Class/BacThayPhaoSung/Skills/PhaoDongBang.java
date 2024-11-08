@@ -75,7 +75,7 @@ public class PhaoDongBang extends Skill {
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
                 if (target != null) {
 //                    player.sendMessage("Đã trúng mục tiêu: " + target.getName());
-                    freezeGround(target.getLocation(), levelskill); // Đóng băng tại vị trí của mục tiêu
+                    freezeGround(player, target.getLocation(), levelskill); // Đóng băng tại vị trí của mục tiêu
                     target.setFreezeTicks(time);
                     itemDisplay.remove();
                     deactivateSkill(player);
@@ -97,7 +97,7 @@ public class PhaoDongBang extends Skill {
         return null; // Không có mục tiêu nào
     }
 
-    private void freezeGround(Location location, int levelSkill) {
+    private void freezeGround(Player player, Location location, int levelSkill) {
         int radius = 3 * levelSkill;
         boolean[] hasFrozen = {false}; // Sử dụng mảng boolean để kiểm tra có block nào được đóng băng không
 
@@ -168,15 +168,25 @@ public class PhaoDongBang extends Skill {
 
         // Đóng băng các LivingEntity trong bán kính
         for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
-            if (entity instanceof LivingEntity && !(entity instanceof Player)) {
+            if (entity instanceof Player) {
+                Player targetPlayer = (Player) entity;
+
+                // Bỏ qua chính người chơi và thành viên trong party
+                if (targetPlayer.equals(player) || SkillManager.isTargetInParty(player, targetPlayer)) {
+                    continue;
+                }
+
+                // Nếu là người chơi khác
                 LivingEntity livingEntity = (LivingEntity) entity;
                 livingEntity.setFreezeTicks(time * 20); // Đặt số ticks bị đóng băng
+
                 // Kiểm tra 30% cơ hội để dính hiệu ứng đóng băng
                 if (Math.random() <= 0.1) { // 30% cơ hội
                     SkillManager.applyFreeze(livingEntity, 3000);
                 }
             }
         }
+
 
         // Khôi phục lại block cũ và xóa tuyết sau thời gian đã chỉ định
         new BukkitRunnable() {

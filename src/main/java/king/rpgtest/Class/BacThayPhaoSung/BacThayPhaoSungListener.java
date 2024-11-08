@@ -117,7 +117,7 @@ public class BacThayPhaoSungListener implements Listener {
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
                                 if (target != null) {
-                                    int basedmg = PlayerUntil.crit(playerSTR, playerDEX, 1,target,"attack");
+                                    double basedmg = PlayerDataManager.getPlayerDamage(player, 0, target);
                                     player.sendMessage("sát thương cơ bản là " + basedmg);
                                     target.damage(basedmg, player);
                                 }

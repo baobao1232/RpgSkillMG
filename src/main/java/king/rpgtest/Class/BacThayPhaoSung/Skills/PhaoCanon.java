@@ -98,12 +98,20 @@ public class PhaoCanon extends Skill {
         // Tăng phạm vi tìm kiếm lên 1.0
         for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) {
             if (entity instanceof LivingEntity && !entity.equals(player)) { // Chỉ kiểm tra nếu là LivingEntity
-                return (LivingEntity) entity; // Trả về entity đầu tiên được tìm thấy
+
+                LivingEntity target = (LivingEntity) entity;
+
+                // Nếu target là Player và trong party, tiếp tục tìm mục tiêu khác
+                if (target instanceof Player && SkillManager.isTargetInParty(player, target)) {
+                    continue;
+                }
+
+                // Trả về entity đầu tiên không phải là member của party
+                return target;
             }
         }
         return null; // Không tìm thấy
     }
-
 
     private void triggerExplosionEffect(Player player, LivingEntity target, int skillLevel) {
         // Tạo particles Redstone màu đỏ

@@ -134,7 +134,8 @@ public class PlayerGuiStatsListener implements Listener {
         }
     }
 
-    private void updatePotentialPointsLore(Player player, Inventory inventory, PlayerData playerData) {
+    private void updatePotentialPointsLore(Player player, Inventory inventory, PlayerData playerData)  {
+        // Lấy tổng số điểm từ PlayerData
         int totalPoints = playerData.getStats().gettotalPoints();
         int totalClicks = 0;
 
@@ -151,28 +152,28 @@ public class PlayerGuiStatsListener implements Listener {
         // Lặp qua mỗi mục trong GUI Stats để cập nhật hàng lore "Điểm tiềm năng"
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item != null && item.hasItemMeta() && item.getItemMeta().hasLore()) {
+            if (item != null && item.hasItemMeta()) {
                 ItemMeta meta = item.getItemMeta();
-                List<String> lore = meta.getLore();
-                for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
-                    if (line.contains("Điểm tiềm năng")) {
-                        // Trích xuất màu sắc từ dòng lore ban đầu
-                        ChatColor originalColor = ChatColor.getByChar(line.charAt(1));
-                        // Tạo dòng lore mới với màu sắc gốc và số điểm tiềm năng mới
-                        String newLine = originalColor + "Điểm tiềm năng: " + ChatColor.WHITE + remainingStats;
-                        lore.set(i, newLine);
-                        meta.setLore(lore);
-                        item.setItemMeta(meta);
-                        break;
+                if (meta.hasLore()) {
+                    List<String> lore = meta.getLore();
+                    for (int i = 0; i < lore.size(); i++) {
+                        String line = ChatColor.stripColor(lore.get(i));
+                        if (line.contains("điểm tiềm năng")) {
+                            // Tạo dòng lore mới theo format yêu cầu
+                            String newLine = ChatColor.translateAlternateColorCodes('&',
+                                    "&8&o(( &7&oBạn đang có &f&o " + remainingStats + " &7&ođiểm tiềm năng &8&o))"
+                            );
+                            lore.set(i, newLine); // Cập nhật dòng lore mới
+                            meta.setLore(lore); // Set lại lore cho ItemMeta
+                            item.setItemMeta(meta); // Set lại ItemMeta cho ItemStack
+                            break;
+                        }
                     }
+                    inventory.setItem(slot, item); // Cập nhật item vào GUI
                 }
-                inventory.setItem(slot, item); // Cập nhật item vào GUI
             }
         }
     }
-
-
 
 //    @EventHandler
 //    public void onInteract(PlayerInteractEvent event) {
@@ -242,8 +243,8 @@ public class PlayerGuiStatsListener implements Listener {
             if (clickedItem != null && clickedItem.hasItemMeta()) {
                 ItemMeta itemMeta = clickedItem.getItemMeta();
                 if (itemMeta != null && itemMeta.hasDisplayName()) {
-                    String displayName = itemMeta.getDisplayName();
-                    if ("Chấp nhận".equals(displayName)) {
+                    String displayName = ChatColor.stripColor(itemMeta.getDisplayName());
+                    if ("Chấp Nhận".equals(displayName)) {
                         if (!clickCountMap.isEmpty()) {
                             // Tính tổng số lần click từ clickCountMap
                             int totalClicks = 0;
@@ -301,7 +302,7 @@ public class PlayerGuiStatsListener implements Listener {
                         // Lấy màu sắc của dòng hiện tại
                         ChatColor color = ChatColor.getByChar(line.charAt(1));
                         // Cập nhật dòng lore với giá trị gốc và số lượng click mới, giữ nguyên màu
-                        lore.set(i, color + baseName + ": " + originalValue + " " + ChatColor.RESET + "§f(§a+" + clickCount + ChatColor.RESET + "§f)");
+                        lore.set(i, color + "  • " + baseName + ": " + originalValue + " " + ChatColor.RESET + "§8(§e+" + clickCount + ChatColor.RESET + "§8)");
 
                         // Cập nhật điểm tiềm năng
                         break;

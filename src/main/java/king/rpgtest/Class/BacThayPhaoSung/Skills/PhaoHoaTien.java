@@ -1,7 +1,9 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Color;
@@ -26,7 +28,7 @@ import java.util.Set;
 public class PhaoHoaTien extends Skill {
 
     private final int damage = super.getDamage();
-    private final int radius = 10; // Bán kính tìm kiếm LivingEntity
+    private final String name = super.getName();
     private final Random random = new Random(); // Đối tượng để tạo ngẫu nhiên
 
     // Bộ chứa các ItemDisplay đang hoạt động để theo dõi và kiểm tra khi cần hủy Runnable
@@ -40,12 +42,20 @@ public class PhaoHoaTien extends Skill {
 
     @Override
     public void use(Player caster) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int skillLevel = playerData.getSkillLevel(name);
+        int radius = 3 * skillLevel;
+
         Location startLocation = caster.getLocation().add(0, 2, 0); // Tạo ItemDisplay cao hơn caster 5 đơn vị
         Set<LivingEntity> targets = new HashSet<>();
 
         // Lấy tất cả các thực thể trong bán kính radius xung quanh caster
         for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
             if (entity instanceof LivingEntity && entity != caster) {
+                if(SkillManager.isTargetInParty(caster, (LivingEntity) entity)){
+                    continue;
+                }
+
                 targets.add((LivingEntity) entity);
             }
         }
@@ -66,7 +76,7 @@ public class PhaoHoaTien extends Skill {
             fireworkDisplay.setGravity(false); // Đảm bảo ItemDisplay không chịu ảnh hưởng của trọng lực
             fireworkDisplay.setPersistent(false); // Đảm bảo nó sẽ không tồn tại mãi mãi
             activeDisplays.add(fireworkDisplay); // Thêm vào danh sách hoạt động
-
+            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.8, target);
             // Khởi động BukkitRunnable để cập nhật vị trí của ItemDisplay và kiểm tra va chạm
             new BukkitRunnable() {
                 double t = 0; // Thời gian để điều khiển tốc độ di chuyển
@@ -84,7 +94,7 @@ public class PhaoHoaTien extends Skill {
                     }
 
                     // Cập nhật vị trí của mục tiêu và tính hướng di chuyển mỗi vòng lặp
-                    Vector direction = target.getLocation().toVector().subtract(fireworkDisplay.getLocation().toVector()).normalize().multiply(1.2); // Tăng hệ số lên 1.2
+                    Vector direction = target.getLocation().toVector().subtract(fireworkDisplay.getLocation().toVector()).normalize().multiply(1.3); // Tăng hệ số lên 1.2
 
                     // Thêm hiệu ứng ngẫu nhiên vào quỹ đạo di chuyển
                     double randomYOffset = (random.nextDouble() - 0.5) * 0.2; // Giảm mức độ offset ngẫu nhiên trên trục Y
@@ -116,30 +126,19 @@ public class PhaoHoaTien extends Skill {
                     // Kiểm tra nếu ItemDisplay đã đến gần mục tiêu
                     if (loc.distanceSquared(target.getLocation()) < 0.5) { // Sử dụng distanceSquared để tối ưu hóa
                         if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
-                            // Quay lại hướng người chơi nếu có phản đòn
-                            Vector returnDirection = caster.getLocation().toVector().subtract(fireworkDisplay.getLocation().toVector()).normalize().multiply(0.5);
-
-                            Location returnLocation = fireworkDisplay.getLocation();
-                            returnLocation.add(returnDirection);
-                            fireworkDisplay.teleport(returnLocation);
-
-                            // Kiểm tra nếu đã quay về gần caster
-                            if (loc.distance(caster.getLocation()) < 0.5) {
-                                target.damage(damage, caster); // Gây sát thương cho mục tiêu
-                                target.getWorld().createExplosion(target.getLocation(), 0, false, false); // Gây hiệu ứng nổ không phá hủy
-
-                                // Xóa ItemDisplay và dừng task
-                                fireworkDisplay.remove();
-                                activeDisplays.remove(fireworkDisplay); // Xóa khỏi danh sách hoạt động
-                                if (activeDisplays.isEmpty()) { // Kiểm tra nếu tất cả ItemDisplay đã bị xóa
-                                    this.cancel(); // Hủy Runnable
-                                }
+                            target.damage(finaldmg, caster); // Gây sát thương cho mục tiêu
+                            target.getWorld().createExplosion(target.getLocation(), 0, false, false); // Gây hiệu ứng nổ không phá hủy
+                            // Xóa ItemDisplay và dừng task
+                            fireworkDisplay.remove();
+                            activeDisplays.remove(fireworkDisplay); // Xóa khỏi danh sách hoạt động
+                            if (activeDisplays.isEmpty()) { // Kiểm tra nếu tất cả ItemDisplay đã bị xóa
+                                this.cancel(); // Hủy Runnable
                             }
                             return;
                         }
 
                         // Gây sát thương và hiệu ứng nổ nếu không có phản đòn
-                        target.damage(damage, caster); // Gây sát thương cho mục tiêu
+                        target.damage(finaldmg, caster); // Gây sát thương cho mục tiêu
                         target.getWorld().createExplosion(target.getLocation(), 0, false, false); // Gây hiệu ứng nổ không phá hủy
 
                         // Xóa ItemDisplay và dừng task

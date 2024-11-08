@@ -380,14 +380,12 @@ public class PlayerDataListener implements Listener {
 
         // Lấy lượng sát thương và làm tròn số
         double rawDamage = event.getDamage();
-        double adjustedDamage = PlayerDataManager.getPlayerDamage(damager, rawDamage, victim);
-        BigDecimal roundedDamage = BigDecimal.valueOf(adjustedDamage).setScale(1, RoundingMode.HALF_UP);
+        BigDecimal roundedDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP);
         int displayDamage = roundedDamage.intValue();
-
         // Kiểm tra nếu nạn nhân có trong phanDmg không
         if (PlayerDataListener.phanDmg.contains(victim.getUniqueId())) {
             // Gây sát thương cho chính người gây sát thương
-            damager.damage(adjustedDamage);
+            damager.damage(displayDamage);
             PlayerDataManager.showHologram(damager, "attack", displayDamage);
             return; // Kết thúc hàm
         }

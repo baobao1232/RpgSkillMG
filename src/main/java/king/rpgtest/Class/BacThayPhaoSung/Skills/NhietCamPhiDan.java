@@ -168,13 +168,12 @@ public class NhietCamPhiDan extends Skill {
 
                 // Kiểm tra va chạm với tất cả LivingEntity trong bán kính
                 List<Entity> nearbyEntities = bullet.getNearbyEntities(radius, radius, radius);
-                List<Player> partymembers = PartyManager.getPartyMembers(caster);
                 for (Entity entity : nearbyEntities) {
                     if (entity instanceof LivingEntity && !entity.equals(caster) && !entity.equals(armorstand)) {
                         LivingEntity target = (LivingEntity) entity;
                         UUID targetId = target.getUniqueId();
 
-                        if (target instanceof Player && partymembers.contains(target)){
+                        if (target instanceof Player && SkillManager.isTargetInParty(caster, target)){
                             continue;
                         }
 
