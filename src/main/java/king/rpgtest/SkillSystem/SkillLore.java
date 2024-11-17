@@ -182,7 +182,7 @@ public class SkillLore {
                             lore.add("&7 Triệu hồi đại pháo bay thẳng về trước");
                             lore.add("&7 Gây sát thương khi trúng &emục tiêu");
                             lore.add("&7 Sau đó phát nổ &chất tung &7mọi &emục tiêu&7 xung quanh.");
-                            lore.add("&8 [&c" + baseDmgPhaoCanon + " &f+ &c" + str + " &f* (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + baseDmgPhaoCanon + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             break;
                         case "Khí Thế Bùng Nổ":
@@ -197,7 +197,6 @@ public class SkillLore {
                         case "Nhiệt Cảm Phi Đạn":
                             int baseDmgNhietCam = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
-
                             lore.add("");
                             lore.add("&7 Ném &chộp quẹt&f xuống đất,");
                             lore.add("&7 tạo ra cơn mưa đạn kinh hoàng.");
@@ -241,15 +240,81 @@ public class SkillLore {
                             lore.add("");
                             lore.add("&7 Quét tất cả &emục tiêu&7 xung quanh bản thân");
                             lore.add("&7 và tặng cho mỗi &emục tiêu&7 1 quả tên lửa làm quà.");
-                            lore.add("&8 [&c" + baseDmgPhaoHoaTien + " &f+ &c" + str + " &f* (&c" + level + " &f* &c1.8&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + baseDmgPhaoHoaTien + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.8&f)&8]&7 sát thương");
                             lore.add("");
                             break;
                         case "Xiên Liên":
-                            lore.add("&aĐây là test Xiên Liên");
+                            int baseDmgXienLien = damage + level * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Dùng mũi kiếm quét 1 đường từ dưới lên");
+                            lore.add("&7 &eHất tung &7kẻ địch đang nhìn lên không trung");
+                            lore.add("&8 [&c" + baseDmgXienLien + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Đâm Liên Chớp":
+                            int baseDmgDamLienChop = damage + level * 3;
+                            int solan = level * 2;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Đâm liên tục về phía trước &8(&c"+ solan +"&8)");
+                            lore.add("&7 Gây tổn thương cho &emục tiêu&7 trước mặt");
+                            lore.add("&8 [&c" + baseDmgDamLienChop + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Hồi Phong Thức":
+                            int basedmgHoiPhongThuc = damage + level * 3;
+                            int radius_hoiphong = level * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Lướt thẳng về &emục tiêu&7 ở phía trước mặt &8(&c" + radius_hoiphong + "&8)");
+                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu");
+                            lore.add("&8 [&c" + basedmgHoiPhongThuc + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Ngân Quang Lạc Nhẫn":
+                            int basedmgNganQuang = damage + level * 3;
+                            int radius_nganquang = level * 2;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Tung mình lên không trung, vung kiếm tạo vòng");
+                            lore.add("&7 sáng chói lóa, quét sạch &ekẻ địch&7 xung quanh &8(&c" + radius_nganquang + "&8)");
+                            lore.add("&8 [&c" + basedmgNganQuang + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Rút Đao Trảm":
+                            int basedmgRutDaoTram = damage + level * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 &eHất tung&7 mục tiêu lên không trung,");
+                            lore.add("&7 lao theo với một nhát chém uy lực,");
+                            lore.add("&7 khiến &ekẻ địch&7 văng mạnh xuống mặt đất.");
+                            lore.add("&8 [&c" + basedmgRutDaoTram + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Kiếm Vũ Tinh Thông":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Bên trong bạn là một ngọn lửa không bao giờ tắt,");
+                            lore.add("&7 khuếch đại sức mạnh vượt khỏi giới hạn phàm nhân.");
+                            lore.add("&7 Vĩnh viễn tăng &cSTR&7: &a3&7/&a5&7/&a7&7/&a9&7/&a15");
+                            lore.add("&7trở thành biểu tượng của quyền uy tuyệt đối.");
+                            lore.add("");
+                            break;
+                        case "Tam Đoạn Trảm":
+                            int basedmgTamDoanTram = (damage + level) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Chém liên tục 3 lần về phía trước,");
+                            lore.add("&7 mỗi nhát chém gây sát thương cho &emục tiêu&7.");
+                            lore.add("&7 Mỗi đòn khiến mục tiêu bị đẩy lùi.");
+                            lore.add("&8 [&c" + basedmgTamDoanTram + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
                             break;
                         case "Kiếm Định Thiên Hạ":
                             lore.add("Khi kích hoạt, kỹ năng này sẽ tăng cường sức mạnh vật lý ");
                             lore.add("tổng cộng của bạn lên 20%, giúp bạn mạnh mẽ hơn trong trận chiến!");
+                            break;
                         //MUc su
                         case "Linh Hồn Bất Diệt":
                             lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");
@@ -352,6 +417,54 @@ public class SkillLore {
                             lore.add("Quét tất cả mục tiêu xung quanh bản thân");
                             lore.add("và tặng cho mỗi mục tiêu 1 quả tên lửa làm quà");
                             lore.add("");
+                            break;
+                            //kiemkhach
+                        case "Xiên Liên":
+                            lore.add("");
+                            lore.add("&7 Dùng mũi kiếm quét 1 đường từ dưới lên");
+                            lore.add("&7 &eHất tung &7kẻ địch đang nhìn lên không trung");
+                            lore.add("");
+                            break;
+                        case "Đâm Liên Chớp":
+                            lore.add("");
+                            lore.add("&7 Đâm liên tục về phía trước");
+                            lore.add("&7 Gây tổn thương cho &emục tiêu&7 trước mặt");
+                            lore.add("");
+                            break;
+                        case "Hồi Phong Thức":
+                            lore.add("");
+                            lore.add("&7 Lướt thẳng về &emục tiêu&7 ở phía trước mặt");
+                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu");
+                            lore.add("");
+                            break;
+                        case "Ngân Quang Lạc Nhẫn":
+                            lore.add("");
+                            lore.add("&7 Tung mình lên không trung, vung kiếm tạo vòng");
+                            lore.add("&7 sáng chói lóa, quét sạch &ekẻ địch&7 xung quanh");
+                            lore.add("");
+                            break;
+                        case "Rút Đao Trảm":
+                            lore.add("");
+                            lore.add("&7 &eHất tung&7 mục tiêu lên không trung,");
+                            lore.add("&7 lao theo với một nhát chém uy lực,");
+                            lore.add("&7 khiến &ekẻ địch&7 văng mạnh xuống mặt đất.");
+                            lore.add("");
+                            break;
+                        case "Kiếm Vũ Tinh Thông":
+                            lore.add("");
+                            lore.add("&7 Bên trong bạn là một ngọn lửa không bao giờ tắt,");
+                            lore.add("&7 khuếch đại sức mạnh vượt khỏi giới hạn phàm nhân.");
+                            lore.add("&7 Vĩnh viễn tăng &cSTR&7: &a3&7/&a5&7/&a7&7/&a9&7/&a15");
+                            lore.add("&7trở thành biểu tượng của quyền uy tuyệt đối.");
+                            lore.add("");
+                            break;
+                        case "Tam Đoạn Trảm":
+                            lore.add("");
+                            lore.add("&7 Chém liên tục 3 lần về phía trước,");
+                            lore.add("&7 mỗi nhát chém gây sát thương cho &emục tiêu&7.");
+                            lore.add("&7 Mỗi đòn khiến mục tiêu bị đẩy lùi.");
+                            lore.add("");
+                            break;
                         //mucsu
                         case "Ánh Sáng Phước Lành":
                             lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");

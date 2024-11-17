@@ -1,24 +1,21 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
+import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
-import org.bukkit.entity.Damageable;
-import org.bukkit.entity.Entity;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.util.RayTraceResult;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -26,15 +23,9 @@ public class TamDoanTram extends Skill {
     public TamDoanTram(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
 
     @Override
     public void use(Player caster) {
@@ -55,12 +46,8 @@ public class TamDoanTram extends Skill {
             return;
         }
 
-        int playerSTR = playerData.getStats().getSTR();
-        int playerDEX = playerData.getStats().getDEX();
-        double bonusDmg = playerSTR * 0.6;
-        int bonusDmgInt = (int) bonusDmg;
-
-        TamDoanTramparticles(caster);
+        int levelSkill = playerData.getSkillLevel(name);
+        int basedamage = (damage + levelSkill) * 3;
 
         Location casterLocation = caster.getLocation();
         List<Player> partyMembers = PartyManager.getPartyMembers(caster);
@@ -68,7 +55,6 @@ public class TamDoanTram extends Skill {
         // Tính toán vị trí khu vực tấn công
         double radius = 3.0; // Bán kính ngang của khu vực tấn công
         double height = 2.0; // Chiều cao khu vực tấn công
-        int attackCount = 3; // Số lần tấn công
 
         // Lưu tất cả LivingEntity trong khu vực tấn công vào danh sách
         List<LivingEntity> livingEntities = caster.getNearbyEntities(radius, height, radius).stream()
@@ -76,150 +62,58 @@ public class TamDoanTram extends Skill {
                 .map(entity -> (LivingEntity) entity)
                 .collect(Collectors.toList());
 
-        // Tấn công tất cả thực thể trong khu vực 3 lần
-        for (int i = 0; i < attackCount; i++) {
+        // Sử dụng BukkitRunnable thay thế Thread.sleep()
+        new BukkitRunnable() {
+            int attackIndex = 0;
 
-            // Kiểm tra tất cả các LivingEntity trong phạm vi
-            for (Entity entity : caster.getNearbyEntities(radius, height, radius)) {
-                if (entity instanceof LivingEntity && !entity.equals(caster)) {
-                    LivingEntity target = (LivingEntity) entity;
+            @Override
+            public void run() {
+                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
+                    cancel();
+                    deactivateSkill(caster);
+                    return;
+                }
 
-                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, target, "skill");
+                if (attackIndex >= 3) { // Thực hiện 3 lần tấn công
+                    cancel(); // Hủy nếu đã tấn công đủ số lần
+                    deactivateSkill(caster);
+                    return;
+                }
+
+                // Kiểm tra tất cả các LivingEntity trong phạm vi
+                for (LivingEntity target : livingEntities) {
+                    int finalDmg = SkillManager.tinhDmgSkill(caster, basedamage, name, 1.5, target);
+                    if (SkillManager.isTargetInParty(caster, target)){
+                        continue;
+                    }
+
+                    if (target instanceof Player && SkillManager.onPhanDmg((Player) target)){
+                        caster.damage(finalDmg);
+                        PlayerDataManager.showHologram(caster, "attack", finalDmg);
+                        continue;
+                    }
 
                     // Gây sát thương
-                    target.damage(finalDmg); // Gây sát thương
+                    SkillManager.gaydmgSkill(caster, target, finalDmg);
 
                     // Tính toán vector knockback
                     Vector knockbackDirection = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize(); // Tính vector từ caster đến entity
-                    double knockbackStrength = 0.5; // Cường độ knockback
-                    target.setVelocity(knockbackDirection.multiply(knockbackStrength).setY(0.5)); // Đẩy lùi lên trên
+                    double knockbackStrength = 0.3; // Cường độ knockback
+                    target.setVelocity(knockbackDirection.multiply(knockbackStrength).setY(0.3)); // Đẩy lùi lên trên
+                    caster.swingMainHand();
 
-                    PlayerDataManager.showHologram(target, "attack", (int) finalDmg);
+                    if (attackIndex == 0) {
+                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0);
+                    } else if (attackIndex == 1) {
+                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 30, 0);
+                    } else if (attackIndex == 2) {
+                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 120, 0);
+                    }
                 }
+
+                attackIndex++; // Tăng chỉ số tấn công
+                deactivateSkill(caster);
             }
-
-            // Thêm thời gian trễ giữa các lần tấn công
-            try {
-                Thread.sleep(100); // 100ms giữa các đòn tấn công
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-
-        deactivateSkill(caster);
+        }.runTaskTimer(Main.getPlugin(), 0L, 10L); // Thực thi sau 0 tick và mỗi 20 tick (1 giây) giữa các lần tấn công
     }
-
-
-//    @Override
-//    public void use(Player caster) {
-//        // Lấy hướng nhìn của người chơi
-//        Vector direction = caster.getLocation().getDirection().normalize();
-//        Location origin = caster.getLocation().add(0, 1.5, 0); // Vị trí xuất phát (vị trí đầu người chơi)
-//        TamDoanTramparticles(caster);
-//
-//        // Thực hiện tấn công 3 lần
-//        for (int i = 0; i < 3; i++) {
-//            // Tính toán vị trí tấn công (cách người chơi 1 block ngang và 3 block thẳng)
-//            Location attackLocation = origin.clone().add(direction.clone().multiply(3)).add(0, 0, i);
-//
-//            // Kiểm tra tất cả các LivingEntity trong phạm vi
-//            for (Entity entity : caster.getWorld().getNearbyEntities(attackLocation, 1, 1, 1)) {
-//                if (entity instanceof LivingEntity && !entity.equals(caster)) {
-//                    LivingEntity target = (LivingEntity) entity;
-//                    caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-//                    caster.swingMainHand();
-//                    // Gây sát thương
-//                    int finaldmg = 5;
-//                    target.damage(finaldmg); // Gây sát thương
-//
-//                    // Tính toán vector knockback
-//                    Vector knockbackDirection = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize(); // Tính vector từ caster đến entity
-//                    double knockbackStrength = 0.5; // Cường độ knockback
-//                    target.setVelocity(knockbackDirection.multiply(knockbackStrength).setY(0.5)); // Đẩy lùi lên trên
-//
-//                    PlayerDataManager.showHologram(target, "attack", finaldmg);
-//                }
-//            }
-//
-//            // Trả về vị trí gốc cho lần tấn công tiếp theo
-//            origin = origin.add(direction.clone().multiply(1)); // Di chuyển lên 1 block cho lần tấn công tiếp theo
-//        }
-//    }
-
-    private void TamDoanTramparticles(Player player) {
-        Location eyeLocation = player.getEyeLocation();
-        Vector direction = eyeLocation.getDirection();
-
-        // Tùy chỉnh các thông số
-        Particle particleType = Particle.REDSTONE; // Loại hạt: redstone
-        double distance = 2.0; // Khoảng cách giữa các hạt
-        int particleCount = 20; // Số lượng hạt trên mỗi đường cong
-        double height = 0.5; // Chiều cao của vòng cung
-        long delayBetweenCurves = 100; // Thời gian trễ giữa hai vòng cung (milliseconds)
-
-        // Tạo vòng cung thứ nhất
-        for (int i = 0; i < particleCount; i++) {
-
-            double t = (double) i / (particleCount - 1); // Tính toán tỷ lệ
-            double x = Math.sin(t * Math.PI) * distance; // Tính toán tọa độ X
-            double z = Math.cos(t * Math.PI) * distance; // Tính toán tọa độ Z
-            double y = height * Math.sin(t * Math.PI); // Tính toán tọa độ Y để tạo độ cao
-
-            // Xoay tọa độ theo hướng nhìn của player
-            double rotatedX = x * direction.getX() - z * direction.getZ();
-            double rotatedZ = x * direction.getZ() + z * direction.getX();
-
-            Location particleLocation = eyeLocation.clone().add(rotatedX, y, rotatedZ);
-            player.swingMainHand();
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-            player.getWorld().spawnParticle(particleType, particleLocation, 1, new Particle.DustOptions(Color.RED, 1));
-        }
-
-        // Thêm một khoảng thời gian trễ trước khi tạo vòng cung thứ hai
-        try {
-            Thread.sleep(delayBetweenCurves);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        // Tạo vòng cung thứ hai (chéo với vòng cung thứ nhất)
-        for (int i = 0; i < particleCount; i++) {
-            double t = (double) i / (particleCount - 1); // Tính toán tỷ lệ
-            double x = Math.sin(t * Math.PI) * distance; // Tính toán tọa độ X
-            double z = Math.cos(t * Math.PI) * distance; // Tính toán tọa độ Z
-            double y = -height * Math.sin(t * Math.PI); // Tính toán tọa độ Y để tạo độ cao ngược lại
-
-            // Xoay tọa độ theo hướng nhìn của player
-            double rotatedX = x * direction.getX() - z * direction.getZ();
-            double rotatedZ = x * direction.getZ() + z * direction.getX();
-
-            Location particleLocation = eyeLocation.clone().add(rotatedX, y, rotatedZ);
-            player.swingMainHand();
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-            player.getWorld().spawnParticle(particleType, particleLocation, 1, new Particle.DustOptions(Color.RED, 1));
-        }
-
-        // Thêm một khoảng thời gian trễ trước khi tạo đường đâm thẳng
-        try {
-            Thread.sleep(delayBetweenCurves);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
-
-        // Tạo đường thẳng
-        for (int i = 0; i < particleCount; i++) {
-            double t = (double) i / (particleCount - 1); // Tính toán tỷ lệ
-            double extendedDistance = distance * 1.5; // Tăng khoảng cách của hạt
-            double offsetX = direction.getX() * t * extendedDistance; // Tính toán tọa độ X theo hướng nhìn
-            double offsetY = direction.getY() * t * extendedDistance; // Tính toán tọa độ Y theo hướng nhìn
-            double offsetZ = direction.getZ() * t * extendedDistance; // Tính toán tọa độ Z theo hướng nhìn
-
-            Location particleLocation = eyeLocation.clone().add(offsetX, offsetY, offsetZ);
-            player.swingMainHand();
-            player.getWorld().playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-            player.getWorld().spawnParticle(particleType, particleLocation, 1, new Particle.DustOptions(Color.RED, 1));
-        }
-
-    }
-
 }

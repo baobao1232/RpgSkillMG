@@ -1,9 +1,14 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -15,57 +20,54 @@ public class HoiPhongThuc extends Skill {
     public HoiPhongThuc(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
+
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     @Override
     public void use(Player caster) {
-        if(!canActiveSkill(caster)){
+        if (!canActiveSkill(caster)) {
             caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return;
         }
 
         activateSkill(caster);
-
         kickhoat(caster);
     }
 
     private void kickhoat(Player caster) {
         Vector direction = caster.getLocation().getDirection().normalize();
         Location eyeLocation = caster.getEyeLocation();
-        LivingEntity target = null;
-
-        System.out.println("Đang tìm kiếm mục tiêu...");
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
 
         // Tìm kiếm mục tiêu trong tầm nhìn
-        for (Entity entity : caster.getNearbyEntities(8, 8, 8)) {
-            if (entity instanceof LivingEntity && entity != caster) {
-                Location entityLocation = entity.getLocation();
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, levelSkill * 3); // Lấy một mục tiêu duy nhất
+        if (target != null) { // Kiểm tra xem có mục tiêu nào không
+            if (target instanceof Player && SkillManager.isTargetInParty(caster, target)) {
+                return; // Nếu mục tiêu là đồng đội thì không xử lý
+            }
+            if (target != caster) { // Kiểm tra mục tiêu không phải là caster
+                Location entityLocation = target.getLocation();
                 Vector toEntity = entityLocation.toVector().subtract(eyeLocation.toVector()).normalize();
 
                 if (direction.dot(toEntity) > 0.8) {
-                    target = (LivingEntity) entity;
-                    System.out.println("Đã tìm thấy mục tiêu: " + target.getName());
-                    break;
+                    // Các hành động tiếp theo như gây sát thương, v.v.
                 }
             }
         }
 
         if (target == null) {
-            caster.sendMessage("Không có mục tiêu trong tầm nhìn.");
-            System.out.println("Không tìm thấy mục tiêu.");
+            //caster.sendMessage("Không có mục tiêu trong tầm nhìn.");
             deactivateSkill(caster);
             return;
         }
 
         // Lưu trữ target vào biến final
         final LivingEntity finalTarget = target;
+
+        int basedmg = damage + levelSkill * 3;
+        int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.7, target);
 
         // Di chuyển caster về phía mục tiêu
         new BukkitRunnable() {
@@ -89,14 +91,27 @@ public class HoiPhongThuc extends Skill {
 
                         // Tạo particle
                         caster.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 1);
-                        System.out.println("Particles được tạo tại: " + particleLocation.toString());
                     }
 
                     // Nếu đến gần mục tiêu, thực hiện động tác vung tay và gây sát thương
                     if (distanceToTarget <= 2) {
+                        if (finalTarget instanceof Player && SkillManager.onPhanDmg((Player) finalTarget)) {
+                            caster.damage(finaldmg);
+                            caster.sendMessage("Phan dmg ne ");
+                            PlayerDataManager.showHologram(caster, "attack", finaldmg);
+                            this.cancel();
+                            return;
+                        }
+
                         caster.swingMainHand();
-                        finalTarget.damage(damage, caster);
-                        System.out.println("Sát thương gây ra: " + damage);
+                        SkillManager.gaydmgSkill(caster, finalTarget, finaldmg);
+                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0);
+                        caster.getWorld().playSound(
+                                caster.getLocation(),                 // Vị trí phát âm thanh
+                                Sound.ENTITY_PLAYER_ATTACK_SWEEP,    // Âm thanh khi chém quét
+                                1.0f,                                // Âm lượng
+                                1.0f                                 // Cao độ
+                        );
                     }
 
                     deactivateSkill(caster);
@@ -112,6 +127,4 @@ public class HoiPhongThuc extends Skill {
             }
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi tick
     }
-
-
 }

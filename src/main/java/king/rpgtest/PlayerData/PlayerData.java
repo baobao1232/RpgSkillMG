@@ -264,7 +264,7 @@ public class PlayerData {
     }
 
     public Integer getSkillLevel(String skillName) {
-        return this.SKILLS.get(skillName);
+        return this.SKILLS.getOrDefault(skillName, 0);  // Trả về 0 nếu không tìm thấy skillName trong SKILLS
     }
 
     public void removeSkill(String skillName) {

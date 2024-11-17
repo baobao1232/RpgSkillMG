@@ -16,10 +16,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -604,11 +601,12 @@ public class PlayerDataManager {
                     // Kiểm tra xem tên kỹ năng có null không
                     if (skillName != null) {
                         Skill skill = getSkillByName(skillName);
+                        int skillLevel = playerData.getSkillLevel(skillName);
                         // Kiểm tra xem kỹ năng có null không
                         if (skill != null) {
                             // Tạo ItemStack để đặt vào hotbar
                             ItemStack skillItem = createSkillItem(skillName);
-                            skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(), player, "skill");
+                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), player, "skill");
                             hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                             player.sendMessage(skillName);
                         } else {
@@ -734,8 +732,7 @@ public class PlayerDataManager {
         // Tạo vị trí cho hologram
         Location entityLocation = entity.getLocation();
         double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
-        Vector randomOffset = new Vector(Math.random() * 2 - 1, 0, Math.random() * 2 - 1); // Vector ngẫu nhiên từ -1 đến 1
-        randomOffset.normalize(); // Chuẩn hóa vector
+        Vector randomOffset = new Vector(Math.random() - 0.5, 0, Math.random() - 0.5).multiply(0.5);
         Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Thêm offset vào vị trí
 
         // Tạo thông điệp hologram dựa trên type
@@ -757,22 +754,25 @@ public class PlayerDataManager {
                 return; // Nếu type không khớp, không làm gì cả
         }
 
+        // Tạo và hiển thị hologram
+        String hologramName = "Holo_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
         try {
-            // Tạo và hiển thị hologram
-            Hologram hologram = DHAPI.createHologram("Holo_" + System.currentTimeMillis(), location);
+            Hologram hologram = DHAPI.createHologram(hologramName, location);
             DHAPI.addHologramLine(hologram, message);
 
             // Lên lịch xóa hologram sau 2 giây (40 ticks)
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
                 try {
-                    if (hologram != null) {
+                    if (DHAPI.getHologram(hologramName) != null) {
                         hologram.delete();
                     }
                 } catch (Exception e) {
+                    Bukkit.getLogger().severe("Failed to delete hologram: " + hologramName);
                     e.printStackTrace();
                 }
             }, 40L);
         } catch (Exception e) {
+            Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -961,7 +961,7 @@ public class PlayerDataManager {
         // Khai báo biến stats ở cấp độ cao hơn
         int stats;
 
-        if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass)) {
+        if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass) || "THUATSI".equals(playerClass)) {
             // Nếu lớp là PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm AP
             stats = playerData.getStats().getAP();
         } else {
@@ -973,7 +973,7 @@ public class PlayerDataManager {
 
         // Tính sát thương cuối cùng với khả năng chí mạng
         double finalDamage = PlayerUntil.crit(stats, playerData.getStats().getDEX(), intBaseDmg, entity, "attack");
-
+        player.sendMessage("Damage ne ma: " + finalDamage);
         // Trả về lượng sát thương cuối cùng
         return finalDamage;
     }

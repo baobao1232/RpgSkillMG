@@ -331,7 +331,7 @@ public class Commands implements CommandExecutor {
                         // Đặt lại lượng máu và mana của người chơi về mức tối đa
                         target.setHealth(playerData.getMAXHP());
                         playerData.setCURRENTMP(playerData.getMAXMP());
-
+                        target.setFoodLevel(20);
                         // Thông báo cho người chơi rằng họ đã được hồi máu và mana
                         player.sendMessage(PlayerDataManager.rpgprefix + "Đã hồi máu và mana cho người chơi §e" + playerName + ".");
                     } else {
@@ -361,6 +361,30 @@ public class Commands implements CommandExecutor {
             if(args[0].equalsIgnoreCase("costume")){
                 PlayerDeathGUI.openDeathInventory(player);
                 return true;
+            }
+            if (args.length == 7 && args[0].equalsIgnoreCase("model")) {
+                // Kiểm tra xem người chơi có nhập đủ 7 đối số (tính cả tên lệnh)
+                try {
+                    int startmodel = Integer.parseInt(args[1]); // Đọc startmodel từ args[1]
+                    int endmodel = Integer.parseInt(args[2]);   // Đọc endmodel từ args[2]
+                    int scale = Integer.parseInt(args[3]);      // Đọc scale từ args[3]
+                    int trucX = Integer.parseInt(args[4]);      // Đọc trucX từ args[4]
+                    int trucY = Integer.parseInt(args[5]);      // Đọc trucY từ args[5]
+                    int trucZ = Integer.parseInt(args[6]);      // Đọc trucZ từ args[6]
+
+                    // Gọi hàm itemdisplaySkillbuff với các tham số
+                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ);
+                    player.sendMessage(ChatColor.GREEN + "Hiệu ứng item display đã được kích hoạt!");
+                    return true; // Thành công, lệnh đã được xử lý
+                } catch (NumberFormatException e) {
+                    // Nếu người dùng nhập sai định dạng số
+                    player.sendMessage(ChatColor.RED + "Hãy nhập đúng định dạng số cho các giá trị (startmodel, endmodel, scale, trucX, trucY, trucZ)!");
+                    return false;
+                }
+            } else {
+                // Nếu không nhập đủ các đối số hoặc lệnh không đúng
+                player.sendMessage(ChatColor.RED + "Cú pháp sai. Hãy sử dụng: /rpg model <startmodel> <endmodel> <scale> <trucX> <trucY> <trucZ>");
+                return false;
             }
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");

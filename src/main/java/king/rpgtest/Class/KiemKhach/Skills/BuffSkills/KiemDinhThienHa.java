@@ -6,8 +6,10 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -21,14 +23,9 @@ public class KiemDinhThienHa extends Skill {
     public KiemDinhThienHa(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
+
+
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
     private final int time = 10;
     private final int timecast = 3;
 
@@ -42,8 +39,6 @@ public class KiemDinhThienHa extends Skill {
         activateSkill(caster);
         // Thông báo cho người chơi về việc gồng kỹ năng
         PlayerDataManager.sendCountdownTitle(caster,timecast);
-        PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,timecast,5);
-        caster.addPotionEffect(slows);
 
         // Khởi tạo BukkitRunnable để chờ 1 giây trước khi kích hoạt kỹ năng
         new BukkitRunnable() {
@@ -64,7 +59,8 @@ public class KiemDinhThienHa extends Skill {
                     }
                     caster.swingMainHand();
                     caster.getWorld().playSound(member.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
-                    startParticles(member);
+                    SkillManager.itemdisplaySkillbuff(member, Material.PAPER, 2187, 2190, 1, 0, 90, 0);
+//                    startParticles(member);
 
                     // Tạo buff
                     Buff strengthBuff = new Buff(name, "STR", buffAmount, time, Buff.BuffType.BUFF);
@@ -87,38 +83,5 @@ public class KiemDinhThienHa extends Skill {
                 deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
             }
         }.runTaskLater(Main.getPlugin(), timecast * 20L); // Chờ 20 ticks (1 giây) trước khi kích hoạt kỹ năng
-    }
-
-    private void startParticles(Player player) {
-        new BukkitRunnable() {
-            int ticks = 0;
-
-            @Override
-            public void run() {
-                if (ticks >= 20) { // Thời gian chạy hiệu ứng (40 ticks ~ 2 giây)
-                    cancel();
-                    return;
-                }
-
-                Location loc = player.getLocation().add(0, 2, 0); // Lấy vị trí trên đầu player
-
-                // Phần lưỡi kiếm (tạo đường thẳng đứng)
-                for (double y = 0; y <= 1.0; y += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
-                    double x = 0.0;  // Giữ cố định trục x
-                    double z = 0.0;  // Giữ cố định trục z
-                    Location particleLoc = loc.clone().add(x, y, z);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
-                }
-
-                // Phần chuôi kiếm (hình chữ thập ngang)
-                double yOffset = 0.1;  // Giảm khoảng cách giữa chuôi và lưỡi kiếm
-                for (double x = -0.25; x <= 0.25; x += 0.1) { // Tăng khoảng cách giữa các particles lên 0.1
-                    Location particleLoc = loc.clone().add(x, yOffset, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1.0f));
-                }
-
-                ticks++;
-            }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // Thực hiện mỗi tick (20 tick = 1 giây)
     }
 }

@@ -10,10 +10,12 @@ import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.QuestsSystem.QuestsGui;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.SlashEffect;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -363,133 +365,121 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        // Nếu người gây sát thương là Player
         if (event.getDamager() instanceof Player) {
             handlePlayerDamage(event);
-        }
-        // Nếu thực thể bị tấn công là Player và kẻ tấn công không phải là Player
-        else if (event.getEntity() instanceof Player) {
+        } else if (event.getEntity() instanceof Player) {
             handleNonPlayerDamage(event);
         }
     }
 
     private void handlePlayerDamage(EntityDamageByEntityEvent event) {
         Player damager = (Player) event.getDamager();
-//        damager.sendMessage("1");
         LivingEntity victim = (LivingEntity) event.getEntity();
+        double baseDamage = PlayerDataManager.getPlayerDamage(damager, 0, victim);
+        int displayDamage = BigDecimal.valueOf(baseDamage).setScale(1, RoundingMode.HALF_UP).intValue();
 
-        // Lấy lượng sát thương và làm tròn số
-        double rawDamage = event.getDamage();
-        BigDecimal roundedDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP);
-        int displayDamage = roundedDamage.intValue();
-        // Kiểm tra nếu nạn nhân có trong phanDmg không
-        if (PlayerDataListener.phanDmg.contains(victim.getUniqueId())) {
-            // Gây sát thương cho chính người gây sát thương
-            damager.damage(displayDamage);
-            PlayerDataManager.showHologram(damager, "attack", displayDamage);
-            return; // Kết thúc hàm
-        }
-
-        // Nếu nạn nhân là một Player
-        if (victim instanceof Player) {
-            Player victimPlayer = (Player) victim;
-            List<Player> partyMembers = PartyManager.getPartyMembers(damager);
-            if (partyMembers.contains(victimPlayer)) {
-                event.setCancelled(true); // Không gây sát thương
+        if (victim instanceof Player victimPlayer) {
+            if (SkillManager.isTargetInParty(damager, victimPlayer)) {
+                event.setCancelled(true);
                 return;
             }
+            if (PlayerDataListener.phanDmg.contains(victimPlayer.getUniqueId())) {
+                damager.damage(displayDamage);
+                PlayerDataManager.showHologram(damager, "attack", displayDamage);
+                event.setCancelled(true);
+                return;
+            }
+            itemManager.setDurabilityItem(damager, damager.getItemInHand());
+            itemManager.reduceArmorDurability(victimPlayer);
         }
 
-        // Hiển thị hologram và áp dụng sát thương cuối cùng
         if (!event.isCancelled()) {
             PlayerDataManager.showHologram(victim, "attack", displayDamage);
-        }
-
-        event.setDamage(roundedDamage.doubleValue());
-        // Giảm độ bền của vật phẩm trong tay người chơi
-        if (victim instanceof Player){
+            event.setDamage(displayDamage);
             itemManager.setDurabilityItem(damager, damager.getItemInHand());
-            reduceArmorDurability((Player) victim);
         }
-
     }
 
     private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {
-        Player player = (Player) event.getEntity(); // Người chơi bị tấn công
+        Player player = (Player) event.getEntity();
         double rawDamage = event.getDamage();
+        int displayDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP).intValue();
 
-        // Làm tròn sát thương
-        BigDecimal roundedDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP);
-        int displayDamage = roundedDamage.intValue();
-
-        // Kiểm tra xem player có trong phanDmg không
         if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
-            // Gây sát thương cho kẻ tấn công (damager)
-            if (event.getDamager() instanceof LivingEntity) {
-                LivingEntity damager = (LivingEntity) event.getDamager();
-                damager.damage(rawDamage); // Gây sát thương cho kẻ tấn công
-                PlayerDataManager.showHologram(damager, "attack", displayDamage); // Hiển thị hologram cho kẻ tấn công
+            if (event.getDamager() instanceof LivingEntity damager) {
+                damager.damage(displayDamage);
+                PlayerDataManager.showHologram(damager, "attack", displayDamage);
             }
-
-            event.setCancelled(true); // Ngăn chặn sát thương từ player
-            return; // Kết thúc hàm
+            event.setCancelled(true);
+            return;
         }
 
-        // Hiển thị hologram sát thương
         if (!event.isCancelled()) {
             PlayerDataManager.showHologram(player, "attack", displayDamage);
+            itemManager.reduceArmorDurability(player);
         }
-
-        reduceArmorDurability(player);
     }
 
 
-    private void reduceArmorDurability(Player player) {
-        ItemStack[] armorContents = player.getInventory().getArmorContents();
-        Random random = new Random();
-
-        // Giảm độ bền của từng món giáp
-        for (int i = 0; i < armorContents.length; i++) {
-            ItemStack armorItem = armorContents[i];
-            if (armorItem != null && armorItem.getType() != Material.AIR) {
-                // Kiểm tra xem item có phải là loại giáp không
-                if (itemManager.isArmor(armorItem)) {
-                    player.sendMessage("DEBUG PLDATAMANAGER: " + armorItem.getType().name());
-
-                    // Giảm độ bền của item giáp
-                    itemManager.setDurabilityItem(player, armorItem);
-
-                    // Kiểm tra lại ItemMeta sau khi cập nhật độ bền
-                    ItemMeta meta = armorItem.getItemMeta();
-                    if (meta == null) {
-                        player.sendMessage(ChatColor.RED + "ItemMeta của giáp null, không thể giảm độ bền.");
-                        continue;
-                    }
-
-                    PersistentDataContainer container = meta.getPersistentDataContainer();
-                    NamespacedKey duraKey = new NamespacedKey(plugin, "durability");
-
-                    // Kiểm tra nếu giáp có độ bền tùy chỉnh
-                    if (container.has(duraKey, PersistentDataType.INTEGER)) {
-                        int dura = container.get(duraKey, PersistentDataType.INTEGER);
-
-                        // Kiểm tra độ bền nhỏ hơn hoặc bằng 5
-                        if (dura <= 5) {
-                            itemManager.ThaoGiap(player, armorItem);
-                            armorContents[i] = new ItemStack(Material.AIR); // Tháo giáp khỏi slot
-                            player.getInventory().addItem(armorItem); // Thêm giáp vào inventory player
-                            player.sendMessage(ChatColor.RED + "DEBUG PLDATAMANAGER: Giáp " + armorItem.getType().name() + " đã bị tháo và thêm vào túi đồ.");
-                        }
-                    }
-
-                    player.sendMessage("DEBUG PLDATAMANAGER: Cập nhật độ bền cho giáp: " + armorItem.getType().name());
-                }
-            }
-        }
-
-        // Cập nhật lại giáp của người chơi
-        player.getInventory().setArmorContents(armorContents);
-    }
+//    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+//    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+//        // Lấy thông tin nạn nhân và kẻ tấn công
+//        Entity damagerEntity = event.getDamager();
+//        Entity victimEntity = event.getEntity();
+//
+//        // Nếu kẻ tấn công hoặc nạn nhân không phải là LivingEntity thì bỏ qua
+//        if (!(victimEntity instanceof LivingEntity victim) || !(damagerEntity instanceof LivingEntity damager)) {
+//            return;
+//        }
+//
+//        // Kiểm tra nếu nạn nhân hoặc kẻ tấn công là Player
+//        boolean isVictimPlayer = victim instanceof Player;
+//        boolean isDamagerPlayer = damager instanceof Player;
+//
+//        // Lấy sát thương cơ bản từ PlayerDataManager
+//        double baseDamage = PlayerDataManager.getPlayerDamage((Player) damagerEntity, 0,(LivingEntity) victimEntity);
+//
+//        // Làm tròn sát thương
+//        BigDecimal roundedDamage = BigDecimal.valueOf(baseDamage).setScale(1, RoundingMode.HALF_UP);
+//        int finalDamage = roundedDamage.intValue();
+//
+//        // Nếu nạn nhân có trong phanDmg thì phản đòn sát thương lên kẻ tấn công
+//        if (PlayerDataListener.phanDmg.contains(victim.getUniqueId())) {
+//            damager.damage(finalDamage); // Gây sát thương cho kẻ tấn công
+//            PlayerDataManager.showHologram(damager, "attack", finalDamage);
+//            event.setCancelled(true);
+//            return;
+//        }
+//
+//        // Nếu cả kẻ tấn công và nạn nhân đều là Player, và ở trong cùng party, thì không gây sát thương
+//        if (isVictimPlayer && isDamagerPlayer) {
+//            Player damagerPlayer = (Player) damager;
+//            Player victimPlayer = (Player) victim;
+//            if (SkillManager.isTargetInParty(damagerPlayer, victimPlayer)) {
+//                event.setCancelled(true);
+//                return;
+//            }
+//        }
+//
+//        // Hiển thị hologram sát thương nếu không bị huỷ
+//        if (!event.isCancelled()) {
+//            PlayerDataManager.showHologram(victim, "attack", finalDamage);
+//        }
+//
+//        // Áp dụng sát thương cuối cùng
+//        event.setDamage(roundedDamage.doubleValue());
+//
+//        // Giảm độ bền item của kẻ tấn công nếu là Player
+//        if (isDamagerPlayer) {
+//            Player damagerPlayer = (Player) damager;
+//            itemManager.setDurabilityItem(damagerPlayer, damagerPlayer.getItemInHand());
+//        }
+//
+//        // Giảm độ bền giáp của nạn nhân nếu là Player, kể cả khi bị mob đánh
+//        if (isVictimPlayer) {
+//            itemManager.reduceArmorDurability((Player) victim);
+//        }
+//    }
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

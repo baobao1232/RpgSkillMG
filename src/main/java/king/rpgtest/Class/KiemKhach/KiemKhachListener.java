@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiemKhach;
 
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Color;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -13,6 +14,7 @@ public class KiemKhachListener implements Listener {
     // HashMap để lưu thời gian đánh cuối cùng của mỗi người chơi
     private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
     private final double baseCooldown = 3.0; // Thời gian cooldown
+    public static Color kiemkhach_Color = Color.fromRGB(255, 105, 31);
 
     @EventHandler
     public void onKiemKhachAtk(EntityDamageByEntityEvent event) {

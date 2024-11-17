@@ -1,7 +1,10 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -17,13 +20,8 @@ public class NganQuangLacNhan extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
+
 
     @Override
     public void use(Player player) {
@@ -54,31 +52,45 @@ public class NganQuangLacNhan extends Skill {
     }
 
     private void kichhoat(Player player) {
-        double range = 5.0;
-        double damage = 5.0; // Đặt mức sát thương mong muốn
-        List<Entity> nearbyEntities = player.getNearbyEntities(range, range, range);
-        double radius = 5.0;
-        int particleCount = 100;
-        Particle particleType = Particle.CRIT;
+        deactivateSkill(player);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelskill = playerData.getSkillLevel(name);
+        double radius = 2 * levelskill;
+        int basedmg = damage + levelskill * 3;
+        player.swingMainHand();
+        SkillManager.itemdisplaySkill(player, Material.PAPER, 2208, 2212, (int) radius, 90, 0, 0);
 
-        // Tạo hiệu ứng chém kiếm
-        SwordSlashEffect.createSwordSlashEffect(player, radius, particleCount, particleType);
+        // Lấy danh sách các thực thể xung quanh người chơi trong phạm vi
+        List<Entity> nearbyEntities = player.getNearbyEntities(radius, radius, radius);
 
         // Gây sát thương cho các thực thể trong phạm vi
         for (Entity entity : nearbyEntities) {
-            if (entity instanceof LivingEntity && entity != player) {
+            // Kiểm tra nếu entity là LivingEntity và ép kiểu an toàn
+            if (entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) entity;
 
-                // Gây sát thương
-                player.swingMainHand();
-                livingEntity.damage(damage);
+                // Tính sát thương cho entity
+                int finaldmg = SkillManager.tinhDmgSkill(player, basedmg, name, 1.5, livingEntity);
+
+                // Kiểm tra nếu entity là Player và nằm trong cùng party thì bỏ qua
+                if (entity instanceof Player && SkillManager.isTargetInParty(player, livingEntity)) {
+                    continue;
+                }
+
+                // Kiểm tra nếu entity là Player và có hiệu ứng giảm sát thương
+                if (entity instanceof Player && SkillManager.onPhanDmg((Player) entity)) {
+                    player.damage(finaldmg);
+                    PlayerDataManager.showHologram(player, "attack", finaldmg);
+                }
+
+                // Nếu entity là LivingEntity (không phải Player) thì gây sát thương
+                if (livingEntity != player) {
+                    SkillManager.gaydmgSkill(player, livingEntity, finaldmg);
+                }
+
+                // Tạo hiệu ứng khói tại vị trí của entity
+                livingEntity.getWorld().spawnParticle(Particle.SMOKE_LARGE, livingEntity.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             }
-        }
-
-
-        // Thông báo nếu không có mục tiêu trong phạm vi
-        if (nearbyEntities.isEmpty()) {
-            player.sendMessage(ChatColor.YELLOW + "Không có mục tiêu nào trong phạm vi của kỹ năng này.");
         }
 
         // Hạ người chơi xuống đất bằng cách đặt lại vận tốc Y
@@ -93,6 +105,7 @@ public class NganQuangLacNhan extends Skill {
             }
         }.runTaskLater(Main.getPlugin(), 5); // Kích hoạt sau 1 tick
     }
+
 
     private void createLandingDustEffect(Player player) {
         Location playerLocation = player.getLocation();
@@ -114,11 +127,9 @@ public class NganQuangLacNhan extends Skill {
                 for (int j = 0; j < 10; j++) { // Số lượng particles
                     Location particleLocation = block.getLocation().clone().add(
                             Math.random() - 0.5, // Vị trí ngẫu nhiên x
-                            0.5, // Vị trí bay lên một chút
+                            0.7, // Vị trí bay lên một chút
                             Math.random() - 0.5 // Vị trí ngẫu nhiên z
                     );
-                    // Hiệu ứng block nứt
-                    world.spawnParticle(Particle.BLOCK_CRACK, particleLocation, 1, 0, 0, 0, block.getBlockData());
                 }
 
                 // Làm cho block bay lên với vận tốc

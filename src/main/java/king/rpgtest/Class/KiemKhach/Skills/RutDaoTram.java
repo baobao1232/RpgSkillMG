@@ -1,17 +1,19 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
+import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.ChemKiemNguocLen;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.List;
@@ -22,105 +24,76 @@ public class RutDaoTram extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     @Override
     public void use(Player caster) {
-        if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+        if(!canActiveSkill(caster)){
             return;
         }
-        PlayerDataManager.showHoloSkill(caster, "Rút Đau Trảm");
+
         activateSkill(caster);
-        dealDamage(caster); // Gọi phương thức gây sát thương
-    }
+        // Lấy target trong phạm vi 2m phía trước mặt caster
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
 
-    private void dealDamage(Player caster) {
-        UUID playerID = caster.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
-        if (playerData == null) {
-            caster.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
-            return;
+        if (target == null) {
+            caster.sendMessage("Không tìm thấy mục tiêu!");
+            return;  // Nếu không có mục tiêu, kết thúc
         }
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        int basedmg = damage + levelSkill * 3;
+        int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.6, target);
+        // Hất tung mục tiêu lên không (khoảng cách 4m)
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0);
+        caster.swingMainHand();
+        target.setVelocity(new Vector(0, 1.5, 0));  // Thực thể sẽ bị hất lên cao
 
-        int playerSTR = playerData.getStats().getSTR();
-        int playerDEX = playerData.getStats().getDEX();
-        double bonusDmg = playerSTR * 0.6;
-        int bonusDmgInt = (int) bonusDmg;
+        // Gây sát thương sau khi hất tung
+        SkillManager.gaydmgSkill(caster, target, finaldmg / 2); // Gây sát thương cho mục tiêu
 
+        // Teleport caster ra sau lưng target và gây thêm sát thương khi tiếp cận
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                deactivateSkill(caster);
+                if (target != null && target.isValid()) {
+                    // Tính toán vị trí sau lưng mục tiêu
+                    Location targetBehind = target.getLocation().add(target.getLocation().getDirection().multiply(-2));
 
-        rutdaotramParticles(caster);
+                    // Teleport caster đến vị trí sau lưng mục tiêu
+                    caster.teleport(targetBehind);
 
-        Location casterLocation = caster.getLocation();
-        List<Player> partyMembers = PartyManager.getPartyMembers(caster);
-        // Tính toán vị trí khu vực tấn công
-        double radius = 1.5; // Bán kính ngang
-        double height = 1.0; // Chiều cao
-        Location attackLocation = casterLocation.add(casterLocation.getDirection().multiply(1)); // Vị trí tấn công cách caster 1 block về phía trước
+                    // Gây sát thương khi chém vào mục tiêu
+                    SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 0, 0);
+                    SkillManager.gaydmgSkill(caster, target, finaldmg / 2); // Gây sát thương khi tiếp cận
+                    caster.swingMainHand();
+                    // Tính toán hướng văng theo mặt của caster (xéo xuống đất)
+                    Vector direction = caster.getEyeLocation().getDirection(); // Lấy hướng nhìn từ mắt của caster
+                    direction.setY(-1.0); // Đặt giá trị Y âm để mục tiêu văng xuống đất
 
-        // Tìm tất cả các thực thể trong khu vực
-        for (Entity entity : caster.getNearbyEntities(radius, height, radius)) {
-            // Kiểm tra nếu thực thể là LivingEntity, không phải là caster, và không thuộc nhóm
-            if (entity instanceof LivingEntity && entity != caster && !partyMembers.contains(entity)) {
-                // Kiểm tra khoảng cách từ entity đến vị trí tấn công
-                if (entity.getLocation().distance(attackLocation) <= radius) {
-                    // Gây sát thương cho LivingEntity
-                    caster.swingMainHand(); // Gọi swingMainHand()
+                    // Tính toán vận tốc xéo theo hướng caster (nhưng phải yếu hơn 1 chút để không văng quá xa)
+                    double speed = 1.2; // Tốc độ văng ra, có thể điều chỉnh theo ý muốn
+                    Vector velocity = direction.multiply(speed).setY(-1.0); // Giảm tốc độ Y để mục tiêu văng xuống đất
 
-                    LivingEntity livingEntity = (LivingEntity) entity;
+                    // Áp dụng vận tốc cho target
+                    target.setGravity(true); // Đảm bảo trọng lực được bật
+                    target.setVelocity(velocity);
 
-                    double finalDmg = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, livingEntity, "skill");
-
-                    // Chơi âm thanh tấn công
-                    caster.getWorld().playSound(livingEntity.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-                    // Gây sát thương
-                    livingEntity.damage(finalDmg); // Gây 5 sát thương
-
-                    // Tính toán vector knockback
-                    Vector knockbackDirection = livingEntity.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize(); // Tính vector từ caster đến entity
-                    double knockbackStrength = 0.5; // Cường độ knockback
-                    livingEntity.setVelocity(knockbackDirection.multiply(knockbackStrength).setY(0.5)); // Đẩy lùi lên trên
-
-                    PlayerDataManager.showHologram(livingEntity, "attack", (int) finalDmg);
+                    // Tạo hiệu ứng khói hoặc hiệu ứng đặc biệt khi mục tiêu văng xuống
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            if (target.isOnGround()) { // Kiểm tra nếu target đã chạm đất
+                                target.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, target.getLocation(), 1);
+                                target.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+                                cancel(); // Dừng runnable khi đã xử lý xong
+                            }
+                        }
+                    }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Kiểm tra mỗi 2 tick (0.1 giây)
                 }
             }
-        }
-
-
-        deactivateSkill(caster);
-        // Tạo hiệu ứng hình ảnh nếu cần (ví dụ như hạt)
+        }.runTaskLater(Main.getPlugin(), 20); // Đợi 1 tick (0.05 giây) để teleport và chém
     }
-
-    private void rutdaotramParticles(Player caster) {
-        // Lấy vị trí mắt và vector hướng của người chơi
-        Location eyeLocation = caster.getEyeLocation();
-        Vector direction = eyeLocation.getDirection();
-
-        for (double angle = 0; angle <= Math.PI; angle += 0.1) {
-            // Tính toán tọa độ của mỗi hạt dựa trên góc và bán kính
-            double x = Math.cos(angle) * 2;
-            double y = 0.5;
-            double z = Math.sin(angle) * 2;
-
-            // Tạo một vector để biểu diễn vị trí của hạt
-            Vector offset = new Vector(x, y, z);
-
-            // Xoay vector offset quanh trục hướng nhìn một góc 90 độ
-            offset.rotateAroundAxis(direction, Math.toRadians(90));
-
-            // Tính toán vị trí hạt cuối cùng
-            Location particleLocation = eyeLocation.clone().add(offset);
-
-            // Tạo hạt màu đỏ tại vị trí đã tính toán
-            caster.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, 0, 0, 0, new Particle.DustOptions(Color.RED, 1));
-        }
-    }
-
 
 }

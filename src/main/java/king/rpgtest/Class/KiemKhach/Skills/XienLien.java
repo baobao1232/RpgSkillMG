@@ -1,10 +1,16 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.ChemKiemNguocLen;
+import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
@@ -21,86 +27,41 @@ public class XienLien extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return;
         }
 
-        activateSkill(player);
-
-        UUID playerID = player.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
-
-        if (playerData == null) {
-            player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
-            return;
-        }
-
-        int playerSTR = playerData.getStats().getSTR();
-        int playerDEX = playerData.getStats().getDEX();
-
-        // Lấy tất cả entity trong phạm vi tầm nhìn của người chơi
-        List<Entity> nearbyEntities = player.getNearbyEntities(5, 5, 5);
-        LivingEntity nearestEntity = null; // Đổi thành LivingEntity
-        double nearestDistanceSquared = Double.MAX_VALUE;
-
-        Vector direction = player.getEyeLocation().getDirection();
-        Location eyeLocation = player.getEyeLocation();
-
-        for (Entity entity : nearbyEntities) {
-            // Kiểm tra xem entity có phải là LivingEntity không
-            if (entity instanceof LivingEntity) {
-                LivingEntity livingEntity = (LivingEntity) entity; // Chuyển đổi entity thành LivingEntity
-
-                // Tính khoảng cách giữa người chơi và entity
-                double distanceSquared = livingEntity.getLocation().distanceSquared(eyeLocation);
-
-                // Kiểm tra xem entity có nằm trong tầm nhìn của người chơi không
-                if (livingEntity.getLocation().toVector().subtract(eyeLocation.toVector()).normalize().dot(direction) > 0.9) {
-                    // Nếu khoảng cách nhỏ hơn khoảng cách gần nhất hiện tại, cập nhật entity gần nhất
-                    if (distanceSquared < nearestDistanceSquared) {
-                        nearestDistanceSquared = distanceSquared;
-                        nearestEntity = livingEntity; // Cập nhật nearestEntity
-                    }
+        activateSkill(caster);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelskill = playerData.getSkillLevel(name);
+        int baseDamage = damage + levelskill * 3;
+        PlayerDataManager.showHoloSkill(caster, name);
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
+        caster.swingMainHand();
+        if (target != null) {
+            int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
+            //caster.swingMainHand();
+            SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0);
+            target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
+            // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
+            if (target instanceof Player) {
+                if (SkillManager.isTargetInParty(caster, target)) {
+                    return;
                 }
             }
+
+            // Hất tung mục tiêu lên cao 4m
+            SkillManager.gaydmgSkill(caster, target, finaldmg);
+            target.setVelocity(target.getVelocity().setY(0.9));
+
+//            caster.sendMessage("Bạn đã hất tung " + target.getName() + " và gây " + finaldmg + " sát thương!");
         }
-
-        // nearestEntity giờ đây chứa LivingEntity gần nhất mà người chơi nhìn thấy
-
-        // Kiểm tra xem có entity gần nhất nào không
-        if (nearestEntity != null) {
-            // Tính sát thương cho đối tượng gần nhất
-            int totalDamage = PlayerUntil.crit(playerSTR, playerDEX, damage, nearestEntity, "skill");
-
-            // Hất tung entity lên
-            Location liftedLocation = nearestEntity.getLocation().clone().add(0, 4, 0); // Hất lên 4 mét
-            nearestEntity.teleport(liftedLocation);
-            player.getWorld().spawnParticle(Particle.SWEEP_ATTACK, liftedLocation, 5, 0, 0, 0, 0); // Giảm số lượng particles xuống còn 5
-
-            // Gây sát thương cho entity
-            if (nearestEntity instanceof Damageable) {
-                ((Damageable) nearestEntity).damage(totalDamage, player);
-            }
-            deactivateSkill(player);
-            // Gửi tin nhắn cho người chơi để thông báo rằng kỹ năng đã được sử dụng thành công
-            player.sendMessage(PlayerDataManager.rpgprefix + "Bạn đã sử dụng kỹ năng Xiên Lên và hất tung đối phương lên 4 mét!");
-            player.sendMessage(PlayerDataManager.rpgprefix + "Và gây " + totalDamage + " sát thương cho đối phương ");
-        } else {
-            // Nếu không tìm thấy entity gần nhất, gửi một tin nhắn cảnh báo
-            player.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy đối tượng để hất tung hoặc đối tượng không ở đủ gần!");
-        }
+        deactivateSkill(caster);
     }
-
 
 }

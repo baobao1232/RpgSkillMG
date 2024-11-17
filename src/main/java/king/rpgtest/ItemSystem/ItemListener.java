@@ -180,7 +180,7 @@ public class ItemListener implements Listener {
                 // Thực hiện logic khi mặc chestplate
                 player.sendMessage("Bạn đã mặc chestplate!");
                 // Bắt đầu hiệu ứng particles nếu là chestplate
-                HieuUngTest.HieuUng(player, 999999, 1); // Thay thế với giá trị Time và Level phù hợp
+//                HieuUngTest.HieuUng(player, 999999, 1); // Thay thế với giá trị Time và Level phù hợp
             }
         }
 

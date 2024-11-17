@@ -7,6 +7,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 public class Buff {
@@ -110,19 +111,20 @@ public class Buff {
     public static void removeAllBuffs(Player player) {
         if (activeBuffs.containsKey(player)) {
             Map<String, Buff> buffs = activeBuffs.get(player);
-            System.out.println("Removing buffs for: " + player.getName()); // Ghi nhận
+            System.out.println("Removing buffs for: " + player.getName());
 
-            for (Buff buff : buffs.values()) {
+            Iterator<Map.Entry<String, Buff>> iterator = buffs.entrySet().iterator();
+            while (iterator.hasNext()) {
+                Map.Entry<String, Buff> entry = iterator.next();
+                Buff buff = entry.getValue();
                 buff.remove(player); // Gọi remove cho từng buff
+                iterator.remove(); // Xóa phần tử hiện tại khỏi `buffs`
             }
 
-            buffs.clear();
-            activeBuffs.remove(player);
+            activeBuffs.remove(player); // Cuối cùng xóa khỏi `activeBuffs`
             player.sendMessage("Tất cả buff đã hết hiệu lực.");
         }
     }
-
-
 
 
     // Kiểm tra xem player đã có buff này chưa

@@ -8,6 +8,7 @@ import king.rpgtest.Class.Newbie.NewbieSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
@@ -27,7 +28,10 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -47,7 +51,7 @@ public class SkillManager {
         this.plugin = plugin;
         initializeSkills();
     }
-    
+
     private static void initializeSkills(){
         String kiemkhach = "KIEMKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
@@ -62,15 +66,15 @@ public class SkillManager {
         skillsList.add(new NewbieSkills("Xung Kích", 1,1, 1,1, newbie, 1, 5));
         skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1,1, 1,1, newbie, 1, 5));
         // Chiến binh
-        skillsList.add(new KiemKhachSkills("Xiên Liên", 10,1, 5,10, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15,1, 10,10, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 18,1, 1,1, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Rút Đao Trảm",  1,1, 1,1, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông",  15,0, 0,0, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm",  1,1, 1,1, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ",  1,0, 1,1, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Xiên Liên", 10,5, 5,3, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15,3, 10,7, kiemkhach, 1, 4));
+        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22,5, 13,12, kiemkhach, 1, 3));
+        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ",  25,0, 60,20, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29,7, 15,17, kiemkhach, 1, 3));
+        skillsList.add(new KiemKhachSkills("Rút Đao Trảm",  33,5, 13,15, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông",  35,0, 0,0, kiemkhach, 1, 5));
+        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm",  39,5, 17,15, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp",  1,0, 1,1, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 1,0, 1,1, kiemkhach, 1, 5));
         skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 1,0, 1,1, kiemkhach, 1, 5));
         // Mage
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
@@ -713,7 +717,7 @@ public class SkillManager {
 
 
     public static boolean onPhanDmg(Player target) {
-            return PlayerDataListener.phanDmg.contains(target);
+            return PlayerDataListener.phanDmg.contains(target.getUniqueId());
     }
 
     public static boolean isTargetInParty(Player shooter, LivingEntity target) {
@@ -721,4 +725,161 @@ public class SkillManager {
         List<Player> partyMembers = PartyManager.getPartyMembers(shooter);
         return partyMembers.contains(target);
     }
+
+    public static void gaydmgSkill(Player player, LivingEntity target, int finaldmg) {
+        // Kiểm tra nếu mục tiêu có phản damage và áp dụng nó
+        if (target instanceof Player) {
+            Player targetPlayer = (Player) target;
+
+            // Kiểm tra nếu người chơi có kỹ năng phản damage
+            if (SkillManager.onPhanDmg(targetPlayer)) {
+                // Phản lại sát thương cho caster
+                int reflectedDmg = calculateReflectedDamage(finaldmg);
+                player.damage(reflectedDmg); // Gây sát thương ngược lại cho caster
+                PlayerDataManager.showHologram(player, "phandon", reflectedDmg); // Hiển thị hologram phản damage cho caster
+                return; // Dừng lại, không gây sát thương cho target nữa
+            }
+        }
+
+        // Nếu không có phản damage, tiến hành gây sát thương cho target
+        target.damage(finaldmg);
+        PlayerDataManager.showHologram(target, "attack", finaldmg);
+
+        // Giảm độ bền của vũ khí
+        ItemManager.setDurabilityItem(player, player.getItemInHand());
+
+        // Kiểm tra và giảm độ bền của giáp nếu target là Player
+        if (target instanceof Player) {
+            ItemManager.reduceArmorDurability((Player) target);
+        }
+    }
+
+    // Tính toán sát thương phản lại (có thể thay đổi công thức này tùy theo nhu cầu)
+    private static int calculateReflectedDamage(int originalDamage) {
+        // Giả sử phản damage chỉ phản lại 50% sát thương
+        return (int) (originalDamage * 0.5);
+    }
+
+    public static void itemdisplaySkill(Player player, Material material, int startModelID, int endModelID, int scale, int trucX, int trucY, int trucZ) {
+        // Tạo ItemStack với Material và startModelID
+        ItemStack itemstack = new ItemStack(material);
+        ItemMeta meta = itemstack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(startModelID);
+            itemstack.setItemMeta(meta);
+        }
+
+        // Lấy vị trí của player
+        Location location = player.getLocation();
+
+        // Tạo ItemDisplay
+        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setItemStack(itemstack);
+
+        // Tạo đối tượng Transformation mới
+        Transformation transformation = itemDisplay.getTransformation();
+
+        // Điều chỉnh scale và xoay
+        Transformation newTransformation = new Transformation(
+                transformation.getTranslation(), // Giữ nguyên vị trí
+                new Quaternionf().rotateX((float) Math.toRadians(trucX))
+                        .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                        .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ))),
+                new Vector3f(scale, scale, scale), // Cập nhật scale
+                transformation.getRightRotation() // Giữ nguyên xoay phải
+        );
+        itemDisplay.setTransformation(newTransformation);
+
+        // Chạy hiệu ứng thay đổi model id từ startModelID đến endModelID
+        new BukkitRunnable() {
+            int currentModelID = startModelID;
+
+            @Override
+            public void run() {
+                if (currentModelID > endModelID) {
+                    // Xóa ItemDisplay khi đã đạt endModelID
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
+                // Cập nhật model id cho itemstack
+                ItemStack updatedItemStack = itemDisplay.getItemStack();
+                ItemMeta updatedMeta = updatedItemStack.getItemMeta();
+                if (updatedMeta != null) {
+                    updatedMeta.setCustomModelData(currentModelID);
+                    updatedItemStack.setItemMeta(updatedMeta);
+                    itemDisplay.setItemStack(updatedItemStack);
+                }
+
+                // Tăng model id lên
+                currentModelID++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Chạy mỗi 2 ticks (0.1 giây)
+    }
+
+    public static void itemdisplaySkillbuff(Player player, Material material, int startModelID, int endModelID, int scale, int trucX, int trucY, int trucZ) {
+        // Tạo ItemStack với Material và startModelID
+        ItemStack itemstack = new ItemStack(material);
+        ItemMeta meta = itemstack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(startModelID);
+            itemstack.setItemMeta(meta);
+        }
+
+        // Lấy vị trí của player
+        Location location = player.getLocation();
+
+        // Tạo ItemDisplay
+        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setItemStack(itemstack);
+
+        // Tạo đối tượng Transformation mới
+        Transformation transformation = itemDisplay.getTransformation();
+
+        // Điều chỉnh scale và xoay
+        Transformation newTransformation = new Transformation(
+                transformation.getTranslation(), // Giữ nguyên vị trí
+                new Quaternionf().rotateX((float) Math.toRadians(trucX))
+                        .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                        .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ))),
+                new Vector3f(scale, scale, scale), // Cập nhật scale
+                transformation.getRightRotation() // Giữ nguyên xoay phải
+        );
+        itemDisplay.setTransformation(newTransformation);
+
+        // Chạy hiệu ứng thay đổi model id từ startModelID đến endModelID và nâng lên
+        new BukkitRunnable() {
+            int currentModelID = startModelID;
+            double currentHeight = 0.0; // Khởi tạo độ cao ban đầu của ItemDisplay
+
+            @Override
+            public void run() {
+                if (currentModelID > endModelID) {
+                    // Xóa ItemDisplay khi đã đạt endModelID
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
+                // Cập nhật model id cho itemstack
+                ItemStack updatedItemStack = itemDisplay.getItemStack();
+                ItemMeta updatedMeta = updatedItemStack.getItemMeta();
+                if (updatedMeta != null) {
+                    updatedMeta.setCustomModelData(currentModelID);
+                    updatedItemStack.setItemMeta(updatedMeta);
+                    itemDisplay.setItemStack(updatedItemStack);
+                }
+
+                // Tăng model id lên
+                currentModelID++;
+
+                // Nâng ItemDisplay lên dần dần (1 block mỗi lần nâng)
+                currentHeight += 0.5; // Nâng lên nhanh chóng, bạn có thể điều chỉnh giá trị này nếu muốn chậm hơn hoặc nhanh hơn.
+                Location newLocation = location.clone().add(0, currentHeight, 0); // Tăng độ cao
+                itemDisplay.teleport(newLocation); // Di chuyển ItemDisplay đến vị trí mới
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi 1 tick (0.05 giây)
+    }
+
 }
