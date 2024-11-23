@@ -7,18 +7,18 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
+import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.VongTronBungRa;
+import org.bukkit.*;
+import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 
@@ -27,19 +27,12 @@ public class LinhHonBatDiet extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
+    private final String name = super.getName();
+    private int timeCast;
     @Override
     public void use(Player player) {
         double radius = 1.0; // Bán kính tìm kiếm ArmorStand
-        int time = 5 * 20;
         Location location = player.getLocation();
 
         if (!canActiveSkill(player)) {
@@ -48,9 +41,15 @@ public class LinhHonBatDiet extends Skill {
         }
 
         activateSkill(player);
-        startParticles(player, time);
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, time, 5); // 1 = mức độ chậm
-        player.addPotionEffect(slowness);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        switch(levelSkill){
+            case 1: timeCast = 20; break;
+            case 2: timeCast = 10; break;
+            default: timeCast = 20; break;
+        }
+        startParticles(player, timeCast);
+        PlayerDataManager.sendCountdownTitle(player, timeCast);
 
         new BukkitRunnable() {
             @Override
@@ -81,14 +80,12 @@ public class LinhHonBatDiet extends Skill {
                                 if (deadPlayer != null) {
                                     // Kiểm tra trạng thái chết
                                     if (PlayerDeathManager.isPlayerDead(deadPlayer.getUniqueId())) {
-                                        int skillLevel = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId()).getSkillLevel(name);
-
                                         new BukkitRunnable() {
                                             @Override
                                             public void run() {
                                                 deadPlayer.teleport(location); // Di chuyển đến vị trí người chơi hiện tại
                                                 deadPlayer.setGameMode(org.bukkit.GameMode.SURVIVAL);
-                                                revivePlayer(deadPlayer, skillLevel);
+                                                revivePlayer(deadPlayer, levelSkill);
                                                 deadPlayer.sendMessage(ChatColor.GREEN + "Bạn đã được hồi sinh với 1/10 sức khỏe!");
                                                 // Xóa ArmorStand
                                                 armorStand.remove();
@@ -104,68 +101,56 @@ public class LinhHonBatDiet extends Skill {
                                     player.sendMessage(ChatColor.RED + "Player " + playerName + " not found online.");
                                 }
                             } else {
-                                player.sendMessage(ChatColor.RED + "Player " + playerName + " is not in your party.");
+                                player.sendMessage(ChatColor.RED + " Người này " + playerName + " không có trong party.");
                             }
                         }
                     }
                 }
             }
-        }.runTaskLater(Main.getPlugin(), 100L);
+        }.runTaskLater(Main.getPlugin(), timeCast * 20L); //20L = 1s
     }
 
 
     public void startParticles(Player player, int time) {
-        // Thời gian duy trì hiệu ứng (5 giây)
-        final int duration = time; // 100 ticks = 5 giây
+        // Tạo item Paper với CustomModelData = 130319
+        ItemStack paperItem = new ItemStack(Material.PAPER);
+        ItemMeta paperMeta = paperItem.getItemMeta();
+        if (paperMeta != null) {
+            paperMeta.setCustomModelData(130319); // Gán CustomModelData = 130319
+            paperItem.setItemMeta(paperMeta);
+        }
 
-        // Chiều dài của cây thánh giá
-        final double verticalLength = 2.0; // Chiều dài của trục Y
-        final double horizontalLength = verticalLength * 2.0 / 3.0; // Chiều dài của trục X (2/3 chiều dài của trục Y)
-        final double circleRadius = 1.0; // Bán kính của vòng tròn quay
+        // Lấy vị trí hiện tại của player và tạo ra ItemDisplay
+        Location startLocation = player.getLocation().add(0, 5, 0); // Vị trí bắt đầu cách player 5 block lên trên
+        ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawnEntity(startLocation, EntityType.ITEM_DISPLAY);
+        itemDisplay.setItemStack(paperItem); // Gắn item Paper vào ItemDisplay
 
-        // Tạo một BukkitRunnable để lặp lại việc phát particles
+        // Tính toán khoảng cách hạ xuống mỗi lần
+        double fallDistance = 5.0 / time; // Số block cần di chuyển trong 1 giây (5 block xuống trong `time` giây)
+        double stepDistance = fallDistance / 20; // Số block di chuyển mỗi tick (20 ticks = 1 giây)
+
+        // Tạo một BukkitRunnable để hạ item từ từ xuống
         new BukkitRunnable() {
-            int ticksLeft = duration;
-            double angle = 0; // Góc hiện tại
+            private int elapsedTime = 0;
 
             @Override
             public void run() {
-                if (ticksLeft <= 0) {
-                    this.cancel(); // Hủy task khi hết thời gian
-                    return;
+                if (elapsedTime < time * 20) { // Thực hiện mỗi tick trong tổng số time giây
+                    // Cập nhật vị trí của ItemDisplay, di chuyển mượt mà
+                    Location currentLocation = itemDisplay.getLocation();
+                    itemDisplay.teleport(currentLocation.add(0, -stepDistance, 0)); // Di chuyển item xuống từ từ
+
+                    elapsedTime++;
+                } else {
+                    // Sau khi hết thời gian, dừng di chuyển và gửi thông điệp cho người chơi
+                    VongTronBungRa.VongTronBungRa(player, 3, 2.0, 50, 254, 253, 167);
+                    itemDisplay.remove(); // Xóa ItemDisplay
+                    this.cancel(); // Dừng BukkitRunnable
                 }
-
-                // Vị trí trên đầu của người chơi
-                Location location = player.getLocation().add(0, 3, 0);
-
-                // Tạo các particles dọc theo trục Y (thẳng đứng)
-                for (double y = -verticalLength / 2; y <= verticalLength / 2; y += 0.6) {
-                    Location verticalParticle = location.clone().add(0, y, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, verticalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-                }
-
-                // Tạo các particles theo trục X (ngang) tại y = 0 (giữa trục Y)
-                for (double x = -horizontalLength / 2; x <= horizontalLength / 2; x += 0.4) {
-                    Location horizontalParticle = location.clone().add(x, 0, 0);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, horizontalParticle, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-                }
-
-                // Tạo particles quay vòng
-                double rad = Math.toRadians(angle);
-                double xOffset = circleRadius * Math.cos(rad);
-                double zOffset = circleRadius * Math.sin(rad);
-                Location circleParticleLocation = location.clone().add(xOffset, -1, zOffset);
-
-                // Phát particles quay vòng
-                player.getWorld().spawnParticle(Particle.REDSTONE, circleParticleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
-
-                // Cập nhật góc để tạo hiệu ứng quay vòng
-                angle += 5; // Điều chỉnh tốc độ quay tại đây
-
-                ticksLeft--; // Giảm thời gian còn lại
             }
-        }.runTaskTimer(Main.getPlugin(), 0, 1); // 1 tick = 1/20 giây
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi tick (1 tick = 1/20 giây) để tạo chuyển động mượt mà
     }
+
 
     public void revivePlayer(Player deadPlayer, int skillLevel) {
         // Lấy giá trị máu tối đa của người chơi

@@ -2,6 +2,8 @@ package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -24,27 +26,24 @@ public class NgonLuaThanThanh extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
-
+    private int timeCast;
+    private int timeLock;
     @Override
     public void use(Player player){
         if (!canActiveSkill(player)) {
             player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return;
         }
-
-
         activateSkill(player);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
 
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 100, 5); // 1 = mức độ chậm
-        player.addPotionEffect(slowness);
+        timeCast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 11 : (levelSkill == 3) ? 9 : (levelSkill == 4) ? 7 : (levelSkill == 5) ? 5 : 15;
+
+        timeLock = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;
+
+        PlayerDataManager.sendCountdownTitle(player, timeCast);
 
         Location eyeLocation = player.getEyeLocation();
         Vector direction = eyeLocation.getDirection();
@@ -58,9 +57,9 @@ public class NgonLuaThanThanh extends Skill {
                 createFireEffect(player);
 
                 // Kiểm tra người chơi trong phạm vi 1 block quanh targetLocation
-                checkPlayersInRange(player);
+                checkPlayersInRange(player, timeLock);
             }
-        }.runTaskLater(Main.getPlugin(), 100L); // 100L tương ứng với 5 giây
+        }.runTaskLater(Main.getPlugin(), timeCast * 20L); // 100L tương ứng với 5 giây
     }
 
     private void createFireEffect(Player player) {
@@ -97,7 +96,7 @@ public class NgonLuaThanThanh extends Skill {
         }
     }
 
-    private boolean checkPlayersInRange(Player player) {
+    private boolean checkPlayersInRange(Player player, int timeLock) {
         Location eyeLocation = player.getEyeLocation();
         Vector direction = eyeLocation.getDirection().normalize();
 
@@ -126,8 +125,8 @@ public class NgonLuaThanThanh extends Skill {
                     Player playertarget = (Player) entity;
                     // Đã tìm thấy một người chơi trong phạm vi
                     playerInRange = true;
-                    SkillManager.lockAllSkills(playertarget, 5000); //5s
-                    XoanOcQuanhNguoiChoi.hieuUngXoanOc(entity, "54 255 148", 5);
+                    SkillManager.lockAllSkills(playertarget, timeLock); //5s
+                    XoanOcQuanhNguoiChoi.hieuUngXoanOc(entity, MucSuListener.mucSu_Color, timeLock);
 
                     Buff lockSkillDebuff = new Buff("Khóa kỹ năng", "SkillLock", 0, 5, Buff.BuffType.DEBUFF);
                     lockSkillDebuff.apply(playertarget); // Áp dụng debuff cho người chơi

@@ -46,7 +46,7 @@ public class XienLien extends Skill {
         if (target != null) {
             int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
             //caster.swingMainHand();
-            SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0);
+            SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
             target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
             if (target instanceof Player) {

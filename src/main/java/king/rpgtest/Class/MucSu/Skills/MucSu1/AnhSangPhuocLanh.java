@@ -29,21 +29,15 @@ public class AnhSangPhuocLanh extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
+
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     private final double radius = 1.5; // Bán kính vòng ánh sáng
     private final int initialDuration = 20; // Thời gian vòng tồn tại (giây)
     private Location skillLocation;
     private BukkitTask lightCircleTask;
     private BukkitTask healTask;
-
+    private int timeCast;
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -58,11 +52,16 @@ public class AnhSangPhuocLanh extends Skill {
         Integer skillLevel = playerData.getSkillLevel(name);
 
         double finalRadius = skillLevel * radius;
-        int totalHeal = SkillManager.healAmout(player, 3, 0.5);
+        int totalHeal = SkillManager.healAmout(player, 3, 0.7);
+        switch(skillLevel){
+            case 1: timeCast = 15; break;
+            case 2: timeCast = 10; break;
+            case 3: timeCast = 7; break;
+            case 4: timeCast = 4; break;
+            default: timeCast = 15; break;
+        }
 
-
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 5 * 20, 5); // 1 = mức độ chậm
-        player.addPotionEffect(slowness);
+        PlayerDataManager.sendCountdownTitle(player, timeCast);
 
         // Hiển thị hologram ngay lập tức
         ItemStack paperitem = new ItemStack(Material.PAPER);
@@ -111,7 +110,7 @@ public class AnhSangPhuocLanh extends Skill {
                     }
                 }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng
             }
-        }.runTaskLater(Main.getPlugin(), 100L); // 100L tương ứng với 5 giây
+        }.runTaskLater(Main.getPlugin(), timeCast * 20L); //20L = 1s
     }
 
 

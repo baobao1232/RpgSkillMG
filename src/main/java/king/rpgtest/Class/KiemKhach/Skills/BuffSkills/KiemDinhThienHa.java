@@ -46,12 +46,15 @@ public class KiemDinhThienHa extends Skill {
             public void run() {
                 // Lấy danh sách thành viên trong party
                 List<Player> partyMembers = PartyManager.getPartyMembers(caster);
+                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+                int levelSkill = playerData.getSkillLevel(name);
+                double buffpercentLevel = buffPercentLevel(levelSkill);
 
                 // Buff tăng 20% sức mạnh cho mỗi thành viên trong party trong vòng 10 giây
                 for (Player member : partyMembers) {
                     PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
                     int currentStrength = memberData.getStats().getSTR(); // Lấy chỉ số sức mạnh hiện tại
-                    int buffAmount = (int) (currentStrength * 0.2); // Tính 20% sức mạnh
+                    int buffAmount = (int) (currentStrength * buffpercentLevel);
 
                     if (Buff.hasBuff(member, name)) {
                         member.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
@@ -83,5 +86,16 @@ public class KiemDinhThienHa extends Skill {
                 deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
             }
         }.runTaskLater(Main.getPlugin(), timecast * 20L); // Chờ 20 ticks (1 giây) trước khi kích hoạt kỹ năng
+    }
+
+    private double buffPercentLevel(int level){
+        switch(level){
+            case 1: return 0.1;
+            case 2: return 0.15;
+            case 3: return 0.25;
+            case 4: return 0.35;
+            case 5: return 0.45;
+            default: return 0.0;
+        }
     }
 }

@@ -3,6 +3,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
@@ -68,7 +69,13 @@ public class HoiPhongThuc extends Skill {
 
         int basedmg = damage + levelSkill * 3;
         int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.7, target);
-
+        int timestun;
+        switch (levelSkill){
+            case 1: timestun = 2; break;
+            case 2: timestun = 3; break;
+            case 3: timestun = 5; break;
+            default: timestun = 0; return;
+        }
         // Di chuyển caster về phía mục tiêu
         new BukkitRunnable() {
             private int steps = 0; // Biến để theo dõi số bước di chuyển
@@ -98,14 +105,15 @@ public class HoiPhongThuc extends Skill {
                         if (finalTarget instanceof Player && SkillManager.onPhanDmg((Player) finalTarget)) {
                             caster.damage(finaldmg);
                             caster.sendMessage("Phan dmg ne ");
-                            PlayerDataManager.showHologram(caster, "attack", finaldmg);
+                            PlayerDataManager.showHologram(caster, "phandon", finaldmg);
                             this.cancel();
                             return;
                         }
 
                         caster.swingMainHand();
                         SkillManager.gaydmgSkill(caster, finalTarget, finaldmg);
-                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0);
+                        SkillManager.applyStun(finalTarget, timestun);
+                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0, 0);
                         caster.getWorld().playSound(
                                 caster.getLocation(),                 // Vị trí phát âm thanh
                                 Sound.ENTITY_PLAYER_ATTACK_SWEEP,    // Âm thanh khi chém quét
@@ -113,7 +121,6 @@ public class HoiPhongThuc extends Skill {
                                 1.0f                                 // Cao độ
                         );
                     }
-
                     deactivateSkill(caster);
                     return;
                 }
@@ -124,7 +131,9 @@ public class HoiPhongThuc extends Skill {
                 caster.teleport(newLocation); // Di chuyển caster tới vị trí mới
 
                 steps++; // Tăng số bước lên
+                deactivateSkill(caster);
             }
+
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi tick
     }
 }

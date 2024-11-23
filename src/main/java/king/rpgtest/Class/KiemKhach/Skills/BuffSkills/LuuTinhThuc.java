@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -20,15 +21,8 @@ public class LuuTinhThuc extends Skill {
     public LuuTinhThuc(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
+
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
-    private final int time = 10;
     private final int castTime = 3;
     @Override
     public void use(Player caster) {
@@ -46,10 +40,24 @@ public class LuuTinhThuc extends Skill {
         PlayerDataManager.sendCountdownTitle(caster, castTime);
         PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,castTime,5);
         caster.addPotionEffect(slows);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        int time = 3 * levelSkill;
 
         new BukkitRunnable(){
             @Override
             public void run(){
+                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
+                    cancel();
+                    return;
+                }
+
+                if (Buff.hasBuff(caster, getName())) {
+                    caster.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
+                    return;
+                }
+
+
                 List<Player> partyMembers = PartyManager.getPartyMembers(caster);
 
                 for (Player member : partyMembers){
@@ -78,7 +86,7 @@ public class LuuTinhThuc extends Skill {
                     PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), true);
                     PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), true);
                     member.sendMessage("Bạn nhận được buff tăng 20% " + buffHPamout + " máu và "+ buffDEFamout +" phòng thủ!");
-                    SkillManager.itemdisplaySkill(member, Material.PAPER,2191, 2194, 2, 0, 0, 0);
+                    SkillManager.itemdisplaySkill(member, Material.PAPER,2191, 2194, 1, 0, 0, 0, time);
                     new BukkitRunnable() {
                         @Override
                         public void run() {
@@ -90,6 +98,7 @@ public class LuuTinhThuc extends Skill {
                 }
                 deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
             }
+
         }.runTaskLater(Main.getPlugin(), castTime * 20L);
     }
 

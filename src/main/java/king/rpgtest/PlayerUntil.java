@@ -13,26 +13,31 @@ public class PlayerUntil {
         double critChance = Math.min(dex * 0.005, 1.0); // Tối đa 100%
         int totalDamage;
 
-        if(type.contains("skill")){
+        // Tính damage cơ bản dựa trên loại tấn công
+        if (type.contains("skill")) {
             totalDamage = baseDamage;
-        }else{
+        } else {
             totalDamage = stats + baseDamage;
         }
 
-        // Kiểm tra nếu thực thể là người chơi
+        // Tính DEF của đối tượng mục tiêu (nếu có)
+        int targetDef = 0; // Giá trị mặc định
+
         if (entity instanceof Player) {
+            // Lấy DEF của player
             Player player = (Player) entity;
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
             if (playerData != null) {
-                int playerDef = playerData.getStats().getDEF();
-                // Tổng sát thương giảm theo phòng thủ của đối phương
-                totalDamage -= playerDef;
+                targetDef = playerData.getStats().getDEF();
             }
         } else {
-            // Kiểm tra phòng thủ cho mob nếu cần
-            // Nếu bạn có phương thức lấy phòng thủ của mob, có thể thêm vào đây
-            int mobDef = getMobDefense(entity); // Ví dụ: có một phương thức để lấy phòng thủ mob
-            totalDamage -= mobDef; // Giảm sát thương theo phòng thủ mob
+            // Lấy DEF của mob (nếu có)
+            targetDef = getMobDefense(entity);
+        }
+
+        // Trừ DEF (nếu không phải skill hoặc sát thương không bỏ qua DEF)
+        if (!type.contains("ignoreDef")) {
+            totalDamage -= targetDef;
         }
 
         // Đảm bảo tổng sát thương không âm
@@ -51,5 +56,6 @@ public class PlayerUntil {
         // Thêm logic lấy phòng thủ của mob
         return 0; // Trả về 0 nếu không có thông tin phòng thủ cho mob
     }
+
 
 }

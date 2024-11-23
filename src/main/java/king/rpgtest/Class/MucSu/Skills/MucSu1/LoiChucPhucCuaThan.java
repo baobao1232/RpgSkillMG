@@ -6,7 +6,6 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -16,21 +15,14 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.List;
 
-public class LoiNguyenCau extends Skill {
-    public LoiNguyenCau(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+public class LoiChucPhucCuaThan extends Skill {
+    public LoiChucPhucCuaThan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
+
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
-
-    private static final int MANA_RESTORE_PERCENTAGE = 10; // Tỉ lệ hồi mana
-
+    private int MANA_RESTORE_PERCENTAGE; // Tỉ lệ hồi mana
+    private int timeCast;
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
@@ -39,10 +31,23 @@ public class LoiNguyenCau extends Skill {
         }
 
         activateSkill(player);
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 3 * 20, 5); // 1 = mức độ chậm
-        ItemStack paperitem = new ItemStack(Material.PAPER);
-        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 3, "DAU");
-        player.addPotionEffect(slowness);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        switch(levelSkill){
+            case 1: timeCast = 19; break;
+            case 2: timeCast = 15; break;
+            case 3: timeCast = 10; break;
+            default: timeCast = 19; break;
+        }
+
+        PlayerDataManager.sendCountdownTitle(player, timeCast);
+
+        switch (levelSkill){
+            case 1: MANA_RESTORE_PERCENTAGE = 5; break;
+            case 2: MANA_RESTORE_PERCENTAGE = 15; break;
+            case 3: MANA_RESTORE_PERCENTAGE = 29; break;
+            default: MANA_RESTORE_PERCENTAGE = 5; break;
+        }
         // Đặt thời gian chờ (3 giây) trước khi thực hiện hành động
         new BukkitRunnable() {
             @Override
@@ -58,7 +63,7 @@ public class LoiNguyenCau extends Skill {
                     }
                 }
             }
-        }.runTaskLater(Main.getPlugin(), 60L); // 60 ticks = 3 giây
+        }.runTaskLater(Main.getPlugin(), timeCast * 20L); // 60 ticks = 3 giây
     }
 
     private void restoreMana(Player player, Player member, int percentage) {

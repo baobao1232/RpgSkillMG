@@ -353,7 +353,7 @@ public class SkillListener implements Listener {
     public void onJump(PlayerMoveEvent event){
         Player player = event.getPlayer();
 
-        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng")) {
+        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
             event.setCancelled(true);
         }
     }

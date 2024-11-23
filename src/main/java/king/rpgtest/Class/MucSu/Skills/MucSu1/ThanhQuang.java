@@ -5,38 +5,28 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.Vector;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-public class AnhSangThanhGioi extends Skill {
+public class ThanhQuang extends Skill {
 
-    public AnhSangThanhGioi(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+    public ThanhQuang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     private final double  liftHeight = 5;  // Độ cao mà player sẽ được nâng lên
     private final double radius = 5.0;  // Bán kính AOE
@@ -52,10 +42,6 @@ public class AnhSangThanhGioi extends Skill {
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int skillLevel = playerData.getSkillLevel(name);
-        int playerAP = playerData.getStats().getAP();
-        int playerDEX = playerData.getStats().getDEX();
-        double bonusDmg = playerAP * 0.6;
-        int bonusDmgInt = (int) bonusDmg;
 
         // Lưu trạng thái bay hiện tại của player
         boolean canFly = player.getAllowFlight();
@@ -100,12 +86,12 @@ public class AnhSangThanhGioi extends Skill {
 
                 // Gọi hiệu ứng sau 2 giây
                 if (ticks == 40 && !effectCalled) {
-                    StartEffect1(player, skillLevel, playerAP, playerDEX, bonusDmgInt); // Gọi hiệu ứng
+                    StartEffect1(player, skillLevel); // Gọi hiệu ứng
                     effectCalled = true; // Đánh dấu hiệu ứng đã được gọi
                 }
 
                 if (ticks == 200){
-                    healParticles(player, skillLevel, playerAP);
+                    healParticles(player, skillLevel);
                 }
 
                 // Sau 10 giây thì hạ player
@@ -120,10 +106,9 @@ public class AnhSangThanhGioi extends Skill {
         liftRunnable.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy task mỗi tick (~0.05 giây)
     }
 
-    public void StartEffect1(Player player, int skillLevel, int playerAP, int playerDEX, int bonusDmgInt) {
+    public void StartEffect1(Player player, int skillLevel) {
         Particle.DustOptions dustOptions = new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f); // Màu đỏ với kích thước 1.0
         Location centerLocation = player.getLocation().add(0, 1, 0); // Nâng vị trí trung tâm lên 1 khối
-
         new BukkitRunnable() {
             int ticks = 0;
             double baseMaxBurstRadius = 2.0; // Giảm bán kính tối đa cơ bản
@@ -181,7 +166,7 @@ public class AnhSangThanhGioi extends Skill {
                     for (Entity entity : player.getNearbyEntities(burstRadius, 15, burstRadius)) {
                         if (entity instanceof LivingEntity && !processedEntities.contains(entity)) {
                             LivingEntity livingEntity = (LivingEntity) entity; // Ép kiểu thành LivingEntity
-
+                            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.7, livingEntity);
                             if (livingEntity.equals(player)) {
                                 continue;
                             }
@@ -200,10 +185,7 @@ public class AnhSangThanhGioi extends Skill {
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
                                 player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
                                 player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
-                                double finalDmg = PlayerUntil.crit(playerAP, playerDEX, bonusDmgInt, livingEntity, "skill");
-                                // Gây damage cho entity (ví dụ: 5 damage)
-                                livingEntity.damage(finalDmg); // Bạn có thể điều chỉnh giá trị damage
-
+                                SkillManager.gaydmgSkill(player, livingEntity, finaldmg);
                                 // Thêm entity vào Set để đánh dấu đã được xử lý
                                 processedEntities.add(livingEntity);
                             }
@@ -219,12 +201,12 @@ public class AnhSangThanhGioi extends Skill {
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy task mỗi tick (~0.05 giây)
     }
 
-    public void healParticles(Player player, int levelskill, int playerAP) {
+    public void healParticles(Player player, int levelskill) {
         Location centerLocation = player.getLocation().add(0, 1, 0); // Vị trí trung tâm (trên đầu player một block)
         Particle.DustOptions dustOptions = new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f); // Tùy chọn redstone với màu đỏ
 
         List<Player> partyMembers = PartyManager.getPartyMembers(player); // Lấy danh sách thành viên trong party
-
+        int healAmount = SkillManager.healAmout(player, 8, 0.8);
         new BukkitRunnable() {
             double radius = 0; // Bắt đầu từ bán kính 0
             double maxRadius = levelskill * 2; // Bán kính tối đa
@@ -263,9 +245,8 @@ public class AnhSangThanhGioi extends Skill {
                             Player partyMember = (Player) livingEntity;
 
                             // Áp dụng hồi máu cho thành viên
-                            int totalHeal = SkillManager.healAmout(player, 10, 0.5);
-                            partyMember.setHealth(Math.min(partyMember.getHealth() + totalHeal, partyMember.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
-                            PlayerDataManager.showHologram(partyMember, "buff", totalHeal);
+                            partyMember.setHealth(partyMember.getHealth() + healAmount);
+                            PlayerDataManager.showHologram(partyMember, "buff", healAmount);
                             // Hiển thị hiệu ứng hồi máu
                             HealParticles.createHealParticles(partyMember);
                         }

@@ -3,7 +3,9 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import io.lumine.mythic.bukkit.utils.particles.Particles;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Entity;
@@ -19,17 +21,9 @@ public class LuoiKiemBaoTap extends Skill {
     public LuoiKiemBaoTap(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
+
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
-    private final int time = 10; // Thời gian hoạt động của skill (giây)
-    private final double maxRadius = 5; // Bán kính tối đa của lốc xoáy
-    private final double height = 5; // Chiều cao của lốc xoáy
+    private final int damage = super.getDamage();
 
     @Override
     public void use(Player caster) {
@@ -69,11 +63,19 @@ public class LuoiKiemBaoTap extends Skill {
                 for (Entity entity : tornadoLocation.getWorld().getNearbyEntities(tornadoLocation, radius, radius, radius)) {
                     if (entity instanceof LivingEntity) {
                         LivingEntity livingEntity = (LivingEntity) entity;
+                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
+
+                        if (livingEntity instanceof Player && SkillManager.onPhanDmg((Player) livingEntity)){
+                            int dmgphan = SkillManager.calculateReflectedDamage(finaldmg);
+                            caster.damage(dmgphan);
+                            PlayerDataManager.showHologram(caster, "attack", dmgphan);
+                            continue;
+                        }
 
                         // Kiểm tra nếu thực thể không phải là party member
                         if (!(livingEntity instanceof Player) || !partyMembers.contains((Player) livingEntity)) {
                             // Gây sát thương cho thực thể
-                            livingEntity.damage(5.0);
+                            SkillManager.gaydmgSkill(caster,livingEntity, finaldmg);
 
                             // Hất tung thực thể lên cao 3m
                             Vector knockback = livingEntity.getVelocity().setY(1.0);  // Hất lên cao

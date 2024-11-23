@@ -5,6 +5,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -14,28 +15,28 @@ public class ThanhQuangTriLieu extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
+    private final String name = super.getName();
+    private int castTime;
     @Override
     public void use(Player caster) {
         if (!canActiveSkill(caster)) {
             caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return;
         }
-
-        activateSkill(caster);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
-        int playerAP = playerData.getStats().getAP();
+        int levelSkill = playerData.getSkillLevel(name);
 
-        // Hiển thị Title cho người chơi
-        PlayerDataManager.sendCountdownTitle(caster, 5);
+        switch(levelSkill){
+            case 1: castTime = 10; break;
+            case 2: castTime = 7; break;
+            case 3: castTime = 5; break;
+            case 4: castTime = 2; break;
+            default: castTime = 10; break;
+        }
+        activateSkill(caster);
+
+        PlayerDataManager.sendCountdownTitle(caster, castTime);
 
         // Kích hoạt skill sau 5 giây
         new BukkitRunnable() {
@@ -55,20 +56,18 @@ public class ThanhQuangTriLieu extends Skill {
                         double distance = caster.getLocation().distance(member.getLocation());
                         if (distance <= 20) { // Khoảng cách 20 mét
                             // Tính toán lượng máu hồi phục
-                            double maxHealth = member.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue();
+                            int totalHeal = SkillManager.healAmout(caster, 5, 0.5);
                             double currentHealth = member.getHealth();
-                            double healAmount = Math.min(playerAP, maxHealth - currentHealth);
-                            int intheal = (int) healAmount;
                             // Áp dụng hồi máu cho thành viên
-                            member.setHealth(currentHealth + healAmount);
-                            PlayerDataManager.showHologram(member, "buff", intheal);
+                            member.setHealth(currentHealth + totalHeal);
+                            PlayerDataManager.showHologram(member, "buff", totalHeal);
                             // Hiển thị hiệu ứng hồi máu
                             HealParticles.createHealParticles(member);
                         }
                     }
                 }
             }
-        }.runTaskLater(Main.getPlugin(), 100L); // 100L tương ứng với 5 giây
+        }.runTaskLater(Main.getPlugin(), castTime * 20L); // 100L tương ứng với 5 giây
     }
 
 

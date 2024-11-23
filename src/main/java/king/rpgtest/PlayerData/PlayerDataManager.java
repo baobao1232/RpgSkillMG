@@ -729,26 +729,33 @@ public class PlayerDataManager {
     }
 
     public static void showHologram(Entity entity, String type, int amount) {
-        // Tạo vị trí cho hologram
+        // Lấy vị trí hiện tại của Entity
         Location entityLocation = entity.getLocation();
-        double yOffset = 1.5; // Điều chỉnh offset theo chiều cao
-        Vector randomOffset = new Vector(Math.random() - 0.5, 0, Math.random() - 0.5).multiply(0.5);
-        Location location = entityLocation.clone().add(randomOffset).add(0, yOffset, 0); // Thêm offset vào vị trí
+        double yOffset = 1.5; // Điều chỉnh độ cao
+        double distanceOffset = 1.0; // Khoảng cách hologram lệch ra ngoài
+        Vector direction = entityLocation.getDirection().normalize(); // Hướng mà entity đang nhìn
+        Vector offset = direction.multiply(distanceOffset); // Tính toán offset dựa trên hướng
+
+        // Thêm khoảng lệch ra ngoài theo hướng + nâng lên
+        Location location = entityLocation.clone().add(offset).add(0, yOffset, 0);
 
         // Tạo thông điệp hologram dựa trên type
         String message;
         switch (type.toLowerCase()) {
             case "attack":
-                message = "§cᎈ " + amount;
+                message = "§fᎈ§c " + amount;
                 break;
             case "buff":
                 message = ChatColor.of("#36ff94") + "+ " + amount;
                 break;
             case "mp":
-                message = ChatColor.of("#31c9f7") + "+ " + amount;
+                message = "§fᎤ " + ChatColor.of("#31c9f7") + " " + amount;
                 break;
             case "exp":
-                message = ChatColor.of("#d7f542") + "+ " + amount + " exp";
+                message = "§fᎤ " + ChatColor.of("#d7f542") + "⦶ " + amount + " exp";
+                break;
+            case "phandon":
+                message = "§fᎤ " + ChatColor.of("#d7f542") + "ᎍ " + amount;
                 break;
             default:
                 return; // Nếu type không khớp, không làm gì cả
@@ -776,7 +783,6 @@ public class PlayerDataManager {
             e.printStackTrace();
         }
     }
-
 
     public static void showHologramSkill(Entity entity, ItemStack itemStack, int startModelId, int endModelId, int displayTimeSeconds, String type) {
         // Tạo vị trí cho ArmorStand

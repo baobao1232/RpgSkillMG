@@ -4,10 +4,13 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -15,25 +18,17 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.Collection;
-import java.util.List;
 
-public class AmChuThanhGia extends Skill {
+public class KhucHatRuNuThan extends Skill {
 
-    public AmChuThanhGia(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+    public KhucHatRuNuThan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
+    private final String name = super.getName();
     private BukkitTask lightCircleTask;
-    private int timeactive = 2 * 20;
+    private int timeactive;
 
     @Override
     public void use(Player caster) {
@@ -43,20 +38,36 @@ public class AmChuThanhGia extends Skill {
         }
 
         activateSkill(caster);
-
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, timeactive, 5); // 1 = mức độ chậm
-        caster.addPotionEffect(slowness);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
 
-        Integer skillLevel = playerData.getSkillLevel(name);
+        int skillLevel = playerData.getSkillLevel(name);
+        switch(skillLevel){
+            case 1: timeactive = 13; break;
+            case 2: timeactive = 10; break;
+            case 3: timeactive = 6; break;
+            case 4: timeactive = 3; break;
+            default: timeactive = 13; break;
+        }
+        PlayerDataManager.sendCountdownTitle(caster, timeactive);
+
         double radius;
 
-        if (skillLevel == 1 || skillLevel == 2) {
-            radius = 4.0;
-        } else if (skillLevel >= 3) {
-            radius = 4.0 + (skillLevel - 2) * 1.5;
-        } else {
-            radius = 0;
+        switch(skillLevel){
+            case 1: radius = 4.0; break;
+            case 2: radius = 4.5; break;
+            case 3: radius = 5.0; break;
+            case 4: radius = 6.0; break;
+            default: radius = 4.0; break;
+        }
+
+        int timeNgu;
+
+        switch (skillLevel){
+            case 1: timeNgu = 1;break;
+            case 2: timeNgu = 2;break;
+            case 3: timeNgu = 3;break;
+            case 4: timeNgu = 4;break;
+            default: timeNgu = 1;break;
         }
 
         new BukkitRunnable() {
@@ -64,24 +75,24 @@ public class AmChuThanhGia extends Skill {
             public void run() {
                 deactivateSkill(caster);
 
-
                 Location center = caster.getLocation();
-                Collection<Entity> nearEntity = caster.getWorld().getNearbyEntities(center, radius, radius, radius);
+                Collection<Entity> nearEntities = caster.getWorld().getNearbyEntities(center, radius, radius, radius);
                 createLightCircle(center, radius);
 
-                for (Entity entity : nearEntity){
-                    if (entity instanceof Player){
-                        Player nearPlayer = (Player) entity;
-                        if(nearPlayer != caster){
-                            nearPlayer.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, 200, 1)); // 200 ticks (10 giây), cấp độ 1
-                            nearPlayer.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 200, 1)); // 200 ticks (10 giây), cấp độ 1
-                            nearPlayer.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 200, 1));
-                            nearPlayer.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 200, 0)); // 200 ticks (10 giây), cấp độ 0
-                        }
+                for (Entity entity : nearEntities) {
+                    if (!(entity instanceof LivingEntity) || entity == caster) {
+                        continue;
                     }
+
+                    if (entity instanceof Player && SkillManager.isTargetInParty(caster, (Player) entity)) {
+                        continue;
+                    }
+
+                    SkillManager.applyNgu((LivingEntity) entity, timeNgu);
                 }
             }
-        }.runTaskLater(Main.getPlugin(), timeactive);
+        }.runTaskLater(Main.getPlugin(), timeactive * 20L);
+
     }
 
     private void createLightCircle(Location center, double finalRadius) {

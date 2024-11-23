@@ -11,23 +11,20 @@ import org.bukkit.Color;
 
 public class XoanOcQuanhNguoiChoi {
 
-    public static void hieuUngXoanOc(Entity entity, String colorData, int durationInSeconds) {
-        Player player = (Player) entity;
-        String[] parts = colorData.split(" ");
-        int red = Integer.parseInt(parts[0]);
-        int green = Integer.parseInt(parts[1]);
-        int blue = Integer.parseInt(parts[2]);
+    public static void hieuUngXoanOc(Entity entity, Color color, int durationInSeconds) {
+        if (!(entity instanceof Player)) return; // Kiểm tra nếu entity không phải Player thì không làm gì
 
-        Color color = Color.fromRGB(red, green, blue); // Tạo màu từ giá trị RGB
+        Player player = (Player) entity;
 
         new BukkitRunnable() {
-            double t = 0;
+            double t = 0; // Dùng cho tính toán vị trí hạt
             double height = 0;
             boolean goingUp = true; // Kiểm soát hướng di chuyển
+            int tickCount = 0; // Biến đếm số tick
 
             @Override
             public void run() {
-                if (t > 20 * durationInSeconds) { // Duy trì 5 giây
+                if (tickCount >= durationInSeconds * 20) { // Kiểm tra số tick đã qua (20 ticks = 1 giây)
                     cancel();
                     return;
                 }
@@ -54,6 +51,7 @@ public class XoanOcQuanhNguoiChoi {
                     }
                 }
 
+                tickCount++; // Tăng số tick đã qua
             }
         }.runTaskTimer(Main.getPlugin(), 0, 1); // Chạy mỗi tick để mượt mà hơn
     }

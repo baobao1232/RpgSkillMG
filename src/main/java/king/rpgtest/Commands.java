@@ -362,8 +362,8 @@ public class Commands implements CommandExecutor {
                 PlayerDeathGUI.openDeathInventory(player);
                 return true;
             }
+
             if (args.length == 7 && args[0].equalsIgnoreCase("model")) {
-                // Kiểm tra xem người chơi có nhập đủ 7 đối số (tính cả tên lệnh)
                 try {
                     int startmodel = Integer.parseInt(args[1]); // Đọc startmodel từ args[1]
                     int endmodel = Integer.parseInt(args[2]);   // Đọc endmodel từ args[2]
@@ -372,20 +372,65 @@ public class Commands implements CommandExecutor {
                     int trucY = Integer.parseInt(args[5]);      // Đọc trucY từ args[5]
                     int trucZ = Integer.parseInt(args[6]);      // Đọc trucZ từ args[6]
 
-                    // Gọi hàm itemdisplaySkillbuff với các tham số
-                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ);
+                    // Gọi hàm itemdisplaySkill với các tham số
+                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ, 1);
                     player.sendMessage(ChatColor.GREEN + "Hiệu ứng item display đã được kích hoạt!");
-                    return true; // Thành công, lệnh đã được xử lý
                 } catch (NumberFormatException e) {
                     // Nếu người dùng nhập sai định dạng số
                     player.sendMessage(ChatColor.RED + "Hãy nhập đúng định dạng số cho các giá trị (startmodel, endmodel, scale, trucX, trucY, trucZ)!");
-                    return false;
                 }
-            } else {
-                // Nếu không nhập đủ các đối số hoặc lệnh không đúng
-                player.sendMessage(ChatColor.RED + "Cú pháp sai. Hãy sử dụng: /rpg model <startmodel> <endmodel> <scale> <trucX> <trucY> <trucZ>");
-                return false;
+                return true; // Kết thúc xử lý cho lệnh "model"
             }
+
+            if (args.length == 4 && args[0].equalsIgnoreCase("debuff")) {
+                String playerName = args[1];
+                String buffName = args[2];
+                String timeStr = args[3];
+
+                // Tìm người chơi từ tên
+                Player targetPlayer = Bukkit.getPlayer(playerName);
+                if (targetPlayer == null) {
+                    sender.sendMessage("§cNgười chơi không tồn tại hoặc không trực tuyến.");
+                    return true;
+                }
+
+                // Chuyển đổi thời gian sang kiểu số nguyên
+                int timeInSeconds;
+                try {
+                    timeInSeconds = Integer.parseInt(timeStr);
+                    if (timeInSeconds <= 0) {
+                        sender.sendMessage("§cThời gian phải là số lớn hơn 0.");
+                        return true;
+                    }
+                } catch (NumberFormatException e) {
+                    sender.sendMessage("§cThời gian phải là một số hợp lệ.");
+                    return true;
+                }
+
+                // Áp dụng hiệu ứng dựa trên tên buff
+                switch (buffName.toLowerCase()) {
+                    case "choang":
+                        SkillManager.applyStun(targetPlayer, timeInSeconds);
+                        sender.sendMessage("§aĐã áp dụng hiệu ứng choáng lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
+                        break;
+
+                    case "dongbang":
+                        SkillManager.applyFreeze(targetPlayer, timeInSeconds);
+                        sender.sendMessage("§aĐã áp dụng hiệu ứng đóng băng lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
+                        break;
+
+                    case "troichan":
+                        SkillManager.applyTroiChan(targetPlayer, timeInSeconds);
+                        sender.sendMessage("§aĐã áp dụng hiệu ứng trói chân lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
+                        break;
+
+                    default:
+                        sender.sendMessage("§cBuff không hợp lệ: " + buffName);
+                        break;
+                }
+                return true;
+            }
+
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
         return true;

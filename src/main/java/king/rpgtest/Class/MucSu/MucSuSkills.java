@@ -31,11 +31,11 @@ public class MucSuSkills extends Skill {
             case "Ánh Sáng Phước Lành":
                 new AnhSangPhuocLanh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Thánh Trừng":
-                new ThanhTrung(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Thiên Phạt":
+                new ThienPhat(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Lời Nguyện Cầu":
-                new LoiNguyenCau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Lời Chúc Phúc Của Thần":
+                new LoiChucPhucCuaThan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             case "Sóng Ánh Sáng":
                 new SongAnhSang(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
@@ -46,11 +46,11 @@ public class MucSuSkills extends Skill {
             case "Linh Hồn Bất Diệt":
                 new LinhHonBatDiet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Ám Chú Thánh Giá":
-                new AmChuThanhGia(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Khúc Hát Ru Nữ Thần":
+                new KhucHatRuNuThan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
-            case "Ánh Sáng Thánh Giới":
-                new AnhSangThanhGioi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+            case "Thánh Quang":
+                new ThanhQuang(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
                 break;
             default:
                 break;

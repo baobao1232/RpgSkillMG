@@ -6,33 +6,26 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.Bukkit;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.*;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.List;
 
-public class ThanhTrung extends Skill {
+public class ThienPhat extends Skill {
 
-    public ThanhTrung(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
+    public ThienPhat(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
     }
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     private static final int INITIAL_RADIUS = 1; // Radius bắt đầu
-    private static final int MAX_RADIUS = 5; // Radius tối đa
     private static final long EFFECT_DURATION = 20L * 20L; // Thời gian duy trì hiệu ứng (20 giây = 400 ticks)
     private static final long ARMORSTAND_DURATION = EFFECT_DURATION + 40L; // Thời gian thêm cho ArmorStand tồn tại sau khi hiệu ứng kết thúc
 
@@ -48,22 +41,30 @@ public class ThanhTrung extends Skill {
 
         // Tính toán radius dựa trên skillLevel
         final int dynamicRadius = (int) (skillLevel * 1.5);
-        int currentdmg = damage + playerData.getStats().getAP();
         // Lấy vị trí của người chơi
         Location location = player.getLocation();
 
         // Tạo một ArmorStand lơ lửng phía trước người chơi, cách 1 block và cao hơn 3 block
-        Location armorStandLocation = location.clone().add(location.getDirection().multiply(1)).add(0, 3, 0);
+        Location armorStandLocation = location.clone().add(location.getDirection().multiply(1)).add(0, 5, 0);
         ArmorStand armorStand = (ArmorStand) player.getWorld().spawnEntity(armorStandLocation, EntityType.ARMOR_STAND);
 
         // Cấu hình ArmorStand
         armorStand.setGravity(false); // Không bị ảnh hưởng bởi trọng lực
+        armorStand.setInvisible(true);
+        ItemStack paperItem = new ItemStack(Material.PAPER);
+        ItemMeta paperMeta = paperItem.getItemMeta();
+        if (paperMeta != null) {
+            paperMeta.setCustomModelData(130319); // Gán CustomModelData = 32
+            paperItem.setItemMeta(paperMeta);
+        }
+
+        armorStand.getEquipment().setHelmet(paperItem);
 
         // Kiểm tra xem ArmorStand đã được tạo chưa
         if (armorStand != null) {
             //player.sendMessage("ArmorStand đã được tạo thành công!");
         } else {
-            player.sendMessage("Lỗi: ArmorStand không được tạo.");
+            player.sendMessage("Lỗi: Vui lòng báo với admin.");
         }
 
         // Tạo một BukkitRunnable để cho ArmorStand rơi xuống sau 5 giây và tạo hiệu ứng particles khi nó chạm đất
@@ -75,6 +76,10 @@ public class ThanhTrung extends Skill {
                 if (armorStand.isValid()) {
                     armorStand.setGravity(true); // Bật trọng lực để ArmorStand bắt đầu rơi
                     armorStand.setVelocity(new Vector(0, -1, 0)); // Đặt vận tốc rơi xuống dưới
+                    Location standLocation = armorStand.getLocation();
+                    standLocation.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, standLocation, 1); // Hiệu ứng nổ lớn
+                    standLocation.getWorld().playSound(standLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f); // Âm thanh nổ
+                    standLocation.getWorld().createExplosion(standLocation, 0, false, false); // Tạo vụ nổ không gây sát thương
 
                     // Tạo hiệu ứng particles trong một vòng lặp dài 20 giây
                     new BukkitRunnable() {
@@ -105,9 +110,10 @@ public class ThanhTrung extends Skill {
 
                                     @Override
                                     public void run() {
+
                                         if (expandingRadius <= maxRadius) {
                                             createExpandingWaveEffect(armorStand.getLocation(), player, expandingRadius);
-                                            causeDamageInCircle(armorStand.getLocation(), expandingRadius, currentdmg, player);
+                                            causeDamageInCircle(armorStand.getLocation(), expandingRadius, damage, player);
                                             expandingRadius++;
                                         } else {
                                             this.cancel(); // Dừng sau khi hoàn thành một đợt sóng
@@ -165,15 +171,14 @@ public class ThanhTrung extends Skill {
         for (Entity entity : center.getWorld().getEntities()) {
             if (entity.getLocation().distance(center) <= radius && entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) entity;
-
+                int finaldmg = SkillManager.tinhDmgSkill(originPlayer, damage, name, 1.6, livingEntity);
                 // Kiểm tra nếu entity không phải là thành viên trong party và không phải là ArmorStand
                 if (!(livingEntity instanceof Player && partyMembers.contains(livingEntity))
                         && !(livingEntity instanceof ArmorStand)) {
 
                     // Kiểm tra nếu thực thể đã nhận sát thương trong lần lặp trước đó
                     if (!livingEntity.hasMetadata("recentlyDamaged")) {
-                        livingEntity.damage(damage); // Gây sát thương
-                        PlayerDataManager.showHologram(livingEntity, "attack", damage);
+                        SkillManager.gaydmgSkill(originPlayer, livingEntity, finaldmg);
 
                         // Đặt metadata để ngăn việc hiển thị hologram nhiều lần
                         livingEntity.setMetadata("recentlyDamaged", new FixedMetadataValue(Main.getPlugin(), true));

@@ -145,8 +145,9 @@ public class PlayerDataListener implements Listener {
             int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
             int str = playerData.getStats().getSTR();
             // Tạo chuỗi action bar với dòng mới
-            String actionBarMessage = "STR: " + str + "§c❤ HP: §f" + currentHP + "/" + maxHP +
-                    " §9❈ MP: §f" + currentMP + "/" + maxMP;
+
+            String actionBarMessage = "\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
+                    " \uEA66§9❈ MP: §f" + currentMP + "/" + maxMP;
                     /*+ " §6Level: §f" + currentLevel +
                     " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
 
@@ -173,8 +174,8 @@ public class PlayerDataListener implements Listener {
                         int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
                         int str = playerData.getStats().getSTR();
                         /// Tạo chuỗi action bar với dòng mới
-                        String actionBarMessage = "STR: " + str + "§c❤ HP: §f" + currentHP + "/" + maxHP +
-                                " §9❈ MP: §f" + currentMP + "/" + maxMP;
+                        String actionBarMessage ="\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
+                                " \uEA66§9❈ MP: §f" + currentMP + "/" + maxMP;
                                 /*+ " §6Level: §f" + currentLevel +
                                 " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
 
@@ -377,6 +378,13 @@ public class PlayerDataListener implements Listener {
         LivingEntity victim = (LivingEntity) event.getEntity();
         double baseDamage = PlayerDataManager.getPlayerDamage(damager, 0, victim);
         int displayDamage = BigDecimal.valueOf(baseDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+
+        String damagerClass = PlayerDataManager.getplayerCLASS(damager);
+
+        // Kiểm tra nếu người đánh là MUCSU
+        if ("MUCSU".equals(damagerClass)) {
+            SkillManager.itemdisplaySkill(damager, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
+        }
 
         if (victim instanceof Player victimPlayer) {
             if (SkillManager.isTargetInParty(damager, victimPlayer)) {

@@ -57,13 +57,13 @@ public class SkillLore {
         skillInfoMap.put("Hào Quang Hộ Mệnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Thánh Quang Trị Liệu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Thánh Trừng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Lời Nguyện Cầu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thiên Phạt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Lời Chúc Phúc Của Thần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Sóng Ánh Sáng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Ngọn Lửa Thần Thánh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
         skillInfoMap.put("Linh Hồn Bất Diệt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Ám Chú Thánh Giá", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
-        skillInfoMap.put("Ánh Sáng Thánh Giới", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Khúc Hát Ru Nữ Thần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
+        skillInfoMap.put("Thánh Quang", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
 
         //TRIEUHOISU
         skillInfoMap.put("Triệu Hồi Sói", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
@@ -130,6 +130,7 @@ public class SkillLore {
             List<String> lore = new ArrayList<>();
             String skillNoColor = ChatColor.stripColor(SkillManager.extractName(skillDisplayName));
             int str = playerData.getStats().getSTR();
+            int ap = playerData.getStats().getAP();
             // Thêm mô tả kỹ năng với mã màu tùy theo loại GUI
             switch (guiType) {
 
@@ -191,7 +192,7 @@ public class SkillLore {
                             lore.add("&7 Gia tăng tốc độ di chuyển,");
                             lore.add("&7 Giúp bạn linh hoạt và né tránh dễ dàng hơn.");
                             lore.add("&7 Sức mạnh bùng nổ theo từng cấp độ.");
-                            lore.add("&7 Tăng &bSPD&7: &a2&7/&a2&7/&a3&7/&a4&7/&a7");
+                            lore.add("&7 Tăng &bSPD&7: &f2&7/&a2&7/&e3&7/&64&7/&c7");
                             lore.add("");
                             break;
                         case "Nhiệt Cảm Phi Đạn":
@@ -265,10 +266,11 @@ public class SkillLore {
                         case "Hồi Phong Thức":
                             int basedmgHoiPhongThuc = damage + level * 3;
                             int radius_hoiphong = level * 3;
+                            int timestun = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 5 : 0;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Lướt thẳng về &emục tiêu&7 ở phía trước mặt &8(&c" + radius_hoiphong + "&8)");
-                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu");
+                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu, gây &cchoáng &a " + timestun + "&7 giây");
                             lore.add("&8 [&c" + basedmgHoiPhongThuc + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             break;
@@ -280,6 +282,14 @@ public class SkillLore {
                             lore.add("&7 Tung mình lên không trung, vung kiếm tạo vòng");
                             lore.add("&7 sáng chói lóa, quét sạch &ekẻ địch&7 xung quanh &8(&c" + radius_nganquang + "&8)");
                             lore.add("&8 [&c" + basedmgNganQuang + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Lưu Tinh Thức":
+                            int time_ltt = 3 * level;
+                            lore.add("");
+                            lore.add("&7 Tạo một &elá chắn&7 mạnh mẽ cho bản thân và &ađồng đội");
+                            lore.add("&7 Tăng &f5&7/&a10&7/&e15&7/&625&7/&c35&7 máu và phòng thủ");
+                            lore.add("&7 Duy trì trong &a" + time_ltt + "&7 giây");
                             lore.add("");
                             break;
                         case "Rút Đao Trảm":
@@ -297,7 +307,7 @@ public class SkillLore {
                             lore.add("");
                             lore.add("&7 Bên trong bạn là một ngọn lửa không bao giờ tắt,");
                             lore.add("&7 khuếch đại sức mạnh vượt khỏi giới hạn phàm nhân.");
-                            lore.add("&7 Vĩnh viễn tăng &cSTR&7: &a3&7/&a5&7/&a7&7/&a9&7/&a15");
+                            lore.add("&7 Vĩnh viễn tăng &cSTR&7: &f3&7/&a5&7/&e7&7/&69&7/&c15");
                             lore.add("&7trở thành biểu tượng của quyền uy tuyệt đối.");
                             lore.add("");
                             break;
@@ -312,25 +322,101 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Kiếm Định Thiên Hạ":
-                            lore.add("Khi kích hoạt, kỹ năng này sẽ tăng cường sức mạnh vật lý ");
-                            lore.add("tổng cộng của bạn lên 20%, giúp bạn mạnh mẽ hơn trong trận chiến!");
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Khi kích hoạt, kỹ năng này sẽ tăng cường");
+                            lore.add("&7 &cSức Mạnh&7 lên &f10%&7/&a15%&7/&e25%&7/&635%&7/&c45%");
+                            lore.add("&7 Giúp bạn mạnh mẽ hơn trong trận chiến!");
+                            lore.add("");
+                            break;
+                        case "Lưỡi Kiếm Bão Táp":
+                            int basedmgLuoiKiemBaoTap = (damage + level) * 3;
+                            lore.add("");
+                            lore.add("Tạo ra lốc xoáy kiếm khí");
+                            lore.add("gây sát thương lớn và hất tung kẻ địch");
+                            lore.add("&8 [&c" + basedmgLuoiKiemBaoTap + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
                             break;
                         //MUc su
-                        case "Linh Hồn Bất Diệt":
-                            lore.add("&fĐược ban phước bởi những linh hồn cổ xưa,");
-                            lore.add("&fBạn sẽ hồi sinh từ cái chết với sức mạnh huyền bí.");
-                            lore.add("&fĐược bảo vệ bởi lớp màng ma thuật, bạn phục hồi");
-                            lore.add("&fmột phần lớn sinh lực");
+                        case "Sóng Ánh Sáng":
+                            int basedmgSongAnhSang = (damage + level) * 3;
+                            lore.add("");
+                            lore.add("&7 Phát ra một đợt sóng ánh sáng mạnh mẽ");
+                            lore.add("&7 Bắn thẳng về phía trước, gây sát thương");
+                            lore.add("&7 Và đẩy lùi &ekẻ địch&7 ra xa bản thân.");
+                            lore.add("&8 [&c" + basedmgSongAnhSang + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Hào Quang Hộ Mệnh":
+                            int baseheal = SkillManager.healAmout(player, 5, 0.5);
+                            lore.add("");
+                            lore.add("&7 Ngâm xướng trong &a3&7 giây");
+                            lore.add("&7 Tạo ra một hào quang mình");
+                            lore.add("&7 Hồi phục một ít máu &7(&e" + baseheal +"&7) cho bản thân.");
+                            lore.add("");
+                            break;
+                        case "Thánh Quang Trị Liệu":
+                            int basehealHaoQuang = SkillManager.healAmout(player, 5, 0.5);
+                            lore.add("");
+                            lore.add("&7 Sau khi ngâm xướng, một dòng năng lượng hồi phục");
+                            lore.add("&7 Thiêng liêng được giải phóng, hồi phục máu &7(&e" + basehealHaoQuang + "&7)");
+                            lore.add("&7 Cho tất cả &ađồng đội&7 xung quanh &7(&c20&7).");
+                            lore.add("");
+                            break;
+                        case "Thiên Phạt":
+                            int radiusTP = (int) (level * 1.5);
+                            int damageTP = (damage + level) * 3;
+                            lore.add("");
+                            lore.add("&7 Thánh giá linh thiêng lơ lửng, tỏa sáng rực rỡ.");
+                            lore.add("&7 Tạo vòng sáng, gây sát thương liên tục cho kẻ thù trong phạm vi &7(&c" + radiusTP +"&7).");
+                            lore.add("&7 Mục tiêu trong vòng sáng sẽ bị ảnh hưởng.");
+                            lore.add("&8 [&c" + damageTP + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
                             break;
                         case "Ánh Sáng Phước Lành":
+                            int healanhsangphuoclanh = SkillManager.healAmout(player, 3, 0.5);
                             lore.add ("");
-                            lore.add("&cLevel: " + level + "     &bMana: " + mana );
-                            lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
-                            lore.add("&fthần thánh. Tất cả thành viên trong party đứng trong vòng");
-                            lore.add("&fsẽ được hồi phục &a" + SkillManager.healAmout(player, 3, 0.5) + " máu &ftheo thời gian trong &e" + 20 * level + " giây.");
-                            lore.add("&fThời gian hồi chiêu là &e" + cooldown + " giây");
+                            lore.add("&7 Sau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
+                            lore.add("&7 thần thánh. Tất cả thành viên đứng trong vòng");
+                            lore.add("&7 sẽ được hồi phục &7(&e" + healanhsangphuoclanh  + "&7) máu theo thời gian trong &e" + 20 * level + "&7 giây.");
+                            lore.add("");
                             break;
-                        case "Ám Chú Thánh Giá":
+                        case "Lời Chúc Phúc Của Thần":
+                            lore.add("");
+                            lore.add("&7 Dâng lên một lời cầu nguyện, chúc phúc cho toàn bộ đồng đội");
+                            lore.add("&7 Hồi phục &f5&7%/&615&7%/&c29&7% &bmana&7 cho tất cả &ethành viên");
+                            lore.add("");
+                            break;
+                        case "Linh Hồn Bất Diệt":
+                            lore.add("");
+                            lore.add("&7 Sử dụng sức mạnh của những vị thần.");
+                            lore.add("&7 Triệu hồi sức mạnh huyền bí để &6hồi sinh&7 đồng đội");
+                            lore.add("&7 Trở lại với cuộc chiến");
+                            lore.add("");
+                            break;
+                        case "Khúc Hát Ru Nữ Thần":
+                            double radiusKhucRu = (level == 1) ? 4.0 : (level == 2) ? 4.5 : (level == 3) ? 5.0 : (level == 4) ? 6.0 : 4.0;
+                            lore.add("");
+                            lore.add("&7 Phát ra một vòng ánh sáng bao trùm khu vực &7(&c" +(int) radiusKhucRu + "&7)");
+                            lore.add("&7 Mục tiêu trong tầm ảnh hưởng sẽ rơi vào trạng thái &cngủ say");
+                            lore.add("");
+                            break;
+                        case "Ngọn Lửa Thần Thánh":
+                            int timeLock = (level == 1) ? 1 : (level == 2) ? 2 : (level == 3) ? 3 : (level == 4) ? 4 : (level == 5) ? 5 : 1;
+                            lore.add("");
+                            lore.add("&7 Triệu hồi ngọn lửa thiên tạ vị trí chỉ định.");
+                            lore.add("&e Kẻ thù&7 đứng trong vùng lửa đó sẽ bị khoá kỹ năng &7(&c" + timeLock + "&7).");
+                            lore.add("");
+                            break;
+                        case "Thánh Quang":
+                            double radiusthanHQuang = 2.0 * level;
+                            int basedmgAnhSang = (level + damage) * 3;
+                            int healAmount = SkillManager.healAmout(player, 8, 0.8);
+                            lore.add("");
+                            lore.add("&7 Bay lên cao, tạo một vòng tròn ánh sáng &7(&c" +radiusthanHQuang+ "&7)");
+                            lore.add("&7 Gây sát thương cho kẻ thù và tạo thêm một");
+                            lore.add("&7 vòng tròn phục hồi &7(&c"+healAmount+"&7) máu cho các &eđồng đội");
+                            lore.add("&8 [&c" + basedmgAnhSang + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             break;
                     }
@@ -434,13 +520,19 @@ public class SkillLore {
                         case "Hồi Phong Thức":
                             lore.add("");
                             lore.add("&7 Lướt thẳng về &emục tiêu&7 ở phía trước mặt");
-                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu");
+                            lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu, gây &cchoáng");
                             lore.add("");
                             break;
                         case "Ngân Quang Lạc Nhẫn":
                             lore.add("");
                             lore.add("&7 Tung mình lên không trung, vung kiếm tạo vòng");
                             lore.add("&7 sáng chói lóa, quét sạch &ekẻ địch&7 xung quanh");
+                            lore.add("");
+                            break;
+                        case "Lưu Tinh Thức":
+                            lore.add("");
+                            lore.add("&7 Tạo một &elá chắn&7 mạnh mẽ cho bản thân và &ađồng đội");
+                            lore.add("&7 Tăng mạnh máu và phòng thủ");
                             lore.add("");
                             break;
                         case "Rút Đao Trảm":
@@ -455,7 +547,7 @@ public class SkillLore {
                             lore.add("&7 Bên trong bạn là một ngọn lửa không bao giờ tắt,");
                             lore.add("&7 khuếch đại sức mạnh vượt khỏi giới hạn phàm nhân.");
                             lore.add("&7 Vĩnh viễn tăng &cSTR&7: &a3&7/&a5&7/&a7&7/&a9&7/&a15");
-                            lore.add("&7trở thành biểu tượng của quyền uy tuyệt đối.");
+                            lore.add("&7 trở thành biểu tượng của quyền uy tuyệt đối.");
                             lore.add("");
                             break;
                         case "Tam Đoạn Trảm":
@@ -465,53 +557,86 @@ public class SkillLore {
                             lore.add("&7 Mỗi đòn khiến mục tiêu bị đẩy lùi.");
                             lore.add("");
                             break;
+                        case "Kiếm Định Thiên Hạ":
+                            lore.add("");
+                            lore.add("&7 Khi kích hoạt, kỹ năng này sẽ tăng cường");
+                            lore.add("&7 &cSức Mạnh&7 tăng theo từng &ecấp bậc");
+                            lore.add("&7 Giúp bạn mạnh mẽ hơn trong trận chiến!");
+                            lore.add("");
+                            break;
+                        case "Lưỡi Kiếm Bão Táp":
+                            lore.add("");
+                            lore.add("&7 Tạo ra lốc xoáy kiếm khí");
+                            lore.add("&7 Gây sát thương lớn và hất tung kẻ địch");
+                            lore.add("");
+                            break;
                         //mucsu
-                        case "Ánh Sáng Phước Lành":
-                            lore.add("&fSau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
-                            lore.add("&fthần thánh. Tất cả thành viên trong party đứng trong vòng");
-                            break;
-                        case "Ám Chú Thánh Giá":
-                            lore.add("Phát ra một vòng ánh sáng thần thánh, bao trùm mục tiêu trong tầm ");
-                            lore.add("ảnh hưởng. Những đối tượng bị trúng phải sẽ rơi vào trạng thái ngủ say");
-                            break;
-                        case "Ánh Sáng Thánh Giới":
-                            lore.add("Nâng cao bản thân lên không trung, sau đó bắn ra một vòng tròn");
-                            lore.add("ánh sáng gây sát thương AoE cho kẻ thù. Cuối cùng một vòng tròn ");
-                            lore.add("thứ hai sẽ hồi phục máu cho các đồng đội trong vùng ảnh hưởng");
+                        case "Sóng Ánh Sáng": //lv 10
+                            lore.add("");
+                            lore.add("&7 Phát ra một đợt sóng ánh sáng mạnh mẽ");
+                            lore.add("&7 Bắn thẳng về phía trước, gây sát thương");
+                            lore.add("&7 Và đẩy lùi &ekẻ địch&7 ra xa bản thân.");
+                            lore.add("");
                             break;
                         case "Hào Quang Hộ Mệnh":
-                            lore.add("Ngâm xướng trong 3 giây, tạo ra một hào quang bảo vệ quanh mình");
-                            lore.add("hồi phục một ít máu cho bản thân.");
-                            break;
-                        case "Linh Hồn Bất Diệt":
-                            lore.add("Với sức mạnh thiêng liêng của những vị thần, người sử dụng triệu hồi");
-                            lore.add("ánh sáng huyền bí để hồi sinh một đồng đội đang trong trạng thái chết");
-                            lore.add("Kỹ năng này mang lại cơ hội thứ hai cho linh hồn, cho phép họ trở lại");
-                            lore.add("với cuộc chiến, được bảo vệ bởi ánh sáng và sự tha thứ.");
-                            break;
-                        case "Lời Nguyện Cầu":
-                            lore.add("Dâng lên một lời cầu nguyện đầy linh thiêng, truyền tải sức mạnh");
-                            lore.add("từ các vị thần đến toàn bộ đồng đội. Kỹ năng này hồi phục 10% mana cho tất cả thành viên");
-                            break;
-                        case "Ngọn Lửa Thần Thánh":
-                            lore.add("Triệu hồi một ngọn lửa thiêng liêng bùng cháy tại vị trí mà họ đang nhìn.");
-                            lore.add("Nếu có kẻ thù đứng trong vùng lửa đó, chúng sẽ bị khóa kỹ năng");
-                            lore.add("không thể thực hiện phép thuật trong một khoảng thời gian nhất định.");
-                            lore.add("Ngọn lửa này không chỉ thiêu đốt mà còn mang đến sự sợ hãi cho những ai dám đối diện.");
-                            break;
-                        case "Sóng Ánh Sáng":
-                            lore.add("Phát ra một đợt sóng ánh sáng mạnh mẽ từ tay, bắn thẳng về phía trước.");
-                            lore.add("Đợt sóng này không chỉ gây sát thương cho mục tiêu mà còn đẩy lùi chúng ra xa");
-                            lore.add("tạo khoảng cách an toàn cho bản thân");
+                            lore.add("");
+                            lore.add("&7 Ngâm xướng trong 3 giây");
+                            lore.add("&7 Tạo ra một hào quang mình");
+                            lore.add("&7 Hồi phục một ít máu cho bản thân.");
+                            lore.add("");
                             break;
                         case "Thánh Quang Trị Liệu":
-                            lore.add("Sau khi ngâm xướng, một dòng năng lượng thiêng liêng được giải phóng, hồi phục");
-                            lore.add("một ít máu cho bản thân và tất cả đồng đội xung quanh.");
+                            lore.add("");
+                            lore.add("&7 Sau khi ngâm xướng, một dòng năng lượng hồi phục");
+                            lore.add("&7 Thiêng liêng được giải phóng, hồi phục máu ");
+                            lore.add("&7 Cho tất cả &eđồng đội&7 xung quanh");
+                            lore.add("");
                             break;
-                        case "Thánh Trừng":
-                            lore.add("Một thánh giá linh thiêng được tạo ra lơ lửng ở không trung, chiếu rọi ánh sáng ");
-                            lore.add("mạnh mẽ. Sau 3 giây, thánh giá rơi xuống và tạo thành một vòng tròn ánh sáng");
-                            lore.add("Tất cả mục tiêu nằm trong vòng tròn sẽ chịu sát thương theo thời gian");
+                        case "Thiên Phạt":
+                            lore.add("");
+                            lore.add("&7 Thánh giá linh thiêng lơ lửng, tỏa sáng rực rỡ.");
+                            lore.add("&7 Tạo vòng sáng, gây sát thương liên tục cho &ekẻ thù&7 trong phạm vi.");
+                            lore.add("&7 Mục tiêu trong vòng sáng sẽ bị ảnh hưởng.");
+                            lore.add("");
+                            break;
+                        case "Ánh Sáng Phước Lành":
+                            lore.add("");
+                            lore.add("&7 Sau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
+                            lore.add("&7 thần thánh. Tất cả &ethành viên&7 đứng trong vòng");
+                            lore.add("&7 sẽ được hồi phục &cmáu&7 theo thời gian.");
+                            lore.add("");
+                            break;
+                        case "Lời Chúc Phúc Của Thần":
+                            lore.add("");
+                            lore.add("&7 Dâng lên một lời cầu nguyện, chúc phúc cho toàn bộ");
+                            lore.add("&7 đồng đội, hồi phục &bmana&7 cho tất cả thành viên");
+                            lore.add("");
+                            break;
+                        case "Linh Hồn Bất Diệt":
+                            lore.add("");
+                            lore.add("&7 Sử dụng sức mạnh của những vị thần.");
+                            lore.add("&7 Triệu hồi sức mạnh huyền bí để &6hồi sinh&7 đồng đội");
+                            lore.add("&7 Trở lại với cuộc chiến");
+                            lore.add("");
+                            break;
+                        case "Khúc Hát Ru Nữ Thần":
+                            lore.add("");
+                            lore.add("&7 Phát ra một vòng ánh sáng bao trùm khu vực");
+                            lore.add("&7 Mục tiêu trong tầm ảnh hưởng sẽ rơi vào trạng thái &cngủ say");
+                            lore.add("");
+                            break;
+                        case "Ngọn Lửa Thần Thánh":
+                            lore.add("");
+                            lore.add("&7 Triệu hồi ngọn lửa thiên tạ vị trí chỉ định.");
+                            lore.add("&7 &eKẻ thù&7 đứng trong vùng lửa đó sẽ bị khoá kỹ năng.");
+                            lore.add("");
+                            break;
+                        case "Thánh Quang":
+                            lore.add("");
+                            lore.add("&7 Bay lên cao, tạo một vòng tròn ánh sáng");
+                            lore.add("&7 Gây sát thương cho kẻ thù và tạo thêm một");
+                            lore.add("&7 vòng tròn phục hồi &cmáu&7 cho các &eđồng đội&7.");
+                            lore.add("");
                             break;
                     }
 
