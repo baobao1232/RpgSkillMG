@@ -9,9 +9,12 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -27,26 +30,57 @@ import java.util.UUID;
 public class PlayerDeathListener implements Listener {
     public static final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
 
-    @EventHandler
-    public void onEntityDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player) {
-            Player player = (Player) event.getEntity();
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onPlayerChet(EntityDamageByEntityEvent event) {
+        if (event.getEntity() instanceof Player player) {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-            Player killer = player.getKiller();
+
+            // Tính lượng máu cuối cùng sau khi bị đánh
             double finalHealth = player.getHealth() - event.getFinalDamage();
+
             if (finalHealth <= 0) {
                 event.setCancelled(true); // Hủy bỏ sự kiện chết
+                player.setHealth(1.0); // Đặt máu về 1 để ngăn người chơi chết ngay lập tức
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
+
+                if (playerData == null) {
+                    Bukkit.getLogger().warning("PlayerData is null for player: " + player.getName());
+                    return; // Nếu không có dữ liệu của người chơi, dừng tại đây
+                }
+
+                // Lấy kẻ tấn công (nếu có)
+                Player killer = null;
+                if (event.getDamager() instanceof Player) {
+                    killer = (Player) event.getDamager();
+                }
+
+                // Xử lý logic cái chết
                 handlePlayerDeath(player, killer, playerData);
+
+                // Thông báo ai đã giết
+                if (killer != null) {
+                    Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị " + killer.getName() + " giết!");
+                } else {
+                    Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị giết!");
+                }
             }
         }
     }
+
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
             event.setCancelled(true); // Ngăn chặn di chuyển khi đang ở chế độ SPECTATOR
+        }
+    }
+
+    @EventHandler
+    public void onUseCMD(PlayerCommandPreprocessEvent event){
+        Player player = event.getPlayer();
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+            event.setCancelled(true);
         }
     }
 
@@ -172,14 +206,14 @@ public class PlayerDeathListener implements Listener {
             player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
         } else {
             // Người chơi không có trong cache
-            System.out.println("Không tìm thấy dữ liệu của người chơi trong cache.");
+            Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi trong cache.");
         }
     }
 
     @EventHandler
     public void onClickGuiCostume(InventoryClickEvent event) {
         // Kiểm tra xem người chơi có đang tương tác với Death Inventory hay không
-        if (event.getView().getTitle().equals("Kho bia mộ")) {
+        if (event.getView().getOriginalTitle().equals("Kho bia mộ")) {
             Player player = (Player) event.getWhoClicked();
             event.setCancelled(true); // Ngăn chặn hành động mặc định
 

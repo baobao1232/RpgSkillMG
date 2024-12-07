@@ -35,7 +35,7 @@ public class QuestsGuiListener implements Listener {
         Player player = (Player) event.getWhoClicked();
 
         // Chỉ xử lý khi người chơi đang tương tác với inventory của họ
-        if (event.getView().getTitle().contains("Your Quests")) {
+        if (event.getView().getOriginalTitle().contains("Your Quests")) {
             event.setCancelled(true); // Ngăn chặn việc lấy vật phẩm từ GUI
 
             if (event.getCurrentItem() != null && event.getCurrentItem().getType() != Material.AIR) {

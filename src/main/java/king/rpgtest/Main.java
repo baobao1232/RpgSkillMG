@@ -56,13 +56,18 @@ public class Main extends JavaPlugin {
     private static Chat chat = null;
     private static PlayerPoints playerPoints;
     private static ShopManager shopManager;
+    private static Main instance;
     private AdminItemsGUI adminItemsGUI;
 
     @Override
     public void onEnable() {
+        instance = this;
         if (!setupDependencies()) {
+            getLogger().severe("Missing dependencies! Disabling plugin...");
+            getServer().getPluginManager().disablePlugin(this);
             return;
         }
+
         //ParticleSFX.setPlugin(this);
         saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
         FileConfiguration config = getConfig();
@@ -82,6 +87,7 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        instance = null;
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemListener.clearhash(player);
         }
@@ -92,11 +98,11 @@ public class Main extends JavaPlugin {
     }
 
     public static Main getPlugin() {
-        return JavaPlugin.getPlugin(Main.class);
+        return instance;
     }
 
     private boolean setupDependencies() {
-        return setupEconomy() && setupPermissions() && setupChat() && setupPlayerPoints();
+        return setupEconomy() && setupPlayerPoints();
     }
 
     private boolean setupEconomy() {
@@ -110,18 +116,6 @@ public class Main extends JavaPlugin {
         }
         econ = rsp.getProvider();
         return econ != null;
-    }
-
-    private boolean setupChat() {
-        RegisteredServiceProvider<Chat> rsp = getServer().getServicesManager().getRegistration(Chat.class);
-        chat = rsp.getProvider();
-        return chat != null;
-    }
-
-    private boolean setupPermissions() {
-        RegisteredServiceProvider<Permission> rsp = getServer().getServicesManager().getRegistration(Permission.class);
-        perms = rsp.getProvider();
-        return perms != null;
     }
 
     private boolean setupPlayerPoints() {
@@ -156,16 +150,20 @@ public class Main extends JavaPlugin {
         shopManager = new ShopManager(this);
         HorseManager horseManager = new HorseManager(this);
 
+
         getLogger().info("RPGTEST đã được kích hoạt");
 
-        PlayerDataListener.startAutoSaveTask();
         PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
         PlayerDataListener.startInventoryCheckTask();
+        PlayerDataListener.startAutoSaveTask();
+
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
+
         new HorseTaskClear(this, horseManager).runTaskTimer(this, 0L, 20L * 60);
     }
+
 
     private void registerCommandsAndEvents() {
         SkillManager skillManager = new SkillManager(this);

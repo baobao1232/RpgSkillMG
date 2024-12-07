@@ -8,8 +8,8 @@ import org.bukkit.entity.Player;
 
 public class NewbieSkills extends Skill {
 
-    public NewbieSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public NewbieSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
     private final int damage = super.getDamage();
@@ -20,18 +20,18 @@ public class NewbieSkills extends Skill {
     private final String name = super.getName();
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
-
+    private final int modelId = super.getmodelId();
     @Override
     public void use(Player player) {
         switch (name) {
             case "Chấn Động":
-                new ChanDong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new ChanDong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel,modelId).use(player);
                 break;
             case "Xung Kích":
-                new XungKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new XungKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel,modelId).use(player);
                 break;
             case "Thuật Hồi Máu":
-                new ThuatHoiMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new ThuatHoiMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel,modelId).use(player);
                 break;
             default:
                 break;

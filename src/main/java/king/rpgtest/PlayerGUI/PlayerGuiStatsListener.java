@@ -41,7 +41,7 @@ public class PlayerGuiStatsListener implements Listener {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
         Inventory inventory = event.getClickedInventory();
         ItemStack clickedItem = event.getCurrentItem();
-        if(inventory != null && event.getView().getTitle().contains("profile")){
+        if(inventory != null && event.getView().getOriginalTitle().contains("profile")){
             event.setCancelled(true);
             ItemMeta meta = clickedItem.getItemMeta();
             String targetName = playerGuiMap.get(playerUUID);
@@ -80,7 +80,7 @@ public class PlayerGuiStatsListener implements Listener {
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
         Inventory inventory = event.getClickedInventory();
-        if (inventory != null && event.getView().getTitle().contains("Stats")) {
+        if (inventory != null && event.getView().getOriginalTitle().contains("Stats")) {
             event.setCancelled(true);
             ItemStack clickedItem = event.getCurrentItem();
             if (clickedItem != null) {
@@ -217,7 +217,7 @@ public class PlayerGuiStatsListener implements Listener {
     @EventHandler
     public void onCloseGuiStats(InventoryCloseEvent event) {
         Inventory inventory = event.getInventory();
-        if (inventory != null && event.getView().getTitle().contains("Stats")) {
+        if (inventory != null && event.getView().getOriginalTitle().contains("Stats")) {
             Player player = (Player) event.getPlayer();
             UUID playerUUID = player.getUniqueId();
             if (clickCountMap.containsKey(playerUUID)) {
@@ -236,7 +236,7 @@ public class PlayerGuiStatsListener implements Listener {
     @EventHandler
     public void onClickChapNhan(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         Inventory inventory = event.getClickedInventory();
         if (inventory != null && title.contains("Stats")) {
             ItemStack clickedItem = event.getCurrentItem();
@@ -349,7 +349,7 @@ public class PlayerGuiStatsListener implements Listener {
 
     @EventHandler
     public void DongGuiGiamDinh(InventoryCloseEvent event) {
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         if (title.contains("profile")) {
             playerGuiMap.clear();
         }

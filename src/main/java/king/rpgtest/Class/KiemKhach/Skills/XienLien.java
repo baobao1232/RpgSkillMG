@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class XienLien extends Skill {
-    public XienLien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public XienLien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
     private final int damage = super.getDamage();
     private final String name = super.getName();
@@ -43,10 +43,10 @@ public class XienLien extends Skill {
         PlayerDataManager.showHoloSkill(caster, name);
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
         caster.swingMainHand();
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
         if (target != null) {
             int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
             //caster.swingMainHand();
-            SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
             target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
             if (target instanceof Player) {

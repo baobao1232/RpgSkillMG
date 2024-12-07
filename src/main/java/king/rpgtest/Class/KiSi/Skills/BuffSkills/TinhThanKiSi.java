@@ -6,22 +6,25 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Map;
+
 public class TinhThanKiSi extends Skill {
 
     private final SkillManager skillManager = new SkillManager(Main.getPlugin());
 
-    public TinhThanKiSi(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public TinhThanKiSi(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
     private final String name = super.getName();
     private final int time = 10;
-    private final int timecast = 3;
+    private int timecast;
     @Override
     public void use(Player caster) {
         //Buff lên tăng máu, giáp cho player, đồng thời rs cooldown toàn biij kĩ năng của player.
@@ -32,11 +35,12 @@ public class TinhThanKiSi extends Skill {
         }
 
         activateSkill(caster);
-        // Thông báo cho người chơi về việc gồng kỹ năng
-        PlayerDataManager.sendCountdownTitle(caster,timecast);
-        PotionEffect slows = new PotionEffect(PotionEffectType.SLOW,timecast,5);
-        caster.addPotionEffect(slows);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
 
+        timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 2 : 15;
+        double ratebuff = (levelSkill == 1) ? 0.1 : (levelSkill == 2) ? 0.2 : (levelSkill == 3) ? 0.3 : (levelSkill == 4) ? 0.4 : (levelSkill == 5) ? 0.5 : 0.1;
+        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150, timecast);
         // Khởi tạo BukkitRunnable để chờ 1 giây trước khi kích hoạt kỹ năng
         new BukkitRunnable() {
             @Override
@@ -46,11 +50,13 @@ public class TinhThanKiSi extends Skill {
                 int currentHP = playerData.getStats().getHP();
                 int currentDEF = playerData.getStats().getDEF();
 
-                int hpAmount = (int) (currentHP * 0.2); // Tính 20% hp
-                int defAmount = (int) (currentDEF * 0.2);
+                int hpAmount = (int) (currentHP * ratebuff); // Tính 20% hp
+                int defAmount = (int) (currentDEF * ratebuff);
 
-                if (Buff.hasBuff(caster, name)) {
-                    caster.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
+                Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(caster);
+                if (playerBuffs.containsKey(name)) {
+                    Buff existTinhThanKSi = playerBuffs.get(name);
+                    existTinhThanKSi.extend(timecast); // Kéo dài thời gian stun
                     return;
                 }
 

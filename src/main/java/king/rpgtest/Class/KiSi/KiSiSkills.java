@@ -9,8 +9,8 @@ import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 
 public class KiSiSkills extends Skill {
-    public KiSiSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public KiSiSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
     private final int damage = super.getDamage();
@@ -21,39 +21,39 @@ public class KiSiSkills extends Skill {
     private final String name = super.getName();
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
-
+    private final int modelId = super.getmodelId();
     @Override
     public void use(Player player) {
         switch (name) {
             case "Lạc Phượng Kích":
-                new LacPhuongKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new LacPhuongKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Thuẫn Kích":
-                new ThuanKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new ThuanKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Gầm Rú":
-                new GamRu(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new GamRu(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Khiêu Khích":
-                new KhieuKhich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new KhieuKhich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Anh Dũng Bật Nhảy":
-                new AnhDungBatNhay(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new AnhDungBatNhay(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Thuẫn Phản":
-                new ThuanPhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new ThuanPhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Cố Thủ":
-                new CoThu(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new CoThu(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Phản Công Bão Táp":
-                new PhanCongBaoTap(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new PhanCongBaoTap(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Tinh Thần Kị Sĩ":
-                new TinhThanKiSi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new TinhThanKiSi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Tĩnh Như Nước Đọng":
-                new TinhNhuNuocDong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new TinhNhuNuocDong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             default:
                 break;

@@ -23,8 +23,8 @@ import org.bukkit.util.Vector;
 import java.util.List;
 
 public class LinhHonBatDiet extends Skill {
-    public LinhHonBatDiet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public LinhHonBatDiet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
 
@@ -143,7 +143,7 @@ public class LinhHonBatDiet extends Skill {
                     elapsedTime++;
                 } else {
                     // Sau khi hết thời gian, dừng di chuyển và gửi thông điệp cho người chơi
-                    VongTronBungRa.VongTronBungRa(player, 3, 2.0, 50, 254, 253, 167);
+                    VongTronBungRa.VongTronBungRa(player, 3, 2.0, 50, 254, 253, 167, 0);
                     itemDisplay.remove(); // Xóa ItemDisplay
                     this.cancel(); // Dừng BukkitRunnable
                 }

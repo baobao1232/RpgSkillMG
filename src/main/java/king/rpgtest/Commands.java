@@ -348,6 +348,12 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if(args[0].equalsIgnoreCase("reload")){
+                Main.getPlugin().reloadConfig();
+                player.sendMessage("§aCấu hình đã được tải lại thành công!");
+                return true;
+            }
+
             if(args[0].equalsIgnoreCase("phaobong")){
                 launchFireworks(player, 100, 20);
                 return true;
@@ -363,7 +369,9 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
-            if (args.length == 7 && args[0].equalsIgnoreCase("model")) {
+
+
+            if (args.length == 8 && args[0].equalsIgnoreCase("model")) {
                 try {
                     int startmodel = Integer.parseInt(args[1]); // Đọc startmodel từ args[1]
                     int endmodel = Integer.parseInt(args[2]);   // Đọc endmodel từ args[2]
@@ -371,9 +379,9 @@ public class Commands implements CommandExecutor {
                     int trucX = Integer.parseInt(args[4]);      // Đọc trucX từ args[4]
                     int trucY = Integer.parseInt(args[5]);      // Đọc trucY từ args[5]
                     int trucZ = Integer.parseInt(args[6]);      // Đọc trucZ từ args[6]
-
+                    int dura = Integer.parseInt(args[7]);
                     // Gọi hàm itemdisplaySkill với các tham số
-                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ, 1);
+                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ, dura);
                     player.sendMessage(ChatColor.GREEN + "Hiệu ứng item display đã được kích hoạt!");
                 } catch (NumberFormatException e) {
                     // Nếu người dùng nhập sai định dạng số

@@ -14,8 +14,9 @@ public abstract class Skill {
     private final String getclassNAME;
     private int level;
     private int maxlevel;
+    private int modelId;
 
-    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel) {
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel, int modelId) {
         this.name = name;
         this.levelRequired = levelRequired;
         this.damage = damage;
@@ -24,6 +25,7 @@ public abstract class Skill {
         this.getclassNAME = getclassNAME;
         this.level = level;
         this.maxlevel = maxlevel;
+        this.modelId = modelId;
     }
 
     public String getclassNAME(){
@@ -54,6 +56,7 @@ public abstract class Skill {
 
     public int getmaxLevel() { return maxlevel; }
 
+    public int getmodelId() { return modelId; }
     protected boolean canActiveSkill(Player player){
         for(Skill skill : SkillManager.getSkillsList()){
             if(skill != this && SkillManager.isSkillActive(SkillManager.extractName(skill.getName()))){

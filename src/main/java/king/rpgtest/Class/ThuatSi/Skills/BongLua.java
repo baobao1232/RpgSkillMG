@@ -16,8 +16,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class BongLua extends Skill {
 
-    public BongLua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public BongLua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
 
@@ -46,7 +46,7 @@ public class BongLua extends Skill {
 
                 deactivateSkill(caster);
                 caster.swingMainHand();
-                VongTronBungRa.VongTronBungRa(caster, radius,0.5,150, 56, 44, 45); // Ví dụ: màu đen
+                VongTronBungRa.VongTronBungRa(caster, radius,0.5,150, 56, 44, 45, 0);
                 Buff BongLuaDeBuff = new Buff(name, "None", 0, duration, Buff.BuffType.DEBUFF);
 
 

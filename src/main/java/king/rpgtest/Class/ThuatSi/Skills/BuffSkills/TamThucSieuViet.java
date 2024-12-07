@@ -10,8 +10,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class TamThucSieuViet extends Skill {
 
-    public TamThucSieuViet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public TamThucSieuViet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
     String name = super.getName();
     int timeBuff = 60;

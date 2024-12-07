@@ -1,148 +1,137 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
-import king.rpgtest.effect.CircleEffect;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class HoaDiemBaoDan extends Skill {
 
-    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
+    private final int damage = super.getDamage();
 
     @Override
-    public void use(Player player) {
-
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        if (!canActiveSkill(caster)) {
             return;
         }
+        activateSkill(caster);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
 
-        activateSkill(player);
+        int timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 5 : (levelSkill == 5) ? 3 : 15;
+        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0, 0, 0, timecast);
 
-        // Lấy vị trí của người chơi
-        Location playerLocation = player.getLocation();
-
-        // Lấy hướng nhìn của người chơi
-        Vector direction = playerLocation.getDirection();
-
-        // Tạo một vector dịch chuyển 1 block về phía trước
-        Location spawnLocation = playerLocation.add(direction.multiply(1));
-
-        // Điều chỉnh vị trí spawn để đảm bảo ArmorStand nằm trên mặt đất
-        spawnLocation.setY(playerLocation.getY() + 1); // Đặt vị trí trên đầu người chơi
-
-        // Tạo ArmorStand tại vị trí đã tính toán
-        ArmorStand armorStand = player.getWorld().spawn(spawnLocation, ArmorStand.class);
-
-        ItemStack paperItem = new ItemStack(Material.PAPER);
-        ItemMeta itemMeta = paperItem.getItemMeta();
-        if (itemMeta != null) {
-            itemMeta.setCustomModelData(191219961); // Đặt CustomModelData
-            paperItem.setItemMeta(itemMeta);
-        }
-
-        // Cấu hình ArmorStand (ẩn tên, không cho di chuyển, v.v.)
-        armorStand.setMetadata("skillOwner_" + name, new FixedMetadataValue(Main.getPlugin(Main.class), player.getUniqueId().toString()));
-        armorStand.setGravity(false);
-        armorStand.setCanPickupItems(false);
-        armorStand.setCustomNameVisible(true);
-        armorStand.setSmall(true);
-        armorStand.setVisible(false);
-        armorStand.setMarker(true); // Set marker to true for small, invisible armor stand
-        armorStand.setHelmet(paperItem);
-
-        // Đặt ArmorStand làm hành khách của người chơi
-        player.addPassenger(armorStand);
-
-        CircleEffect.createCircleEffect(player, 2.0, 100, Particle.REDSTONE, 40L);
-
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, 40, 5); // 1 = mức độ chậm
-        player.addPotionEffect(slowness);
-
-        // Tạo một BukkitRunnable để gọi phương thức fireball sau 3 giây
         new BukkitRunnable() {
             @Override
             public void run() {
-                deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
-                fireball(player);
-                // Gỡ bỏ ArmorStand khỏi người chơi
-                player.removePassenger(armorStand);
-                // Hủy ArmorStand
-                armorStand.remove();
-            }
-        }.runTaskLater(Main.getPlugin(Main.class), 40L);
-    }
+                deactivateSkill(caster);
 
-    // Phương thức fireball (bắn ArmorStand bay thẳng tới 10m, gây sát thương khi va chạm)
-    private void fireball(Player player) {
-        Location startLocation = player.getLocation().add(player.getLocation().getDirection().multiply(2));
-        ArmorStand fireball = player.getWorld().spawn(startLocation, ArmorStand.class);
+                Location startLocation = caster.getEyeLocation();
+                Vector direction = startLocation.getDirection().normalize();
+                caster.swingMainHand();
+                // Tạo một ItemDisplay
+                ItemStack paperitem = new ItemStack(Material.PAPER);
+                ItemMeta meta = paperitem.getItemMeta();
+                if (meta != null) {
+                    meta.setCustomModelData(191611);
+                    paperitem.setItemMeta(meta);
+                }
 
-        ItemStack paperItem = new ItemStack(Material.PAPER);
-        ItemMeta itemMeta = paperItem.getItemMeta();
-        if (itemMeta != null) {
-            itemMeta.setCustomModelData(191611); // Đặt CustomModelData
-            paperItem.setItemMeta(itemMeta);
-        }
+                ItemDisplay itemDisplay = (ItemDisplay) caster.getWorld().spawnEntity(startLocation, EntityType.ITEM_DISPLAY);
+                itemDisplay.setItemStack(paperitem);
+                itemDisplay.setCustomName(name);
+                itemDisplay.setCustomNameVisible(false);
 
-        fireball.setHelmet(paperItem);
-        fireball.setGravity(false);
-        fireball.setMarker(true);
-        fireball.setVisible(false);
+                Transformation transformation = itemDisplay.getTransformation();
+                Quaternionf rotation = new Quaternionf().rotateX(0).mul(new Quaternionf().rotateY(0)).mul(new Quaternionf().rotateZ(0));
+                Transformation newTransformation = new Transformation(
+                        transformation.getTranslation(),
+                        rotation,
+                        new Vector3f((float) 2.3, (float) 2.3, (float) 2.3), // Scale tùy chỉnh
+                        transformation.getRightRotation()
+                );
+                itemDisplay.setTransformation(newTransformation);
 
-        // Di chuyển ArmorStand về phía trước và gây sát thương khi va chạm với entity
-        new BukkitRunnable() {
-            private Location currentLocation = fireball.getLocation();
-            private final Vector direction = player.getLocation().getDirection().normalize().multiply(0.5); // Tăng tốc độ di chuyển
-            private final double distanceLimit = 10;
+                // Di chuyển item
+                new BukkitRunnable() {
+                    int ticks = 0;
+                    final double maxDistance = 10.0; // Tối đa 10 mét
+                    Location currentLocation = startLocation.clone();
 
-            @Override
-            public void run() {
-                currentLocation.add(direction);
-                fireball.teleport(currentLocation);
+                    @Override
+                    public void run() {
+                        if (currentLocation.distance(startLocation) >= maxDistance) { // Nếu vượt quá 10 mét
+                            itemDisplay.remove();
+                            cancel();
+                            return;
+                        }
 
-                // Kiểm tra va chạm với các entity
-                for (Entity entity : fireball.getNearbyEntities(0.5, 0.5, 0.5)) {
-                    if (entity instanceof LivingEntity && !entity.equals(player)) {
-                        // Gây sát thương
-                        ((LivingEntity) entity).damage(damage);
+                        // Di chuyển mỗi tick
+                        Vector directionClone = direction.clone().multiply(0.5); // 0.5 block mỗi tick
+                        currentLocation.add(directionClone);
+                        itemDisplay.teleport(currentLocation);
 
-                        // Hiệu ứng nổ
-                        fireball.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, fireball.getLocation(), 1);
+                        // Kiểm tra va chạm với Block
+                        if (!currentLocation.getBlock().isPassable()) { // Nếu va chạm với block không thể đi qua
+                            spawnExplosionEffect(currentLocation); // Hiệu ứng nổ
+                            itemDisplay.remove(); // Xóa ItemDisplay
+                            cancel(); // Dừng BukkitRunnable
+                            return;
+                        }
 
-                        // Xóa ArmorStand
-                        fireball.remove();
-                        this.cancel();
-                        return;
+                        // Kiểm tra va chạm với LivingEntity
+                        for (LivingEntity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5).stream()
+                                .filter(e -> e instanceof LivingEntity)
+                                .map(e -> (LivingEntity) e)
+                                .toList()) {
+                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, (LivingEntity) entity);
+                            if (entity != caster) { // Không va chạm chính người bắn
+                                // Gây sát thương cho entity
+                                SkillManager.gaydmgSkill(caster, entity, finaldmg);
+
+                                // Tính toán knockback: Đẩy entity ngược về hướng của caster
+                                Vector knockbackDirection = entity.getLocation().toVector().subtract(startLocation.toVector()).normalize(); // Tính vector ngược lại
+                                knockbackDirection.multiply(1.0); // Nhân với một hệ số để điều chỉnh mức độ đẩy
+                                entity.setVelocity(knockbackDirection); // Áp dụng lực đẩy lên entity
+
+                                // Tạo hiệu ứng nổ tại vị trí entity
+                                spawnExplosionEffect(entity.getLocation());
+
+                                // Xóa ItemDisplay và dừng Runnable
+                                itemDisplay.remove();
+                                cancel(); // Dừng BukkitRunnable
+                                return;
+                            }
+                        }
+                        ticks++;
                     }
-                }
 
-                // Xóa ArmorStand nếu đã bay đủ xa
-                if (currentLocation.distance(player.getLocation()) > distanceLimit) {
-                    fireball.remove();
-                    this.cancel();
-                }
+                }.runTaskTimer(Main.getPlugin(), 0L, 1L);
             }
-        }.runTaskTimer(Main.getPlugin(Main.class), 0L, 1L); // Di chuyển mỗi tick
+        }.runTaskLater(Main.getPlugin(), timecast * 20L);
     }
 
+    private void spawnExplosionEffect(Location location) {
+        World world = location.getWorld();
+        if (world != null) {
+            Location locationA = location.clone().add(0,0,0);
+            world.spawnParticle(Particle.EXPLOSION_LARGE, locationA, 1, 0, 0, 0, 0);
+            world.playSound(locationA, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
+        }
+    }
 }

@@ -16,10 +16,7 @@ import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -30,10 +27,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -49,12 +48,12 @@ public class SkillManager {
     private static final Map<LivingEntity, ItemDisplay> troichanDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> nguDisplays = new HashMap<>();
 
-    public SkillManager(JavaPlugin plugin){
+    public SkillManager(JavaPlugin plugin) {
         this.plugin = plugin;
         initializeSkills();
     }
 
-    private static void initializeSkills(){
+    private static void initializeSkills() {
         String kiemkhach = "KIEMKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
         String thuatsi = "THUATSI";
@@ -64,83 +63,83 @@ public class SkillManager {
         String kisi = "KISI";
         String newbie = "NEWBIE";
         // Newbie
-        skillsList.add(new NewbieSkills("Chấn Động", 1,1, 1,1, newbie, 1, 5));
-        skillsList.add(new NewbieSkills("Xung Kích", 1,1, 1,1, newbie, 1, 5));
-        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1,1, 1,1, newbie, 1, 5));
+        skillsList.add(new NewbieSkills("Chấn Động", 1, 1, 1, 1, newbie, 1, 5, 123));
+        skillsList.add(new NewbieSkills("Xung Kích", 1, 1, 1, 1, newbie, 1, 5, 123));
+        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1, 1, 1, 1, newbie, 1, 5, 123));
         // kiem khach
-        skillsList.add(new KiemKhachSkills("Xiên Liên", 10,5, 5,3, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15,3, 10,7, kiemkhach, 1, 4));
-        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22,5, 13,12, kiemkhach, 1, 3));
-        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ",  25,0, 60,20, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29,7, 15,17, kiemkhach, 1, 3));
-        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33,0, 15,20, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Rút Đao Trảm",  35,5, 13,15, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông",  39,0, 0,0, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm",  43,5, 23,15, kiemkhach, 1, 5));
-        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp",  49,7, 30,25, kiemkhach, 1, 3));
-        // Mage
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 10,1, 1,1, phapsunguyento, 1, 5));
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 12,1, 5,1, phapsunguyento, 1, 5));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20,1, 1,1, phapsunguyento, 1, 5));
-        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 1,0, 1,1, phapsunguyento, 1, 1));
-        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 1,0, 1,1, phapsunguyento, 1, 1));
-        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 1,0, 1,1, phapsunguyento, 1, 1));
-        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 1,0, 1,1, phapsunguyento, 1, 1));
-        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 1,0, 1,1, phapsunguyento, 1, 1));
+        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123));
+        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123));
+        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123));
+        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123));
+        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 49, 7, 30, 25, kiemkhach, 1, 3, 123));
+        // phapsunguyento
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 1, 0, 1, 1, phapsunguyento, 1, 4, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10,5, 5,3, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15,3, 7,3, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18,0,10,5, bacthayphaosung, 1, 3));
-        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25,3,13,8, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30,0,20,15, bacthayphaosung, 1, 4));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33,5,10,5, bacthayphaosung, 1, 3));
-        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35,0,0,0, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38,0,15,10, bacthayphaosung, 1, 3));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40,5,30,12, bacthayphaosung, 1, 5));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43,1,1,1, bacthayphaosung, 1, 1));
-        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45,7,33,15, bacthayphaosung, 1, 3));
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 5, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, bacthayphaosung, 1, 3, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25, 3, 13, 8, bacthayphaosung, 1, 5, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, bacthayphaosung, 1, 4, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33, 5, 10, 5, bacthayphaosung, 1, 3, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, bacthayphaosung, 1, 5, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38, 0, 15, 10, bacthayphaosung, 1, 3, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40, 5, 30, 12, bacthayphaosung, 1, 5, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43, 1, 1, 1, bacthayphaosung, 1, 1, 123));
+        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45, 7, 33, 15, bacthayphaosung, 1, 3, 123));
 
         //mucsu
-        skillsList.add(new MucSuSkills("Sóng Ánh Sáng",  10, 5, 5, 4, mucsu, 1, 5));
-        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 7, mucsu, 1, 3));
-        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6));
-        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5));
-        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7));
-        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3));
-        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt",   39, 0, 64, 60, mucsu, 1, 2));
-        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần",   42, 0, 40, 39, mucsu, 1 , 4));
-        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh",   45, 0, 47, 50, mucsu, 1, 5));
-        skillsList.add(new MucSuSkills("Thánh Quang",51, 13, 64, 70, mucsu, 1 , 5));
+        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123));
+        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 7, mucsu, 1, 3, 123));
+        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123));
+        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123));
+        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123));
+        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123));
+        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123));
+        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123));
+        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123));
+        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123));
 
         //trieuhoisu
-        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói",1, 0, 1, 4, trieuhoisu, 1 , 5));
+        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói", 1, 0, 1, 4, trieuhoisu, 1, 5, 123));
 
         //kisi
-        skillsList.add(new KiSiSkills("Lạc Phượng Kích",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Thuẫn Kích",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Gầm Rú",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Khiêu Khích",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Thuẫn Phản",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Cố Thủ",20, 0, 0, 0, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Phản Công Bão Táp",1, 1, 20, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ",1, 1, 1, 1, kisi, 1 , 5));
-        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng",1, 1, 1, 1, kisi, 1 , 5));
+        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123));
+        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123));
+        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123));
+        skillsList.add(new KiSiSkills("Khiêu Khích", 29, 0, 28, 20, kisi, 1, 3, 123));
+        skillsList.add(new KiSiSkills("Cố Thủ", 33, 0, 0, 0, kisi, 1, 5, 123));
+        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123));
+        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123));
+        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123));
+        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123));
+        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123));
 
         //thuatsi
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Bóng Lửa",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Làn Sóng Hắc Ám",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Quỷ Ám",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Thuật Hút Máu",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám",1, 1, 1, 1, thuatsi, 1 , 5));
-        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong",1, 1, 1, 1, thuatsi, 1 , 5));
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Bóng Lửa", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Làn Sóng Hắc Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Quỷ Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 1, 1, 1, 1, thuatsi, 1, 5, 123));
+        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 1, 1, 1, 1, thuatsi, 1, 5, 123));
     }
 
-    public static List<Skill> getSkillsList(){
+    public static List<Skill> getSkillsList() {
         return skillsList;
     }
 
@@ -401,7 +400,7 @@ public class SkillManager {
         String strippedName = ChatColor.stripColor(extractName(skillName));
 
         for (Skill skill : skillsList) {
-            if (skill != null && skill.getName() != null && ChatColor.stripColor(skill.getName()).equals(strippedName)){
+            if (skill != null && skill.getName() != null && ChatColor.stripColor(skill.getName()).equals(strippedName)) {
                 maxLevel = skill.getmaxLevel();
             }
         }
@@ -467,8 +466,10 @@ public class SkillManager {
 
         return isLocked;
     }
+
     //choang
     private static void createStunDisplay(LivingEntity entity) {
+        removeStunDisplay(entity);
         // Lấy vị trí của entity và thêm 1 khối lên trên để hiển thị ở khoảng giữa entity
         Location location = entity.getLocation().add(0, 0, 0); // Cộng thêm 1 đơn vị để không chồng lên entity
 
@@ -518,27 +519,57 @@ public class SkillManager {
     }
 
     // Phương thức gỡ bỏ ItemDisplay
-    private static void removeStunDisplay(LivingEntity target) {
-        ArmorStand armorStand = stunDisplays.remove(target); // Lấy ArmorStand từ stunDisplays
-        if (armorStand != null) {
-            armorStand.remove(); // Xóa ArmorStand khỏi thế giới
+    public static void removeStunDisplay(LivingEntity target) {
+        if (stunDisplays.containsKey(target)) {
+            ArmorStand stunIndicator = stunDisplays.get(target);
+            if (stunIndicator != null && !stunIndicator.isDead()) {
+                stunIndicator.remove(); // Xóa ArmorStand
+            }
+            stunDisplays.remove(target); // Xóa khỏi danh sách
         }
     }
 
-    // Phương thức applyStun (như đã đề cập trước đó)
-    public static void applyStun(LivingEntity target, long timeinSeconds) {
-        createStunDisplay(target);
-        Buff Stun = new Buff("Choáng", "None", 0,(int) timeinSeconds, Buff.BuffType.DEBUFF);
 
+    // Phương thức applyStun (như đã đề cập trước đó)
+    public static void applyStun(LivingEntity target, long timeInSeconds) {
+        String stunName = "Choáng";
+        removeStunDisplay(target);
+        // Kiểm tra nếu target đang ở trên không, nếu có thì đưa xuống đất
+        double targetY = target.getLocation().getY();
+        double groundY = getGroundY(target.getLocation());
+
+        // Nếu Y của target cao hơn mặt đất, và không phải là vị trí Y của target đang ở dưới mặt đất
+        if (targetY > groundY) {
+            Location groundLocation = target.getLocation().clone();
+            // Đảm bảo không đưa target xuống quá sâu, chỉ cần đưa xuống đúng mặt đất
+            groundLocation.setY(groundY + 1); // Đặt target lên một block phía trên mặt đất (chỉ đứng trên block)
+            target.teleport(groundLocation); // Đưa target xuống đất
+        }
+        createStunDisplay(target); // Hiển thị hiệu ứng stun
+
+        // Nếu là Player, kiểm tra buff stun hiện tại
         if (target.getType() == EntityType.PLAYER) {
             Player player = (Player) target;
-            lockAllSkills(player, timeinSeconds); // Khóa kỹ năng
-            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) timeinSeconds * 20, 1, false, false)); // Thêm hiệu ứng mù
-            Stun.apply(player);
+
+            // Kiểm tra nếu player đã có stun
+            Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(player);
+            if (playerBuffs.containsKey(stunName)) {
+                Buff existingStun = playerBuffs.get(stunName);
+                existingStun.extend((int) timeInSeconds); // Kéo dài thời gian stun
+                return;
+            }
+
+            // Áp dụng stun mới nếu chưa có
+            Buff stun = new Buff(stunName, "None", 0, (int) timeInSeconds, Buff.BuffType.DEBUFF);
+            lockAllSkills(player, timeInSeconds); // Khóa kỹ năng
+            player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, (int) timeInSeconds * 20, 1, false, false)); // Thêm hiệu ứng mù
+            stun.apply(player);
         } else {
-            target.setAI(false); // Tắt AI cho mob
+            // Nếu là mob, tắt AI
+            target.setAI(false);
         }
 
+        // Lên lịch để gỡ stun sau thời gian hiệu lực
         new BukkitRunnable() {
             @Override
             public void run() {
@@ -546,21 +577,24 @@ public class SkillManager {
                     Player player = (Player) target;
                     unlockAllSkills(player); // Mở khóa kỹ năng
                     player.removePotionEffect(PotionEffectType.BLINDNESS); // Xóa hiệu ứng mù
-                    Stun.remove(player);
+                    Buff.getActiveBuffForPlayer(player).remove(stunName); // Xóa buff stun
                 } else {
-                    target.setAI(true);
+                    target.setAI(true); // Bật lại AI cho mob
                 }
-                removeStunDisplay(target);
+                removeStunDisplay(target); // Gỡ hiệu ứng stun
             }
-        }.runTaskLater(Main.getPlugin(), timeinSeconds * 20L);
+        }.runTaskLater(Main.getPlugin(), timeInSeconds * 20L);
     }
+
+
     //dong bang
     private static void createFreezeDisplay(LivingEntity target) {
+        removeFreezeDisplay(target);
         Location location = target.getLocation().add(0, 0, 0);
         ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
         ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
         ItemMeta meta = itemStack.getItemMeta();
-        if(meta != null){
+        if (meta != null) {
             meta.setCustomModelData(1311501);
             itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
         }
@@ -587,40 +621,58 @@ public class SkillManager {
     }
 
     public static void applyFreeze(LivingEntity target, long durationMillis) {
-        createFreezeDisplay(target); // Tạo hiển thị đóng băng trên đầu
-        Buff Freeze = new Buff("Đóng Băng", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
+        // Xóa hiển thị cũ nếu có
+        removeFreezeDisplay(target);
+        createFreezeDisplay(target); // Tạo hiển thị mới
+
+        String freezeName = "Đóng Băng";
 
         if (target.getType() == EntityType.PLAYER) {
             Player player = (Player) target;
+
+            // Kiểm tra xem người chơi đã có hiệu ứng "Đóng Băng" chưa
+            Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(player);
+            if (playerBuffs.containsKey(freezeName)) {
+                Buff existingFreeze = playerBuffs.get(freezeName);
+                existingFreeze.extend((int) durationMillis); // Kéo dài thời gian đóng băng
+                player.setFreezeTicks(Math.max(player.getFreezeTicks(), (int) (durationMillis * 20))); // Kéo dài thời gian đóng băng
+                return;
+            }
+
+            // Tạo buff mới và áp dụng
+            Buff freeze = new Buff(freezeName, "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
             player.setFreezeTicks((int) (durationMillis * 20)); // Đóng băng người chơi
-            Freeze.apply(target);
+            freeze.apply(player);
             lockAllSkills(player, durationMillis); // Khóa kỹ năng
         } else {
             target.setAI(false); // Tắt AI cho mob
         }
 
-        // Kết thúc hiệu ứng đóng băng sau thời gian
+        // Tự động kết thúc hiệu ứng sau thời gian
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (target.getType() == EntityType.PLAYER) {
                     Player player = (Player) target;
-                    unlockAllSkills(player);
-                    Freeze.remove(player);
+                    unlockAllSkills(player); // Mở khóa kỹ năng
+                    Buff.getActiveBuffForPlayer(player).remove(freezeName); // Xóa buff khỏi danh sách
                 } else {
                     target.setAI(true); // Bật lại AI cho mob
                 }
-                removeFreezeDisplay(target); // Xóa hiển thị đóng băng
+                removeFreezeDisplay(target); // Xóa hiển thị
             }
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
+
+
     //troi chan
     private static void createTroiChanDisplay(LivingEntity target) {
+        removeTroiChanDisplay(target);
         Location location = target.getLocation().add(0, 0, 0);
         ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
         ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
         ItemMeta meta = itemStack.getItemMeta();
-        if(meta != null){
+        if (meta != null) {
             meta.setCustomModelData(19963);
             itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
         }
@@ -639,6 +691,7 @@ public class SkillManager {
     }
 
     public static void applyTroiChan(LivingEntity target, long durationMillis) {
+        removeTroiChanDisplay(target);
         createTroiChanDisplay(target);
         Buff troiChan = new Buff("Trói Chân", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
 
@@ -665,11 +718,12 @@ public class SkillManager {
 
     //ngu
     private static void createNguDisplay(LivingEntity target) {
+        removeNguDisplay(target);
         Location location = target.getLocation().add(0, 0, 0);
         ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
         ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
         ItemMeta meta = itemStack.getItemMeta();
-        if(meta != null){
+        if (meta != null) {
             meta.setCustomModelData(19963);
             itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
         }
@@ -688,6 +742,7 @@ public class SkillManager {
     }
 
     public static void applyNgu(LivingEntity target, long durationMillis) {
+        removeNguDisplay(target);
         createNguDisplay(target);
         Buff ngu = new Buff("Ngủ", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
 
@@ -716,7 +771,7 @@ public class SkillManager {
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
 
-    public static int healAmout(Player player, int baseHeal, double Factor){
+    public static int healAmout(Player player, int baseHeal, double Factor) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int playerAP = playerData.getStats().getAP();
 
@@ -792,14 +847,14 @@ public class SkillManager {
         // Kiểm tra xem playerData có null không
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData == null) {
-            System.out.println("PlayerData is null. Cannot calculate skill damage.");
+            Bukkit.getLogger().info("PlayerData is null. Cannot calculate skill damage.");
             return 0; // Trả về 0 nếu playerData là null
         }
 
         // Lấy cấp độ kỹ năng
         int skillLevel = playerData.getSkillLevel(SkillManager.extractName(nameSkill));
         if (skillLevel == 0) {
-            System.out.println("Skill level is 0. No skill level data found.");
+            Bukkit.getLogger().info("Skill level is 0. No skill level data found.");
             return 0; // Trả về 0 nếu không tìm thấy cấp độ kỹ năng
         }
 
@@ -807,9 +862,9 @@ public class SkillManager {
         int power;
         if (playerClass.equalsIgnoreCase("MUCSU") ||
                 playerClass.equalsIgnoreCase("PHAPSUNGUYENTO") ||
-                    playerClass.equalsIgnoreCase("THUATSI")){
+                playerClass.equalsIgnoreCase("THUATSI")) {
             power = playerData.getStats().getAP();
-        }else {
+        } else {
             power = playerData.getStats().getSTR();
         }
         int dex = playerData.getStats().getDEX();
@@ -872,7 +927,7 @@ public class SkillManager {
 
 
     public static boolean onPhanDmg(Player target) {
-            return PlayerDataListener.phanDmg.contains(target.getUniqueId());
+        return PlayerDataListener.phanDmg.contains(target.getUniqueId());
     }
 
     public static boolean isTargetInParty(Player shooter, LivingEntity target) {
@@ -915,7 +970,7 @@ public class SkillManager {
         return (int) (originalDamage * 0.5);
     }
 
-    public static void itemdisplaySkill(LivingEntity entity, Material material, int startModelID, int endModelID, int scale, int trucX, int trucY, int trucZ, int duration) {
+    public static void itemdisplaySkill(LivingEntity entity, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {
         // Tạo ItemStack với Material và startModelID
         ItemStack itemstack = new ItemStack(material);
         ItemMeta meta = itemstack.getItemMeta();
@@ -926,109 +981,141 @@ public class SkillManager {
 
         // Lấy vị trí của entity
         Location location = entity.getLocation();
+        location.setPitch(0); // Đặt pitch về 0 (góc nhìn lên/xuống)
 
         // Tạo ItemDisplay
         ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
         itemDisplay.setItemStack(itemstack);
 
-        // Tạo đối tượng Transformation mới
+        // Lấy Transformation hiện tại của itemDisplay
         Transformation transformation = itemDisplay.getTransformation();
+
+        // Tạo Quaternionf cho Rotation với các góc trucX, trucY, trucZ
+        Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(trucX))
+                .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ)));
+
+        // Tạo Transformation mới
         Transformation newTransformation = new Transformation(
-                transformation.getTranslation(),
-                new Quaternionf().rotateX((float) Math.toRadians(trucX))
-                        .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
-                        .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ))),
-                new Vector3f(scale, scale, scale),
-                transformation.getRightRotation()
+                transformation.getTranslation(), // Giữ nguyên vị trí (Translation)
+                rotation, // Cập nhật Rotation
+                new Vector3f((float) scale, (float) scale, (float) scale), // Scale
+                transformation.getRightRotation() // Giữ nguyên Right Rotation
         );
         itemDisplay.setTransformation(newTransformation);
 
-        // Nếu duration > 0, chạy các BukkitRunnable
-        if (duration > 0) {
-            // Model ID update runnable
-            BukkitRunnable modelUpdater = new BukkitRunnable() {
-                int currentModelID = startModelID;
-                int ticksElapsed = 0;
+        // Chạy Runnable để cập nhật model ID từ startModelID -> endModelID
+        new BukkitRunnable() {
+            int currentModelID = startModelID;
 
-                @Override
-                public void run() {
-                    if (ticksElapsed >= duration * 20) {
-                        cancel(); // Stop after duration
-                        return;
+            @Override
+            public void run() {
+                // Dừng khi đạt đến model ID cuối
+                if (currentModelID > endModelID) {
+                    // Kiểm tra nếu duration > 0, duy trì endModelID
+                    if (duration > 0) {
+                        maintainItemDisplay(entity, itemDisplay, endModelID, duration);
+                    } else {
+                        itemDisplay.remove(); // Xóa ItemDisplay nếu không có duration
                     }
-
-                    if (currentModelID <= endModelID) {
-                        ItemStack updatedItemStack = itemDisplay.getItemStack();
-                        ItemMeta updatedMeta = updatedItemStack.getItemMeta();
-                        if (updatedMeta != null) {
-                            updatedMeta.setCustomModelData(currentModelID);
-                            updatedItemStack.setItemMeta(updatedMeta);
-                            itemDisplay.setItemStack(updatedItemStack);
-                        }
-                        currentModelID++;
-                    }
-                    ticksElapsed += 2; // Increment every 2 ticks
+                    cancel();
+                    return;
                 }
-            };
-            modelUpdater.runTaskTimer(Main.getPlugin(), 0L, 2L);
 
-            // Smooth follow entity runnable
-            BukkitRunnable positionUpdater = new BukkitRunnable() {
-                int ticksElapsed = 0;
-
-                @Override
-                public void run() {
-                    if (ticksElapsed >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
-                        if (itemDisplay.isValid()) {
-                            itemDisplay.remove(); // Cleanup
-                        }
-                        cancel();
-                        return;
-                    }
-
-                    // Gắn vị trí ItemDisplay trực tiếp theo vị trí entity
-                    Location entityLocation = entity.getLocation();
-                    Location targetLocation = entityLocation.clone(); // Tạo bản sao để giữ nguyên góc quay
-                    targetLocation.setPitch(0); // Loại bỏ ảnh hưởng của góc nhìn lên/xuống
-                    targetLocation.setYaw(0); // Loại bỏ ảnh hưởng của góc xoay trái/phải
-                    targetLocation.add(0, 1.0, 0); // Điều chỉnh để đặt phía trên entity
-                    itemDisplay.teleport(targetLocation);
-
-                    ticksElapsed += 1; // Increment every tick
+                // Cập nhật model ID
+                ItemStack updatedItemStack = itemDisplay.getItemStack();
+                ItemMeta updatedMeta = updatedItemStack.getItemMeta();
+                if (updatedMeta != null) {
+                    updatedMeta.setCustomModelData(currentModelID);
+                    updatedItemStack.setItemMeta(updatedMeta);
+                    itemDisplay.setItemStack(updatedItemStack);
                 }
-            };
-            positionUpdater.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick (mượt nhất)
-        } else {
-            // Immediate display and removal logic for duration == 0
-            new BukkitRunnable() {
-                int currentModelID = startModelID;
+                currentModelID++;
 
-                @Override
-                public void run() {
-                    if (currentModelID > endModelID) {
-                        // Xóa ItemDisplay khi đã đạt endModelID
-                        itemDisplay.remove();
-                        cancel();
-                        return;
+                // Di chuyển ItemDisplay (nếu cần)
+                Location newLocation = entity.getLocation().add(0, 1.0, 0); // Đặt ItemDisplay trên đầu entity
+                newLocation.setPitch(0);
+                itemDisplay.teleport(newLocation);
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi 2 ticks (0.1 giây)
+    }
+
+    // Hàm duy trì endModelID theo player và thời gian duration
+    public static void maintainItemDisplay(LivingEntity entity, ItemDisplay itemDisplay, int endModelID, int duration) {
+        double radius = 1.0; // Bán kính bay xung quanh player
+        Random random = new Random();
+
+        new BukkitRunnable() {
+            int ticksElapsed = 0; // Đếm số tick đã chạy
+
+            @Override
+            public void run() {
+                // Điều kiện dừng: hết thời gian hoặc entity/itemDisplay không còn hợp lệ
+                if (ticksElapsed >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
+                    if (itemDisplay.isValid()) {
+                        itemDisplay.remove(); // Xóa ItemDisplay khi hết thời gian
                     }
-
-                    // Cập nhật model id cho itemstack
-                    ItemStack updatedItemStack = itemDisplay.getItemStack();
-                    ItemMeta updatedMeta = updatedItemStack.getItemMeta();
-                    if (updatedMeta != null) {
-                        updatedMeta.setCustomModelData(currentModelID);
-                        updatedItemStack.setItemMeta(updatedMeta);
-                        itemDisplay.setItemStack(updatedItemStack);
-                    }
-
-                    // Tăng model id lên
-                    currentModelID++;
-
-                    Location newLocation = location.clone().add(0, 1.0, 0); // Tăng độ cao
-                    itemDisplay.teleport(newLocation); // Di chuyển ItemDisplay đến vị trí mới
+                    cancel();
+                    return;
                 }
-            }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi 1 tick (0.05 giây)
+
+                // Cập nhật model ID cuối cùng cho ItemDisplay
+                ItemStack updatedItemStack = itemDisplay.getItemStack();
+                ItemMeta updatedMeta = updatedItemStack.getItemMeta();
+                if (updatedMeta != null) {
+                    updatedMeta.setCustomModelData(endModelID);
+                    updatedItemStack.setItemMeta(updatedMeta);
+                    itemDisplay.setItemStack(updatedItemStack);
+                }
+
+                // Lấy vị trí hiện tại của `LivingEntity`
+                Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí trên đầu entity
+
+                // Tính toán vị trí ngẫu nhiên dựa trên vị trí hiện tại của `LivingEntity`
+                double randomX = (random.nextDouble() * 2 - 1) * radius;
+                double randomY = (random.nextDouble() * 0.5) - 0.25; // Điều chỉnh độ cao nhẹ nhàng
+                double randomZ = (random.nextDouble() * 2 - 1) * radius;
+
+                // Vị trí đích ngẫu nhiên xung quanh entity
+                Location targetLocation = entityLocation.clone().add(randomX, randomY, randomZ);
+
+                // Lấy vị trí hiện tại của ItemDisplay
+                Location currentLocation = itemDisplay.getLocation();
+
+                // Tính toán vị trí mới dựa trên nội suy tuyến tính (để di chuyển từ từ về vị trí đích)
+                double interpolatedX = currentLocation.getX() + (targetLocation.getX() - currentLocation.getX()) * 0.15;
+                double interpolatedY = currentLocation.getY() + (targetLocation.getY() - currentLocation.getY()) * 0.15;
+                double interpolatedZ = currentLocation.getZ() + (targetLocation.getZ() - currentLocation.getZ()) * 0.15;
+
+                Location interpolatedLocation = new Location(
+                        entity.getWorld(),
+                        interpolatedX, interpolatedY, interpolatedZ
+                );
+
+                // Di chuyển ItemDisplay đến vị trí mới
+                itemDisplay.teleport(interpolatedLocation);
+
+                // Tăng ticks đã chạy
+                ticksElapsed++; // Mỗi lần chạy thêm 1 tick
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi 1 tick để chuyển động mượt
+    }
+
+    private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {
+        Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí entity (1 block trên đầu)
+        double randomX = entityLocation.getX() + (random.nextDouble() * 2 - 1) * radius;
+        double randomY = entityLocation.getY() + (random.nextDouble() * 0.5) - 0.25; // Điều chỉnh cao thấp
+        double randomZ = entityLocation.getZ() + (random.nextDouble() * 2 - 1) * radius;
+
+        return new Location(entityLocation.getWorld(), randomX, randomY, randomZ);
+    }
+
+    private static Location updateTargetLocationIfClose(LivingEntity entity, Location currentLocation, Location targetLocation, Random random, double radius) {
+        // Nếu ItemDisplay đã gần đến vị trí mục tiêu, chọn vị trí mục tiêu mới dựa trên vị trí hiện tại của entity
+        if (currentLocation.distance(targetLocation) < 0.2) {
+            targetLocation = getRandomLocation(entity, random, radius);
         }
+        return targetLocation;
     }
 
     public static void itemdisplaySkillbuff(Player player, Material material, int startModelID, int endModelID, int scale, int trucX, int trucY, int trucZ) {
@@ -1095,4 +1182,87 @@ public class SkillManager {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi 1 tick (0.05 giây)
     }
 
+    public static void castSpell(LivingEntity entity, Material material, int startModelID, int scale, int trucX, int trucY, int trucZ, int duration) {
+        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, duration * 20, 5); // 1 = mức độ chậm
+        entity.addPotionEffect(slowness);
+
+        // Tạo ItemStack với Material và startModelID
+        ItemStack itemstack = new ItemStack(material);
+        ItemMeta meta = itemstack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(startModelID);
+            itemstack.setItemMeta(meta);
+        }
+
+        // Lấy vị trí của entity
+        Location location = entity.getLocation().clone();
+        location.setPitch(0); // Đặt pitch về 0 (góc nhìn lên/xuống)
+
+        // Tạo ItemDisplay
+        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setItemStack(itemstack);
+
+        // Góc cố định ban đầu (baseRotation)
+        Quaternionf baseRotation = new Quaternionf()
+                .rotateX((float) Math.toRadians(trucX))
+                .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ)));
+
+        // Áp dụng Transformation ban đầu
+        Transformation initialTransformation = new Transformation(
+                new Vector3f(), // Translation giữ nguyên
+                baseRotation, // Base rotation (góc ban đầu)
+                new Vector3f(scale, scale, scale), // Scale giữ nguyên
+                new Quaternionf() // Right Rotation giữ nguyên
+        );
+        itemDisplay.setTransformation(initialTransformation);
+
+        // Chuyển đổi duration từ giây sang ticks
+        int durationTicks = duration * 20;
+        AtomicInteger remainingTicks = new AtomicInteger(durationTicks);
+
+        // Góc quay động
+        AtomicInteger dynamicAngle = new AtomicInteger(0);
+
+        // Chạy BukkitRunnable
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                // Kiểm tra thời gian còn lại
+                int timeLeft = remainingTicks.decrementAndGet();
+                if (timeLeft <= 0) {
+                    itemDisplay.remove(); // Xóa ItemDisplay
+                    cancel(); // Dừng Runnable
+                    return;
+                }
+
+                // Cập nhật vị trí để di chuyển theo entity
+                Location targetLocation = entity.getLocation().add(0, 1.0, 0);
+                targetLocation.setPitch(0);
+                itemDisplay.teleport(targetLocation);
+
+                // Tính toán góc quay động
+                int angleY = dynamicAngle.addAndGet(5); // Tăng 10 độ mỗi lần
+                Quaternionf dynamicRotation = new Quaternionf().rotateY((float) Math.toRadians(angleY));
+                Quaternionf combinedRotation = baseRotation.mul(dynamicRotation);
+
+                // Cập nhật Transformation mới
+                Transformation updatedTransformation = new Transformation(
+                        new Vector3f(), // Translation giữ nguyên
+                        combinedRotation, // Góc quay kết hợp
+                        new Vector3f(scale, scale, scale), // Scale giữ nguyên
+                        new Quaternionf() // Right Rotation giữ nguyên
+                );
+                itemDisplay.setTransformation(updatedTransformation);
+
+                // Ghi log để kiểm tra
+                Bukkit.getLogger().info("ItemDisplay và particle còn lại: " + (timeLeft / 20.0) + " giây");
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
+    }
+
+    public static double getGroundY(Location location) {
+        double y = location.getWorld().getHighestBlockYAt(location);
+        return y;
+    }
 }

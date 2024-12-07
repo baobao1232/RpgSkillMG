@@ -16,8 +16,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.List;
 
 public class LoiChucPhucCuaThan extends Skill {
-    public LoiChucPhucCuaThan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public LoiChucPhucCuaThan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
     private final String name = super.getName();

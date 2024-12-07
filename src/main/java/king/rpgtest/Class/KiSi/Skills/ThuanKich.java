@@ -2,6 +2,8 @@ package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -20,14 +22,17 @@ import java.util.List;
 
 public class ThuanKich extends Skill {
 
-    public ThuanKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public ThuanKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
+
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
+    private int timeStun;
 
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
             return;
         }
 
@@ -40,7 +45,10 @@ public class ThuanKich extends Skill {
         itemDisplay.setItemStack(shieldItem);
 
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
-        final int maxDistance = 10;
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        int timeStun = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;
+        final int maxDistance = levelSkill * 2;
         final double speed = 1.0; // Tốc độ bay của item
 
         // Biến cờ để dừng việc di chuyển khi cần thiết
@@ -67,14 +75,13 @@ public class ThuanKich extends Skill {
                 // Tìm kiếm target
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
                 Block blockInFront = itemDisplay.getLocation().getBlock(); // Kiểm tra block phía trước
-
+                int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.3, target);
                 if (target != null) {
                     if (target instanceof Player){
-                        target.sendMessage("A du");
-                        SkillManager.applyStun((Player) target, 3);
+                        SkillManager.applyStun(target, timeStun);
                     }
                     triggerExplosion(player, itemDisplay.getLocation());
-                    dealDamage(target); // Gây damage
+                    SkillManager.gaydmgSkill(player, target, finaldmg);
                     applySlowEffect(target); // Áp dụng hiệu ứng Slow
                     itemDisplay.remove();
                     cancel(); // Hủy task
@@ -123,10 +130,6 @@ public class ThuanKich extends Skill {
         player.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
     }
 
-    private void dealDamage(LivingEntity target) {
-        target.damage(super.getDamage());
-    }
-
     private void applySlowEffect(LivingEntity target) {
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 1)); // Slow 3 giây, level 2
     }
@@ -134,7 +137,7 @@ public class ThuanKich extends Skill {
     private void knockBackNearbyEntities(Location location, Player player) {
         Collection<Entity> nearbyEntities = player.getWorld().getNearbyEntities(location, 3.0, 3.0, 3.0); // Bán kính 3m
         for (Entity entity : nearbyEntities) {
-            if (entity instanceof LivingEntity && !entity.equals(player)) {
+            if (entity instanceof LivingEntity) {
                 Vector knockback = entity.getLocation().toVector()
                         .subtract(location.toVector())
                         .normalize()

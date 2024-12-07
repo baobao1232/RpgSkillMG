@@ -18,6 +18,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 import java.util.regex.Matcher;
@@ -40,10 +41,12 @@ public class SkillListener implements Listener {
 
     );
 
+
+
     @EventHandler
     public void onSkillTreeClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         Inventory inventory = event.getClickedInventory();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
@@ -169,7 +172,7 @@ public class SkillListener implements Listener {
     @EventHandler
     public void clickGuiSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
         if (title.equalsIgnoreCase("Kỹ năng" + " (" + playerData.getCLASS() + ")")) {
@@ -281,7 +284,7 @@ public class SkillListener implements Listener {
 
     @EventHandler
     public void onAcceptClick(InventoryClickEvent event) {
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         Player player = (Player) event.getWhoClicked();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
@@ -293,7 +296,7 @@ public class SkillListener implements Listener {
             if (slotClicked == 53) {
                 // Kiểm tra xem PlayerData có tồn tại không
                 if (playerData != null) {
-                    System.out.println("Debug: PlayerData found.");
+                    Bukkit.getLogger().info("Debug: PlayerData found.");
 
                     // Duyệt qua các slot từ 45 đến 50 để kiểm tra xem có item không
                     for (int slot = 45; slot <= 50; slot++) {
@@ -312,7 +315,7 @@ public class SkillListener implements Listener {
                     player.closeInventory();
                     PlayerDataManager.displaySkills(player); // Load lại hotbar sau khi cập nhật kỹ năng
                 } else {
-                    System.out.println("Debug: PlayerData not found.");
+                    Bukkit.getLogger().info("Debug: PlayerData not found.");
                     // Nếu không tìm thấy PlayerData, bạn có thể thông báo cho người chơi hoặc thực hiện các xử lý phù hợp khác
                     player.sendMessage("Không thể tìm thấy dữ liệu của bạn. Vui lòng thử lại sau.");
                 }
@@ -326,7 +329,7 @@ public class SkillListener implements Listener {
 
         Inventory clickedInventory = event.getInventory(); // Thay đổi này
         ItemStack clickedItem = event.getCurrentItem();
-        if (clickedInventory != null && event.getView().getTitle().startsWith("Kỹ năng")) {
+        if (clickedInventory != null && event.getView().getOriginalTitle().startsWith("Kỹ năng")) {
             if (clickedItem != null && clickedItem.getItemMeta() != null) {
                 String displayName = SkillManager.extractName(clickedItem.getItemMeta().getDisplayName());
                 if (displayName != null && displayName.startsWith("Clear Hotbar")) {
@@ -350,7 +353,7 @@ public class SkillListener implements Listener {
     }
 
     @EventHandler
-    public void onJump(PlayerMoveEvent event){
+    public void onJump(PlayerMoveEvent event) {
         Player player = event.getPlayer();
 
         if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
@@ -400,7 +403,7 @@ public class SkillListener implements Listener {
 
         if (clickedItem == null || clickedInventory == null) return;
 
-        if (event.getView().getTitle().equals("Chọn Class")) {
+        if (event.getView().getOriginalTitle().equals("Chọn Class")) {
             event.setCancelled(true);
 
             String className = clickedItem.getItemMeta().getDisplayName();
@@ -498,7 +501,7 @@ public class SkillListener implements Listener {
             }
         }
 
-        if (clickedInventory != null && event.getView().getTitle().endsWith("Chest")) {
+        if (clickedInventory != null && event.getView().getOriginalTitle().endsWith("Chest")) {
             player.sendMessage("slot: " + clickedSlot);
             if(clickedSlot >= 84 && clickedSlot <= 89){
                 if (player.getGameMode() != GameMode.CREATIVE) {
@@ -697,17 +700,17 @@ public class SkillListener implements Listener {
     private void applySkillPassive(Player player, String itemName, int newlevel){
         // Gọi phương thức applyPassiveKiemVuTinhThong
         if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
-            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5);
+            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123);
             skill.applyPassiveKiemVuTinhThong(player);
         }
 
         if (itemName.equals("Khí Thế Bùng Nổ")){
-            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5);
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5, 123);
             skill.applyPassiveKhiTheBungNo(player);
         }
 
         if (itemName.equals("Cố Thủ")){
-            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5);
+            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123);
             skill.applyCoThu(player);
         }
     }

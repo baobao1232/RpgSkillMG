@@ -1,11 +1,14 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -16,23 +19,29 @@ import java.util.List;
 
 public class GamRu extends Skill {
 
-    private final int radius = 10; // Bán kính tác dụng của skill
+    private int radius; // Bán kính tác dụng của skill
 
-    public GamRu(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public GamRu(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
+    private final String name = super.getName();
     @Override
     public void use(Player player) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+
+        int radius = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 5 : (levelSkill == 3) ? 7 : 1;
+        int cuongcheTime = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 4 : (levelSkill == 3) ? 5 : 1;
         // Lấy danh sách các thực thể sống xung quanh trong bán kính 10 block
         List<LivingEntity> nearbyEntities = player.getNearbyEntities(radius, radius, radius).stream()
                 .filter(entity -> entity instanceof LivingEntity)
                 .map(entity -> (LivingEntity) entity)
                 .toList();
-
+        SkillManager.itemdisplaySkill(player, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
         // Tạo task cưỡng chế di chuyển trong 3 giây
         new BukkitRunnable() {
-            long endTime = System.currentTimeMillis() + 3000; // 3 giây
+            long endTime = System.currentTimeMillis() + (cuongcheTime * 1000); // 3 giây
 
             @Override
             public void run() {
@@ -54,13 +63,13 @@ public class GamRu extends Skill {
                             } else {
                                 // Tính toán vector hướng đến player và kéo entity về phía player
                                 Vector direction = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
-                                entity.setVelocity(direction.multiply(0.5)); // Điều chỉnh lực kéo
+                                entity.setVelocity(direction.multiply(0.3)); // Điều chỉnh lực kéo
                             }
 
                             // Nếu là player, khoá skill của họ trong 3 giây
                             if (entity instanceof Player) {
                                 Player targetPlayer = (Player) entity;
-                                SkillManager.lockAllSkills(targetPlayer, 3000); // 3 giây khoá skill
+                                SkillManager.lockAllSkills(targetPlayer, cuongcheTime); // 3 giây khoá skill
                             }
                         }
                     }

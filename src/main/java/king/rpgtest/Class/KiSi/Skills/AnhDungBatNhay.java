@@ -2,8 +2,10 @@ package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -14,19 +16,20 @@ import java.util.List;
 
 public class AnhDungBatNhay extends Skill {
 
-    public AnhDungBatNhay(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public AnhDungBatNhay(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
 
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ.");
             return;
         }
 
         activateSkill(player);
-        player.sendMessage("Bạn đã sử dụng 'Anh Dũng Bật Nhảy'!");
+//        player.sendMessage("Bạn đã sử dụng 'Anh Dũng Bật Nhảy'!");
 
         // Nhảy về phía trước (3m)
         Vector jumpDirection = player.getLocation().getDirection().multiply(1.5).setY(1);
@@ -57,13 +60,14 @@ public class AnhDungBatNhay extends Skill {
                 .filter(entity -> entity instanceof LivingEntity && entity != player)
                 .map(entity -> (LivingEntity) entity)
                 .toList(); // Chuyển đổi danh sách
-
+        SkillManager.itemdisplaySkill(player, Material.PAPER, 191100, 191107, 4,90,0,0,0);
+        player.swingMainHand();
         for (LivingEntity entity : nearbyEntities) {
             double distance = entity.getLocation().distance(location);
-
+            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.5, entity);
             if (distance <= 2) {
                 // Gây sát thương cho những thực thể trong phạm vi 2m
-                entity.damage(getDamage());
+                SkillManager.gaydmgSkill(player, entity, finaldmg);
             } else if (distance <= 5) {
                 // Hất tung những thực thể trong phạm vi 5m
                 Vector knockback = entity.getLocation().toVector()
@@ -76,7 +80,7 @@ public class AnhDungBatNhay extends Skill {
         }
 
         deactivateSkill(player); // Kết thúc skill
-        player.sendMessage("Kỹ năng 'Anh Dũng Bật Nhảy' đã kết thúc."); // Thông báo khi kết thúc kỹ năng
+//        player.sendMessage("Kỹ năng 'Anh Dũng Bật Nhảy' đã kết thúc."); // Thông báo khi kết thúc kỹ năng
     }
 
 }

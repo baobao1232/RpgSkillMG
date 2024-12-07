@@ -91,7 +91,7 @@ public class ShopListener implements Listener {
     public void ClickGuiShop(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
         UUID playerUUID = player.getUniqueId();
-        String title = e.getView().getTitle();
+        String title = e.getView().getOriginalTitle();
         Inventory inventoryClick = e.getClickedInventory();
 
         if (title.contains("Shop của")) {
@@ -164,7 +164,7 @@ public class ShopListener implements Listener {
     @EventHandler
     public void ClickGuiShopEditor(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
-        String title = e.getView().getTitle();
+        String title = e.getView().getOriginalTitle();
         Inventory inventoryClick = e.getClickedInventory();
 
         if (title.equals(player.getName() + "'s Shop Editor")) {
@@ -253,7 +253,7 @@ public class ShopListener implements Listener {
     public void handleInventoryClose(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
         Inventory inventory = event.getInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         // Chỉ xử lý nếu inventory đóng là của Shop Editor của player
         if (title.equals(player.getName() + "'s Shop Editor")) {

@@ -1,6 +1,8 @@
 package king.rpgtest.Class.KiSi;
 
 import king.rpgtest.PlayerData.PlayerDataManager;
+import net.md_5.bungee.api.ChatColor;
+import org.bukkit.Color;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,7 +21,8 @@ public class KiSiListener implements Listener {
     private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
     private final double baseCooldown = 3.0; // Thời gian cooldown
     private static final Map<Player, Long> blockCooldowns = new HashMap<>(); // Lưu trạng thái block của người chơi
-
+    public static Color kiSi_color = Color.fromRGB(255, 223, 0);
+    public static ChatColor kiSi_color_chat = ChatColor.of("#FFDF00");
     @EventHandler
     public void onKiSiAttack(EntityDamageByEntityEvent event) {
         if(event.getDamager() instanceof Player){

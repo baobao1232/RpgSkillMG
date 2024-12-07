@@ -1,54 +1,55 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class KhieuKhich extends Skill {
 
-    public KhieuKhich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public KhieuKhich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
+    private final String name = super.getName();
+    private int timeKeo;
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
             return;
         }
 
         activateSkill(player);
-        LivingEntity target = findTarget(player);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+        timeKeo = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 4 : (levelSkill == 3) ? 5 : 1;
+
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(player, 2);
 
         if (target != null) {
             if (target instanceof Player) {
+                if (SkillManager.isTargetInParty(player, target)){
+                    return;
+                }
+
                 // Nếu target là Player, khóa kỹ năng của người chơi
-                SkillManager.lockAllSkills((Player) target, 3000); // 3 giây khoá skill
+                SkillManager.lockAllSkills((Player) target, timeKeo); // 3 giây khoá skill
             }
 
             // Kéo đối tượng về phía người chơi
+            SkillManager.itemdisplaySkill(player, Material.PAPER, 2177, 2181, 1, 0, 180,0, 0);
             pullEntity(target, player);
-        } else {
-            player.sendMessage("Không tìm thấy đối tượng để kéo.");
         }
 
         deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi sử dụng
-    }
-
-    private LivingEntity findTarget(Player player) {
-        // Kiểm tra các thực thể xung quanh người chơi trong phạm vi 2 block
-        for (LivingEntity entity : player.getWorld().getLivingEntities()) {
-            if (!entity.equals(player) && entity.getLocation().distance(player.getLocation()) <= 2.0) {
-                return entity; // Trả về LivingEntity đầu tiên tìm thấy
-            }
-        }
-        return null; // Không tìm thấy đối tượng
     }
 
     private void pullEntity(LivingEntity target, Player player) {
@@ -64,13 +65,13 @@ public class KhieuKhich extends Skill {
                     return;
                 }
 
-                if (ticks >= 60 || target.isDead() || !target.isValid()) {
+                if (ticks >= timeKeo * 20L || target.isDead() || !target.isValid()) {
                     cancel(); // Hủy task khi hết thời gian hoặc đối tượng không còn hợp lệ
                     return;
                 }
 
                 // Tính toán vị trí mới
-                Location newLocation = player.getLocation().add(0, 0, -0.2); // Kéo lại 0.2 block về phía người chơi
+                Location newLocation = player.getLocation().add(0, 0, -0.2);
                 target.teleport(newLocation); // Di chuyển đối tượng đến vị trí mới
 
                 ticks++;

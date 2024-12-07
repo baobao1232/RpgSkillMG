@@ -21,7 +21,7 @@ public class PartyListener implements Listener {
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         Inventory clickedInventory = event.getClickedInventory();
 
         if (clickedInventory != null && title.contains("Party Info")) {

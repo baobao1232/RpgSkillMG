@@ -1,5 +1,7 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.KiSi.KiSiListener;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -93,7 +95,7 @@ public class SkillLore {
         skillInfoMap.put("Cánh Cửa Tử Vong", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel"});
     }
 
-    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, Player player, String guiType) {
+    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, int modelId, Player player, String guiType) {
         if (item == null || !item.hasItemMeta()) {
             return item;
         }
@@ -115,17 +117,24 @@ public class SkillLore {
             String skillDisplayName;
             String playerClass = playerData.getCLASS();
             if(guiType.equalsIgnoreCase("skilltree")){
-                skillDisplayName = "&a"+skillName;
+                skillDisplayName = KiSiListener.kiSi_color_chat+skillName;
             }else{
                 if (playerClass.equals("BACTHAYPHAOSUNG")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] &a" + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                } else if (playerClass.equals("KISI")) {
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                } else if (playerClass.equals("PHAPSUNGUYENTO")) {
+                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else {
-                    skillDisplayName = "&8[&c&lSKILL&8] &c" + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 }
             }
 
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&',skillDisplayName));
 
+            if (modelId > 0) {
+                meta.setCustomModelData(modelId);
+            }
 
             List<String> lore = new ArrayList<>();
             String skillNoColor = ChatColor.stripColor(SkillManager.extractName(skillDisplayName));
@@ -419,6 +428,104 @@ public class SkillLore {
                             lore.add("&8 [&c" + basedmgAnhSang + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             break;
+                            //Kisi
+                        case "Lạc Phượng Kích":
+                            int baseLPK = (level + damage) * 3;
+                            lore.add("");
+                            lore.add("&7 Đập mạnh kiếm xuống đất tạo một trận động đốt");
+                            lore.add("&7 &eHất tung&7 kẻ địch xung quanh lên");
+                            lore.add("&8 [&c" + baseLPK + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Thuẫn Kích":
+                            int baseTK = (level + damage) * 3;
+                            int radius = level * 2;
+                            lore.add("");
+                            lore.add("&7 Ném một lá chắn về phía mục tiêu (&c" + radius + "&7).");
+                            lore.add("&7 Trúng mục tiêu sẽ gây &echoáng &7và sát thương.");
+                            lore.add("&7 Trúng vật cản sẽ phát nổ và &ehất tung &7xung quanh.");
+                            lore.add("&8 [&c" + baseTK + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Gầm Rú":
+                            int radiusGR = (level == 1) ? 2 : (level == 2) ? 5 : (level == 3) ? 7 : 1;
+                            int cuongcheTimeGR = (level == 1) ? 2 : (level == 2) ? 4 : (level == 3) ? 5 : 1;
+                            lore.add("");
+                            lore.add("&7 Gầm lên một tiếng, hút tất cả kẻ thù xung quanh &7(&c" + radiusGR + "&7)!");
+                            lore.add("&7 Cuỡng chế &emục tiêu&7 đi theo bản thân &c" + cuongcheTimeGR + "&7 giây");
+                            lore.add("");
+                            break;
+                        case "Khiêu Khích":
+                            int cuongcheTimeKK = (level == 1) ? 2 : (level == 2) ? 4 : (level == 3) ? 5 : 1;
+                            lore.add("");
+                            lore.add("&7 Gầm lên &ekhiêu khích&7 đối phương trước mặt");
+                            lore.add("&7 Kéo về phía bản thân và cưỡng chế trong &c" + cuongcheTimeKK + "&7 giây");
+                            lore.add("");
+                            break;
+                        case "Cố Thủ":
+                            lore.add("");
+                            lore.add("&7 gia tăng chỉ số phòng thủ &7(&3DEF&7) vững chắc");
+                            lore.add("&7 Tăng thêo cấp độ &f3&7/&a5&7/&e7&7/&69&7/&c15&7, mang lại sự bền bỉ ");
+                            lore.add("&7 như một cổ thụ vững chãi.");
+                            lore.add("");
+                            break;
+                        case "Tinh Thần Kị Sĩ":
+                            lore.add("");
+                            lore.add("&7 Tăng cường sức mạnh thể chất, gia tăng &cHP&7 và &3DEF&7.");
+                            lore.add("&7 Tăng theo cấp độ: &f10%&7/&a20%&7/&e30%&7/&69%&7/&c50%&7.");
+                            lore.add("&7 Giúp trở nên mạnh mẽ hơn trong trận chiến.");
+                            lore.add("");
+                            break;
+                        case "Anh Dũng Bật Nhảy":
+                            int baseADBN = (level + damage) * 3;
+                            lore.add("");
+                            lore.add("&7 Nhảy vọt về phía trước với lòng dũng cảm bất tận.");
+                            lore.add("&7 Tiếp đất gây sát thương lớn cho &ekẻ địch&7 gần đó.");
+                            lore.add("&7 Kẻ địch xa hơn bị &ehất văng&7 khỏi tâm chấn.");
+                            lore.add("&8 [&c" + baseADBN + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Thuẫn Phản":
+                            int timePhan = (level == 1) ? 3 : (level == 2) ? 5 : (level == 3) ? 9 : 3;
+                            lore.add("");
+                            lore.add("&7 Kỹ năng phòng thủ, hấp thụ và &ephản lại&7 sát thương nhận phải.");
+                            lore.add("&7 Hiệu quả tăng theo cấp độ, bảo vệ người sử dụng .");
+                            lore.add("&7 trong thời gian &7(&c" + timePhan + "&7) giây");
+                            lore.add("");
+                            break;
+                        case "Phản Công Bão Táp":
+                            lore.add("");
+                            lore.add("&7 Áp dụng khiên bảo vệ và phản lại sát thương khi bị tấn công.");
+                            lore.add("&7 Hỗ trợ đồng đội trong những trận chiến cam go.");
+                            lore.add("&7 Tăng theo cấp độ: &f3s&7/&a5s&7/&e8s&7/&69s&7/&c15s&7 thời gian buff.");
+                            lore.add("");
+                            break;
+                        case "Tĩnh Như Nước Đọng":
+                            int timebuff = (level == 1) ? 9 : (level == 2) ? 15 : (level == 3) ? 25 : 9;
+                            lore.add("");
+                            lore.add("&7 Dưới lời cầu nguyện của thần thánh, tất cả");
+                            lore.add("&7 hiệu ứng xấu sẽ được xóa bỏ khỏi cơ thể bạn.");
+                            lore.add("&7 Bạn sẽ được bảo vệ khỏi mọi hiệu ứng xấu trong &7(&c"+ timebuff +")&7 giây.");
+                            lore.add("");
+                            break;
+                        //phapsugnuyento
+                        case "Hoả Diễm Bạo Đạn":
+                            int basedmgHDBD = (level + damage) * 3;
+                            lore.add("");
+                            lore.add("&7 Bắn một quả cầu lửa bay thẳng về phía trước.");
+                            lore.add("&7 Khi va chạm, gây sát thương và hất văng &ekẻ địch&7 ra xa.");
+                            lore.add("&8 [&c" + basedmgHDBD + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.4&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Vòng Quang Điện":
+                            int baseVQD = (level + damage) * 3;
+                            int duraVQD = (level == 1) ? 5 : (level == 2) ? 7 : (level == 3) ? 9 : (level == 4) ? 11 : (level == 5) ? 13 : (level == 6) ? 15 : 5;
+                            lore.add("");
+                            lore.add("&7 Kích hoạt 1 vòng tròn phép thuật xung quanh &7(&c"+ duraVQD +"&7s)");
+                            lore.add("&7 Bảo vệ bản thân và hất tung &ekẻ địch&7 ra ngoài");
+                            lore.add("&8 [&c" + baseVQD + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
                     }
                     break;
 
@@ -636,6 +743,85 @@ public class SkillLore {
                             lore.add("&7 Bay lên cao, tạo một vòng tròn ánh sáng");
                             lore.add("&7 Gây sát thương cho kẻ thù và tạo thêm một");
                             lore.add("&7 vòng tròn phục hồi &cmáu&7 cho các &eđồng đội&7.");
+                            lore.add("");
+                            break;
+                        //KiSi
+                        case "Lạc Phượng Kích":
+                            lore.add("");
+                            lore.add("&7 Đập mạnh kiếm xuống đất tạo một trận động đốt");
+                            lore.add("&7 Hất tung kẻ địch xung quanh lên");
+                            lore.add("");
+                            break;
+                        case "Thuẫn Kích":
+                            lore.add("");
+                            lore.add("&7 Ném một lá chắn về phía mục tiêu.");
+                            lore.add("&7 Trúng &emục tiêu &7sẽ gây &echoáng&7 và sát thương.");
+                            lore.add("&7 Trúng vật cản sẽ phát nổ và &ehất tung&7 xung quanh.");
+                            lore.add("");
+                            break;
+                        case "Gầm Rú":
+                            lore.add("");
+                            lore.add("&7 Gầm lên một tiếng, hút tất cả kẻ thù xung quanh!");
+                            lore.add("&7 Cuỡng chế &emục tiêu&7 đi theo bản thân");
+                            lore.add("");
+                            break;
+                        case "Khiêu Khích":
+                            lore.add("");
+                            lore.add("&7 Gầm lên &ekhiêu khích&7 đối phương trước mặt");
+                            lore.add("&7 Kéo về phía bản thân và cưỡng chế &eđối phương");
+                            lore.add("");
+                            break;
+                        case "Cố Thủ":
+                            lore.add("");
+                            lore.add("&7 gia tăng chỉ số phòng thủ &7(&3DEF&7) vững chắc");
+                            lore.add("&7 Hiệu quả tăng theo cấp độ, mang lại sự bền bỉ ");
+                            lore.add("&7 như một cổ thụ vững chãi.");
+                            lore.add("");
+                            break;
+                        case "Tinh Thần Kị Sĩ":
+                            lore.add("");
+                            lore.add("&7 Tăng cường sức mạnh thể chất, gia tăng &cHP&7 và &3DEF&7.");
+                            lore.add("&7 Giúp trở nên mạnh mẽ hơn trong trận chiến.");
+                            lore.add("");
+                            break;
+                        case "Anh Dũng Bật Nhảy":
+                            lore.add("");
+                            lore.add("&7 Nhảy vọt về phía trước với lòng dũng cảm bất tận.");
+                            lore.add("&7 Tiếp đất gây sát thương lớn cho &ekẻ địch&7 gần đó.");
+                            lore.add("&7 Kẻ địch xa hơn bị &ehất văng&7 khỏi tâm chấn.");
+                            lore.add("");
+                            break;
+                        case "Thuẫn Phản":
+                            lore.add("");
+                            lore.add("&7 Kỹ năng phòng thủ, hấp thụ và &ephản lại&7 sát thương nhận phải.");
+                            lore.add("&7 Hiệu quả tăng theo cấp độ, bảo vệ người sử dụng .");
+                            lore.add("&7 trong thời gian ngắn");
+                            lore.add("");
+                            break;
+                        case "Phản Công Bão Táp":
+                            lore.add("");
+                            lore.add("&7 Áp dụng khiên bảo vệ và phản lại sát thương khi bị tấn công.");
+                            lore.add("&7 Hỗ trợ đồng đội trong những trận chiến cam go.");
+                            lore.add("");
+                            break;
+                        case "Tĩnh Như Nước Đọng":
+                            lore.add("");
+                            lore.add("&7 Dưới lời cầu nguyện của thần thánh, tất cả");
+                            lore.add("&7 hiệu ứng xấu sẽ được xóa bỏ khỏi cơ thể bạn.");
+                            lore.add("&7 Bạn sẽ được bảo vệ khỏi mọi hiệu ứng xấu.");
+                            lore.add("");
+                            break;
+                        //phapsunguyento
+                        case "Hoả Diễm Bạo Đạn":
+                            lore.add("");
+                            lore.add("&7 Bắn một quả cầu lửa bay thẳng về phía trước.");
+                            lore.add("&7 Khi va chạm, gây sát thương và hất văng &ekẻ địch&7 ra xa.");
+                            lore.add("");
+                            break;
+                        case "Vòng Quang Điện":
+                            lore.add("");
+                            lore.add("&7 Kích hoạt 1 vòng tròn phép thuật xung quanh");
+                            lore.add("&7 Bảo vệ bản thân và hất tung &ekẻ địch&7 ra ngoài");
                             lore.add("");
                             break;
                     }

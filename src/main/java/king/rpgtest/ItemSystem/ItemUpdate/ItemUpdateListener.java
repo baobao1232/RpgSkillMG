@@ -47,7 +47,7 @@ public class ItemUpdateListener implements Listener {
     public void GuiCuongHoa(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory inventoryClick = event.getClickedInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (inventoryClick != null && title.contains("Cường Hoá")) {
             event.setCancelled(true);
@@ -175,7 +175,7 @@ public class ItemUpdateListener implements Listener {
     public void DongGuiCuongHoa(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
         Inventory inventory = event.getInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (title.contains("Cường Hoá")) {
             itemManager.cancelCountdownTask(player);
@@ -530,7 +530,7 @@ public class ItemUpdateListener implements Listener {
 
     private void buaTangChance(ItemStack itemInSlot2, double buatangchance, ItemStack itemInSlot19){
         if(itemInSlot2 == null){
-            System.out.println("Khon co item o slot 2");
+            Bukkit.getLogger().info("Khon co item o slot 2");
             return;
         }
 

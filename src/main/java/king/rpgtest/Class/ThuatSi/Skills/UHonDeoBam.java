@@ -18,8 +18,8 @@ import java.util.stream.Collectors;
 
 public class UHonDeoBam extends Skill {
 
-    public UHonDeoBam(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public UHonDeoBam(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
 
@@ -34,7 +34,7 @@ public class UHonDeoBam extends Skill {
                 .collect(Collectors.toList());
 
         // Kích hoạt hàm VongTronBungRa
-        VongTronBungRa.VongTronBungRa(caster, radius, 0.5, 150, 56, 44, 45); // Ví dụ: màu đen
+        VongTronBungRa.VongTronBungRa(caster, radius, 0.5, 150, 56, 44, 45, 0);
 
         // Tạo ArmorStand cho mỗi LivingEntity
         for (LivingEntity entity : entitiesInRange) {

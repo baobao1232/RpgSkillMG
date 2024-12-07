@@ -17,8 +17,8 @@ import org.bukkit.util.Vector;
 
 public class MuiTenNguyenRua extends Skill {
 
-    public MuiTenNguyenRua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public MuiTenNguyenRua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
     private final String name = super.getName();

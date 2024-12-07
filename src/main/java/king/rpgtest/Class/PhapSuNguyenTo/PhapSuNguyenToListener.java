@@ -21,6 +21,8 @@ import java.math.RoundingMode;
 public class PhapSuNguyenToListener implements Listener {
     private static final int BASE_DAMAGE = 1;
     private boolean canShoot = true;
+    public static Color phapsu_Color = Color.fromRGB(186, 85, 211);
+    public static net.md_5.bungee.api.ChatColor phapsu_color_chat = net.md_5.bungee.api.ChatColor.of("#BA55D3");
 
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
@@ -81,8 +83,8 @@ public class PhapSuNguyenToListener implements Listener {
 
                 Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
 
-                // Hiển thị particles phù thủy
-                player.getWorld().spawnParticle(Particle.SPELL_WITCH, particleLocation, 0); // Sử dụng particle phù thủy
+                // Hiển thị particles redstone với màu tím
+                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 10, new Particle.DustOptions(phapsu_Color, 1));
 
                 // Kiểm tra va chạm với block
                 if (particleLocation.getBlock().getType() != Material.AIR) {
@@ -119,6 +121,7 @@ public class PhapSuNguyenToListener implements Listener {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
+
 
     //    @EventHandler
     //    public void onProjectileHit(ProjectileHitEvent event) {

@@ -11,8 +11,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class ThuatHoiMau extends Skill {
 
-    public ThuatHoiMau(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public ThuatHoiMau(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
     @Override

@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -22,27 +23,29 @@ import java.util.Random;
 public class LacPhuongKich extends Skill {
     private final Random random = new Random();
 
-    public LacPhuongKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public LacPhuongKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
 
+    private final String name = super.getName();
+    private final int damage = super.getDamage();
     @Override
     public void use(Player player) {
         if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return;
         }
+        activateSkill(player);
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        Integer skillLevel = playerData.getSkillLevel(super.getName());
+        Integer skillLevel = playerData.getSkillLevel(name);
 
         int radius = Math.min(skillLevel * 2, 5); // Giới hạn bán kính tối đa là 5
         int blockCount = Math.min(radius * 3, 30); // Giới hạn số lượng khối tối đa là 15
-        activateSkill(player);
+
 
         // Tạo hiệu ứng khi người chơi thực hiện động tác swing
         player.swingMainHand();
-
+        SkillManager.itemdisplaySkill(player, Material.PAPER, 191100, 191107, 2, 0, -90, 0, 0);
         // Gọi hàm để tạo hiệu ứng động đất
         createEarthquakeEffect(player.getLocation(), radius, blockCount, player);
     }
@@ -72,8 +75,9 @@ public class LacPhuongKich extends Skill {
 
         // Gây sát thương và hất tung các LivingEntity trong bán kính
         for (LivingEntity entity : center.getWorld().getLivingEntities()) {
+            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.5, entity);
             if (entity.getLocation().distance(center) <= radius && entity != player) {
-                entity.damage(5); // Gây sát thương
+                SkillManager.gaydmgSkill(player, entity, finaldmg);
                 entity.setVelocity(entity.getVelocity().add(new org.bukkit.util.Vector(0, 1, 0))); // Hất tung lên
             }
         }

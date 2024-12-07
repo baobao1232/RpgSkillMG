@@ -16,8 +16,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PhapSuNguyenToSkills extends Skill {
 
-    public PhapSuNguyenToSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public PhapSuNguyenToSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
     private final int damage = super.getDamage();
@@ -28,33 +28,33 @@ public class PhapSuNguyenToSkills extends Skill {
     private final String name = super.getName();
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
-
+    private final int modelId = super.getmodelId();
     @Override
     public void use(Player player) {
         switch (name) {
             case "Vòng Quang Điện":
-                new VongQuangDien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new VongQuangDien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Hoả Diễm Bạo Đạn":
-                new HoaDiemBaoDan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new HoaDiemBaoDan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Ám Dạ Phi Ảnh":
-                new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new AmDaPhiAnh(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Chuyên Tâm Toàn Phần":
-                new ChuyenTamToanPhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new ChuyenTamToanPhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Dịch Chuyển":
-                new DichChuyen(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new DichChuyen(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Địa Ngục Sấm Sét":
-                new DiaNgucSamSet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new DiaNgucSamSet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Không Độ Tuyệt Đối":
-                new KhongDoTuyetDoi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new KhongDoTuyetDoi(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             case "Liệt Diễm Xung Kích":
-                new LietDiemXungKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel).use(player);
+                new LietDiemXungKich(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
                 break;
             default:
                 break;

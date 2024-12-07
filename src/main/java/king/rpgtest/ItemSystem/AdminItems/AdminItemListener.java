@@ -28,7 +28,7 @@ public class AdminItemListener implements Listener {
         }
 
         Player player = (Player) event.getWhoClicked();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         ItemStack clickedItem = event.getCurrentItem();
 
         if (clickedItem != null && clickedItem.hasItemMeta()) {
@@ -36,9 +36,9 @@ public class AdminItemListener implements Listener {
             File itemsFolder = new File(Main.getPlugin().getDataFolder(), "items");
 
 //            Debugging output
-//            System.out.println("Title: " + title);
-//            System.out.println("Item Name: " + displayName);
-//            System.out.println("Click Type: " + event.getClick());
+//            Bukkit.getLogger().info("Title: " + title);
+//            Bukkit.getLogger().info("Item Name: " + displayName);
+//            Bukkit.getLogger().info("Click Type: " + event.getClick());
 
             // Xử lý các nhấp chuột trong "Items"
             if (title.equalsIgnoreCase("Items")) {

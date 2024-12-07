@@ -44,7 +44,7 @@ public class SkillGui {
                     if (slot < desiredSlots.length) {
                         int targetSlot = desiredSlots[slot];
                         ItemStack skillItem = createSkillItem(skill.getName());
-                        skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(), player, "skillTree");
+                        skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(), skill.getmodelId(), player, "skillTree");
 
                         // Kiểm tra xem người chơi đã học kỹ năng này chưa
                         if (!playerSkills.containsKey(skill.getName())) {
@@ -107,7 +107,7 @@ public class SkillGui {
             if (skill != null && playerLevel >= skill.getLevelRequired()) {
                 ItemStack skillItem = createSkillItem(skill.getName());
                 // Thêm lore cho item
-                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), player, "skill");
+                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), player, "skill");
 
                 // Đặt item vào slot mong muốn
                 int desiredSlot = desiredSlots[slotIndex];
@@ -116,9 +116,9 @@ public class SkillGui {
             } else {
                 // Debug message if the skill is not found or player level is not sufficient
                 if (skill == null) {
-                    System.out.println("Skill not found: " + skillName);
+                    Bukkit.getLogger().info("Skill not found: " + skillName);
                 } else if (playerLevel < skill.getLevelRequired()) {
-                    System.out.println("Player level too low for skill: " + skillName);
+                    Bukkit.getLogger().info("Player level too low for skill: " + skillName);
                 }
             }
         }
@@ -136,14 +136,14 @@ public class SkillGui {
                     ItemStack skillItem = createSkillItem(skillName);
                     // Thêm lore cho item
                     int skillLevel = playerSkills.getOrDefault(skill.getName(), 0);
-                    skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), player, "skill");
+                    skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), player, "skill");
                     gui.setItem(cacheSlot, skillItem);
                 } else {
                     // Debug message if the skill is not found or player level is not sufficient
                     if (skill == null) {
-                        System.out.println("Skill not found in slotSkills: " + skillName);
+                        Bukkit.getLogger().info("Skill not found in slotSkills: " + skillName);
                     } else if (playerLevel < skill.getLevelRequired()) {
-                        System.out.println("Player level too low for skill in slotSkills: " + skillName);
+                        Bukkit.getLogger().info("Player level too low for skill in slotSkills: " + skillName);
                     }
                 }
             }

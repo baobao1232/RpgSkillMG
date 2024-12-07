@@ -643,7 +643,7 @@ public class ItemListener implements Listener {
     public void onGiamDinh(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory inventoryClick = event.getClickedInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (inventoryClick != null && title.contains("₻")) {
 
@@ -801,7 +801,7 @@ public class ItemListener implements Listener {
     public void DongGuiGiamDinh(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
         Inventory inventory = event.getInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
         if (title.contains("Giám định vật phẩm")) {
             itemManager.cancelCountdownTask(player);
 
@@ -873,7 +873,7 @@ public class ItemListener implements Listener {
                                         // Lưu stats của item vào hashmap của player
                                         playerRings.put(playerUUID, itemUUID);
                                         previousPlayerRing.put(playerUUID, itemStats);
-                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+                                        //Bukkit.getLogger().info("Previous Player Ring: " + previousPlayerRing);
 
                                         // Lưu UUID của item vào playerRings
                                         playerRings.put(playerUUID, itemUUID);
@@ -933,7 +933,7 @@ public class ItemListener implements Listener {
                                         // Lưu stats của item vào hashmap của player
                                         playerRings2.put(playerUUID, itemUUID);
                                         previousPlayerRing2.put(playerUUID, itemStats);
-                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+                                        //Bukkit.getLogger().info("Previous Player Ring: " + previousPlayerRing);
 
                                         // Lưu UUID của item vào playerRings
                                         playerRings2.put(playerUUID, itemUUID);
@@ -993,7 +993,7 @@ public class ItemListener implements Listener {
                                         // Lưu stats của item vào hashmap của player
                                         playernecklace.put(playerUUID, itemUUID);
                                         previousPlayernecklace.put(playerUUID, itemStats);
-                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+                                        //Bukkit.getLogger().info("Previous Player Ring: " + previousPlayerRing);
 
                                         // Lưu UUID của item vào playerRings
                                         playernecklace.put(playerUUID, itemUUID);
@@ -1053,7 +1053,7 @@ public class ItemListener implements Listener {
                                         // Lưu stats của item vào hashmap của player
                                         playerbracelet.put(playerUUID, itemUUID);
                                         previousPlayerbracelet.put(playerUUID, itemStats);
-                                        //System.out.println("Previous Player Ring: " + previousPlayerRing);
+                                        //Bukkit.getLogger().info("Previous Player Ring: " + previousPlayerRing);
 
                                         // Lưu UUID của item vào playerRings
                                         playerbracelet.put(playerUUID, itemUUID);
@@ -1114,11 +1114,11 @@ public class ItemListener implements Listener {
                         }
                     } else {
                         // In ra thông báo nếu player là null
-                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                        Bukkit.getLogger().info("Không thể tìm thấy player với UUID: " + playerUUID);
                     }
                 } else {
                     // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
-                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                    Bukkit.getLogger().info("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
                 }
                 break;
             case 10:
@@ -1144,11 +1144,11 @@ public class ItemListener implements Listener {
                         }
                     } else {
                         // In ra thông báo nếu player là null
-                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                        Bukkit.getLogger().info("Không thể tìm thấy player với UUID: " + playerUUID);
                     }
                 } else {
                     // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
-                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                    Bukkit.getLogger().info("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
                 }
                 break;
             case 11:
@@ -1174,11 +1174,11 @@ public class ItemListener implements Listener {
                         }
                     } else {
                         // In ra thông báo nếu player là null
-                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                        Bukkit.getLogger().info("Không thể tìm thấy player với UUID: " + playerUUID);
                     }
                 } else {
                     // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
-                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                    Bukkit.getLogger().info("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
                 }
                 break;
             case 12:
@@ -1204,15 +1204,15 @@ public class ItemListener implements Listener {
                         }
                     } else {
                         // In ra thông báo nếu player là null
-                        System.out.println("Không thể tìm thấy player với UUID: " + playerUUID);
+                        Bukkit.getLogger().info("Không thể tìm thấy player với UUID: " + playerUUID);
                     }
                 } else {
                     // In ra thông báo nếu playerUUID không tồn tại trong previousPlayerRing
-                    System.out.println("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
+                    Bukkit.getLogger().info("Không tìm thấy playerUUID trong previousPlayerRing: " + playerUUID);
                 }
                 break;
             default:
-                System.out.println("Không tìm thấy gì để xoá cho player, vui long check lại code");
+                Bukkit.getLogger().info("Không tìm thấy gì để xoá cho player, vui long check lại code");
         }
 
     }
@@ -1227,7 +1227,7 @@ public class ItemListener implements Listener {
 
         Player player = (Player) e.getWhoClicked();
         Inventory inventoryClick = e.getClickedInventory();
-        String title = e.getView().getTitle();
+        String title = e.getView().getOriginalTitle();
 
         // Kiểm tra tiêu đề để chắc chắn là GUI Khảm Rune
         if (inventoryClick != null && title.contains("Khảm Rune")) {
@@ -1344,7 +1344,7 @@ public class ItemListener implements Listener {
         // Lấy đối tượng inventory từ sự kiện
         Player player = (Player) e.getPlayer();
         Inventory inventory = e.getInventory();
-        String title = e.getView().getTitle();
+        String title = e.getView().getOriginalTitle();
 
         // Kiểm tra tiêu đề của GUI
         if (title.contains("Khảm Rune")) {
@@ -1440,7 +1440,7 @@ public class ItemListener implements Listener {
             String line = lore.get(i);
             if (line.contains("<Rune Slot>")) {
                 lowestIndex = i;
-                System.out.println("Co slot");
+                Bukkit.getLogger().info("Co slot");
             }
         }
 
@@ -1463,7 +1463,7 @@ public class ItemListener implements Listener {
         Player player = (Player) e.getWhoClicked();
         Inventory clickedInventory = e.getInventory();
         InventoryView view = e.getView();
-        String title = view.getTitle();
+        String title = view.getOriginalTitle();
 
         // Debug: Xác minh inventory và tiêu đề
         //player.sendMessage("Inventory Title: " + title);
@@ -1527,7 +1527,7 @@ public class ItemListener implements Listener {
     public void closeGuiSeller(InventoryCloseEvent e){
         Player player = (Player) e.getPlayer();
         Inventory inventory = e.getInventory();
-        String title = e.getView().getTitle();
+        String title = e.getView().getOriginalTitle();
         int[] SLOT_ORDER = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
 
         // Kiểm tra tiêu đề của GUI

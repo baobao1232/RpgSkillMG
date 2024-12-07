@@ -9,6 +9,7 @@ import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -22,8 +23,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class ThanhQuang extends Skill {
 
-    public ThanhQuang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public ThanhQuang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
     }
     private final int damage = super.getDamage();
     private final String name = super.getName();
@@ -180,11 +181,10 @@ public class ThanhQuang extends Skill {
                                     continue; // Bỏ qua entity này
                                 }
 
-                                System.out.println("Found LivingEntity: " + livingEntity.getName());
-
+                                SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 191201, 191209, 2, 0,0,0,0);
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
-                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
-                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
+//                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
+//                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
                                 SkillManager.gaydmgSkill(player, livingEntity, finaldmg);
                                 // Thêm entity vào Set để đánh dấu đã được xử lý
                                 processedEntities.add(livingEntity);

@@ -15,6 +15,7 @@ import king.rpgtest.effect.SlashEffect;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -53,7 +54,7 @@ public class PlayerDataListener implements Listener {
     private final long DOUBLE_TAP_TIME = 300; // Thời gian tối đa để nhấn phím hai lần (millisecond)
     public static HashSet<UUID> phanDmg = new HashSet<>();
 
-    public PlayerDataListener(JavaPlugin plugin, PartyManager partyManager, ItemManager itemManager) {
+    public PlayerDataListener(Main plugin, PartyManager partyManager, ItemManager itemManager) {
         this.plugin = plugin;
         this.partyManager = partyManager;
         this.itemManager = itemManager;
@@ -94,8 +95,8 @@ public class PlayerDataListener implements Listener {
             // Cập nhật cấp độ và thanh EXP của người chơi
             player.setLevel(level);
             player.setExp(expPercent);
-            player.setMaxHealth(maxHP);
-            player.setHealth(currentHP);
+            player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+            player.setHealth(Math.min(player.getMaxHealth(), currentHP));
             player.setHealthScale(20.0); // Đảm bảo rằng healthScale được thiết lập đúng để tránh các biểu tượng sức khỏe bị trùng lặp
 
             PlayerDataManager.setPlayerSpeed(player, speed);
@@ -173,11 +174,12 @@ public class PlayerDataListener implements Listener {
                         int currentExp = playerData.getEXP();
                         int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
                         int str = playerData.getStats().getSTR();
-                        /// Tạo chuỗi action bar với dòng mới
-                        String actionBarMessage ="\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
+
+                        // Tạo chuỗi action bar với dòng mới
+                        String actionBarMessage = "\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
                                 " \uEA66§9❈ MP: §f" + currentMP + "/" + maxMP;
-                                /*+ " §6Level: §f" + currentLevel +
-                                " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
+                            /*+ " §6Level: §f" + currentLevel +
+                            " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
 
                         // Gửi action bar cho người chơi
                         player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
@@ -202,8 +204,9 @@ public class PlayerDataListener implements Listener {
                     }
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
+        }.runTaskTimer(Main.getPlugin(), 20 * 60, 20 * 60); // Chạy mỗi 60 giây (1200 ticks)
     }
+
 
     // Phương thức cập nhật MP
     private void updateMP(Player player, int currentMP, int maxMP) {
@@ -228,7 +231,6 @@ public class PlayerDataListener implements Listener {
             }.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
         //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 10, 20 * 60 * 10); // Chạy mỗi 10 phút
         //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60, 20 * 60); // chạy mỗi 1p
-
     }
 
     @EventHandler

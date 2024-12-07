@@ -1314,7 +1314,7 @@ public class ItemManager {
                         String hpPlaceholder = Integer.toString(hpRatio);
 
                         // Debugging output
-                        System.out.println("hpPlaceholder: " + hpPlaceholder); // Kiểm tra giá trị sau khi chuyển đổi
+                        Bukkit.getLogger().info("hpPlaceholder: " + hpPlaceholder); // Kiểm tra giá trị sau khi chuyển đổi
 
                         // Thay thế placeholder trong dòng
                         line = line.replace("%stats_hp%", hpPlaceholder);

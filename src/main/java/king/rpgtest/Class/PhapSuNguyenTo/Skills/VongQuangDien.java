@@ -1,7 +1,13 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
@@ -13,22 +19,20 @@ import org.bukkit.util.Vector;
 
 public class VongQuangDien extends Skill {
 
-    public VongQuangDien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel);
+    public VongQuangDien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
     private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
     private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
 
     public void use(Player player) {
-        int duration = 20 * 20; // 20 giây
-        int radius = 3; // Bán kính của vòng particles
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+
+        int duration = (levelSkill == 1) ? 5 : (levelSkill == 2) ? 7 : (levelSkill == 3) ? 9 : (levelSkill == 4) ? 11 : (levelSkill == 5) ? 13 : (levelSkill == 6) ? 15 : 5;
+
+        int radius = (levelSkill == 1) ? 1 : (levelSkill == 3) ? 2 : (levelSkill == 5) ? 3 : (levelSkill == 6) ? 4 : 2; // Bán kính của vòng particles
         int particlesCount = 20; // Số lượng particles tạo ra
 
         new BukkitRunnable() {
@@ -37,7 +41,12 @@ public class VongQuangDien extends Skill {
 
             @Override
             public void run() {
-                if (ticks >= duration || player.isDead() || !player.isOnline()) {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    cancel();
+                    return;
+                }
+
+                if (ticks >= duration * 20 || !player.isOnline()) {
                     cancel();
                     return;
                 }
@@ -51,16 +60,27 @@ public class VongQuangDien extends Skill {
                     double x = center.getX() + radius * Math.cos(radians);
                     double z = center.getZ() + radius * Math.sin(radians);
 
-                    Location particleLocation = new Location(world, x, center.getY(), z);
-                    world.spawnParticle(Particle.ELECTRIC_SPARK, particleLocation, 1); // Tạo một particle
+                    Location particleLocation = new Location(world, x, center.getY() + 1.5, z);
+
+                    world.spawnParticle(
+                            Particle.DUST_COLOR_TRANSITION,
+                            particleLocation,
+                            1,          // Số lượng particle
+                            0, 0, 0,    // Offset (không di chuyển ngẫu nhiên)
+                            1,          // Tốc độ (1 là phù hợp để kích hoạt transition)
+                            new Particle.DustTransition(PhapSuNguyenToListener.phapsu_Color, Color.WHITE, 1) // Màu chính và màu chuyển tiếp
+                    );
                 }
 
                 // Gây sát thương cho các sinh vật trong bán kính vòng particles
                 for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
+                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, (LivingEntity) entity);
+
                     if (entity instanceof LivingEntity && !(entity instanceof Player) && entity.getLocation().distance(center) <= radius) {
-                        ((LivingEntity) entity).damage(damage); // Gây sát thương
+
+                        SkillManager.gaydmgSkill(player, (LivingEntity) entity, finaldmg);
                         Vector direction = entity.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.0);
-                        direction.setY(0.8); // Hất ngược lên
+                        direction.setY(0.6); // Hất ngược lên
                         entity.setVelocity(direction);
                     }
                 }

@@ -21,18 +21,19 @@ public class FaEGUI {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         List<String> friendslist = playerData.getFriendsList();
         Inventory friendListGUI = Bukkit.createInventory(player, 54, "Danh sách bạn bè");
-
+        friendListGUI.clear();
         // Filter and sort friendslist based on online status
         List<String> onlineFriends = new ArrayList<>();
         List<String> offlineFriends = new ArrayList<>();
 
         for (String friend : friendslist) {
             // Check online status of friend here (pseudo-code)
-            if (isFriendOnline(friend)) {
+            if (friend != null && isFriendOnline(friend)) {
                 onlineFriends.add(friend);
-            } else {
+            } else if (friend != null) {
                 offlineFriends.add(friend);
             }
+
         }
 
 
@@ -54,7 +55,11 @@ public class FaEGUI {
         for (int i = startIndex; i < endIndex; i++) {
             String friend = sortedFriendsList.get(i);
             ItemStack friendItem = createFriendItem(friend, "", "Shift + right click để xoá bạn");
-            friendListGUI.setItem(i - startIndex, friendItem); // Set item in GUI inventory
+            int guiSlot = i - startIndex;
+            if (guiSlot >= 0 && guiSlot < 45) {
+                friendListGUI.setItem(guiSlot, friendItem);
+            }
+
         }
 
         // Add navigation items
@@ -116,10 +121,15 @@ public class FaEGUI {
 
     public static void processFriendRequest(Player player, String target) {
         Player targetPlayer = Bukkit.getServer().getPlayer(target);
+        if (targetPlayer == null) {
+            player.sendMessage(ChatColor.RED + "Người chơi này không online.");
+            return;
+        }
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
 
-        if(player.getName() == targetPlayer.getName()){
+        if(player.getName().equals(targetPlayer.getName())){
             player.sendMessage("Bạn bị khùng à ?");
             return;
         }
@@ -143,7 +153,7 @@ public class FaEGUI {
 
         // Thêm đối phương vào danh sách lời mời chờ đợi của player
         playerData.getPendingFriends().add(targetPlayer.getName());
-        targetData.getFriendInvites().add(playerData.getName());
+        targetData.getFriendInvites().add(player.getName());
         player.sendMessage(ChatColor.GREEN + "Đã gửi lời mời kết bạn đến " + targetPlayer.getName());
         targetPlayer.sendMessage(ChatColor.GREEN + "Bạn đã nhận được một lời mời kết bạn từ " + player.getName());
         targetPlayer.sendMessage("sSử dụng /banbe dongy <"+ player.getName() +"> để đồng ý kết bạn");
@@ -156,7 +166,7 @@ public class FaEGUI {
 
         // Di chuyển requester từ danh sách lời mời chờ đợi sang danh sách bạn bè của accepter
         accepterData.getFriendsList().add(requesterName);
-        accepterData.getPendingFriends().remove(requesterData);
+        accepterData.getPendingFriends().remove(requesterName);
 
         //Di chuyen accept tu danh sách pending qua danh sách bạn bè
         String accepterName = accepter.getName();

@@ -16,8 +16,8 @@ import static king.rpgtest.SkillSystem.SkillManager.LayTargetTrongTamNhin;
 
 public class QuyAm extends Skill {
 
-    public QuyAm(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel);
+    public QuyAm(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
 

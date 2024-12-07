@@ -23,7 +23,7 @@ public class FaEListener implements Listener {
     public void onClickGuiBanBe(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (clickedInventory != null && title.contains("Danh sách bạn bè")) {
             event.setCancelled(true); // Ngăn ngừa di chuyển item ra khỏi GUI
@@ -74,7 +74,7 @@ public class FaEListener implements Listener {
     public void onClickGuiLoiMoi(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (clickedInventory != null && title.contains("Lời mời kết bạn")) {
             event.setCancelled(true); // Prevent moving items out of the GUI
@@ -151,7 +151,7 @@ public class FaEListener implements Listener {
     public void onClickGuiDaGui(InventoryClickEvent event){
         Player player = (Player) event.getWhoClicked();
         Inventory clickedInventory = event.getClickedInventory();
-        String title = event.getView().getTitle();
+        String title = event.getView().getOriginalTitle();
 
         if (clickedInventory != null && title.contains("Lời mời đã gửi")) {
             event.setCancelled(true); // Prevent moving items out of the GUI

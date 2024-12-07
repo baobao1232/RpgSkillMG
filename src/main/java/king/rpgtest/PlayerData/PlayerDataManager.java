@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
@@ -47,8 +48,8 @@ public class PlayerDataManager {
     private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private static final float BASE_SPEED = 0.2f;
     public static String rpgprefix = "§6RPG > §r";
-    private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn
     public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
+    private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn    public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
@@ -58,6 +59,7 @@ public class PlayerDataManager {
         LocalDateTime currentTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = currentTime.format(formatter);
+        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
 
         // Kiểm tra xem người chơi đã có dữ liệu trong cache chưa
         if (playerDataCache.containsKey(playerUUID)) {
@@ -148,6 +150,9 @@ public class PlayerDataManager {
     }
 
     public static void savePlayerData(PlayerData playerData) {
+        Bukkit.getLogger().info("day la save player data");
+        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
+
         UUID playerUUID = playerData.getUUID();
         if (!playerFolder.exists()) {
             playerFolder.mkdirs(); // Tạo thư mục nếu chưa tồn tại
@@ -161,7 +166,7 @@ public class PlayerDataManager {
 
             // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
             String jsonData = gson.toJson(playerData);
-            //System.out.println("Saving player data: " + jsonData); // In ra nội dung JSON để kiểm tra
+            //Bukkit.getLogger().info("Saving player data: " + jsonData); // In ra nội dung JSON để kiểm tra
 
             try (FileWriter writer = new FileWriter(playerFile)) {
                 writer.write(jsonData); // Viết chuỗi JSON vào tệp
@@ -221,6 +226,7 @@ public class PlayerDataManager {
 
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
+        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
 
         for (Map.Entry<UUID, PlayerData> entry : playerDataCache.entrySet()) {
             UUID playerUUID = entry.getKey();
@@ -520,13 +526,13 @@ public class PlayerDataManager {
                     }
                     break;
                 default:
-                    System.out.println("Loại chỉ số không hợp lệ.");
+                    Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
                     return;
             }
             playerData.setStats(stats);
-            System.out.println((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
+            Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
         } else {
-            System.out.println("Không tìm thấy người chơi có UUID " + playerUUID);
+            Bukkit.getLogger().info("Không tìm thấy người chơi có UUID " + playerUUID);
         }
     }
 
@@ -606,7 +612,7 @@ public class PlayerDataManager {
                         if (skill != null) {
                             // Tạo ItemStack để đặt vào hotbar
                             ItemStack skillItem = createSkillItem(skillName);
-                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), player, "skill");
+                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), player, "skill");
                             hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                             player.sendMessage(skillName);
                         } else {
@@ -687,7 +693,7 @@ public class PlayerDataManager {
             case "TRIEUHOISU":
                 return "§6THS";
             case "KISI":
-                return "§3KS";
+                return KiSiListener.kiSi_color_chat + "KS";
             case "THUATSI":
                 return "TS";
             default:
@@ -749,10 +755,10 @@ public class PlayerDataManager {
                 message = ChatColor.of("#36ff94") + "+ " + amount;
                 break;
             case "mp":
-                message = "§fᎤ " + ChatColor.of("#31c9f7") + " " + amount;
+                message = ChatColor.of("#31c9f7") + "Ꭴ " + amount;
                 break;
             case "exp":
-                message = "§fᎤ " + ChatColor.of("#d7f542") + "⦶ " + amount + " exp";
+                message = ChatColor.of("#d7f542") + " " + amount + " Exp";
                 break;
             case "phandon":
                 message = "§fᎤ " + ChatColor.of("#d7f542") + "ᎍ " + amount;
