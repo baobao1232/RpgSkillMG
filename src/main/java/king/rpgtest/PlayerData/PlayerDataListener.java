@@ -204,7 +204,7 @@ public class PlayerDataListener implements Listener {
                     }
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 20 * 60, 20 * 60); // Chạy mỗi 60 giây (1200 ticks)
+        }.runTaskTimer(Main.getPlugin(), 20, 20); // Chạy mỗi 1 giây (20 ticks)
     }
 
 

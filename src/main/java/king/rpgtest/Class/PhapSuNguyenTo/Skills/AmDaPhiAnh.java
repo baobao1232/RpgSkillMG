@@ -1,5 +1,6 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -42,7 +43,7 @@ public class AmDaPhiAnh extends Skill {
             @Override
             public void run() {
                 deactivateSkill(caster);
-                VongTronBungRa.VongTronBungRa(caster, radius, 0.3, 70, 254, 253, 167, 0);
+                VongTronBungRa.VongTronBungRa(caster, radius, 0.4, 70, 186, 85, 211, 0);
 
                 // Lấy vị trí của người chơi và bán kính tác động
                 Location center = caster.getLocation();
@@ -131,7 +132,7 @@ public class AmDaPhiAnh extends Skill {
                     double offsetX = Math.cos(angle) * radius;
                     double offsetZ = Math.sin(angle) * radius;
                     Location particleLocation = updatedLocation.clone().add(offsetX, 0, offsetZ);
-                    world.spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.BLACK, 1));
+                    world.spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);

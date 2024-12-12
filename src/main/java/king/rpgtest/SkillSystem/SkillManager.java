@@ -76,7 +76,7 @@ public class SkillManager {
         skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123));
         skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123));
         skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123));
-        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 49, 7, 30, 25, kiemkhach, 1, 3, 123));
+        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123));
         // phapsunguyento
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123));
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123));

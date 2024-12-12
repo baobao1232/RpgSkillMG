@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem;
 
+import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
@@ -353,13 +354,20 @@ public class SkillListener implements Listener {
     }
 
     @EventHandler
-    public void onJump(PlayerMoveEvent event) {
+    public void onjump(PlayerJumpEvent event) {
         Player player = event.getPlayer();
 
         if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
             event.setCancelled(true);
         }
     }
+
+//    @EventHandler
+//    public void onJump(PlayerMoveEvent event) {
+//        Player player = event.getPlayer();
+//
+//
+//    }
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;

@@ -17,6 +17,7 @@ import org.bukkit.util.Vector;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Random;
 
 public class PhapSuNguyenToListener implements Listener {
     private static final int BASE_DAMAGE = 1;
@@ -72,7 +73,9 @@ public class PhapSuNguyenToListener implements Listener {
         new BukkitRunnable() {
             private int ticks = 0;
             private final double speed = 1.5;
-            private final double distance = 10;
+            private final double distance = 15;
+            private final double amplitude = 0.3; // Biên độ dao động
+            private final Random random = new Random();
 
             @Override
             public void run() {
@@ -81,15 +84,20 @@ public class PhapSuNguyenToListener implements Listener {
                     return;
                 }
 
+                // Vị trí particle cơ bản
                 Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
+
+                // Thêm dao động rập rềnh (random)
+                double offsetY = amplitude * (random.nextDouble() - 0.5); // Random lên xuống nhỏ
+                particleLocation.add(0, offsetY, 0);
 
                 // Hiển thị particles redstone với màu tím
                 player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 10, new Particle.DustOptions(phapsu_Color, 1));
 
                 // Kiểm tra va chạm với block
                 if (particleLocation.getBlock().getType() != Material.AIR) {
-                    // Hiển thị particles nổ tại điểm va chạm
-                    player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
+                    // Hiển thị particles nổ nhỏ tại điểm va chạm
+                    player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 5);
                     this.cancel();
                     return;
                 }
@@ -103,8 +111,14 @@ public class PhapSuNguyenToListener implements Listener {
                         double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, target);
                         target.damage(damage);
 
-                        // Hiển thị particles nổ tại điểm va chạm
-                        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, particleLocation, 1);
+                        // Thêm knockback
+                        Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
+                        knockback.multiply(0.5); // Điều chỉnh lực knockback
+                        knockback.setY(0.3); // Tăng knockback theo trục Y
+                        target.setVelocity(knockback);
+
+                        // Hiển thị particles nổ nhỏ tại điểm va chạm
+                        player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 3);
 
                         // Hiển thị hologram sát thương
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
@@ -121,6 +135,7 @@ public class PhapSuNguyenToListener implements Listener {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
+
 
 
     //    @EventHandler

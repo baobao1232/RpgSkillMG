@@ -1,6 +1,7 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.KiSi.KiSiListener;
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -125,6 +126,8 @@ public class SkillLore {
                     skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("PHAPSUNGUYENTO")) {
                     skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                } else if (playerClass.equals("KIEMKHACH")){
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else {
                     skillDisplayName = "&8[&c&lSKILL&8] " + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 }
@@ -526,6 +529,19 @@ public class SkillLore {
                             lore.add("&8 [&c" + baseVQD + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
                             lore.add("");
                             break;
+                        case "Ám Dạ Phi Ảnh":
+                            lore.add("");
+                            lore.add("&7 Tạo một vòng tròn năng lượng đen tối bung ra xung quanh.");
+                            lore.add("&7 &eMục tiêu&7 dính phải sẽ bị &chất tung&7 lên trời và mất kiểm soát.");
+                            lore.add("");
+                            break;
+                        case "Chuyên Tâm Toàn Phần":
+                            lore.add("");
+                            lore.add("&7 Hiệu ứng đặc biệt:");
+                            lore.add("&7 Kỹ năng kế tiếp sẽ được sử dụng ngay lập tức");
+                            lore.add("&7 Bỏ qua thời gian niệm chú.");
+                            lore.add("");
+                            break;
                     }
                     break;
 
@@ -822,6 +838,19 @@ public class SkillLore {
                             lore.add("");
                             lore.add("&7 Kích hoạt 1 vòng tròn phép thuật xung quanh");
                             lore.add("&7 Bảo vệ bản thân và hất tung &ekẻ địch&7 ra ngoài");
+                            lore.add("");
+                            break;
+                        case "Ám Dạ Phi Ảnh":
+                            lore.add("");
+                            lore.add("&7 Tạo một vòng tròn năng lượng đen tối bung ra xung quanh.");
+                            lore.add("&7 &eMục tiêu&7 dính phải sẽ bị &chất tung&7 lên trời và mất kiểm soát.");
+                            lore.add("");
+                            break;
+                        case "Chuyên Tâm Toàn Phần":
+                            lore.add("");
+                            lore.add("&7 Hiệu ứng đặc biệt:");
+                            lore.add("&7 Kỹ năng kế tiếp sẽ được sử dụng ngay lập tức");
+                            lore.add("&7 Bỏ qua thời gian niệm chú.");
                             lore.add("");
                             break;
                     }
