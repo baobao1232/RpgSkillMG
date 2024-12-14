@@ -4,6 +4,8 @@ import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.DiChuyenNgamPhep;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -362,12 +364,14 @@ public class SkillListener implements Listener {
         }
     }
 
-//    @EventHandler
-//    public void onJump(PlayerMoveEvent event) {
-//        Player player = event.getPlayer();
-//
-//
-//    }
+    @EventHandler
+    public void onJump(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+
+        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
+            event.setCancelled(true);
+        }
+    }
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;
@@ -721,5 +725,12 @@ public class SkillListener implements Listener {
             CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123);
             skill.applyCoThu(player);
         }
+
+        if (itemName.equals("Tinh Hoa Pháp Thuật")){
+            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123);
+            skill.applyTinhHoaPhapThuat(player);
+
+        }
+
     }
 }

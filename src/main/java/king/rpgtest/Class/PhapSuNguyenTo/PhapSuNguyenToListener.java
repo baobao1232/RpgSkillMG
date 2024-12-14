@@ -54,17 +54,28 @@ public class PhapSuNguyenToListener implements Listener {
 
     @EventHandler
     public void onMageDanhThuong(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player) {
-            Player player = (Player) event.getDamager();
+        if (event.getDamager() instanceof Player player) {
             String playerCLASS = PlayerDataManager.getplayerCLASS(player);
 
             if (playerCLASS.equals("PHAPSUNGUYENTO")) {
                 if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE) {
-                    event.setCancelled(true);
+                    event.setCancelled(true); // Hủy sát thương mặc định
+
+                    // Kiểm tra xem mục tiêu có phải là LivingEntity không
+                    if (event.getEntity() instanceof LivingEntity target) {
+                        // Hất tung đối phương
+                        Vector knockback = target.getLocation().toVector()
+                                .subtract(player.getLocation().toVector())
+                                .normalize()
+                                .multiply(0.5); // Điều chỉnh lực hất
+                        knockback.setY(0.5); // Tăng chiều cao hất tung
+                        target.setVelocity(knockback);
+                    }
                 }
             }
         }
     }
+
 
     private void AttackMage(Player player) {
         Location location = player.getEyeLocation();
@@ -95,12 +106,12 @@ public class PhapSuNguyenToListener implements Listener {
                 player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 10, new Particle.DustOptions(phapsu_Color, 1));
 
                 // Kiểm tra va chạm với block
-                if (particleLocation.getBlock().getType() != Material.AIR) {
-                    // Hiển thị particles nổ nhỏ tại điểm va chạm
-                    player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 5);
-                    this.cancel();
-                    return;
-                }
+//                if (particleLocation.getBlock().getType() != Material.AIR) {
+//                    // Hiển thị particles nổ nhỏ tại điểm va chạm
+//                    player.getWorld().spawnParticle(Particle.SPELL_WITCH, particleLocation, 1);
+//                    this.cancel();
+//                    return;
+//                }
 
                 // Kiểm tra va chạm với entity
                 for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
@@ -117,9 +128,6 @@ public class PhapSuNguyenToListener implements Listener {
                         knockback.setY(0.3); // Tăng knockback theo trục Y
                         target.setVelocity(knockback);
 
-                        // Hiển thị particles nổ nhỏ tại điểm va chạm
-                        player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 3);
-
                         // Hiển thị hologram sát thương
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
@@ -130,6 +138,7 @@ public class PhapSuNguyenToListener implements Listener {
                         return;
                     }
                 }
+
 
                 ticks++;
             }

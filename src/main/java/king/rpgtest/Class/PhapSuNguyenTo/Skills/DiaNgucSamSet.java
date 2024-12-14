@@ -18,7 +18,6 @@ import java.util.List;
 import java.util.Random;
 
 public class DiaNgucSamSet extends Skill {
-    private static final int RADIUS = 5; // Radius của kỹ năng
     private static final int STRIKE_COUNT = 10; // Số lần đánh sấm sét
     private static final int DURATION = 5; // Thời gian duy trì (giây)
     private static final int DAMAGE_INTERVAL = 1; // Khoảng thời gian giữa các lần gây sát thương (giây)
@@ -28,6 +27,7 @@ public class DiaNgucSamSet extends Skill {
     }
 
     private final String name = super.getName();
+    private final int damage = super.getDamage();
     @Override
     public void use(Player caster) {
 
@@ -38,7 +38,14 @@ public class DiaNgucSamSet extends Skill {
         activateSkill(caster);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
-        int timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 5 : 15;
+        int timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 12 : (levelSkill == 3) ? 10 : (levelSkill == 4) ? 8 : (levelSkill == 6) ? 6 : (levelSkill == 7) ? 4 : 15;
+        int RADIUS = (levelSkill == 1) ? 2:
+                (levelSkill == 2) ? 3:
+                        (levelSkill == 3)? 4:
+                                (levelSkill == 4)? 5:
+                                        (levelSkill == 5)? 6:
+                                                (levelSkill == 6)? 7:
+                                                        (levelSkill == 7)? 8: 1;
         // Lấy vị trí của caster ngay khi bắt đầu kỹ năng
         SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150, timecast);
         SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 150,0,0, timecast);
@@ -50,7 +57,7 @@ public class DiaNgucSamSet extends Skill {
             public void run() {
                 deactivateSkill(caster);
                 // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
-                VongTronBungRa.VongTronBungRa(caster, 10, 2.0, 100, 0,0,0, timecast);
+                VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 0,0,0, timecast);
                 new BukkitRunnable() {
                     int elapsedTime = 0;
 
@@ -60,12 +67,13 @@ public class DiaNgucSamSet extends Skill {
                         for (Entity entity : nearbyEntities) {
                             if (entity.getLocation().distance(center) <= RADIUS && entity instanceof LivingEntity) {
                                 LivingEntity livingEntity = (LivingEntity) entity;
+                                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
 
                                 // Kiểm tra nếu entity không phải là caster
                                 if (livingEntity != caster) {
                                     SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
                                     // Gây sát thương
-                                    livingEntity.damage(5.0);
+                                    SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
                                     // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity
                                     livingEntity.getWorld().createExplosion(livingEntity.getLocation(), 0.5f, false, false);
                                 }

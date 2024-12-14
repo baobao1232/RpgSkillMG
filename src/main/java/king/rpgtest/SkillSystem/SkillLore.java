@@ -352,6 +352,7 @@ public class SkillLore {
                         //MUc su
                         case "Sóng Ánh Sáng":
                             int basedmgSongAnhSang = (damage + level) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Phát ra một đợt sóng ánh sáng mạnh mẽ");
                             lore.add("&7 Bắn thẳng về phía trước, gây sát thương");
@@ -361,6 +362,7 @@ public class SkillLore {
                             break;
                         case "Hào Quang Hộ Mệnh":
                             int baseheal = SkillManager.healAmout(player, 5, 0.5);
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Ngâm xướng trong &a3&7 giây");
                             lore.add("&7 Tạo ra một hào quang mình");
@@ -369,6 +371,7 @@ public class SkillLore {
                             break;
                         case "Thánh Quang Trị Liệu":
                             int basehealHaoQuang = SkillManager.healAmout(player, 5, 0.5);
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Sau khi ngâm xướng, một dòng năng lượng hồi phục");
                             lore.add("&7 Thiêng liêng được giải phóng, hồi phục máu &7(&e" + basehealHaoQuang + "&7)");
@@ -378,6 +381,7 @@ public class SkillLore {
                         case "Thiên Phạt":
                             int radiusTP = (int) (level * 1.5);
                             int damageTP = (damage + level) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Thánh giá linh thiêng lơ lửng, tỏa sáng rực rỡ.");
                             lore.add("&7 Tạo vòng sáng, gây sát thương liên tục cho kẻ thù trong phạm vi &7(&c" + radiusTP +"&7).");
@@ -387,6 +391,7 @@ public class SkillLore {
                             break;
                         case "Ánh Sáng Phước Lành":
                             int healanhsangphuoclanh = SkillManager.healAmout(player, 3, 0.5);
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add ("");
                             lore.add("&7 Sau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
                             lore.add("&7 thần thánh. Tất cả thành viên đứng trong vòng");
@@ -400,6 +405,7 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Linh Hồn Bất Diệt":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Sử dụng sức mạnh của những vị thần.");
                             lore.add("&7 Triệu hồi sức mạnh huyền bí để &6hồi sinh&7 đồng đội");
@@ -408,6 +414,7 @@ public class SkillLore {
                             break;
                         case "Khúc Hát Ru Nữ Thần":
                             double radiusKhucRu = (level == 1) ? 4.0 : (level == 2) ? 4.5 : (level == 3) ? 5.0 : (level == 4) ? 6.0 : 4.0;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Phát ra một vòng ánh sáng bao trùm khu vực &7(&c" +(int) radiusKhucRu + "&7)");
                             lore.add("&7 Mục tiêu trong tầm ảnh hưởng sẽ rơi vào trạng thái &cngủ say");
@@ -415,6 +422,7 @@ public class SkillLore {
                             break;
                         case "Ngọn Lửa Thần Thánh":
                             int timeLock = (level == 1) ? 1 : (level == 2) ? 2 : (level == 3) ? 3 : (level == 4) ? 4 : (level == 5) ? 5 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Triệu hồi ngọn lửa thiên tạ vị trí chỉ định.");
                             lore.add("&e Kẻ thù&7 đứng trong vùng lửa đó sẽ bị khoá kỹ năng &7(&c" + timeLock + "&7).");
@@ -424,6 +432,7 @@ public class SkillLore {
                             double radiusthanHQuang = 2.0 * level;
                             int basedmgAnhSang = (level + damage) * 3;
                             int healAmount = SkillManager.healAmout(player, 8, 0.8);
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bay lên cao, tạo một vòng tròn ánh sáng &7(&c" +radiusthanHQuang+ "&7)");
                             lore.add("&7 Gây sát thương cho kẻ thù và tạo thêm một");
@@ -443,6 +452,7 @@ public class SkillLore {
                         case "Thuẫn Kích":
                             int baseTK = (level + damage) * 3;
                             int radius = level * 2;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Ném một lá chắn về phía mục tiêu (&c" + radius + "&7).");
                             lore.add("&7 Trúng mục tiêu sẽ gây &echoáng &7và sát thương.");
@@ -453,6 +463,7 @@ public class SkillLore {
                         case "Gầm Rú":
                             int radiusGR = (level == 1) ? 2 : (level == 2) ? 5 : (level == 3) ? 7 : 1;
                             int cuongcheTimeGR = (level == 1) ? 2 : (level == 2) ? 4 : (level == 3) ? 5 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Gầm lên một tiếng, hút tất cả kẻ thù xung quanh &7(&c" + radiusGR + "&7)!");
                             lore.add("&7 Cuỡng chế &emục tiêu&7 đi theo bản thân &c" + cuongcheTimeGR + "&7 giây");
@@ -460,12 +471,14 @@ public class SkillLore {
                             break;
                         case "Khiêu Khích":
                             int cuongcheTimeKK = (level == 1) ? 2 : (level == 2) ? 4 : (level == 3) ? 5 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Gầm lên &ekhiêu khích&7 đối phương trước mặt");
                             lore.add("&7 Kéo về phía bản thân và cưỡng chế trong &c" + cuongcheTimeKK + "&7 giây");
                             lore.add("");
                             break;
                         case "Cố Thủ":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 gia tăng chỉ số phòng thủ &7(&3DEF&7) vững chắc");
                             lore.add("&7 Tăng thêo cấp độ &f3&7/&a5&7/&e7&7/&69&7/&c15&7, mang lại sự bền bỉ ");
@@ -473,6 +486,7 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Tinh Thần Kị Sĩ":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tăng cường sức mạnh thể chất, gia tăng &cHP&7 và &3DEF&7.");
                             lore.add("&7 Tăng theo cấp độ: &f10%&7/&a20%&7/&e30%&7/&69%&7/&c50%&7.");
@@ -481,6 +495,7 @@ public class SkillLore {
                             break;
                         case "Anh Dũng Bật Nhảy":
                             int baseADBN = (level + damage) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Nhảy vọt về phía trước với lòng dũng cảm bất tận.");
                             lore.add("&7 Tiếp đất gây sát thương lớn cho &ekẻ địch&7 gần đó.");
@@ -490,6 +505,7 @@ public class SkillLore {
                             break;
                         case "Thuẫn Phản":
                             int timePhan = (level == 1) ? 3 : (level == 2) ? 5 : (level == 3) ? 9 : 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Kỹ năng phòng thủ, hấp thụ và &ephản lại&7 sát thương nhận phải.");
                             lore.add("&7 Hiệu quả tăng theo cấp độ, bảo vệ người sử dụng .");
@@ -497,6 +513,7 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Phản Công Bão Táp":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Áp dụng khiên bảo vệ và phản lại sát thương khi bị tấn công.");
                             lore.add("&7 Hỗ trợ đồng đội trong những trận chiến cam go.");
@@ -505,6 +522,7 @@ public class SkillLore {
                             break;
                         case "Tĩnh Như Nước Đọng":
                             int timebuff = (level == 1) ? 9 : (level == 2) ? 15 : (level == 3) ? 25 : 9;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Dưới lời cầu nguyện của thần thánh, tất cả");
                             lore.add("&7 hiệu ứng xấu sẽ được xóa bỏ khỏi cơ thể bạn.");
@@ -514,6 +532,7 @@ public class SkillLore {
                         //phapsugnuyento
                         case "Hoả Diễm Bạo Đạn":
                             int basedmgHDBD = (level + damage) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bắn một quả cầu lửa bay thẳng về phía trước.");
                             lore.add("&7 Khi va chạm, gây sát thương và hất văng &ekẻ địch&7 ra xa.");
@@ -523,6 +542,7 @@ public class SkillLore {
                         case "Vòng Quang Điện":
                             int baseVQD = (level + damage) * 3;
                             int duraVQD = (level == 1) ? 5 : (level == 2) ? 7 : (level == 3) ? 9 : (level == 4) ? 11 : (level == 5) ? 13 : (level == 6) ? 15 : 5;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Kích hoạt 1 vòng tròn phép thuật xung quanh &7(&c"+ duraVQD +"&7s)");
                             lore.add("&7 Bảo vệ bản thân và hất tung &ekẻ địch&7 ra ngoài");
@@ -530,16 +550,73 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Ám Dạ Phi Ảnh":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tạo một vòng tròn năng lượng đen tối bung ra xung quanh.");
                             lore.add("&7 &eMục tiêu&7 dính phải sẽ bị &chất tung&7 lên trời và mất kiểm soát.");
                             lore.add("");
                             break;
                         case "Chuyên Tâm Toàn Phần":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Hiệu ứng đặc biệt:");
                             lore.add("&7 Kỹ năng kế tiếp sẽ được sử dụng ngay lập tức");
                             lore.add("&7 Bỏ qua thời gian niệm chú.");
+                            lore.add("");
+                            break;
+                        case "Dịch Chuyển":
+                            int khoangcach = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : (level == 6) ? 7 : (level == 7) ? 8 : (level == 8) ? 9 : (level == 9) ? 10 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("§7 Một kỹ năng cho phép pháp sư dịch chuyển");
+                            lore.add("§7 về phía trước một khoảng &7(&e" + khoangcach +"&7), né tránh đòn tấn công");
+                            lore.add("§7 hoặc tiếp cận mục tiêu nhanh chóng.");
+                            lore.add("");
+                            break;
+                        case "Di Chuyển Ngâm Phép":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Bỏ qua giới hạn của bản thân");
+                            lore.add("&7 Khi ngâm phép có thể di chuyển thoải moái");
+                            lore.add("");
+                            break;
+                        case "Tinh Hoa Pháp Thuật":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Hấp thụ tinh hoa của trời và đất");
+                            lore.add("&7 Và dùng những tinh hoa đó tăng pháp thuật của bản thân");
+                            lore.add("&7 Tăng theo cấp độ: &82&7/&f4&7/&a6&7/&b8&7/&e10&7/&612/&914/&d16/&c18/&420.");
+                            lore.add("");
+                            break;
+                        case "Địa Ngục Sấm Sét":
+                            int basedmgDNSS = (level + damage) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Kỹ năng có sát thương cao, phạm vi tấn công rộng");
+                            lore.add("&7 Khi niệm tạo ra 1 vùng &cĐịa ngục sấm sét");
+                            lore.add("&7 Gây ra nỗi khiếp sợ cho &ekẻ địch");
+                            lore.add("&8 [&c" + basedmgDNSS + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
+                            break;
+                        case "Không Độ Tuyệt Đối":
+                            int radiusKDTD = (level == 1)? 2: (level == 2)? 4: (level == 4)? 5: (level == 6)? 7: 2;
+                            int duraKDTD = (level == 1)? 1: (level == 2)? 2: (level == 3)? 3: (level == 4)? 4: (level == 5)? 5: (level == 6)? 6: 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Dùng nguyên tố làm chất dẫn, ngưng tụ thành mũi tên");
+                            lore.add("&7 Bắn thẳng ra, khi va chạm với &emục tiêu");
+                            lore.add("&7 &bĐóng băng&7 &7(&c" + duraKDTD +"&7) mục tiêu và mặt đất xung quanh &7(&c" + radiusKDTD + "&7)");
+                            lore.add("");
+                            break;
+                        case "Liệt Diễm Xung Kích":
+                            int basedmgLDXK = (level + damage) * 3;
+                            int RADIUSLDXK = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : (level == 6) ? 7 : 2;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Đánh dấu mục tiêu mà bạn nhìn vào trong vòng 3 giây");
+                            lore.add("&7 Nguyên tố tại vị trí của &emục tiêu&7 sẽ gây ra vụ nổ");
+                            lore.add("&7 Hất tung tất cả mục tiêu xung quanh &7(&c"+ RADIUSLDXK +"&7)");
+                            lore.add("&8 [&c" + basedmgLDXK + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             break;
                     }
@@ -851,6 +928,47 @@ public class SkillLore {
                             lore.add("&7 Hiệu ứng đặc biệt:");
                             lore.add("&7 Kỹ năng kế tiếp sẽ được sử dụng ngay lập tức");
                             lore.add("&7 Bỏ qua thời gian niệm chú.");
+                            lore.add("");
+                            break;
+                        case "Dịch Chuyển":
+                            lore.add("");
+                            lore.add("§7 Một kỹ năng cho phép pháp sư dịch chuyển");
+                            lore.add("§7 về phía trước một khoảng ngắn, né tránh đòn tấn công");
+                            lore.add("§7 hoặc tiếp cận mục tiêu nhanh chóng.");
+                            lore.add("");
+                            break;
+                        case "Di Chuyển Ngâm Phép":
+                            lore.add("");
+                            lore.add("&7 Bỏ qua giới hạn của bản thân");
+                            lore.add("&7 Khi ngâm phép có thể di chuyển thoải moái");
+                            lore.add("");
+                            break;
+                        case "Tinh Hoa Pháp Thuật":
+                            lore.add("");
+                            lore.add("&7 Hấp thụ tinh hoa của trời và đất");
+                            lore.add("&7 Và dùng những tinh hoa đó tăng pháp thuật của bản thân");
+                            lore.add("&7 Tăng theo cấp độ: &82&7/&f4&7/&a6&7/&b8&7/&e10&7/&612/&914/&d16/&c18/&420.");
+                            lore.add("");
+                            break;
+                        case "Địa Ngục Sấm Sét":
+                            lore.add("");
+                            lore.add("&7 Kỹ năng có sát thương cao, phạm vi tấn công rộng");
+                            lore.add("&7 Khi niệm tạo ra 1 vùng &cĐịa ngục sấm sét");
+                            lore.add("&7 Gây ra nỗi khiếp sợ cho &ekẻ địch");
+                            lore.add("");
+                            break;
+                        case "Không Độ Tuyệt Đối":
+                            lore.add("");
+                            lore.add("&7 Dùng nguyên tố làm chất dẫn, ngưng tụ thành mũi tên");
+                            lore.add("&7 Bắn thẳng ra, khi va chạm với &emục tiêu");
+                            lore.add("Sẽ &bđóng băng&7 mục tiêu và mặt đất xung quanh");
+                            lore.add("");
+                            break;
+                        case "Liệt Diễm Xung Kích":
+                            lore.add("");
+                            lore.add("&7 Đánh dấu mục tiêu mà bạn nhìn vào trong vòng 3 giây");
+                            lore.add("&7 Nguyên tố tại vị trí của &emục tiêu&7 sẽ gây ra vụ nổ");
+                            lore.add("&7 Hất tung tất cả mục tiêu xung quanh");
                             lore.add("");
                             break;
                     }

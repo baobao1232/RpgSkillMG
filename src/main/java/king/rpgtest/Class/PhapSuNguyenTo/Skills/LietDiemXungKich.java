@@ -1,9 +1,15 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -12,25 +18,94 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class LietDiemXungKich extends Skill {
-    private static final int RADIUS = 5; // Radius để hất tung
     private static final double RANGE = 15; // Khoảng cách nhìn vào mục tiêu
 
     public LietDiemXungKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
     }
 
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
+
     @Override
     public void use(Player caster) {
-        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, RANGE);
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
+            return;
+        }
 
+        activateSkill(caster);
+        caster.sendMessage("1");
+
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, RANGE);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+
+        int RADIUS = (levelSkill == 1) ? 2 :
+                (levelSkill == 2) ? 3 :
+                        (levelSkill == 3) ? 4 :
+                                (levelSkill == 4) ? 5 :
+                                        (levelSkill == 5) ? 6 :
+                                                (levelSkill == 6) ? 7 : 2;
+        deactivateSkill(caster);
         if (target != null) {
+            caster.sendMessage("2");
+            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.7, target);
+            // Phát particles REDSTONE trước khi thực hiện kỹ năng
+            new BukkitRunnable() {
+                int duration = 0; // Biến đếm thời gian (ticks)
+
+                @Override
+                public void run() {
+                    caster.sendMessage("3");
+                    if (duration >= 3 * 20){
+                        this.cancel();
+                    }
+                    caster.sendMessage("3.1");
+                    if (!target.isValid()){
+                        this.cancel();
+                        return;
+
+                    }
+                    caster.sendMessage("3.2");
+                    if (target instanceof Player){
+                        if (PlayerDeathManager.isPlayerDead(target.getUniqueId())){
+                            this.cancel();
+                            return;
+                        }
+                    }
+                    caster.sendMessage("3.3");
+                    Location particleLocation = target.getLocation().add(0, 1.5, 0);
+                    // Phát particles REDSTONE
+                    target.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 5, 0.2, 0.2, 0.2, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1.0F));
+
+                    duration++; // Tăng thời gian mỗi lần chạy
+                }
+            }.runTaskTimer(Main.getPlugin(), 0, 1); // Phát particles mỗi 5 ticks (1/4 giây)
+
+
             // Kích hoạt kỹ năng sau 3 giây
             new BukkitRunnable() {
                 @Override
                 public void run() {
+                    caster.sendMessage("4");
+                    if (!target.isValid()){
+                        cancel();
+                        return;
+
+                    }
+
+                    if (target instanceof Player){
+                        if (PlayerDeathManager.isPlayerDead(target.getUniqueId())){
+                            cancel();
+                            return;
+                        }
+                    }
+
                     // Lấy vị trí của mục tiêu
                     Location targetLocation = target.getLocation();
-
+                    SkillManager.itemdisplaySkill(target, Material.PAPER, 2383, 2388, 4, 90, 0, 0, 0);
+                    SkillManager.gaydmgSkill(caster, target, finaldmg);
                     // Lấy danh sách các LivingEntity trong radius
                     List<LivingEntity> entitiesInRadius = target.getWorld().getEntitiesByClass(LivingEntity.class)
                             .stream()
@@ -39,14 +114,18 @@ public class LietDiemXungKich extends Skill {
 
                     // Hất tung mục tiêu và tất cả LivingEntity trong radius
                     for (LivingEntity entity : entitiesInRadius) {
+                        SkillManager.gaydmgSkill(caster, entity, finaldmg / 2);
                         entity.setVelocity(entity.getLocation().getDirection().multiply(1.5).setY(1)); // Điều chỉnh lực hất tung
                     }
 
-                    caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!"); // Thông báo cho người chơi
+                    // Thông báo cho người chơi
+                    caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!");
+
                 }
             }.runTaskLater(Main.getPlugin(), 3 * 20); // Kích hoạt sau 3 giây (3 giây * 20 ticks)
         } else {
             caster.sendMessage("Không có mục tiêu nào trong tầm nhìn."); // Thông báo cho người chơi nếu không có mục tiêu
         }
     }
+
 }

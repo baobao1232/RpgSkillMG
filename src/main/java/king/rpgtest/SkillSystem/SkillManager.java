@@ -14,6 +14,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.*;
@@ -81,11 +82,13 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123));
         skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123));
         skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123));
-        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
-        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
-        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 1, 0, 1, 1, phapsunguyento, 1, 4, 123));
-        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
-        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 1, 0, 1, 1, phapsunguyento, 1, 1, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 25, phapsunguyento, 1, 9, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Di Chuyển Ngâm Phép", 37, 0, 0, 0, phapsunguyento, 1, 1, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Tinh Hoa Pháp Thuật", 40, 0,0,0,phapsunguyento, 1, 10, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123));
+        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123));
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 5, 123));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123));
@@ -1037,7 +1040,7 @@ public class SkillManager {
                 newLocation.setPitch(0);
                 itemDisplay.teleport(newLocation);
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi 2 ticks (0.1 giây)
+        }.runTaskTimer(Main.getPlugin(), 0L, 3L); // Cập nhật mỗi 2 ticks (0.1 giây)
     }
 
     // Hàm duy trì endModelID theo player và thời gian duration
@@ -1183,8 +1186,13 @@ public class SkillManager {
     }
 
     public static void castSpell(LivingEntity entity, Material material, int startModelID, int scale, int trucX, int trucY, int trucZ, int duration) {
-        PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, duration * 20, 5); // 1 = mức độ chậm
-        entity.addPotionEffect(slowness);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(entity.getUniqueId());
+        if(playerData != null && playerData.getCLASS().equals("PHAPSUNGUYENTO")){
+            if(!playerData.hasSkill("Di Chuyển Ngâm Phép")){
+                PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, duration * 20, 5); // 1 = mức độ chậm
+                entity.addPotionEffect(slowness);
+            }
+        }
 
         // Tạo ItemStack với Material và startModelID
         ItemStack itemstack = new ItemStack(material);
@@ -1228,6 +1236,12 @@ public class SkillManager {
         new BukkitRunnable() {
             @Override
             public void run() {
+                if (PlayerDeathManager.isPlayerDead(entity.getUniqueId()) && entity.isValid()){
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
                 // Kiểm tra thời gian còn lại
                 int timeLeft = remainingTicks.decrementAndGet();
                 if (timeLeft <= 0) {
@@ -1256,7 +1270,7 @@ public class SkillManager {
                 itemDisplay.setTransformation(updatedTransformation);
 
                 // Ghi log để kiểm tra
-                Bukkit.getLogger().info("ItemDisplay và particle còn lại: " + (timeLeft / 20.0) + " giây");
+//                Bukkit.getLogger().info("ItemDisplay và particle còn lại: " + (timeLeft / 20.0) + " giây");
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
     }

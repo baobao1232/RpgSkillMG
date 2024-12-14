@@ -263,6 +263,10 @@ public class PlayerData {
         this.SKILLS.put(skillName, level);
     }
 
+    public boolean hasSkill(String skillName) {
+        return this.SKILLS.containsKey(skillName);
+    }
+
     public Integer getSkillLevel(String skillName) {
         return this.SKILLS.getOrDefault(skillName, 0);  // Trả về 0 nếu không tìm thấy skillName trong SKILLS
     }
