@@ -72,6 +72,7 @@ king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$1.class
 king\rpgtest\ItemSystem\ItemSeller\SellerGui.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoHoaTien.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$3.class
 king\rpgtest\Class\MucSu\MucSuListener.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AnhSangPhuocLanh$1$2.class
@@ -126,7 +127,9 @@ king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuSkills.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang$2.class
 king\rpgtest\SkillSystem\SkillLore.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathManager.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich$2.class
 king\rpgtest\SkillSystem\Buff\BuffCommands.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$2.class
 king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$2.class
 king\rpgtest\Class\MucSu\MucSuSkills.class

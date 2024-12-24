@@ -15,6 +15,7 @@ public class KiemKhachListener implements Listener {
     private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
     private final double baseCooldown = 3.0; // Thời gian cooldown
     public static Color kiemkhach_Color = Color.fromRGB(255, 105, 31);
+    public static net.md_5.bungee.api.ChatColor kiemkhach_Color_chat = net.md_5.bungee.api.ChatColor.of("#ff691f");
 
     @EventHandler
     public void onKiemKhachAtk(EntityDamageByEntityEvent event) {

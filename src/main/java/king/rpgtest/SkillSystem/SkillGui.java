@@ -1,8 +1,15 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.KiSi.KiSiListener;
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
+import king.rpgtest.Class.MucSu.MucSuListener;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -280,6 +287,8 @@ public class SkillGui {
 
     private static ItemStack createClassItem(String className) {
         ItemStack item;
+        String name = getClassColor(className);  // Lấy màu sắc từ hàm getClassColor
+
         switch (className) {
             case "newbie":
                 item = new ItemStack(Material.GOLDEN_SWORD);
@@ -312,15 +321,37 @@ public class SkillGui {
 
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setDisplayName(className);
+            // Áp dụng màu sắc vào tên item
+            meta.setDisplayName(ChatColor.translateAlternateColorCodes('&',name));
+
             List<String> lore = new ArrayList<>();
             // Thêm thông tin về class vào đây nếu cần
             lore.add("Thông tin về " + className);
             meta.setLore(lore);
+
             item.setItemMeta(meta);
         }
 
         return item;
     }
+
+    private static String getClassColor(String className) {
+        // Hàm trả về màu sắc cho mỗi class
+        switch (className) {
+            case "kiemkhach":
+                return KiemKhachListener.kiemkhach_Color_chat + className;
+            case "mucsu":
+                return MucSuListener.mucSu_Color_chat + className;
+            case "phapsunguyento":
+                return PhapSuNguyenToListener.phapsu_color_chat + className;
+            case "kisi":
+                return KiSiListener.kiSi_color_chat + className;
+            case "thuatsi":
+                return ThuatSiListener.thuatsi_color_chat + className;
+            default:
+                return "&f" + className; // Mặc định không có màu
+        }
+    }
+
 
 }

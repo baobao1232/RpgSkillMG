@@ -5,6 +5,10 @@ import com.google.gson.GsonBuilder;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.Class.KiSi.KiSiListener;
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
+import king.rpgtest.Class.MucSu.MucSuListener;
+import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
@@ -683,19 +687,19 @@ public class PlayerDataManager {
             case "NEWBIE":
                 return "§2NB";
             case "PHAPSUNGUYENTO":
-                return "§cPS";
+                return PhapSuNguyenToListener.phapsu_color_chat + "PS";
             case "KIEMKHACH":
-                return "§eKK";
+                return KiemKhachListener.kiemkhach_Color_chat + "KK";
             case "BACTHAYPHAOSUNG":
                 return "§aBT";
             case "MUCSU":
-                return "§dMS";
+                return MucSuListener.mucSu_Color_chat + "MS";
             case "TRIEUHOISU":
                 return "§6THS";
             case "KISI":
                 return KiSiListener.kiSi_color_chat + "KS";
             case "THUATSI":
-                return "TS";
+                return ThuatSiListener.thuatsi_color_chat + "TS";
             default:
                 return "§9NEW"; // Màu xám cho lớp mặc định
         }

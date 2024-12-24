@@ -1,5 +1,6 @@
 package king.rpgtest.Class.PhapSuNguyenTo;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.*;
@@ -22,8 +23,8 @@ import java.util.Random;
 public class PhapSuNguyenToListener implements Listener {
     private static final int BASE_DAMAGE = 1;
     private boolean canShoot = true;
-    public static Color phapsu_Color = Color.fromRGB(186, 85, 211);
-    public static net.md_5.bungee.api.ChatColor phapsu_color_chat = net.md_5.bungee.api.ChatColor.of("#BA55D3");
+    public static Color phapsu_Color = Color.fromRGB(3, 252, 169);
+    public static net.md_5.bungee.api.ChatColor phapsu_color_chat = net.md_5.bungee.api.ChatColor.of("#03fca9");
 
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
@@ -70,6 +71,7 @@ public class PhapSuNguyenToListener implements Listener {
                                 .multiply(0.5); // Điều chỉnh lực hất
                         knockback.setY(0.5); // Tăng chiều cao hất tung
                         target.setVelocity(knockback);
+                        ItemManager.setDurabilityItem(player, player.getItemInHand());
                     }
                 }
             }
@@ -114,7 +116,7 @@ public class PhapSuNguyenToListener implements Listener {
 //                }
 
                 // Kiểm tra va chạm với entity
-                for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 1.0, 1.0, 1.0)) {
+                for (Entity entity : particleLocation.getWorld().getNearbyEntities(particleLocation, 0.5, 0.5, 0.5)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
                         LivingEntity target = (LivingEntity) entity; // Ép kiểu sang LivingEntity
 
@@ -133,7 +135,7 @@ public class PhapSuNguyenToListener implements Listener {
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
                         int intbdDamage = bdDamage.intValue();
                         PlayerDataManager.showHologram(target, "attack", intbdDamage);
-
+                        ItemManager.setDurabilityItem(player, player.getItemInHand());
                         this.cancel();
                         return;
                     }

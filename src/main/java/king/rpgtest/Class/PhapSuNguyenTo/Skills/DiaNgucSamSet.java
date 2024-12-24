@@ -46,6 +46,7 @@ public class DiaNgucSamSet extends Skill {
                                         (levelSkill == 5)? 6:
                                                 (levelSkill == 6)? 7:
                                                         (levelSkill == 7)? 8: 1;
+        int scale = (levelSkill == 1) ? 2 : (levelSkill == 4) ? 3 : (levelSkill == 7) ? 5 : 1;
         // Lấy vị trí của caster ngay khi bắt đầu kỹ năng
         SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150, timecast);
         SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 150,0,0, timecast);
@@ -56,8 +57,9 @@ public class DiaNgucSamSet extends Skill {
             @Override
             public void run() {
                 deactivateSkill(caster);
+                SkillManager.itemdisplaySkill(caster, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
                 // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
-                VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 0,0,0, timecast);
+                VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 3,252,169, timecast);
                 new BukkitRunnable() {
                     int elapsedTime = 0;
 

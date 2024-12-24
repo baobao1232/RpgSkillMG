@@ -2,7 +2,9 @@ package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
+import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
+import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -125,9 +127,13 @@ public class SkillLore {
                 } else if (playerClass.equals("KISI")) {
                     skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("PHAPSUNGUYENTO")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("KIEMKHACH")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                } else if (playerClass.equals("MUCSU")){
+                    skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                } else if (playerClass.equals("THUATSI")) {
+                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat +skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else {
                     skillDisplayName = "&8[&c&lSKILL&8] " + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 }

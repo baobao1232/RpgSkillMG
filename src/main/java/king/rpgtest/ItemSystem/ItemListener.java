@@ -10,6 +10,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HealParticles;
 import king.rpgtest.effect.HieuUngTest;
 import org.bukkit.*;
+import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.LivingEntity;
@@ -17,6 +18,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -43,6 +45,8 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+
+import static king.rpgtest.ItemSystem.ItemManager.isWeaponItem;
 
 public class ItemListener implements Listener {
     private final ItemManager itemManager;
@@ -1572,7 +1576,7 @@ public class ItemListener implements Listener {
                     // Sửa chữa item được kéo thả vào
                     itemManager.repairItem(clickedItem);
 
-                    // Xóa item đang kéo (bình sửa chữa) sau khi sử dụng
+                    // Xóa item đang kéo sau khi sử dụng
                     cursorItem.setAmount(cursorItem.getAmount() - 1);
                     if (cursorItem.getAmount() == 0) {
                         player.getInventory().setItem(event.getHotbarButton(), null);
@@ -1583,5 +1587,46 @@ public class ItemListener implements Listener {
             }
         }
     }
+
+    //huy su kien tools cua item weap
+    @EventHandler
+    public void onBlockBreak(BlockBreakEvent event) {
+        // Lấy item mà người chơi đang sử dụng (có thể là cuốc, xẻng, v.v.)
+        ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+
+        // Kiểm tra nếu item là vũ khí
+        if (itemStack != null && isWeaponItem(itemStack)) {
+            // Nếu item là vũ khí, hủy hành động đào
+            event.setCancelled(true);
+            Bukkit.getLogger().info("Block break event cancelled because the item is a weapon.");
+        }
+    }
+
+    @EventHandler
+    public void onPlayerUse(PlayerInteractEvent event) {
+        ItemStack itemStack = event.getItem();
+
+        // Kiểm tra nếu item là vũ khí
+        if (itemStack != null && isWeaponItem(itemStack)) {
+            event.setCancelled(true);
+            Bukkit.getLogger().info("Player tried using a weapon, but action is cancelled.");
+        }
+    }
+
+    @EventHandler
+    public void onPlayerHoeInteract(PlayerInteractEvent event) {
+        if (event.getItem() != null && isWeaponItem(event.getItem())) {
+            if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                // Kiểm tra nếu block mà người chơi đang tương tác là đất
+                Block block = event.getClickedBlock();
+                if (block != null && (block.getType() == Material.DIRT || block.getType() == Material.GRASS_BLOCK)) {
+                    event.setCancelled(true); // Hủy sự kiện nếu người chơi sử dụng hoe trên đất
+                    Bukkit.getLogger().info("Player tried to hoe the ground with a weapon tool.");
+                }
+            }
+        }
+    }
+
+
 
 }

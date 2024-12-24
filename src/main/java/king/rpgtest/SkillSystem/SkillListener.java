@@ -365,7 +365,7 @@ public class SkillListener implements Listener {
     }
 
     @EventHandler
-    public void onJump(PlayerMoveEvent event) {
+    public void onmove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
 
         if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
@@ -418,7 +418,9 @@ public class SkillListener implements Listener {
         if (event.getView().getOriginalTitle().equals("Chọn Class")) {
             event.setCancelled(true);
 
-            String className = clickedItem.getItemMeta().getDisplayName();
+            String displayName = clickedItem.getItemMeta().getDisplayName();
+            String className = ChatColor.stripColor(displayName);
+
             String CLASSNAME = className.toUpperCase();
             setPlayerClass(player, CLASSNAME);
             player.sendMessage("Bạn đã chọn class thành công");

@@ -1,5 +1,6 @@
 package king.rpgtest.Class.ThuatSi;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.*;
@@ -18,6 +19,8 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 public class ThuatSiListener implements Listener {
+    public static Color thuatsi_Color = Color.fromRGB(186, 85, 211);
+    public static net.md_5.bungee.api.ChatColor thuatsi_color_chat = net.md_5.bungee.api.ChatColor.of("#BA55D3");
     private boolean canShoot = true;
 
     @EventHandler
@@ -50,7 +53,7 @@ public class ThuatSiListener implements Listener {
         double speed = 1.5;
         double distance = 10;
 
-        ItemStack itemStack = new ItemStack(Material.PAPER); // Chọn loại item bạn muốn
+        ItemStack itemStack = new ItemStack(Material.SKELETON_SKULL); // Chọn loại item bạn muốn
 
         // Lấy vị trí mắt của người chơi và hướng nhìn
         Location eyeLocation = caster.getEyeLocation();
@@ -102,6 +105,7 @@ public class ThuatSiListener implements Listener {
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);
                         int intbdDamage = bdDamage.intValue();
                         PlayerDataManager.showHologram(target, "attack", intbdDamage);
+                        ItemManager.setDurabilityItem(caster, caster.getItemInHand());
                         itemDisplay.remove();
                         this.cancel(); // Dừng khi đã gây sát thương
                         return;
