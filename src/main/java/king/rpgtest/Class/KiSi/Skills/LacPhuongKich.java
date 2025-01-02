@@ -23,8 +23,8 @@ import java.util.Random;
 public class LacPhuongKich extends Skill {
     private final Random random = new Random();
 
-    public LacPhuongKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
+    public LacPhuongKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
     private final String name = super.getName();

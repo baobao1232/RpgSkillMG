@@ -22,8 +22,8 @@ import java.util.List;
 
 public class ThuanKich extends Skill {
 
-    public ThuanKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
+    public ThuanKich(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
     private final int damage = super.getDamage();

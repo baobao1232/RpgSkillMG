@@ -36,8 +36,8 @@ public class PhaoHoaTien extends Skill {
 
     // Các loại block mà ItemDisplay có thể bay xuyên qua
 
-    public PhaoHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public PhaoHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
     @Override

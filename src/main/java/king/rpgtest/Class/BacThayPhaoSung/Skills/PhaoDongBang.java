@@ -29,8 +29,8 @@ public class PhaoDongBang extends Skill {
     // Lưu trữ trạng thái của các block đã biến thành băng
     private Map<Location, Material> originalBlocks = new HashMap<>();
     private int time = 10;
-    public PhaoDongBang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public PhaoDongBang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
     String name = super.getName();

@@ -19,8 +19,8 @@ import java.util.Map;
 
 public class PhanCongBaoTap extends Skill {
 
-    public PhanCongBaoTap(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId);
+    public PhanCongBaoTap(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
     private final String name = super.getName();
     private int timecast;

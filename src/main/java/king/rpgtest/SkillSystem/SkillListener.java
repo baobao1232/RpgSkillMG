@@ -1,11 +1,14 @@
 package king.rpgtest.SkillSystem;
 
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
+import eu.decentsoftware.holograms.api.DHAPI;
+import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.DiChuyenNgamPhep;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
+import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -13,8 +16,10 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -714,25 +719,99 @@ public class SkillListener implements Listener {
     private void applySkillPassive(Player player, String itemName, int newlevel){
         // Gọi phương thức applyPassiveKiemVuTinhThong
         if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
-            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123);
+            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123, "");
             skill.applyPassiveKiemVuTinhThong(player);
         }
 
         if (itemName.equals("Khí Thế Bùng Nổ")){
-            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5, 123);
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5, 123, "");
             skill.applyPassiveKhiTheBungNo(player);
         }
 
         if (itemName.equals("Cố Thủ")){
-            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123);
+            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123, "");
             skill.applyCoThu(player);
         }
 
         if (itemName.equals("Tinh Hoa Pháp Thuật")){
-            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123);
+            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123, "");
             skill.applyTinhHoaPhapThuat(player);
 
         }
 
+    }
+
+    //cast skill
+    @EventHandler
+    public void onCastSkill(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+
+        // Kiểm tra nếu player đang trong trạng thái casting
+        if (!CastManager.isCasting(player.getName())) {
+            return; // Nếu không trong trạng thái casting thì không xử lý
+        }
+
+        // Kiểm tra nếu người chơi click chuột trái hoặc phải
+        if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            // Người chơi nhấn chuột trái - "L"
+            CastManager.addCastEvent(player.getName(), "L");
+            // Hiển thị hologram với chữ "L"
+            displayHologram(player, "L");
+        } else if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            // Người chơi nhấn chuột phải - "R"
+            CastManager.addCastEvent(player.getName(), "R");
+            // Hiển thị hologram với chữ "R"
+            displayHologram(player, "R");
+        }
+
+//        // Gửi tin nhắn debug ra thông qua CastManager
+//        CastManager.sendMessage(player.getName());
+    }
+
+    private void displayHologram(Player player, String castType) {
+        // Lấy vị trí người chơi
+        Location playerLocation = player.getLocation();
+        Vector direction = playerLocation.getDirection().normalize(); // Lấy hướng nhìn của player
+        Vector offset = direction.multiply(2);  // Khoảng cách từ player (2 block)
+
+        // Vị trí của hologram trước ngực player
+        Location hologramLocation = playerLocation.clone().add(offset).add(0, 1.5, 0);
+
+        // Tạo message cho hologram (chữ "L" hoặc "R")
+        String hologramMessage = "§f" + castType;  // Tạo văn bản cho hologram
+
+        // Tạo hologram ngay lập tức
+        String hologramName = "Holo_" + System.currentTimeMillis(); // Tên hologram sẽ bao gồm thời gian để tránh trùng lặp
+        createHologram(player, hologramLocation, hologramMessage, hologramName);
+    }
+
+    private void createHologram(Player player, Location location, String message, String hologramName) {
+        try {
+            // Tạo hologram với vị trí và message
+            Hologram hologram = DHAPI.createHologram(hologramName, location);
+            DHAPI.addHologramLine(hologram, message);
+
+            // Lên lịch xóa hologram sau 2 giây (40 ticks)
+            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                deleteHologram(hologramName); // Xóa hologram ngay sau khi nó được tạo
+            }, 40L); // Chờ 2 giây (40 ticks)
+
+        } catch (Exception e) {
+            Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void deleteHologram(String hologramName) {
+        try {
+            // Xóa hologram theo tên
+            Hologram hologram = DHAPI.getHologram(hologramName);
+            if (hologram != null) {
+                hologram.delete();
+            }
+        } catch (Exception e) {
+            Bukkit.getLogger().severe("Failed to delete hologram: " + hologramName);
+            e.printStackTrace();
+        }
     }
 }

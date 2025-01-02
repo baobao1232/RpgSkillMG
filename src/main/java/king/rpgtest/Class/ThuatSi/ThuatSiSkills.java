@@ -7,8 +7,8 @@ import org.bukkit.entity.Player;
 
 public class ThuatSiSkills extends Skill {
 
-    public ThuatSiSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public ThuatSiSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
     private final int damage = super.getDamage();
@@ -20,38 +20,39 @@ public class ThuatSiSkills extends Skill {
     private final int level = super.getLevel();
     private final int maxlevel = super.getmaxLevel();
     private final int modelId = super.getmodelId();
+    private final String cast = super.getCast();
     @Override
     public void use(Player player) {
         switch (name) {
             case "Tâm Thức Siêu Việt":
-                new TamThucSieuViet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new TamThucSieuViet(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Bóng Lửa":
-                new BongLua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new BongLua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Làn Sóng Hắc Ám":
-                new LanSongHacAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new LanSongHacAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Tứ Tinh Lao Quang":
-                new TuTinhQuangLao(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new TuTinhQuangLao(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Mũi Tên Nguyền Rủa":
-                new MuiTenNguyenRua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new MuiTenNguyenRua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Mũi Tên Rút Máu":
-                new MuiTenRutMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new MuiTenRutMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Quỷ Ám":
-                new QuyAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new QuyAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Thuật Hút Máu":
-                new ThuatHutMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new ThuatHutMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "U Hồn Đeo Bám":
-                new UHonDeoBam(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new UHonDeoBam(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Cánh Cửa Tử Vong":
-                new CanhCuaTuvong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId).use(player);
+                new CanhCuaTuvong(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             default:
                 break;

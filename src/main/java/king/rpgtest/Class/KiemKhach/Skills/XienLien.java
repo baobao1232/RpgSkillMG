@@ -23,8 +23,8 @@ import java.util.List;
 import java.util.UUID;
 
 public class XienLien extends Skill {
-    public XienLien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public XienLien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
     private final int damage = super.getDamage();
     private final String name = super.getName();

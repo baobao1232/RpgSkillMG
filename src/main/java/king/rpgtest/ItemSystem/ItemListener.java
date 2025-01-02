@@ -62,6 +62,8 @@ public class ItemListener implements Listener {
     private static final HashMap<UUID, HashMap<String, Integer>> previousPlayerStats = new HashMap<>();
     private final HashMap<UUID, BukkitRunnable> activePotionTasks = new HashMap<>();
     private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
+    private static final YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
+    private final String giamdinhName = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', config.getString("gui.identify.name"))).trim();
 
     // Nạp cấu hình từ file
     private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
@@ -647,9 +649,9 @@ public class ItemListener implements Listener {
     public void onGiamDinh(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         Inventory inventoryClick = event.getClickedInventory();
-        String title = event.getView().getOriginalTitle();
+        String title = ChatColor.stripColor(event.getView().getOriginalTitle()).trim();
 
-        if (inventoryClick != null && title.contains("₻")) {
+        if (inventoryClick != null && title.equalsIgnoreCase(giamdinhName)) {
 
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
@@ -711,7 +713,7 @@ public class ItemListener implements Listener {
                             count--;
                         } else {
                             // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
-                            if (player.getOpenInventory().getTitle().contains("Giám định")) {
+                            if (title.equalsIgnoreCase(giamdinhName)) {
                                 DongyGiamDinh(player, itemInSlot19);
                             } else {
                                 player.sendMessage("Giám định bị huỷ do bạn đã thực hiện hành động khác.");
@@ -805,12 +807,11 @@ public class ItemListener implements Listener {
     public void DongGuiGiamDinh(InventoryCloseEvent event) {
         Player player = (Player) event.getPlayer();
         Inventory inventory = event.getInventory();
-        String title = event.getView().getOriginalTitle();
-        if (title.contains("Giám định vật phẩm")) {
+        String title = ChatColor.stripColor(event.getView().getOriginalTitle().trim());
+        if (title.equalsIgnoreCase(giamdinhName)) {
             itemManager.cancelCountdownTask(player);
 
             // Danh sách các slot cần kiểm tra khi đóng GUI
-            //player.sendMessage("2 ne");
             int[] slotsToCheck = {19, 25};
 
             for (int slot : slotsToCheck) {

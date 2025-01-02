@@ -5,8 +5,8 @@ import org.bukkit.entity.Player;
 
 public class DiChuyenNgamPhep extends Skill {
 
-    public DiChuyenNgamPhep(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public DiChuyenNgamPhep(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
     @Override

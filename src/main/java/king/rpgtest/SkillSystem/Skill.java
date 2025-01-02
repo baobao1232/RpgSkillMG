@@ -15,8 +15,9 @@ public abstract class Skill {
     private int level;
     private int maxlevel;
     private int modelId;
+    private final String cast;
 
-    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel, int modelId) {
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel, int modelId, String cast) {
         this.name = name;
         this.levelRequired = levelRequired;
         this.damage = damage;
@@ -26,6 +27,7 @@ public abstract class Skill {
         this.level = level;
         this.maxlevel = maxlevel;
         this.modelId = modelId;
+        this.cast = cast;
     }
 
     public String getclassNAME(){
@@ -65,6 +67,10 @@ public abstract class Skill {
             }
         }
         return true;
+    }
+
+    public String getCast(){
+        return cast;
     }
 
     protected void activateSkill(Player player) {

@@ -57,6 +57,7 @@ public class PlayerDataManager {
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
+    private final Map<String, String> currentHolograms = new HashMap<>();
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();

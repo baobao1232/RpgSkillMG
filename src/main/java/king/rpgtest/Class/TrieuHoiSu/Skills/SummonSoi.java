@@ -14,18 +14,18 @@ import org.bukkit.scheduler.BukkitRunnable;
 public class SummonSoi extends Skill {
     private TrieuHoiSuListener trieuHoiSuListener;
 
-    public SummonSoi(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId);
+    public SummonSoi(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
-    private final int damage = super.getDamage();
-    private final int levelreq = super.getLevelRequired();
-    private final int cooldown = super.getCooldown();
-    private final int mana = super.getMana();
-    private final String getclass = super.getclassNAME();
-    private final String name = super.getName();
-    private final int level = super.getLevel();
-    private final int maxlevel = super.getmaxLevel();
+    private final int damage = getDamage();
+    private final int levelreq = getLevelRequired();
+    private final int cooldown = getCooldown();
+    private final int mana = getMana();
+    private final String getclass = getclassNAME();
+    private final String name = getName();
+    private final int level = getLevel();
+    private final int maxlevel = getmaxLevel();
 
     @Override
     public void use(Player player) {
