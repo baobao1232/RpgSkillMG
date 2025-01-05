@@ -1,7 +1,13 @@
 package king.rpgtest.Class.ThuatSi.Skills;
 
+import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.PlayerData;
+import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -12,16 +18,39 @@ import org.bukkit.util.Vector;
 import java.util.List;
 import java.util.stream.Collectors;
 
-public class LanSongHacAm extends Skill {
+public class BaoLietHoa extends Skill {
 
-    public LanSongHacAm(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
+    public BaoLietHoa(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
+    private final String name = super.getName();
+    private final int damage = super.getDamage();
     @Override
     public void use(Player caster) {
-        // Vị trí của người chơi
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0F); // Màu đỏ với kích thước 1.0
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
+            return;
+        }
+
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        int levelSkill = playerData.getSkillLevel(name);
+
+
+        Particle.DustOptions dustOptions = new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1.0F); // Màu đỏ với kích thước 1.0
 
         // Tạo hiệu ứng particle redstone
         Location location = caster.getLocation();
@@ -39,10 +68,15 @@ public class LanSongHacAm extends Skill {
         caster.getWorld().createExplosion(frontLocation,0,false,false);
 
         // Gây sát thương cho các LivingEntity trong khu vực
-        List<LivingEntity> targets = getNearbyLivingEntities(caster, 2); // Lấy các LivingEntity trong bán kính 2 block
+        List<LivingEntity> targets = getNearbyLivingEntities(caster, 3); // Lấy các LivingEntity trong bán kính 2 block
         for (LivingEntity target : targets) {
-            target.damage(5.0); // Gây 5 điểm sát thương (có thể thay đổi theo ý muốn)
+            if(SkillManager.isTargetInParty(caster,target)){
+                continue;
+            }
+            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, target);
+            SkillManager.gaydmgSkill(caster, target, finaldmg);
         }
+        deactivateSkill(caster);
     }
 
     private List<LivingEntity> getNearbyLivingEntities(Player player, double radius) {

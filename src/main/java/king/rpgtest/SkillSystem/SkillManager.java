@@ -130,11 +130,12 @@ public class SkillManager {
         skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, ""));
 
         //thuatsi
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 1, 1, 1, 1, thuatsi, 1, 5, 123, ""));
-        skillsList.add(new ThuatSiSkills("Bóng Lửa", 1, 1, 1, 1, thuatsi, 1, 5, 123, "LLR"));
-        skillsList.add(new ThuatSiSkills("Làn Sóng Hắc Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
+
+        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 5, 123,"LLL"));
+        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 9, 9, thuatsi, 1, 7, 123, "LLR"));
         skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 1, 1, 1, 1, thuatsi, 1, 5, 123, ""));
         skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Quỷ Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
@@ -1278,5 +1279,29 @@ public class SkillManager {
     public static double getGroundY(Location location) {
         double y = location.getWorld().getHighestBlockYAt(location);
         return y;
+    }
+
+    public static String convertCast(String input) {
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+
+            // Thay thế ký tự
+            if (c == 'L') {
+                result.append("᎘");
+            } else if (c == 'R') {
+                result.append("᎙");
+            } else {
+                result.append(c);
+            }
+
+            // Thêm khoảng trắng nếu không phải ký tự cuối
+            if (i < input.length() - 1) {
+                result.append(" ");
+            }
+        }
+
+        return result.toString();
     }
 }

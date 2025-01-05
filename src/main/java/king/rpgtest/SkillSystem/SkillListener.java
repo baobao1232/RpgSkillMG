@@ -6,12 +6,14 @@ import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.DiChuyenNgamPhep;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -23,9 +25,11 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -363,7 +367,9 @@ public class SkillListener implements Listener {
     @EventHandler
     public void onjump(PlayerJumpEvent event) {
         Player player = event.getPlayer();
-
+        if(CastManager.isCasting(player.getName())){
+            event.setCancelled(true);
+        }
         if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
             event.setCancelled(true);
         }
@@ -372,6 +378,7 @@ public class SkillListener implements Listener {
     @EventHandler
     public void onmove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
+
 
         if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
             event.setCancelled(true);
@@ -751,60 +758,113 @@ public class SkillListener implements Listener {
             return; // Nếu không trong trạng thái casting thì không xử lý
         }
 
-        // Kiểm tra nếu người chơi click chuột trái hoặc phải
-        if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
-            // Người chơi nhấn chuột trái - "L"
-            CastManager.addCastEvent(player.getName(), "L");
-            // Hiển thị hologram với chữ "L"
-            displayHologram(player, "L");
-        } else if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-            // Người chơi nhấn chuột phải - "R"
-            CastManager.addCastEvent(player.getName(), "R");
-            // Hiển thị hologram với chữ "R"
-            displayHologram(player, "R");
+        // Kiểm tra nếu action đến từ tay chính (main hand)
+        if (event.getHand() == EquipmentSlot.HAND) {
+            ItemStack item = player.getInventory().getItemInMainHand();
+            if(!ItemManager.isWeapon(item)){
+                player.sendMessage("Vui lòng càm vũ khí để có thể cast skill");
+                return;
+            }
+
+            // Kiểm tra nếu người chơi click chuột trái
+            if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
+                // Người chơi nhấn chuột trái - "L"
+                CastManager.addCastEvent(player.getName(), "L");
+                displayHologramWithEffect(player, "L");
+                event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột trái
+            }
+            // Kiểm tra nếu người chơi click chuột phải
+            else if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+                // Người chơi nhấn chuột phải - "R"
+                CastManager.addCastEvent(player.getName(), "R");
+                displayHologramWithEffect(player, "R");
+                event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột phải
+            }
         }
-
-//        // Gửi tin nhắn debug ra thông qua CastManager
-//        CastManager.sendMessage(player.getName());
     }
 
-    private void displayHologram(Player player, String castType) {
-        // Lấy vị trí người chơi
+    private void displayHologramWithEffect(Player player, String castType) {
+        // Lấy vị trí và hướng nhìn của player
         Location playerLocation = player.getLocation();
-        Vector direction = playerLocation.getDirection().normalize(); // Lấy hướng nhìn của player
-        Vector offset = direction.multiply(2);  // Khoảng cách từ player (2 block)
+        Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
 
-        // Vị trí của hologram trước ngực player
-        Location hologramLocation = playerLocation.clone().add(offset).add(0, 1.5, 0);
+        // Tính toán vị trí ngay phía trước mặt player (1 block trước và 1.5 block cao)
+        Location hologramLocation = playerLocation.add(direction.multiply(1)).add(0, 1.2, 0); // Dịch lên trục Y và hướng về trước mặt
 
-        // Tạo message cho hologram (chữ "L" hoặc "R")
-        String hologramMessage = "§f" + castType;  // Tạo văn bản cho hologram
+        // Tạo hiệu ứng khói ngay vị trí
+        hologramLocation.getWorld().spawnParticle(Particle.SMOKE_NORMAL, hologramLocation, 20, 0.3, 0.3, 0.3, 0);
 
-        // Tạo hologram ngay lập tức
-        String hologramName = "Holo_" + System.currentTimeMillis(); // Tên hologram sẽ bao gồm thời gian để tránh trùng lặp
-        createHologram(player, hologramLocation, hologramMessage, hologramName);
+        // Tạo message hologram (chữ "L" hoặc "R")
+        String hologramMessage = "§f" + castType;
+
+        // Tạo và di chuyển hologram theo player
+        String hologramName = "Holo_" + player.getUniqueId() + "_" + System.nanoTime(); // Đặt tên duy nhất
+        createMovingHologram(player, hologramLocation, hologramMessage, hologramName);
     }
 
-    private void createHologram(Player player, Location location, String message, String hologramName) {
+    private void createMovingHologram(Player player, Location location, String message, String hologramName) {
         try {
-            // Tạo hologram với vị trí và message
+            // Xóa hologram cũ nếu tồn tại
+            deleteHologram(hologramName);
+
+            // Tạo hologram mới
             Hologram hologram = DHAPI.createHologram(hologramName, location);
             DHAPI.addHologramLine(hologram, message);
 
-            // Lên lịch xóa hologram sau 2 giây (40 ticks)
+            // Tạo một BukkitRunnable để cập nhật vị trí hologram
+            BukkitRunnable moveTask = new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (!player.isOnline() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                        this.cancel(); // Dừng nếu player offline hoặc chết
+                        return;
+                    }
+
+                    // Lấy vị trí và hướng nhìn của player
+                    Location playerLocation = player.getLocation();
+                    Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
+
+                    // Tính toán vị trí mới (1 block trước mặt, 1.5 block cao)
+                    Location updatedLocation = playerLocation.add(direction.multiply(1)).add(0, 1.2, 0);
+
+                    // Di chuyển hologram tới vị trí mới
+                    DHAPI.moveHologram(hologram, updatedLocation);
+                }
+            };
+            moveTask.runTaskTimer(Main.getPlugin(), 0L, 5L); // Chạy task mỗi 5 ticks
+
+            // Tạo hiệu ứng tại vị trí hologram
+            BukkitRunnable effectTask = new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (hologram == null) {
+                        this.cancel(); // Dừng nếu hologram null
+                        return;
+                    }
+
+                    // Thêm hiệu ứng khói tại vị trí hiện tại của hologram
+                    Location effectLocation = hologram.getLocation().clone();
+                    effectLocation.getWorld().spawnParticle(Particle.SMOKE_NORMAL, effectLocation, 10, 0.2, 0.2, 0.2, 0);
+                }
+            };
+            effectTask.runTaskTimer(Main.getPlugin(), 0L, 5L); // Chạy task mỗi 5 ticks
+
+            // Xóa hologram và các task liên quan sau 2 giây
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                deleteHologram(hologramName); // Xóa hologram ngay sau khi nó được tạo
-            }, 40L); // Chờ 2 giây (40 ticks)
+                deleteHologram(hologramName);
+                moveTask.cancel();
+                effectTask.cancel();
+            }, 40L); // 2 giây = 40 ticks
 
         } catch (Exception e) {
-            Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
+            Bukkit.getLogger().severe("Failed to create moving hologram: " + e.getMessage());
             e.printStackTrace();
         }
     }
 
     private void deleteHologram(String hologramName) {
         try {
-            // Xóa hologram theo tên
+            // Xóa hologram
             Hologram hologram = DHAPI.getHologram(hologramName);
             if (hologram != null) {
                 hologram.delete();
@@ -814,4 +874,6 @@ public class SkillListener implements Listener {
             e.printStackTrace();
         }
     }
+
+
 }

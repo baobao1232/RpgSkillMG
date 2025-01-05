@@ -3,6 +3,7 @@ package king.rpgtest.Class.ThuatSi;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -11,7 +12,6 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -28,6 +28,9 @@ public class ThuatSiListener implements Listener {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+        if(CastManager.isCasting(player.getName())){
+            return;
+        }
 
         if (itemInHand.getType() == Material.WOODEN_SHOVEL && event.getAction() == Action.LEFT_CLICK_AIR) {
             if (!playerCLASS.equals("THUATSI")) {
@@ -36,6 +39,7 @@ public class ThuatSiListener implements Listener {
             }
 
             if (canShoot) {
+
                 AttackThuatSi(player);
                 canShoot = false;
 
@@ -51,7 +55,7 @@ public class ThuatSiListener implements Listener {
 
     private void AttackThuatSi(Player caster) {
         double speed = 1.5;
-        double distance = 10;
+        double distance = 20;
 
         ItemStack itemStack = new ItemStack(Material.SKELETON_SKULL); // Chọn loại item bạn muốn
 
@@ -68,6 +72,7 @@ public class ThuatSiListener implements Listener {
         // Sử dụng BukkitRunnable để xử lý di chuyển và va chạm
         new BukkitRunnable() {
             int ticks = 0;
+
             @Override
             public void run() {
                 if (ticks * speed >= distance) {
@@ -92,7 +97,7 @@ public class ThuatSiListener implements Listener {
                 }
 
                 // Kiểm tra va chạm với entity
-                for (Entity entity : itemDisplay.getWorld().getNearbyEntities(itemDisplay.getLocation(), 1.0, 1.0, 1.0)) {
+                for (Entity entity : itemDisplay.getWorld().getNearbyEntities(itemDisplay.getLocation(), 0.5, 0.5, 0.5)) {
                     if (entity instanceof LivingEntity && !entity.equals(caster)) {
                         LivingEntity target = (LivingEntity) entity;
 
@@ -106,6 +111,12 @@ public class ThuatSiListener implements Listener {
                         int intbdDamage = bdDamage.intValue();
                         PlayerDataManager.showHologram(target, "attack", intbdDamage);
                         ItemManager.setDurabilityItem(caster, caster.getItemInHand());
+
+                        // Hất tung entity về phía sau
+                        Vector knockback = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(0.5);
+                        knockback.setY(0.4); // Thêm lực nhảy nhẹ lên cao
+                        target.setVelocity(knockback);
+
                         itemDisplay.remove();
                         this.cancel(); // Dừng khi đã gây sát thương
                         return;
@@ -117,10 +128,14 @@ public class ThuatSiListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
-
     @EventHandler
     public void onEntityDamage(EntityDamageByEntityEvent event) {
         Entity damager = event.getDamager();
+
+        if(CastManager.isCasting(damager.getName())){
+            return;
+        }
+
         if (damager instanceof ItemDisplay && damager.hasMetadata("customDamage")) {
             int damage = damager.getMetadata("customDamage").get(0).asInt();
             if (event.getEntity() instanceof LivingEntity) {

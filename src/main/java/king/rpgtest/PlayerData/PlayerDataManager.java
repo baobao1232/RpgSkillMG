@@ -617,7 +617,7 @@ public class PlayerDataManager {
                         if (skill != null) {
                             // Tạo ItemStack để đặt vào hotbar
                             ItemStack skillItem = createSkillItem(skillName);
-                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), player, "skill");
+                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), skill.getCast(), player, "skill");
                             hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                             player.sendMessage(skillName);
                         } else {

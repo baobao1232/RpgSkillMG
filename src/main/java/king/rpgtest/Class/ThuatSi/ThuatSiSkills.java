@@ -30,8 +30,8 @@ public class ThuatSiSkills extends Skill {
             case "Bóng Lửa":
                 new BongLua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
-            case "Làn Sóng Hắc Ám":
-                new LanSongHacAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
+            case "Bạo Liệt Hoả":
+                new BaoLietHoa(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Tứ Tinh Lao Quang":
                 new TuTinhQuangLao(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);

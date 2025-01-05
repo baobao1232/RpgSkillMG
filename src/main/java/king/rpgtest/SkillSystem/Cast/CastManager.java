@@ -1,4 +1,4 @@
-package king.rpgtest.SkillSystem;
+package king.rpgtest.SkillSystem.Cast;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.Map;
@@ -12,10 +12,20 @@ public class CastManager {
 
     // Thêm chuỗi cast vào map (cập nhật chuỗi)
     public static void addCastEvent(String playerName, String castType) {
+        // Lấy chuỗi cast hiện tại hoặc khởi tạo chuỗi mới
         StringBuilder currentCast = castMap.getOrDefault(playerName, new StringBuilder());
+
+        // Kiểm tra độ dài hiện tại, nếu vượt quá 5 ký tự thì hủy trước khi thêm
+        if (currentCast.length() >= 6) {
+            clearCastEvent(playerName); // Hủy trạng thái casting
+            return;
+        }
+
+        // Thêm chuỗi mới vào cast hiện tại
         currentCast.append(castType);
         castMap.put(playerName, currentCast);
     }
+
 
     // Kiểm tra nếu chuỗi cast của player khớp với yêu cầu
     public static boolean checkCast(String playerName, String requiredCast) {

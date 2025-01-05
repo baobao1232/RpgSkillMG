@@ -23,8 +23,7 @@ public class TamThucSieuViet extends Skill {
         }
 
         activateSkill(caster);
-        caster.sendMessage("skill ten la " + getName());
-        //Sao khi buff duy trì 60s, kĩ năng tiếp theo sử dụng sẽ bỏ qua cast, sau khi sử dụng sẽ mất buff.
+
         PlayerDataManager.sendCountdownTitle(caster, 5);
         new BukkitRunnable(){
             @Override
