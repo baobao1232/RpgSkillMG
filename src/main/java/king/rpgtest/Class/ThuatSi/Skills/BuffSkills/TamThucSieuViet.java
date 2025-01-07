@@ -4,7 +4,9 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -15,34 +17,35 @@ public class TamThucSieuViet extends Skill {
     }
     String name = super.getName();
     int timeBuff = 60;
+
     @Override
-    public void use(Player caster){
+    public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
 
-        PlayerDataManager.sendCountdownTitle(caster, 5);
-        new BukkitRunnable(){
-            @Override
-            public void run() {
-                deactivateSkill(caster);
-                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
-                    cancel();
-                    return;
-                }
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
 
-                if (Buff.hasBuff(caster, getName())) {
-                    caster.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
-                    return;
-                }
 
-                Buff newBuff = new Buff(name, "Bỏ qua cast", 0, timeBuff, Buff.BuffType.BUFF);
-                newBuff.apply(caster);
+    private void ThucHienSkill(Player caster){
+        if (Buff.hasBuff(caster, getName())) {
+            caster.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
+            return;
+        }
 
-            }
-        }.runTaskLater(Main.getPlugin(), 100L);
+        Buff newBuff = new Buff(name, "Bỏ qua cast", 0, timeBuff, Buff.BuffType.BUFF);
+        newBuff.apply(caster);
+
     }
 }

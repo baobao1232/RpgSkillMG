@@ -15,6 +15,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillLore;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -961,6 +962,10 @@ public class PlayerDataManager {
         if (playerData == null) {
             // Nếu không có dữ liệu của người chơi, trả về lượng sát thương cơ bản
             return baseDmg;
+        }
+
+        if (CastManager.isCasting(player.getName())){
+            return 0;
         }
 
         // Lấy lớp của người chơi

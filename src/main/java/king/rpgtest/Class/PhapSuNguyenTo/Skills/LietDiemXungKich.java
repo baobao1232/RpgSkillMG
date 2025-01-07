@@ -35,7 +35,7 @@ public class LietDiemXungKich extends Skill {
         }
 
         activateSkill(caster);
-        caster.sendMessage("1");
+//        caster.sendMessage("1");
 
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, RANGE);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());

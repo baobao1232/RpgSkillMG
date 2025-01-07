@@ -48,7 +48,11 @@ public class BaoLietHoa extends Skill {
     private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
-
+        int radius = (levelSkill == 1) ? 2 :
+                (levelSkill == 2) ? 3 :
+                        (levelSkill == 3) ? 4 :
+                                (levelSkill == 4) ? 5 :
+                                        (levelSkill == 5) ? 6 : 1;
 
         Particle.DustOptions dustOptions = new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1.0F); // Màu đỏ với kích thước 1.0
 
@@ -68,7 +72,7 @@ public class BaoLietHoa extends Skill {
         caster.getWorld().createExplosion(frontLocation,0,false,false);
 
         // Gây sát thương cho các LivingEntity trong khu vực
-        List<LivingEntity> targets = getNearbyLivingEntities(caster, 3); // Lấy các LivingEntity trong bán kính 2 block
+        List<LivingEntity> targets = getNearbyLivingEntities(caster, radius); // Lấy các LivingEntity trong bán kính 2 block
         for (LivingEntity target : targets) {
             if(SkillManager.isTargetInParty(caster,target)){
                 continue;

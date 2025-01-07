@@ -11,6 +11,7 @@ import king.rpgtest.QuestsSystem.QuestsGui;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Cast.CastManager;
+import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.SlashEffect;
 import net.md_5.bungee.api.ChatMessageType;
@@ -367,14 +368,19 @@ public class PlayerDataListener implements Listener {
         event.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGH)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
 
-        if (CastManager.isCasting(event.getDamager().getName())){
-            return;
-        }
 
         if (event.getDamager() instanceof Player) {
+            Player damager = (Player) event.getDamager();
+            if (CastManager.isCasting(damager.getName())) {
+//                damager.sendMessage("1");
+                CastManager.addCastEvent(damager.getName(), "L");
+                SkillListener.displayHologramWithEffect(damager, "L");
+                event.setCancelled(true);
+            }
+
             handlePlayerDamage(event);
         } else if (event.getEntity() instanceof Player) {
             handleNonPlayerDamage(event);

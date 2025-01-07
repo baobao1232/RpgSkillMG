@@ -4,8 +4,10 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -22,15 +24,29 @@ public class TuTinhQuangLao extends Skill {
     }
 
     private final String name = super.getName();
+
     @Override
     public void use(Player caster) {
-        int timecast = 5;
-        if(!canActiveSkill(caster)){
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
-        PlayerDataManager.sendCountdownTitle(caster, timecast);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    public void ThucHienSkill(Player caster) {
+        int timecast = 5;
+
         new BukkitRunnable(){
             @Override
             public void run() {
@@ -41,6 +57,7 @@ public class TuTinhQuangLao extends Skill {
                 }
 
                 deactivateSkill(caster);
+
                 // Khoảng cách tối đa để lấy target
                 double range = 10.0;
                 PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());

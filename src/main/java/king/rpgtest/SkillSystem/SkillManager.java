@@ -133,14 +133,14 @@ public class SkillManager {
 
         skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 5, 123,"LLL"));
         skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 9, 9, thuatsi, 1, 7, 123, "LLR"));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 1, 1, 1, 1, thuatsi, 1, 5, 123, ""));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 27, 1, 1, 1, thuatsi, 1, 5, 123,"LLRL"));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 32, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 35, 1, 1, 1, thuatsi, 1, 5, 123, ""));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu", 39, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Quỷ Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 43, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 47, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 53, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL"));
     }
 
     public static List<Skill> getSkillsList() {
@@ -156,7 +156,6 @@ public class SkillManager {
 
         // Kiểm tra trạng thái kỹ năng
         if (!skill.canActiveSkill(player)) {
-            //player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
             return -1;
         }
 
@@ -172,7 +171,7 @@ public class SkillManager {
 
         // Kiểm tra nếu người chơi đủ mana
         if (playerMana < manaCost) {
-            player.sendMessage("Bạn không đủ mana để sử dụng kỹ năng này."); // Thông báo cho người chơi nếu không đủ mana
+            player.sendMessage("Bạn không đủ mana để sử dụng kỹ năng này.");
             return -1;
         }
 
@@ -182,11 +181,15 @@ public class SkillManager {
         // Nếu kỹ năng không có cooldown, thực hiện kỹ năng và đặt cooldown
         if (!hasCooldown(player, skill.getName())) {
             skill.use(player);
-            long cooldown = skill.getCooldown();
-            setCooldown(player, skill.getName(), cooldown);
-//            player.sendMessage("Skill: " + skill.getName());
+
+            // Lấy cooldown giảm từ SkillManager
+            int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
+
+            // Đặt cooldown cho kỹ năng
+            setCooldown(player, skill.getName(), reducedCooldown);
+
             // Cập nhật số lượng item stack trên hotbar với số cooldown
-            updateItemStack(player, skill, cooldown, hotbarSlot);
+            updateItemStack(player, skill, reducedCooldown, hotbarSlot);
 
             // Tạo một BukkitRunnable để cập nhật lại lore sau mỗi khoảng thời gian nhất định
             BukkitRunnable updateLoreTask = new BukkitRunnable() {
@@ -206,10 +209,9 @@ public class SkillManager {
             return getRemainingCooldown(player, skill.getName());
         }
 
-        // Trả về thời gian cooldown của kỹ năng
-        return skill.getCooldown();
+        // Trả về thời gian cooldown đã giảm theo level của kỹ năng
+        return SkillManager.getCooldownByLevel(player, skill);
     }
-
 
 //    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
 //        ItemStack[] contents = player.getInventory().getContents();
@@ -837,7 +839,9 @@ public class SkillManager {
                 player.getEyeLocation(), // Vị trí mắt của player
                 player.getEyeLocation().getDirection(), // Hướng nhìn của player
                 range, // Khoảng cách ray trace
-                entity -> entity instanceof LivingEntity && entity != player // Lọc chỉ lấy LivingEntity
+                entity -> entity instanceof LivingEntity
+                        && entity != player
+                        && !isTargetInParty(player, (LivingEntity) entity) // Bỏ qua mục tiêu trong cùng party
         );
 
         if (result != null && result.getHitEntity() instanceof LivingEntity) {
@@ -846,6 +850,7 @@ public class SkillManager {
 
         return null; // Không có thực thể nào trong tầm nhìn
     }
+
 
     public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoLevel, LivingEntity target) {
         // Kiểm tra xem playerData có null không
@@ -1304,4 +1309,20 @@ public class SkillManager {
 
         return result.toString();
     }
+
+    public static int getCooldownByLevel(Player player, Skill skill) {
+        // Lấy cooldown gốc và level của kỹ năng
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+
+        int cooldown = skill.getCooldown();
+        String name = skill.getName();
+        int level = playerData.getSkillLevel(name);
+
+        // Giảm 10% cooldown cho mỗi cấp kỹ năng
+//        Bukkit.getLogger().info("A DU " + level);  // Log level để kiểm tra
+
+        int reducedCooldown = cooldown - (int)(level * cooldown / 10.0); // Chuyển thành số thực rồi làm tròn
+        return Math.max(reducedCooldown, 1); // Đảm bảo cooldown tối thiểu là 1 giây
+    }
+
 }

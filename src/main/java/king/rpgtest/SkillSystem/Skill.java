@@ -2,6 +2,7 @@ package king.rpgtest.SkillSystem;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public abstract class Skill {
@@ -76,6 +77,7 @@ public abstract class Skill {
     protected void activateSkill(Player player) {
         SkillManager.setSkillActive(this.getName(), true);
     }
+
 
     protected void deactivateSkill(Player player) {
         SkillManager.setSkillActive(this.getName(), false);

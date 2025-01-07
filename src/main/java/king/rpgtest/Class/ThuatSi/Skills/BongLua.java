@@ -48,7 +48,6 @@ public class BongLua extends Skill {
         ).start();
     }
 
-
     public void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);

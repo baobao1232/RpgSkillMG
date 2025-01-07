@@ -643,10 +643,11 @@ public class SkillLore {
                             break;
                         case "Bạo Liệt Hoả":
                             int basedmgblh = (level + damage) * 3;
+                            int radiusblh = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : 1;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
-                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước");
+                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước (&c" +radiusblh+ "&7m)");
                             lore.add("&8 [&c" + basedmgblh + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
@@ -1009,6 +1010,12 @@ public class SkillLore {
                             lore.add("&7 Quét 1 vùng xung quanh bản thân");
                             lore.add("&7 Gây sát thương diện rộng lên &emục tiêu&7 xung quanh");
                             lore.add("&7 Mục tiêu bị &6làm chậm&7 và &cthiêu đốt&7 liên tục trong");
+                            lore.add("");
+                            break;
+                        case "Bạo Liệt Hoả":
+                            lore.add("");
+                            lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
+                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước");
                             lore.add("");
                             break;
                     }

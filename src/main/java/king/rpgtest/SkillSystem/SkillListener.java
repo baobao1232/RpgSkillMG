@@ -783,7 +783,7 @@ public class SkillListener implements Listener {
         }
     }
 
-    private void displayHologramWithEffect(Player player, String castType) {
+    public static void displayHologramWithEffect(Player player, String castType) {
         // Lấy vị trí và hướng nhìn của player
         Location playerLocation = player.getLocation();
         Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
@@ -802,7 +802,7 @@ public class SkillListener implements Listener {
         createMovingHologram(player, hologramLocation, hologramMessage, hologramName);
     }
 
-    private void createMovingHologram(Player player, Location location, String message, String hologramName) {
+    private static void createMovingHologram(Player player, Location location, String message, String hologramName) {
         try {
             // Xóa hologram cũ nếu tồn tại
             deleteHologram(hologramName);
@@ -837,24 +837,26 @@ public class SkillListener implements Listener {
             BukkitRunnable effectTask = new BukkitRunnable() {
                 @Override
                 public void run() {
-                    if (hologram == null) {
+                    if (hologram == null || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                         this.cancel(); // Dừng nếu hologram null
                         return;
                     }
 
-                    // Thêm hiệu ứng khói tại vị trí hiện tại của hologram
+                    // Thêm hiệu ứng redstone màu đỏ tại vị trí hiện tại của hologram
                     Location effectLocation = hologram.getLocation().clone();
-                    effectLocation.getWorld().spawnParticle(Particle.SMOKE_NORMAL, effectLocation, 10, 0.2, 0.2, 0.2, 0);
+                    Particle.DustOptions redDust = new Particle.DustOptions(Color.RED, 1.0F); // Màu đỏ, kích thước hạt 1.0
+                    effectLocation.getWorld().spawnParticle(Particle.REDSTONE, effectLocation, 10, 0.2, 0.2, 0.2, redDust);
                 }
             };
             effectTask.runTaskTimer(Main.getPlugin(), 0L, 5L); // Chạy task mỗi 5 ticks
 
-            // Xóa hologram và các task liên quan sau 2 giây
+
+            // Xóa hologram và các task liên quan sau 1 giây
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
                 deleteHologram(hologramName);
                 moveTask.cancel();
                 effectTask.cancel();
-            }, 40L); // 2 giây = 40 ticks
+            }, 20L); // 1 giây = 2 ticks
 
         } catch (Exception e) {
             Bukkit.getLogger().severe("Failed to create moving hologram: " + e.getMessage());
@@ -862,7 +864,7 @@ public class SkillListener implements Listener {
         }
     }
 
-    private void deleteHologram(String hologramName) {
+    private static void deleteHologram(String hologramName) {
         try {
             // Xóa hologram
             Hologram hologram = DHAPI.getHologram(hologramName);
