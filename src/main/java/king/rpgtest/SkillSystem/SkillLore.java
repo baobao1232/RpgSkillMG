@@ -92,7 +92,7 @@ public class SkillLore {
         skillInfoMap.put("Tứ Tinh Lao Quang", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Mũi Tên Nguyền Rủa", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Tâm Thức Siêu Việt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Mũi Tên Rút Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        skillInfoMap.put("Huyết Phệ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Quỷ Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Thuật Hút Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("U Hồn Đeo Bám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});

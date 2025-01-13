@@ -39,8 +39,8 @@ public class ThuatSiSkills extends Skill {
             case "Mũi Tên Nguyền Rủa":
                 new MuiTenNguyenRua(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
-            case "Mũi Tên Rút Máu":
-                new MuiTenRutMau(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
+            case "Huyết Phệ":
+                new HuyetPhe(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Quỷ Ám":
                 new QuyAm(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);

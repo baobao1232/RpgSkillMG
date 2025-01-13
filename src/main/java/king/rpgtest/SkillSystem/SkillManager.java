@@ -133,10 +133,10 @@ public class SkillManager {
 
         skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 5, 123,"LLL"));
         skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 9, 9, thuatsi, 1, 7, 123, "LLR"));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 27, 1, 1, 1, thuatsi, 1, 5, 123,"LLRL"));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 32, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 35, 1, 1, 1, thuatsi, 1, 5, 123, ""));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Rút Máu", 39, 1, 1, 1, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL"));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 35, 5, 39, 39, thuatsi, 1, 5, 123,""));
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 39, 0, 60, 50, thuatsi, 1, 5, 123, "LRLRL"));
+        skillsList.add(new ThuatSiSkills("Huyết Phệ", 41, 4, 45, 42, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Quỷ Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 43, 1, 1, 1, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 47, 1, 1, 1, thuatsi, 1, 5, 123,""));
@@ -1051,16 +1051,13 @@ public class SkillManager {
 
     // Hàm duy trì endModelID theo player và thời gian duration
     public static void maintainItemDisplay(LivingEntity entity, ItemDisplay itemDisplay, int endModelID, int duration) {
-        double radius = 1.0; // Bán kính bay xung quanh player
-        Random random = new Random();
-
         new BukkitRunnable() {
             int ticksElapsed = 0; // Đếm số tick đã chạy
 
             @Override
             public void run() {
                 // Điều kiện dừng: hết thời gian hoặc entity/itemDisplay không còn hợp lệ
-                if (ticksElapsed >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
+                if (ticksElapsed >= duration || !entity.isValid() || !itemDisplay.isValid()) {
                     if (itemDisplay.isValid()) {
                         itemDisplay.remove(); // Xóa ItemDisplay khi hết thời gian
                     }
@@ -1077,38 +1074,18 @@ public class SkillManager {
                     itemDisplay.setItemStack(updatedItemStack);
                 }
 
-                // Lấy vị trí hiện tại của `LivingEntity`
-                Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí trên đầu entity
+                // Lấy vị trí cố định của `LivingEntity` (trên đầu)
+                Location fixedLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí trên đầu entity
 
-                // Tính toán vị trí ngẫu nhiên dựa trên vị trí hiện tại của `LivingEntity`
-                double randomX = (random.nextDouble() * 2 - 1) * radius;
-                double randomY = (random.nextDouble() * 0.5) - 0.25; // Điều chỉnh độ cao nhẹ nhàng
-                double randomZ = (random.nextDouble() * 2 - 1) * radius;
-
-                // Vị trí đích ngẫu nhiên xung quanh entity
-                Location targetLocation = entityLocation.clone().add(randomX, randomY, randomZ);
-
-                // Lấy vị trí hiện tại của ItemDisplay
-                Location currentLocation = itemDisplay.getLocation();
-
-                // Tính toán vị trí mới dựa trên nội suy tuyến tính (để di chuyển từ từ về vị trí đích)
-                double interpolatedX = currentLocation.getX() + (targetLocation.getX() - currentLocation.getX()) * 0.15;
-                double interpolatedY = currentLocation.getY() + (targetLocation.getY() - currentLocation.getY()) * 0.15;
-                double interpolatedZ = currentLocation.getZ() + (targetLocation.getZ() - currentLocation.getZ()) * 0.15;
-
-                Location interpolatedLocation = new Location(
-                        entity.getWorld(),
-                        interpolatedX, interpolatedY, interpolatedZ
-                );
-
-                // Di chuyển ItemDisplay đến vị trí mới
-                itemDisplay.teleport(interpolatedLocation);
+                // Đặt ItemDisplay đứng yên tại vị trí cố định
+                itemDisplay.teleport(fixedLocation);
 
                 // Tăng ticks đã chạy
                 ticksElapsed++; // Mỗi lần chạy thêm 1 tick
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi 1 tick để chuyển động mượt
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Cập nhật mỗi giây (20 ticks) để giảm tải
     }
+
 
     private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {
         Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí entity (1 block trên đầu)

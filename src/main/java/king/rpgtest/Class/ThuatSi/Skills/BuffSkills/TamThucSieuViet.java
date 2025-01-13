@@ -46,6 +46,6 @@ public class TamThucSieuViet extends Skill {
 
         Buff newBuff = new Buff(name, "Bỏ qua cast", 0, timeBuff, Buff.BuffType.BUFF);
         newBuff.apply(caster);
-
+        deactivateSkill(caster);
     }
 }

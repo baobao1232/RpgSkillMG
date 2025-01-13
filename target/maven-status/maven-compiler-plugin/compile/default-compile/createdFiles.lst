@@ -89,9 +89,7 @@ king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\SkillSystem\SkillManager$2.class
 king\rpgtest\Class\Newbie\NewbieSkills.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich.class
-king\rpgtest\Class\ThuatSi\Skills\MuiTenRutMau.class
 king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$1.class
-king\rpgtest\Class\ThuatSi\Skills\TuTinhQuangLao$1$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BuffSkills\KhongCheHoaLuc$1.class
 king\rpgtest\Class\KiemKhach\Skills\PassiveSkills\KiemVuTinhThong.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.class
@@ -174,6 +172,7 @@ king\rpgtest\Class\ThuatSi\ThuatSiListener$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AnhSangPhuocLanh$1.class
 king\rpgtest\HorseSystem\HorseManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\DiaNgucSamSet.class
+king\rpgtest\Class\ThuatSi\Skills\MuiTenNguyenRua$2.class
 king\rpgtest\Class\ThuatSi\Skills\BongLua.class
 king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam$1.class
 king\rpgtest\PartySystem\PartyData.class
@@ -211,7 +210,6 @@ king\rpgtest\PlayerGUI\PlayerGuiStats.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\Class\ThuatSi\Skills\BaoLietHoa.class
 king\rpgtest\ItemSystem\ItemListener$2.class
-king\rpgtest\Class\ThuatSi\Skills\MuiTenRutMau$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\DanLienHoan$1.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\PhanCongBaoTap$1$1.class
 king\rpgtest\PlayerData\PlayerDataListener$4.class
@@ -263,6 +261,7 @@ king\rpgtest\effect\CircleMagicSpell.class
 king\rpgtest\Class\KiemKhach\Skills\RutDaoTram$1.class
 king\rpgtest\SkillSystem\SkillListener$1.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$3.class
+king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi.class
@@ -279,7 +278,6 @@ king\rpgtest\effect\VongTronBungRa$2.class
 king\rpgtest\Class\KiSi\Skills\KhieuKhich.class
 king\rpgtest\Class\ThuatSi\Skills\MuiTenNguyenRua.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoTrongLuc$2.class
-king\rpgtest\Class\ThuatSi\Skills\TuTinhQuangLao$1.class
 king\rpgtest\SkillSystem\Cast\CastHandler$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich.class
@@ -294,6 +292,7 @@ king\rpgtest\SkillSystem\Buff\BuffCommands$1.class
 king\rpgtest\Class\KiemKhach\Skills\BuffSkills\KiemDinhThienHa.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$1.class
 king\rpgtest\effect\HieuUngTest$1.class
+king\rpgtest\Class\ThuatSi\Skills\HuyetPhe$1.class
 king\rpgtest\ItemSystem\ItemListener$5.class
 king\rpgtest\Commands$1.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\BuffSkills\KhongCheHoaLuc.class
