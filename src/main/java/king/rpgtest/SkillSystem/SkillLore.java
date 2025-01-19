@@ -94,7 +94,7 @@ public class SkillLore {
         skillInfoMap.put("Tâm Thức Siêu Việt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Huyết Phệ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Quỷ Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thuật Hút Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        skillInfoMap.put("Huyết Linh Thuật", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("U Hồn Đeo Bám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Cánh Cửa Tử Vong", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
     }
@@ -130,7 +130,7 @@ public class SkillLore {
                 } else if (playerClass.equals("PHAPSUNGUYENTO")) {
                     skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("KIEMKHACH")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("MUCSU")){
                     skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("THUATSI")) {
@@ -627,6 +627,17 @@ public class SkillLore {
                             lore.add("");
                             break;
                             //THUATSI
+                        case "Bạo Liệt Hoả":
+                            int basedmgblh = (level + damage) * 3;
+                            int radiusblh = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
+                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước (&c" +radiusblh+ "&7m)");
+                            lore.add("&8 [&c" + basedmgblh + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            break;
                         case "Bóng Lửa":
                             int basedmgbl = (level + damage) * 3;
                             double radius_bl = (level == 1) ? 2 : (level == 2) ? 3: (level == 3) ? 4: (level == 4) ? 5: (level == 5) ? 6: (level == 6) ? 7: (level == 7) ? 8 : 1;
@@ -641,17 +652,90 @@ public class SkillLore {
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
-                        case "Bạo Liệt Hoả":
-                            int basedmgblh = (level + damage) * 3;
-                            int radiusblh = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : 1;
+                        case "Tứ Tinh Quang Lao":
+                            int ttqlTroi = 1 + level;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
-                            lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
-                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước (&c" +radiusblh+ "&7m)");
-                            lore.add("&8 [&c" + basedmgblh + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&7 Tạo ra một sợi dây xích ánh sáng trói chặt mục tiêu");
+                            lore.add("&7 Mục tiêu không thể di chuyển trong &c" + ttqlTroi +" giây");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
+                        case "Mũi Tên Nguyền Rủa":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Bắn một mũi mang theo lời nguyền hướng về phía mục tiêu");
+                            lore.add("&7 Gây sát thương và áp dụng một trong các hiệu ứng ngẫu nhiên:");
+                            lore.add("&7⤷ &5Tử Độc");
+                            lore.add("&7⤷ &7Hắc Ám");
+                            lore.add("&7⤷ &dTâm Loạn");
+                            lore.add("&7⤷ &aMa Bạo");
+                            lore.add("&7⤷ &cHấp Linh Trận");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Tâm Thức Siêu Việt":
+                            lore.add("&8 PASSIVE sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Với sự tập trung tuyệt đối, bạn vừa di chuyển");
+                            lore.add("&7 vừa thi triển phép thuật như dòng nước cuốn");
+                            lore.add("");
+                            break;
+                        case "Huyết Phệ":
+                            int basedmghp = (level + damage) * 3;
+                            lore.add("");
+                            lore.add("&7 Bắn ra 1 mũi tên ma thuật với sát ý mạnh mẽ");
+                            lore.add("&7 &eMục tiêu&7 dính phải sẽ bị gán hiệu ứng xấu");
+                            lore.add("&8 [&c" + basedmghp + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Huyết Linh Thuật":
+                            int chanceHut = (level == 1) ? 2 : (level == 3) ? 4 : (level == 5) ? 5 : (level == 7) ? 7 : 1;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Tạo ra một huyết trận, tìm kiếm &emục tiêu&7 xung quanh");
+                            lore.add("&7 Trực tiếp rút máu của những mục tiêu đó và &chồi máu&7 cho bản thân");
+                            lore.add("&7 Mỗi mục tiêu sẽ hút được &c" + chanceHut + "%&7 tổng máu của mục tiêu");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Quỷ Ám":
+                            int basedmgQA = (level + damage) * 3;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&e Triệu hồi một con &cquỷ&7 bay đến ám &emục tiêu&7 được chọn");
+                            lore.add("&7 Mục tiêu bị ám sẽ phải chịu sát thương theo thời gian");
+                            lore.add("&7 Khi con quỷ quay về, người thi triển sẽ được hồi máu");
+                            lore.add("&8 [&c" + basedmgQA + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "U Hồn Đeo Bám":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Lấy bản thân làm trung tâm của trận pháp");
+                            lore.add("&7 Triệu hồi u hồn bám vào &emục tiêu&7 xung quanh");
+                            lore.add("&7 Mục tiêu bị u hồn bám vào sẽ bị &6làm chậm&7 và &9chóng mặt");
+                            lore.add("&7 Ngoài ra, mục tiêu còn bị &cnguyền rủa&7 theo thời gian");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Cánh Cửa Tử Vong":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("Triệu hồi một cánh cửa nối tới địa ngục.");
+                            lore.add("Kéo tất cả mục tiêu trong tầm về phía cửa.");
+                            lore.add("Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
+                            lore.add("");
+                            break;
+
                     }
                     break;
 
@@ -1005,6 +1089,12 @@ public class SkillLore {
                             lore.add("");
                             break;
                             //THUATSI
+                        case "Bạo Liệt Hoả":
+                            lore.add("");
+                            lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
+                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước");
+                            lore.add("");
+                            break;
                         case "Bóng Lửa":
                             lore.add("");
                             lore.add("&7 Quét 1 vùng xung quanh bản thân");
@@ -1012,10 +1102,55 @@ public class SkillLore {
                             lore.add("&7 Mục tiêu bị &6làm chậm&7 và &cthiêu đốt&7 liên tục trong");
                             lore.add("");
                             break;
-                        case "Bạo Liệt Hoả":
+                        case "Tứ Tinh Quang Lao":
                             lore.add("");
-                            lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
-                            lore.add("&7 diện rộng lên &emục tiêu&7 phía trước");
+                            lore.add("&7 Tạo ra một sợi dây xích ánh sáng trói chặt mục tiêu");
+                            lore.add("&7 Mục tiêu không thể di chuyển trong 1 khoản thời gian");
+                            lore.add("");
+                            break;
+                        case "Mũi Tên Nguyền Rủa":
+                            lore.add("");
+                            lore.add("&7 Bắn một mũi mang theo lời nguyền hướng về phía mục tiêu");
+                            lore.add("&7 Gây sát thương và áp dụng một trong các hiệu ứng ngẫu nhiên:");
+                            lore.add("&7⤷ &5Tử Độc");
+                            lore.add("&7⤷ &7Hắc Ám");
+                            lore.add("&7⤷ &dTâm Loạn");
+                            lore.add("&7⤷ &aMa Bạo");
+                            lore.add("&7⤷ &cHấp Linh Trận");
+                            lore.add("");
+                            break;
+                        case "Tâm Thức Siêu Việt":
+                            lore.add("");
+                            lore.add("&7 Với sự tập trung tuyệt đối, bạn vừa di chuyển");
+                            lore.add("&7 vừa thi triển phép thuật như dòng nước cuốn");
+                            lore.add("");
+                            break;
+                        case "Huyết Linh Thuật":
+                            lore.add("");
+                            lore.add("&7 Tạo ra một huyết trận, tìm kiếm mục tiêu xung quanh");
+                            lore.add("&7 Trực tiếp rút máu của những mục tiêu đó và hồi máu cho bản thân");
+                            lore.add("");
+                            break;
+                        case "Quỷ Ám":
+                            lore.add("");
+                            lore.add("&e Triệu hồi một con &cquỷ&7 bay đến ám &emục tiêu&7 được chọn");
+                            lore.add("&7 Mục tiêu bị ám sẽ phải chịu sát thương theo thời gian");
+                            lore.add("&7 Khi con quỷ quay về, người thi triển sẽ được hồi máu");
+                            lore.add("");
+                            break;
+                        case "U Hồn Đeo Bám":
+                            lore.add("");
+                            lore.add("&7 Lấy bản thân làm trung tâm của trận pháp");
+                            lore.add("&7 Triệu hồi u hồn bám vào &emục tiêu&7 xung quanh");
+                            lore.add("&7 Mục tiêu bị u hồn bám vào sẽ bị &6làm chậm&7 và &9chóng mặt");
+                            lore.add("&7 Ngoài ra, mục tiêu còn bị &cnguyền rủa&7 theo thời gian");
+                            lore.add("");
+                            break;
+                        case "Cánh Cửa Tử Vong":
+                            lore.add("");
+                            lore.add("Triệu hồi một cánh cửa nối tới địa ngục.");
+                            lore.add("Kéo tất cả mục tiêu trong tầm về phía cửa.");
+                            lore.add("Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
                             lore.add("");
                             break;
                     }

@@ -49,21 +49,17 @@ public class TuTinhQuangLao extends Skill {
         double range = 10.0 + level;
         // Lấy target trong tầm nhìn của người chơi
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, range);
+        int freezeTimeTicks = 20 * (1 + level); // Giả sử mỗi level tăng 1 giây trói
+        int durationInSeconds = freezeTimeTicks / 20; // Chuyển đổi ticks -> giây
+
         if (target != null) {
             // Xác định level skill
-            int freezeTimeTicks = 20 * (1 + level); // Giả sử mỗi level tăng 1 giây trói
-            int durationInSeconds = freezeTimeTicks / 20; // Chuyển đổi ticks -> giây
 
             // Hiển thị ItemDisplay trên đầu target
             Buff troichan = new Buff("Trói Chân", "none", 0, durationInSeconds, Buff.BuffType.DEBUFF);
             troichan.apply(target);
             SkillManager.itemdisplaySkill(target, Material.PAPER, 2500, 2500, 1, 0, 0, 0, durationInSeconds);
-            caster.sendMessage("dura: " + durationInSeconds);
-            // Áp dụng hiệu ứng trói cho target
-            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, freezeTimeTicks, 5));
 
-            // Gửi tin nhắn xác nhận
-            caster.sendMessage("Kích hoạt skill thành công!");
         }
 
         deactivateSkill(caster);

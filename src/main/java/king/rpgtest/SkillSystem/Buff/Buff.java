@@ -87,6 +87,17 @@ public class Buff {
         }
     }
 
+    public static void removeBuffByName(Player player, String buffName) {
+        if (activeBuffs.containsKey(player) && activeBuffs.get(player).containsKey(buffName)) {
+            Buff buffToRemove = activeBuffs.get(player).get(buffName);
+            if (buffToRemove != null) {
+                buffToRemove.remove(player); // Gọi hàm remove() để xử lý logic
+            }
+        } else {
+            player.sendMessage("Không tìm thấy buff " + buffName + " để xóa.");
+        }
+    }
+
     public static void removeAllBuffs(Player player) {
         if (activeBuffs.containsKey(player)) {
             ConcurrentHashMap<String, Buff> buffs = activeBuffs.get(player);

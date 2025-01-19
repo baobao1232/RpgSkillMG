@@ -21,10 +21,9 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSy
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\DichChuyen.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuListener.java
-C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\MuiTenRutMau.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoHoaTien.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\LamCham.java
-C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\LanSongHacAm.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\MarketPlaceSystem\Shop.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\CircleMagicSpell.java
@@ -99,6 +98,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\K
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\SkillLore.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\HorseSystem\HorseTaskClear.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\AdminItems\AdminItemListener.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\BaoLietHoa.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerDeathSystem\PlayerDeathListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoDongBang.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\BongLua.java

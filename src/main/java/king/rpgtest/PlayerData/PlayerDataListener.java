@@ -391,8 +391,9 @@ public class PlayerDataListener implements Listener {
         Player damager = (Player) event.getDamager();
 
         LivingEntity victim = (LivingEntity) event.getEntity();
-        double baseDamage = PlayerDataManager.getPlayerDamage(damager, 0, victim);
-        int displayDamage = BigDecimal.valueOf(baseDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+        double finalDamage = PlayerDataManager.getPlayerDamage(damager, 1, victim);
+        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+
 
         String damagerClass = PlayerDataManager.getplayerCLASS(damager);
 
@@ -427,7 +428,9 @@ public class PlayerDataListener implements Listener {
         Player player = (Player) event.getEntity();
 
         double rawDamage = event.getDamage();
-        int displayDamage = BigDecimal.valueOf(rawDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+        double finalDamage = PlayerDataManager.getPlayerDamage(player, rawDamage, player);
+        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+
 
         if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
             if (event.getDamager() instanceof LivingEntity damager) {

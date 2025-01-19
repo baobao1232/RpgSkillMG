@@ -132,15 +132,15 @@ public class SkillManager {
         //thuatsi
 
         skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 5, 123,"LLL"));
-        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 9, 9, thuatsi, 1, 7, 123, "LLR"));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Lao Quang", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL"));
+        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 15, 9, thuatsi, 1, 7, 123, "LLR"));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Quang Lao", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL"));
+        skillsList.add(new ThuatSiSkills("Huyết Phệ", 30, 4, 28, 30, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 35, 5, 39, 39, thuatsi, 1, 5, 123,""));
         skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 39, 0, 60, 50, thuatsi, 1, 5, 123, "LRLRL"));
-        skillsList.add(new ThuatSiSkills("Huyết Phệ", 41, 4, 45, 42, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Quỷ Ám", 1, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Thuật Hút Máu", 43, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 47, 1, 1, 1, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 53, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL"));
+        skillsList.add(new ThuatSiSkills("Huyết Linh Thuật", 43, 47, 1, 1, thuatsi, 1, 5, 123,"LRL"));
+        skillsList.add(new ThuatSiSkills("Quỷ Ám", 47, 3, 47, 49, thuatsi, 1, 5, 123,"LLRLR"));
+        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 49, 1, 1, 1, thuatsi, 1, 5, 123,"RRLLR"));
+        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 55, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL"));
     }
 
     public static List<Skill> getSkillsList() {

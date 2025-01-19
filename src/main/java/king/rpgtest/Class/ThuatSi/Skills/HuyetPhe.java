@@ -6,8 +6,10 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -31,12 +33,27 @@ public class HuyetPhe extends Skill {
     private final String name = super.getName();
     private final int damage = super.getDamage();
 
+    @Override
     public void use(Player caster) {
-        if (!canActiveSkill(caster)){
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
         int duration = 3 + levelSkill;
@@ -63,15 +80,19 @@ public class HuyetPhe extends Skill {
             @Override
             public void run() {
                 if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())) {
+                    deactivateSkill(caster);
                     arrow.remove();
                     cancel();
                     return;
                 }
+
                 if (!arrow.isValid() || distanceTraveled >= distance) {
+                    deactivateSkill(caster);
                     arrow.remove();
                     cancel();
                     return;
                 }
+
 
                 // Tạo hiệu ứng lượn sóng cho mũi tên
                 double amplitude = 0.2; // Độ rộng của sóng (sự thay đổi theo chiều ngang)
@@ -101,6 +122,12 @@ public class HuyetPhe extends Skill {
                         if(SkillManager.isTargetInParty(caster, target)){
                             continue;
                         }
+                        if (!Buff.hasBuff((Player) entity, name)){
+                            deactivateSkill(caster);
+                            this.cancel();
+                            return;
+                        }
+
                         int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.3, target);
                         HuyetPheDebuff.apply(target);
                         SkillManager.gaydmgSkill(caster, target, finaldmg);
