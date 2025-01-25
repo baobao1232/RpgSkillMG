@@ -1,9 +1,11 @@
 package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
+import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -14,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.List;
@@ -26,22 +29,33 @@ public class PhaoCanon extends Skill {
     String name = super.getName();
     int damage = super.getDamage();
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
 
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player) {
         // Tạo ItemDisplay
-        ItemStack displayItem = createCustomItem(Material.FIREWORK_STAR, 123456);
+        ItemStack displayItem = createCustomItem(Material.FIREWORK_STAR, 151519);
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
         itemDisplay.setItemStack(displayItem);
 
-        Vector direction = player.getEyeLocation().getDirection().normalize().multiply(2.0);
-        final int maxDistance = 10;
+        Vector direction = player.getEyeLocation().getDirection().normalize().multiply(2.0);  // Hướng di chuyển của item
+        final int maxDistance = 15;  // Tối đa 15m
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int skillLevel = playerData.getSkillLevel(name);
@@ -51,22 +65,29 @@ public class PhaoCanon extends Skill {
 
             @Override
             public void run() {
-                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
-                    itemDisplay.remove();
-                    cancel();
-                    return;
-                }
-                if (!itemDisplay.isValid() || player.isDead()) {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel();
                     return;
                 }
 
-                // Tạo particles xoắn ốc
+                if (!itemDisplay.isValid() || player.isDead()) {
+                    deactivateSkill(player);
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
+                // Di chuyển itemDisplay theo hướng
+                moveItem(itemDisplay, direction);
+                distanceTravelled += direction.length();
+
+                // Tạo particles theo itemDisplay
                 spawnVerticalCircleParticles(itemDisplay.getLocation(), player);
 
-                LivingEntity target = findTarget(itemDisplay, player);
-                // Kiểm tra nếu tìm thấy target hoặc đã đạt đến maxDistance
+                // Kiểm tra va chạm với LivingEntity dựa trên khoảng cách
+                LivingEntity target = getCollidingEntity(itemDisplay, player);
                 if (target != null) {
                     triggerExplosionEffect(player, target, skillLevel);
                     itemDisplay.remove();
@@ -76,13 +97,46 @@ public class PhaoCanon extends Skill {
                     itemDisplay.remove();
                     deactivateSkill(player);
                     cancel();
-                } else {
-                    moveItem(itemDisplay, direction);
-                    distanceTravelled += direction.length();
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
+
+    // Hàm kiểm tra va chạm với LivingEntity
+    private LivingEntity getCollidingEntity(ItemDisplay itemDisplay, Player caster) {
+        List<Entity> nearbyEntities = itemDisplay.getNearbyEntities(0.5, 0.5, 0.5); // Bán kính kiểm tra nhỏ
+        for (Entity entity : nearbyEntities) {
+            if (entity instanceof LivingEntity && entity != caster) {
+                return (LivingEntity) entity;
+            }
+        }
+        return null;
+    }
+
+    private void spawnVerticalCircleParticles(Location location, Player player) {
+        double angleIncrement = Math.PI / 8; // Độ chia của góc
+        double radius = 0.5; // Bán kính vòng tròn
+
+        Vector forwardDirection = location.getDirection().normalize(); // Hướng di chuyển của itemDisplay
+        Vector upDirection = new Vector(0, 1, 0); // Hướng dọc
+        Vector perpendicular = forwardDirection.clone().crossProduct(upDirection).normalize(); // Vuông góc với hướng và trục dọc
+
+        if (perpendicular.length() == 0) {
+            // Trường hợp hướng di chuyển trùng với trục Y (dọc), tạo vector vuông góc thủ công
+            perpendicular = new Vector(1, 0, 0); // Vector mặc định
+        }
+
+        for (double angle = 0; angle < 2 * Math.PI; angle += angleIncrement) {
+            // Tạo tọa độ hạt
+            double x = perpendicular.getX() * Math.cos(angle) * radius;
+            double y = Math.sin(angle) * radius; // Y là chiều thẳng đứng
+            double z = perpendicular.getZ() * Math.cos(angle) * radius;
+
+            // Spawn particle tại vị trí tính toán
+            location.getWorld().spawnParticle(Particle.SPELL, location.clone().add(x, y, z), 0);
+        }
+    }
+
 
     private ItemStack createCustomItem(Material material, int customModelData) {
         ItemStack item = new ItemStack(material);
@@ -94,38 +148,21 @@ public class PhaoCanon extends Skill {
         return item;
     }
 
-    private LivingEntity findTarget(ItemDisplay itemDisplay, Player player) {
-        // Tăng phạm vi tìm kiếm lên 1.0
-        for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) {
-            if (entity instanceof LivingEntity && !entity.equals(player)) { // Chỉ kiểm tra nếu là LivingEntity
-
-                LivingEntity target = (LivingEntity) entity;
-
-                // Nếu target là Player và trong party, tiếp tục tìm mục tiêu khác
-                if (target instanceof Player && SkillManager.isTargetInParty(player, target)) {
-                    continue;
-                }
-
-                // Trả về entity đầu tiên không phải là member của party
-                return target;
-            }
-        }
-        return null; // Không tìm thấy
-    }
-
     private void triggerExplosionEffect(Player player, LivingEntity target, int skillLevel) {
         // Tạo particles Redstone màu đỏ
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1); // Tạo particle REDSTONE với màu đỏ
+        Particle.DustOptions dustOptions = new Particle.DustOptions(BacThayPhaoSungListener.bacthayPhaosung_Color, 1); // Tạo particle REDSTONE với màu đỏ
 
         // Hiển thị particles xung quanh mục tiêu với hiệu ứng hình cầu
         new BukkitRunnable() {
             double scale = 1.0; // Bắt đầu với hình cầu lớn
+            int modelScale = skillLevel + 1;
             double maxScale = skillLevel * 2.0; // Kích thước tối đa của hình cầu
 
             @Override
             public void run() {
                 if (scale <= 0) {
                     // Bung vòng tròn ra sau khi hình cầu thu nhỏ hết cỡ
+                    SkillManager.itemdisplaySkill(target, Material.PAPER, 2123, 2128, modelScale, 90,0,0,0);
                     explodeAroundTarget(player, target, skillLevel);
                     cancel();
                     return;
@@ -140,7 +177,7 @@ public class PhaoCanon extends Skill {
     }
 
     private void spawnSphereParticles(Location center, double radius, Particle.DustOptions dustOptions) {
-        double angleIncrement = Math.PI / 10; // Điều chỉnh độ chia để tăng số lượng particles
+        double angleIncrement = Math.PI / 5; // Điều chỉnh độ chia để tăng số lượng particles
         for (double phi = 0; phi < Math.PI; phi += angleIncrement) {
             for (double theta = 0; theta < 2 * Math.PI; theta += angleIncrement) {
                 double x = radius * Math.sin(phi) * Math.cos(theta);
@@ -162,9 +199,11 @@ public class PhaoCanon extends Skill {
         int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.7, target);
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         target.damage(finaldmg);
-
         for (Entity nearbyEntity : target.getNearbyEntities(radius, radius, radius)) {
             if (nearbyEntity instanceof LivingEntity) {
+                if (nearbyEntity instanceof Player && SkillManager.isTargetInParty(player, (LivingEntity) nearbyEntity)){
+                    continue;
+                }
                 LivingEntity livingEntity = (LivingEntity) nearbyEntity;
                 livingEntity.damage(5.0); // Sử dụng giá trị sát thương đúng
                 livingEntity.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, target.getLocation(), 1);
@@ -191,11 +230,11 @@ public class PhaoCanon extends Skill {
 
                 // Tạo particles theo vòng tròn, với chiều cao nâng lên giữa người target
                 double yOffset = 1.0; // Điều chỉnh để vòng tròn xuất hiện cao hơn (giữa người target)
-                double angleIncrement = Math.PI / 16; // Điều chỉnh số lượng particles
+                double angleIncrement = Math.PI / 8; // Điều chỉnh số lượng particles
                 for (double angle = 0; angle < 2 * Math.PI; angle += angleIncrement) {
                     double x = currentRadius * Math.cos(angle);
                     double z = currentRadius * Math.sin(angle);
-                    center.getWorld().spawnParticle(Particle.REDSTONE, center.clone().add(x, yOffset, z), 1, new Particle.DustOptions(Color.RED, 1));
+                    center.getWorld().spawnParticle(Particle.REDSTONE, center.clone().add(x, yOffset, z), 1, new Particle.DustOptions(BacThayPhaoSungListener.bacthayPhaosung_Color, 1));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy hàng loạt task theo thời gian
@@ -206,29 +245,5 @@ public class PhaoCanon extends Skill {
         Location currentLocation = itemDisplay.getLocation().add(direction);
         itemDisplay.teleport(currentLocation);
     }
-
-    private void spawnVerticalCircleParticles(Location location, Player player) {
-        double angleIncrement = 0.2; // Độ chia của góc (tạo ra hạt cách đều nhau)
-        double radius = 0.5; // Bán kính của vòng tròn
-
-        // Lấy hướng mà người chơi đang nhìn
-        Vector direction = player.getLocation().getDirection().normalize();
-
-        // Tạo hai vector vuông góc để xác định mặt phẳng vẽ vòng tròn
-        Vector perpendicular = new Vector(-direction.getZ(), 0, direction.getX()).normalize(); // Vuông góc với hướng nhìn (trên mặt phẳng XZ)
-        Vector vertical = new Vector(0, 1, 0); // Hướng thẳng đứng
-
-        // Vẽ vòng tròn
-        for (double angle = 0; angle < 2 * Math.PI; angle += angleIncrement) {
-            // Tính toán vị trí của hạt dựa trên góc
-            double x = perpendicular.getX() * Math.cos(angle) * radius;
-            double y = Math.sin(angle) * radius; // Y là chiều thẳng đứng
-            double z = perpendicular.getZ() * Math.cos(angle) * radius;
-
-            // Spawn particle tại vị trí tính toán
-            location.getWorld().spawnParticle(Particle.SPELL, location.clone().add(x, y, z), 0);
-        }
-    }
-
 
 }

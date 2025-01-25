@@ -3,6 +3,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -18,7 +19,7 @@ import java.util.*;
 public class NhietCamPhiDan extends Skill {
 
     public NhietCamPhiDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
 
     String name = super.getName();
@@ -28,17 +29,29 @@ public class NhietCamPhiDan extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage(ChatColor.RED + "Kỹ năng chưa sẵn sàng, vui lòng chờ!");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
 
-        // Tạo ArmorStand cách người chơi 3m và ở độ cao 1m
-        Location spawnLocation = caster.getLocation().add(caster.getLocation().getDirection().multiply(3)).add(0, 1, 0);
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+
+        // Tạo ArmorStand cách người chơi 5m và ở độ cao 5m
+        Location spawnLocation = caster.getLocation().add(caster.getLocation().getDirection().multiply(5)).add(0, 5, 0);
         ArmorStand armorStand = spawnArmorStand(spawnLocation);
-        launchArmorStand(armorStand,caster);  // ArmorStand nhảy lên
+        launchArmorStand(armorStand, caster);  // ArmorStand nhảy lên
 
         // Hiển thị vòng tròn particles liên tục khi ArmorStand tồn tại
         new BukkitRunnable() {
@@ -52,14 +65,8 @@ public class NhietCamPhiDan extends Skill {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Hiển thị mỗi 5 tick
 
-        // Sau 3 giây, bắt đầu mưa đạn
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                deactivateSkill(caster);
-                rainBullets(caster, armorStand);  // Triệu hồi mưa đạn
-            }
-        }.runTaskLater(Main.getPlugin(), 60L); // 3 giây
+        // Theo dõi ArmorStand và bắt đầu mưa đạn 3 giây sau khi nó chạm đất
+        monitorArmorStand(armorStand, caster);
     }
 
     private ArmorStand spawnArmorStand(Location location) {
@@ -73,7 +80,7 @@ public class NhietCamPhiDan extends Skill {
         ItemStack paper = new ItemStack(Material.PAPER);
         ItemMeta meta = paper.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123); // CustomModelData cho giấy
+            meta.setCustomModelData(151519); // CustomModelData cho giấy
             paper.setItemMeta(meta);
         }
         armorStand.getEquipment().setHelmet(paper); // Đặt item lên đầu ArmorStand
@@ -81,33 +88,39 @@ public class NhietCamPhiDan extends Skill {
     }
 
     private void launchArmorStand(ArmorStand armorStand, Player caster) {
-        // Tính vị trí 3m phía trước người chơi
+        // Tính vị trí 5m phía trước người chơi
         Location playerLocation = caster.getLocation();
-        Location targetLocation = playerLocation.add(playerLocation.getDirection().normalize().multiply(3));
+        Location targetLocation = playerLocation.add(playerLocation.getDirection().normalize().multiply(5));
 
         // Quăng ArmorStand lên cao với một vận tốc hướng lên
-        Vector upwardVelocity = new Vector(0, 1, 0); // Vận tốc hướng lên
+        Vector upwardVelocity = new Vector(0, 5, 0); // Tăng độ cao lên 5m
         armorStand.setVelocity(upwardVelocity);
 
         // Phát âm thanh ném
         armorStand.getWorld().playSound(armorStand.getLocation(), Sound.ENTITY_SLIME_JUMP, 1.0f, 1.0f);
-
-        // Theo dõi quá trình rơi để phát âm thanh khi chạm đất
-        monitorArmorStand(armorStand);
     }
 
-    private void monitorArmorStand(ArmorStand armorStand) {
+    private void monitorArmorStand(ArmorStand armorStand, Player caster) {
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (armorStand.isOnGround()) { // Kiểm tra xem ArmorStand đã chạm đất chưa
                     armorStand.getWorld().playSound(armorStand.getLocation(), Sound.BLOCK_ANVIL_LAND, 1.0f, 1.0f); // Âm thanh đáp đất
+
+                    // Sau khi đáp đất 3 giây, bắt đầu mưa đạn
+                    new BukkitRunnable() {
+                        @Override
+                        public void run() {
+                            deactivateSkill(caster);
+                            rainBullets(caster, armorStand);  // Triệu hồi mưa đạn
+                        }
+                    }.runTaskLater(Main.getPlugin(), 60L); // 3 giây sau khi ArmorStand đáp đất
+
                     cancel(); // Dừng theo dõi khi ArmorStand chạm đất
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Kiểm tra mỗi tick (1 tick = 1/20 giây)
     }
-
 
     private void rainBullets(Player caster, ArmorStand armorStand) {
         Location center = armorStand.getLocation().clone().add(0, 10, 0); // Bắt đầu mưa đạn từ 10m
@@ -206,24 +219,24 @@ public class NhietCamPhiDan extends Skill {
 
     private void displayDamageRadius(Location center, int radius) {
         World world = center.getWorld();
-        Particle.DustOptions dust = new Particle.DustOptions(Color.RED, 1.0f);
-
-        // Vẽ vòng tròn với bán kính xác định
-        for (int i = 0; i < 360; i += 10) {
-            double angle = Math.toRadians(i);
-            double x = radius * Math.cos(angle);
-            double z = radius * Math.sin(angle);
-            Location particleLocation = center.clone().add(x, 1, z);
-            world.spawnParticle(Particle.REDSTONE, particleLocation, 1, dust);
+        if (world != null) {
+            for (int angle = 0; angle < 360; angle += 15) {
+                double rad = Math.toRadians(angle);
+                double x = radius * Math.cos(rad);
+                double z = radius * Math.sin(rad);
+                center.add(x, 0, z);
+                world.spawnParticle(Particle.REDSTONE, center, 1, new Particle.DustOptions(Color.RED, 1));
+                center.subtract(x, 0, z);
+            }
         }
+    }
+
+    private double randomOffset(int range) {
+        return (Math.random() * range * 2) - range;
     }
 
     private void cleanup(ArmorStand armorStand, List<ItemDisplay> bullets) {
         bullets.forEach(Entity::remove);  // Xóa tất cả đạn
         armorStand.remove();  // Xóa ArmorStand
-    }
-
-    private double randomOffset(int radius) {
-        return (Math.random() * (radius * 2)) - radius;  // Offset ngẫu nhiên trong khoảng [-radius, radius]
     }
 }

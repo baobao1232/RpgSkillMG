@@ -7,10 +7,9 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.ChatColor;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
+import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
@@ -26,6 +25,7 @@ public class BaoLietHoa extends Skill {
 
     private final String name = super.getName();
     private final int damage = super.getDamage();
+
     @Override
     public void use(Player caster) {
         long timecast = 5000;
@@ -48,28 +48,20 @@ public class BaoLietHoa extends Skill {
     private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
-        int radius = (levelSkill == 1) ? 2 :
-                (levelSkill == 2) ? 3 :
-                        (levelSkill == 3) ? 4 :
-                                (levelSkill == 4) ? 5 :
-                                        (levelSkill == 5) ? 6 : 1;
+        int radius = levelSkill + 1;
+        int scale = (levelSkill == 1) ? 1 : (levelSkill == 3 ) ? 2 : (levelSkill == 5) ? 3 : (levelSkill == 8) ? 4 : 1;
 
         Particle.DustOptions dustOptions = new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1.0F); // Màu đỏ với kích thước 1.0
 
-        // Tạo hiệu ứng particle redstone
-        Location location = caster.getLocation();
-        Vector direction = location.getDirection().normalize();
-        Location frontLocation = location.clone().add(direction.multiply(1.5)); // Vị trí vụ nổ phía trước người chơi
-        caster.swingMainHand();
-        for (int i = 0; i < 30; i++) { // Tăng số hạt để tạo hiệu ứng nổ rõ hơn
-            double x = (Math.random() - 0.5) * 2; // Giá trị ngẫu nhiên từ -1 đến 1
-            double y = Math.random() * 1.5; // Giá trị ngẫu nhiên từ 0 đến 1.5 (độ cao vụ nổ)
-            double z = (Math.random() - 0.5) * 2;
+        Location spawnLocation = caster.getLocation().add(caster.getLocation().getDirection().normalize().multiply(1.5));
+        spawnLocation.setY(spawnLocation.getY() + 1); // Đặt cao hơn một chút so với mặt đất để ArmorStand không bị lún xuống
 
-            Location particleLocation = frontLocation.clone().add(x, y, z);
-            caster.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions);
-        }
-        caster.getWorld().createExplosion(frontLocation,0,false,false);
+        ArmorStand armorStand = (ArmorStand) spawnLocation.getWorld().spawnEntity(spawnLocation, EntityType.ARMOR_STAND);
+        armorStand.setVisible(false); // Ẩn ArmorStand
+        armorStand.setGravity(false); // Không để ArmorStand rơi
+        armorStand.setMarker(true); // Giảm hitbox
+
+        SkillManager.itemdisplaySkill(armorStand, Material.PAPER, 2726, 2731, scale, 90,0,0,0);
 
         // Gây sát thương cho các LivingEntity trong khu vực
         List<LivingEntity> targets = getNearbyLivingEntities(caster, radius); // Lấy các LivingEntity trong bán kính 2 block

@@ -5,12 +5,10 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
@@ -35,18 +33,32 @@ public class PhaoChongTank extends Skill {
     private final String name = super.getName();
 
 
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
+    @Override
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
 
         // Tạo ItemStack với CustomModelData cho ItemDisplay
         ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR); // Chọn item để hiển thị
         ItemMeta meta = displayItem.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123456); // CustomModelData của item
+            meta.setCustomModelData(151519); // CustomModelData của item
             displayItem.setItemMeta(meta);
         }
 
@@ -110,7 +122,7 @@ public class PhaoChongTank extends Skill {
     private void handleCollisionEffect(Player shooter, LivingEntity target, int finaldmg) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooter.getUniqueId());
         // Chọn ngẫu nhiên một trong ba hiệu ứng
-        int durationTime = 1 * playerData.getSkillLevel(name);
+        int durationTime = 2 + playerData.getSkillLevel(name);
 
 
         Random random = new Random();
@@ -119,12 +131,12 @@ public class PhaoChongTank extends Skill {
         switch (effectChoice) {
             case 0:
                 // Thiêu đốt đối tượng (Fire)
-                target.setFireTicks(durationTime); // Thiêu đốt trong 5 giây
+                target.setFireTicks(durationTime * 20); // Thiêu đốt trong 5 giây
                 shooter.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1.0f, 1.0f);
                 break;
             case 1:
                 // Gây hiệu ứng mù (Blindness)
-                target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, durationTime, 1)); // Mù trong 5 giây
+                target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, durationTime * 20, 1)); // Mù trong 5 giây
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ENDERMAN_SCREAM, 1.0f, 1.0f);
                 break;
             case 2:

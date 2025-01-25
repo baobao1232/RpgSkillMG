@@ -5,11 +5,10 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
-import org.bukkit.Bukkit;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -26,11 +25,27 @@ public class ConThinhNo extends Skill {
     private final int damage = super.getDamage();
     private final String name = super.getName();
 
+    @Override
     public void use(Player caster) {
-        if(!canActiveSkill(caster)){
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
+
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int skillLevel = playerData.getSkillLevel(name);
         Location location = caster.getLocation(); // Lấy vị trí của người chơi
@@ -41,7 +56,10 @@ public class ConThinhNo extends Skill {
 
         // Lấy danh sách các thành viên trong party của caster
         List<Player> partyMembers = PartyManager.getPartyMembers(caster);
-
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2745, 2751, 3, 0,0,0,0);
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2745, 2751, 3, 90,0,0,0);
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2745, 2751, 3, 90,45,0,0);
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2745, 2751, 3, 90,-45,0,0);
         new BukkitRunnable() {
             int ticks = 0; // Biến để theo dõi thời gian
 
@@ -76,22 +94,6 @@ public class ConThinhNo extends Skill {
                         Vector direction = entity.getLocation().toVector().subtract(location.toVector()).normalize().multiply(3); // Hất tung ra ngoài 3m
                         entity.setVelocity(direction); // Hất tung entity
                     }
-                }
-
-                for (int i = 0; i < particleCount; i++) {
-                    double theta = Math.random() * Math.PI; // Góc trên trục y
-                    double phi = Math.random() * 2 * Math.PI; // Góc trên mặt phẳng x-z
-
-                    // Sử dụng currentRadius để giữ particles trong bán kính của skill
-                    double radius = currentRadius; // Giữ particles trong currentRadius
-                    double x = radius * Math.sin(theta) * Math.cos(phi);
-                    double y = radius * Math.cos(theta);
-                    double z = radius * Math.sin(theta) * Math.sin(phi);
-
-                    // Tạo particle ở vị trí tương ứng
-                    location.add(x, y, z);
-                    caster.getWorld().spawnParticle(Particle.REDSTONE, location, 1, new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 0, 0), 1));
-                    location.subtract(x, y, z); // Quay lại vị trí gốc
                 }
 
                 // Kiểm tra và dừng nếu currentRadius đạt maxRadius

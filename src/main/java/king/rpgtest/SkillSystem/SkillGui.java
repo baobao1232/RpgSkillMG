@@ -348,6 +348,8 @@ public class SkillGui {
                 return KiSiListener.kiSi_color_chat + className;
             case "thuatsi":
                 return ThuatSiListener.thuatsi_color_chat + className;
+            case "bacthayphaosung":
+                return BacThayPhaoSungListener.bacthayPhaosung_Color_chat + className;
             default:
                 return "&f" + className; // Mặc định không có màu
         }

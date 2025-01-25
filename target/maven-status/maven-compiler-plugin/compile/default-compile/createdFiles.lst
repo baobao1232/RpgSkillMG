@@ -52,7 +52,6 @@ king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\Class\TrieuHoiSu\Skills\SummonSoi.class
 king\rpgtest\effect\CircleEffect$1.class
-king\rpgtest\Class\BacThayPhaoSung\Skills\BuffSkills\KhongCheHoaLuc$1$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LoiChucPhucCuaThan$1.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$4.class
 king\rpgtest\SkillSystem\SkillManager$9.class
@@ -111,14 +110,13 @@ king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang.class
-king\rpgtest\Class\BacThayPhaoSung\Skills\NhietCamPhiDan$5.class
 king\rpgtest\effect\CircleMagicSpell$1.class
-king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$2.class
 king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoDongBang$3.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$1.class
 king\rpgtest\Class\Newbie\NewbieListener.class
 king\rpgtest\effect\CastSkillParticles$1.class
+king\rpgtest\Class\BacThayPhaoSung\Skills\NhietCamPhiDan$2$1.class
 king\rpgtest\Class\ThuatSi\ThuatSiListener.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$1.class
 king\rpgtest\SkillSystem\Buff\Buff$BuffType.class

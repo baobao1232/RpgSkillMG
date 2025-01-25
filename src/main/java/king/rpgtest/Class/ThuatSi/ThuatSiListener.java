@@ -4,6 +4,7 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -103,8 +104,7 @@ public class ThuatSiListener implements Listener {
 
                         // Tính toán sát thương
                         double damage = PlayerDataManager.getPlayerDamage(caster, 1, target);
-                        target.damage(damage);
-
+                        SkillManager.gaydmgSkill(caster, target, (int) damage);
                         // Hiển thị hologram sát thương
                         BigDecimal bdDamage = BigDecimal.valueOf(damage);
                         bdDamage = bdDamage.setScale(1, RoundingMode.HALF_UP);

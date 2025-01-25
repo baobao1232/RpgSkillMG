@@ -5,6 +5,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -29,17 +30,29 @@ public class PhaoTrongLuc extends Skill {
     }
 
     private double distanceTravelled = 0; // Chuyển biến thành thuộc tính của lớp
-    private final int time = 10; // Thời gian duy trì hiệu ứng (giây)
     private final String name = super.getName();
     private final int level = super.getLevel();
+
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
 
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
@@ -54,12 +67,14 @@ public class PhaoTrongLuc extends Skill {
             public void run() {
                 deactivateSkill(player);
                 if (!itemDisplay.isValid() || player.isDead() || distanceTravelled >= maxDistance) {
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel();
                     return;
                 }
 
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel();
                     return;
@@ -86,6 +101,7 @@ public class PhaoTrongLuc extends Skill {
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
+        deactivateSkill(player);
     }
 
 
@@ -94,16 +110,18 @@ public class PhaoTrongLuc extends Skill {
         ItemStack item = new ItemStack(Material.FIREWORK_STAR);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123456);
+            meta.setCustomModelData(151519);
             item.setItemMeta(meta);
         }
         return item;
     }
 
     private void triggerSlowEffect(Location location, Set<LivingEntity> affectedEntities, Player player, int levelSkill) {
+
         // Hiển thị particles tại vị trí viên pháo va chạm
         double radius = 2.0 * levelSkill; // Đường kính vùng ảnh hưởng
         int particles = 30; // Số lượng particles hiển thị
+        int time = levelSkill + 1;
         int particleDuration = time * 20; // Thời gian duy trì particles (ticks)
 
         // Vòng lặp để tạo particles theo thời gian

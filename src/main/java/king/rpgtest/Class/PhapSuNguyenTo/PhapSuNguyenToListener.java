@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -122,7 +123,7 @@ public class PhapSuNguyenToListener implements Listener {
 
                         // Tính toán sát thương
                         double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, target);
-                        target.damage(damage);
+                        SkillManager.gaydmgSkill(player, target, (int) damage);
 
                         // Thêm knockback
                         Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();

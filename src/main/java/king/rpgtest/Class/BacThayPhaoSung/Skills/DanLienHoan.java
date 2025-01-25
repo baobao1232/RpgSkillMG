@@ -5,12 +5,10 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Bukkit;
-import org.bukkit.FluidCollisionMode;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -34,11 +32,25 @@ public class DanLienHoan extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int numBullets = playerData.getSkillLevel(name) * 3; // Số đạn sẽ bằng level của skill * 3
         double maxDistance = 10.0; // Đạn bay tối đa 10m
@@ -48,7 +60,7 @@ public class DanLienHoan extends Skill {
         ItemStack bulletItem = new ItemStack(Material.PAPER);
         ItemMeta meta = bulletItem.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123456);
+            meta.setCustomModelData(151519);
             bulletItem.setItemMeta(meta);
         }
 
@@ -62,6 +74,7 @@ public class DanLienHoan extends Skill {
             @Override
             public void run() {
                 if (count >= numBullets) {
+                    deactivateSkill(caster);
                     cancel(); // Dừng nếu đã bắn đủ số đạn
                     return;
                 }

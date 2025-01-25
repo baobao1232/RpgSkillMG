@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
@@ -693,7 +694,7 @@ public class PlayerDataManager {
             case "KIEMKHACH":
                 return KiemKhachListener.kiemkhach_Color_chat + "KK";
             case "BACTHAYPHAOSUNG":
-                return "§aBT";
+                return BacThayPhaoSungListener.bacthayPhaosung_Color_chat +"BT";
             case "MUCSU":
                 return MucSuListener.mucSu_Color_chat + "MS";
             case "TRIEUHOISU":

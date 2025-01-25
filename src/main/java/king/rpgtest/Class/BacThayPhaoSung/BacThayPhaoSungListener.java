@@ -1,20 +1,16 @@
 package king.rpgtest.Class.BacThayPhaoSung;
 
-import king.rpgtest.Class.BacThayPhaoSung.Skills.BatKich;
-import king.rpgtest.Class.BacThayPhaoSung.Skills.PhaoChongTank;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -28,6 +24,8 @@ import java.util.UUID;
 public class BacThayPhaoSungListener implements Listener {
 
     private HashMap<UUID, Boolean> canShoot = new HashMap<>();
+    public static Color bacthayPhaosung_Color = Color.fromRGB(46, 255, 102);
+    public static net.md_5.bungee.api.ChatColor bacthayPhaosung_Color_chat = net.md_5.bungee.api.ChatColor.of("#2eff66");
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
@@ -36,20 +34,20 @@ public class BacThayPhaoSungListener implements Listener {
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
 
-        int playerDEX = playerData.getStats().getDEX();
-        int playerSTR = playerData.getStats().getSTR();
-        double bonusDmg = playerSTR;
-        int bonusDmgInt = (int) bonusDmg;
-
-        // Kiểm tra nếu người chơi đang cầm cung và nhấp chuột trái
+        // Kiểm tra nếu người chơi đang cầm nỏ và nhấp chuột trái
         if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
             if (playerData != null && playerData.getCLASS().equalsIgnoreCase("BACTHAYPHAOSUNG")) {
+                if (CastManager.isCasting(player.getName())) {
+                    event.setCancelled(true);
+                    return;
+                }
+
                 if (canShoot.getOrDefault(playerUUID, true)) {
-                    // Tạo một ItemStack với dữ liệu mô hình tùy chỉnh
-                    ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR);
+                    // Tạo một ItemStack hiển thị
+                    ItemStack displayItem = new ItemStack(Material.PAPER);
                     ItemMeta meta = displayItem.getItemMeta();
                     if (meta != null) {
-                        meta.setCustomModelData(123456);
+                        meta.setCustomModelData(151519);
                         displayItem.setItemMeta(meta);
                     }
 
@@ -58,108 +56,127 @@ public class BacThayPhaoSungListener implements Listener {
                     ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
                     itemDisplay.setItemStack(displayItem);
 
-                    // Tạo hiệu ứng particle ngọn lửa
+                    // Hiệu ứng khói lửa
                     player.getWorld().spawnParticle(Particle.FLAME, spawnLocation, 1);
 
-                    // Thiết lập hướng bay và khoảng cách
+                    // Bắt đầu di chuyển ItemDisplay
                     Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.7);
-                    final int maxDistance = 10;
 
-                    // Sử dụng BukkitRunnable để di chuyển ItemDisplay
                     new BukkitRunnable() {
                         double distanceTravelled = 0;
+                        final double maxDistance = 10;
+                        final double explosionRadius = 0.2;
                         LivingEntity target = null;
 
                         @Override
                         public void run() {
-                            // Kiểm tra các thực thể gần
-                            List<Player> partyMembers = PartyManager.getPartyMembers(player);
-                            for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
-                                if (entity instanceof LivingEntity && !entity.equals(player)) {
-                                    if (!(entity instanceof Player && partyMembers.contains(entity))) {
-                                        target = (LivingEntity) entity;
-                                        continue;
-                                    }
-                                }
-                            }
-
                             Location currentLocation = itemDisplay.getLocation();
+                            List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
-                            // Kiểm tra va chạm với khối
-                            if (currentLocation.getBlock().getType() != Material.AIR) {
-                                player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
-                                player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-                                itemDisplay.remove();
-                                cancel();
-                                return;
+                            // Kiểm tra va chạm với thực thể
+                            for (Entity entity : itemDisplay.getNearbyEntities(explosionRadius, explosionRadius, explosionRadius)) {
+                                if (entity instanceof LivingEntity && !entity.equals(player)) {
+                                    LivingEntity potentialTarget = (LivingEntity) entity;
+                                    if (potentialTarget instanceof Player && partyMembers.contains(potentialTarget)) continue;
+
+                                    target = potentialTarget;
+                                    break;
+                                }
                             }
 
+                            // Va chạm hoặc đạt khoảng cách tối đa
                             if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
-                                if(target instanceof Player && SkillManager.onPhanDmg((Player) target)){
-                                    Vector direction = player.getLocation().toVector().subtract(currentLocation.toVector()).normalize().multiply(2.0);
-
-                                    // Nếu đạn quay ngược và va chạm với người bắn, thì gây sát thương cho chính người bắn
-                                    if (currentLocation.distance(player.getLocation()) < 1.0) {
-                                        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
-                                        player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-
-                                        int selfDamage = PlayerUntil.crit(playerSTR, playerDEX, bonusDmgInt, player, "attack");
-                                        player.sendMessage("Bạn bị phản đòn! Sát thương nhận vào là " + selfDamage);
-                                        player.damage(selfDamage);
-
-                                        itemDisplay.remove();
-                                        cancel();
-                                        return;
-                                    }
-                                }
-
-                                player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, currentLocation, 1);
+                                player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, currentLocation, 1, 0, 0, 0, 0.1);
                                 player.getWorld().playSound(currentLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
                                 if (target != null) {
-                                    double basedmg = PlayerDataManager.getPlayerDamage(player, 0, target);
-                                    player.sendMessage("sát thương cơ bản là " + basedmg);
-                                    target.damage(basedmg, player);
+                                    // Tính toán vector knockback từ target ra xa player
+                                    Vector knockbackDirect = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
+                                    double knockbackStr = 0.5; // Độ mạnh của knockback
+                                    knockbackDirect.multiply(knockbackStr);
+                                    knockbackDirect.setY(0.2); // Thêm một chút lực đẩy lên cao
+
+                                    // Áp dụng knockback cho target
+                                    target.setVelocity(knockbackDirect);
+
+                                    // Gây sát thương
+                                    double finalDmg = PlayerDataManager.getPlayerDamage(player, 1, target);
+                                    SkillManager.gaydmgSkill(player, target, (int) finalDmg);
                                 }
 
+
                                 itemDisplay.remove();
-                                cancel();
-                            } else {
-                                currentLocation.add(direction);
-                                itemDisplay.teleport(currentLocation);
-                                distanceTravelled += direction.length();
-
-                                // Tạo particles redstone màu đỏ tại vị trí hiện tại của itemDisplay
-                                player.getWorld().spawnParticle(
-                                        Particle.REDSTONE,
-                                        currentLocation,
-                                        1,
-                                        new Particle.DustOptions(Color.RED, 1)
-                                );
+                                this.cancel();
+                                return;
                             }
+
+                            // Di chuyển ItemDisplay
+                            currentLocation.add(direction);
+                            itemDisplay.teleport(currentLocation);
+                            distanceTravelled += direction.length();
+
+                            // Hiệu ứng trong khi bay
+                            player.getWorld().spawnParticle(
+                                    Particle.REDSTONE,
+                                    currentLocation,
+                                    1,
+                                    new Particle.DustOptions(Color.RED, 1)
+                            );
                         }
-                    }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Kiểm tra và cập nhật mỗi tick
+                    }.runTaskTimer(Main.getPlugin(), 1L, 1L);
 
-
-                    // Thiết lập trạng thái bắn thành false
+                    // Đặt trạng thái bắn
                     canShoot.put(playerUUID, false);
 
-                    // Bắt đầu đếm ngược để đặt lại trạng thái bắn
                     new BukkitRunnable() {
                         @Override
                         public void run() {
                             canShoot.put(playerUUID, true);
                         }
-                    }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
+                    }.runTaskLater(Main.getPlugin(), 20L);
                 }
             } else {
                 event.setCancelled(true);
             }
         }
 
-        // Kiểm tra nếu người chơi cầm cung và click chuột phải
+        // Hủy sự kiện nhấp chuột phải khi cầm CROSSBOW
         if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("RIGHT_CLICK")) {
-            event.setCancelled(true); // Hủy sự kiện chuột phải
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onBacThayPhaoSungDanhThuong(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player player) {
+            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+
+            if (playerCLASS.equalsIgnoreCase("BACTHAYPHAOSUNG")) {
+                // Kiểm tra nếu không phải Crossbow
+                if (player.getInventory().getItemInMainHand().getType() != Material.CROSSBOW) {
+                    event.setCancelled(true); // Hủy sát thương
+                    player.sendMessage(ChatColor.RED + "Bạn không thể sử dụng đòn đánh cận chiến!");
+                    return;
+                }
+
+                // Kiểm tra khoảng cách giữa người chơi và mục tiêu (ví dụ: 3 mét)
+                if (event.getEntity() instanceof LivingEntity target) {
+                    double distance = player.getLocation().distance(target.getLocation());
+
+                    // Nếu khoảng cách quá gần (dưới 3 mét), hủy sự kiện
+                    if (distance < 1) {
+                        event.setCancelled(true);
+                        player.sendMessage(ChatColor.RED + "Không thể tấn công mục tiêu ở khoảng cách quá gần!");
+                        return;
+                    }
+                }
+
+                // Kiểm tra trạng thái bắn
+                if (canShoot.getOrDefault(player.getUniqueId(), false)){
+                    event.setCancelled(true); // Hủy sát thương
+                    return;
+                }
+            }
         }
     }
 

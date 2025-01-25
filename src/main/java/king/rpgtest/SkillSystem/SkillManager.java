@@ -90,17 +90,17 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123, ""));
         skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, ""));
         //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, bacthayphaosung, 1, 3, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25, 3, 13, 8, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, bacthayphaosung, 1, 4, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33, 5, 10, 5, bacthayphaosung, 1, 3, 123, ""));
+        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 7, 123, "LLL"));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123, "LRL"));
+        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, bacthayphaosung, 1, 3, 123, "LLR"));
+        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25, 3, 13, 8, bacthayphaosung, 1, 5, 123, "LRLL"));
+        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, bacthayphaosung, 1, 4, 123, "LRRLL"));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33, 5, 10, 5, bacthayphaosung, 1, 3, 123, "LLRR"));
         skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38, 0, 15, 10, bacthayphaosung, 1, 3, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40, 5, 30, 12, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43, 1, 1, 1, bacthayphaosung, 1, 1, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45, 7, 33, 15, bacthayphaosung, 1, 3, 123, ""));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38, 0, 15, 10, bacthayphaosung, 1, 5, 123, "LRRR"));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40, 5, 30, 12, bacthayphaosung, 1, 5, 123, "LRRL"));
+        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43, 2, 35, 1, bacthayphaosung, 1, 5, 123, "LLRL"));
+        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45, 7, 45, 15, bacthayphaosung, 1, 5, 123, "LLRRLR"));
 
         //mucsu
         skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, ""));
@@ -131,7 +131,7 @@ public class SkillManager {
 
         //thuatsi
 
-        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 5, 123,"LLL"));
+        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 8, 123,"LLL"));
         skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 15, 9, thuatsi, 1, 7, 123, "LLR"));
         skillsList.add(new ThuatSiSkills("Tứ Tinh Quang Lao", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL"));
         skillsList.add(new ThuatSiSkills("Huyết Phệ", 30, 4, 28, 30, thuatsi, 1, 5, 123,""));
@@ -954,14 +954,14 @@ public class SkillManager {
             if (onPhanDmg(targetPlayer)) {
                 // Phản lại sát thương cho caster
                 int reflectedDmg = calculateReflectedDamage(finaldmg);
-                player.damage(reflectedDmg); // Gây sát thương ngược lại cho caster
+                player.damage(reflectedDmg, player); // Gây sát thương ngược lại cho caster
                 PlayerDataManager.showHologram(player, "phandon", reflectedDmg); // Hiển thị hologram phản damage cho caster
                 return; // Dừng lại, không gây sát thương cho target nữa
             }
         }
 
         // Nếu không có phản damage, tiến hành gây sát thương cho target
-        target.damage(finaldmg);
+        target.damage(finaldmg, player);
         PlayerDataManager.showHologram(target, "attack", finaldmg);
 
         // Giảm độ bền của vũ khí

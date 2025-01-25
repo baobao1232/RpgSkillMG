@@ -5,18 +5,18 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
-import org.bukkit.Sound;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -27,30 +27,43 @@ import java.util.Map;
 public class PhaoDongBang extends Skill {
 
     // Lưu trữ trạng thái của các block đã biến thành băng
-    private Map<Location, Material> originalBlocks = new HashMap<>();
-    private int time = 10;
+
     public PhaoDongBang(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
-
+    private Map<Location, Material> originalBlocks = new HashMap<>();
     String name = super.getName();
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang sử dụng kỹ năng, vui lòng chờ");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
-        ItemStack displayItem = createCustomItem(Material.FIREWORK_STAR, 123456);
+        ItemStack displayItem = createCustomItem(Material.FIREWORK_STAR, 151519);
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
         itemDisplay.setItemStack(displayItem);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelskill = playerData.getSkillLevel(name);
+
+        int duraFreeze = levelskill + 1;
         // Thực hiện chuyển động của ItemDisplay
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
         new BukkitRunnable() {
@@ -58,11 +71,13 @@ public class PhaoDongBang extends Skill {
             public void run() {
                 deactivateSkill(player);
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel();
                     return;
                 }
                 if (!itemDisplay.isValid()) {
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel();
                     return;
@@ -75,8 +90,8 @@ public class PhaoDongBang extends Skill {
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
                 if (target != null) {
 //                    player.sendMessage("Đã trúng mục tiêu: " + target.getName());
-                    freezeGround(player, target.getLocation(), levelskill); // Đóng băng tại vị trí của mục tiêu
-                    target.setFreezeTicks(time);
+                    freezeGround(player, target, levelskill, duraFreeze); // Đóng băng tại vị trí của mục tiêu
+                    target.setFreezeTicks(duraFreeze);
                     itemDisplay.remove();
                     deactivateSkill(player);
                     cancel();
@@ -97,10 +112,11 @@ public class PhaoDongBang extends Skill {
         return null; // Không có mục tiêu nào
     }
 
-    private void freezeGround(Player player, Location location, int levelSkill) {
+    private void freezeGround(Player player, LivingEntity target, int levelSkill, int duraFreeze) {
+
+        Location location = target.getLocation();
         int radius = 3 * levelSkill;
         boolean[] hasFrozen = {false}; // Sử dụng mảng boolean để kiểm tra có block nào được đóng băng không
-
         // Lưu lại các block đã đóng băng và khôi phục sau thời gian
         Map<Location, Material> frozenBlocks = new HashMap<>();
 
@@ -160,33 +176,39 @@ public class PhaoDongBang extends Skill {
                 ticksPassed++;
 
                 // Dừng lại sau khi đã chạy đủ thời gian
-                if (ticksPassed >= time) {
+                if (ticksPassed >= duraFreeze) {
                     this.cancel();
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 10L); // Hiệu ứng chạy mỗi 10 ticks (~ nửa giây)
 
         // Đóng băng các LivingEntity trong bán kính
-        for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
-            if (entity instanceof Player) {
-                Player targetPlayer = (Player) entity;
+        if (target instanceof Player){
+            Player targetPlayer = (Player) target;
 
-                // Bỏ qua chính người chơi và thành viên trong party
-                if (targetPlayer.equals(player) || SkillManager.isTargetInParty(player, targetPlayer)) {
+            if (SkillManager.isTargetInParty(player, targetPlayer)){
+                return;
+            }
+
+            targetPlayer.setFreezeTicks(duraFreeze * 20);
+            if (Math.random() <= 0.3){
+                SkillManager.applyFreeze(targetPlayer, duraFreeze);
+            }
+        }else{
+            target.setFreezeTicks(duraFreeze * 20); // Đặt số ticks bị đóng băng
+            // Mob dính hiệu ứng đóng băng 100%
+            SkillManager.applyFreeze(target, duraFreeze);
+        }
+
+        for (Entity nearbyEntity : target.getNearbyEntities(radius, radius, radius)) {
+            if (nearbyEntity instanceof LivingEntity nearbyLivingEntity && !nearbyEntity.equals(target)) {
+                if (nearbyEntity instanceof Player && SkillManager.isTargetInParty(player, (LivingEntity) nearbyEntity)){
                     continue;
                 }
 
-                // Nếu là người chơi khác
-                LivingEntity livingEntity = (LivingEntity) entity;
-                livingEntity.setFreezeTicks(time * 20); // Đặt số ticks bị đóng băng
-
-                // Kiểm tra 30% cơ hội để dính hiệu ứng đóng băng
-                if (Math.random() <= 0.1) { // 30% cơ hội
-                    SkillManager.applyFreeze(livingEntity, 3000);
-                }
+                nearbyLivingEntity.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duraFreeze * 20, 2)); // Slow cấp 2
             }
         }
-
 
         // Khôi phục lại block cũ và xóa tuyết sau thời gian đã chỉ định
         new BukkitRunnable() {
@@ -204,7 +226,7 @@ public class PhaoDongBang extends Skill {
                 }
                 frozenBlocks.clear();
             }
-        }.runTaskLater(Main.getPlugin(), time * 20L); // time * 20L để chuyển từ giây sang ticks
+        }.runTaskLater(Main.getPlugin(), duraFreeze * 20L); // time * 20L để chuyển từ giây sang ticks
     }
 
 
