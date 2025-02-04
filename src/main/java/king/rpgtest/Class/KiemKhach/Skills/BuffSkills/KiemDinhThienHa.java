@@ -5,12 +5,10 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -31,12 +29,24 @@ public class KiemDinhThienHa extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         // Thông báo cho người chơi về việc gồng kỹ năng
         PlayerDataManager.sendCountdownTitle(caster,timecast);
 

@@ -244,22 +244,38 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("reset")) {
-                if(player.hasPermission("rpgtest.rpg.admin")){
-                    if (args.length < 2) {
-                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi>");
+                if (player.hasPermission("rpgtest.rpg.admin")) {
+                    if (args.length < 3) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "Sử dụng: §b/rpg reset <tên_người_chơi> <all/skill/points>");
                         return true;
                     }
 
                     String resetPlayerName = args[1];
+                    String resetType = args[2].toLowerCase();
                     OfflinePlayer resetOfflinePlayer = Bukkit.getOfflinePlayer(resetPlayerName);
                     UUID resetPlayerUUID = resetOfflinePlayer.getUniqueId();
 
-                    // Đặt lại dữ liệu người chơi
-                    PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset mọi thông số của người chơi §e" + resetPlayerName + " §fvề mặc định.");
+                    switch (resetType) {
+                        case "all":
+                            PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset mọi thông số của người chơi §e" + resetPlayerName + " §fvề mặc định.");
+                            break;
+                        case "skill":
+                            PlayerDataManager.resetPlayerSkills(resetPlayerName);
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset kỹ năng của người chơi §e" + resetPlayerName + "§f.");
+                            break;
+                        case "points":
+                            PlayerDataManager.resetPlayerPoints(resetPlayerName);
+                            player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset điểm của người chơi §e" + resetPlayerName + "§f.");
+                            break;
+                        default:
+                            player.sendMessage(PlayerDataManager.rpgprefix + "§cLựa chọn không hợp lệ! Sử dụng: §b/rpg reset <tên_người_chơi> <all/skill/points>");
+                            return true;
+                    }
                     return true;
                 }
             }
+
 
             if (args[0].equalsIgnoreCase("load")) {
                 if(player.hasPermission("rpgtest.rpg.admin")){

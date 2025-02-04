@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
@@ -37,6 +38,11 @@ public class PhapSuNguyenToListener implements Listener {
 
             if (!playerCLASS.equals("PHAPSUNGUYENTO")) {
                 player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng vật phẩm này.");
+                return;
+            }
+
+            if (CastManager.isCasting(player.getName())) {
+                event.setCancelled(true);
                 return;
             }
 

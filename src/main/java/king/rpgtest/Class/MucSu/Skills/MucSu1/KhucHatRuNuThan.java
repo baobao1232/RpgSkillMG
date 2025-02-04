@@ -5,10 +5,13 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -25,30 +28,32 @@ public class KhucHatRuNuThan extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
-
     private final String name = super.getName();
     private BukkitTask lightCircleTask;
-    private int timeactive;
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
 
         int skillLevel = playerData.getSkillLevel(name);
-        switch(skillLevel){
-            case 1: timeactive = 13; break;
-            case 2: timeactive = 10; break;
-            case 3: timeactive = 6; break;
-            case 4: timeactive = 3; break;
-            default: timeactive = 13; break;
-        }
-        PlayerDataManager.sendCountdownTitle(caster, timeactive);
 
         double radius;
 
@@ -70,28 +75,29 @@ public class KhucHatRuNuThan extends Skill {
             default: timeNgu = 1;break;
         }
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                deactivateSkill(caster);
+        deactivateSkill(caster);
 
-                Location center = caster.getLocation();
-                Collection<Entity> nearEntities = caster.getWorld().getNearbyEntities(center, radius, radius, radius);
-                createLightCircle(center, radius);
+        Location center = caster.getLocation();
+        Collection<Entity> nearEntities = caster.getWorld().getNearbyEntities(center, radius, radius, radius);
+        createLightCircle(center, radius);
 
-                for (Entity entity : nearEntities) {
-                    if (!(entity instanceof LivingEntity) || entity == caster) {
-                        continue;
-                    }
-
-                    if (entity instanceof Player && SkillManager.isTargetInParty(caster, (Player) entity)) {
-                        continue;
-                    }
-
-                    SkillManager.applyNgu((LivingEntity) entity, timeNgu);
-                }
+        for (Entity entity : nearEntities) {
+            if (!(entity instanceof LivingEntity) || entity == caster) {
+                continue;
             }
-        }.runTaskLater(Main.getPlugin(), timeactive * 20L);
+
+            // Bỏ qua ArmorStand
+            if (entity instanceof ArmorStand) {
+                continue;
+            }
+
+            if (entity instanceof Player && SkillManager.isTargetInParty(caster, (Player) entity)) {
+                continue;
+            }
+
+            SkillManager.applyNgu((LivingEntity) entity, timeNgu);
+        }
+
 
     }
 

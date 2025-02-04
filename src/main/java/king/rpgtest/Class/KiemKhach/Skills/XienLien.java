@@ -5,13 +5,11 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.ChemKiemNguocLen;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -31,22 +29,33 @@ public class XienLien extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelskill = playerData.getSkillLevel(name);
         int baseDamage = damage + levelskill * 3;
-        PlayerDataManager.showHoloSkill(caster, name);
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
         caster.swingMainHand();
         SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
-        if (target != null) {
+        if(target != null){
             int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
-            //caster.swingMainHand();
+            caster.swingMainHand();
             target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
             if (target instanceof Player) {
@@ -55,11 +64,8 @@ public class XienLien extends Skill {
                 }
             }
 
-            // Hất tung mục tiêu lên cao 4m
             SkillManager.gaydmgSkill(caster, target, finaldmg);
             target.setVelocity(target.getVelocity().setY(0.9));
-
-//            caster.sendMessage("Bạn đã hất tung " + target.getName() + " và gây " + finaldmg + " sát thương!");
         }
         deactivateSkill(caster);
     }

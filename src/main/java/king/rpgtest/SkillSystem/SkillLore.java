@@ -397,7 +397,6 @@ public class SkillLore {
                             int baseheal = SkillManager.healAmout(player, 5, 0.5);
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
-                            lore.add("&7 Ngâm xướng trong &a3&7 giây");
                             lore.add("&7 Tạo ra một hào quang mình");
                             lore.add("&7 Hồi phục một ít máu &7(&e" + baseheal +"&7) cho bản thân.");
                             lore.add("");

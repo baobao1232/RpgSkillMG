@@ -3,12 +3,10 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -32,16 +30,24 @@ public class LuoiKiemBaoTap extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
-        kickhoat(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
     }
 
-    private void kickhoat(Player caster) {
+    private void ThucHienSkill(Player caster){
         deactivateSkill(caster);
         caster.swingMainHand();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());

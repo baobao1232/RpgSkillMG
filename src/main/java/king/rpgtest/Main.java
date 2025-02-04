@@ -27,6 +27,7 @@ import king.rpgtest.MarketPlaceSystem.ShopManager;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.ActionBarManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -87,13 +88,13 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        instance = null;
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemListener.clearhash(player);
         }
 
         PlayerDataManager.saveAllPlayerDataToJson();
         getLogger().info("RPGTEST đã được tắt");
+        instance = null;
         getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
     }
 
@@ -144,8 +145,6 @@ public class Main extends JavaPlugin {
     }
 
     private void initializeComponents() {
-        SkillManager skillManager = new SkillManager(this);
-        PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
         shopManager = new ShopManager(this);
         HorseManager horseManager = new HorseManager(this);
@@ -153,11 +152,10 @@ public class Main extends JavaPlugin {
 
         getLogger().info("RPGTEST đã được kích hoạt");
 
-        PlayerDataListener.startActionBarUpdateTask();
         PlayerDataListener.startMPRegenerationTask();
         PlayerDataListener.startInventoryCheckTask();
         PlayerDataListener.startAutoSaveTask();
-
+        ActionBarManager.startGlobalActionBarTask();
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
 

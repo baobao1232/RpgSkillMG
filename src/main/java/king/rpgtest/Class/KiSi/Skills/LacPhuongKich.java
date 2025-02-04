@@ -3,8 +3,10 @@ package king.rpgtest.Class.KiSi.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -30,11 +32,25 @@ public class LacPhuongKich extends Skill {
     private final String name = super.getName();
     private final int damage = super.getDamage();
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
-        activateSkill(player);
+
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Integer skillLevel = playerData.getSkillLevel(name);

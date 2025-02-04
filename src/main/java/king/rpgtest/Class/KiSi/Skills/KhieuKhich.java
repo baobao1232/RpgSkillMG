@@ -4,9 +4,11 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -22,12 +24,25 @@ public class KhieuKhich extends Skill {
     private final String name = super.getName();
     private int timeKeo;
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
         timeKeo = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 4 : (levelSkill == 3) ? 5 : 1;

@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -26,104 +27,112 @@ public class HoaDiemBaoDan extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
+
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
         int timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 5 : (levelSkill == 5) ? 3 : 15;
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0, 0, 0, timecast);
 
+        deactivateSkill(caster);
+
+        Location startLocation = caster.getEyeLocation();
+        Vector direction = startLocation.getDirection().normalize();
+
+        // Tạo một ItemDisplay
+        ItemStack paperitem = new ItemStack(Material.PAPER);
+        ItemMeta meta = paperitem.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(191611);
+            paperitem.setItemMeta(meta);
+        }
+
+        ItemDisplay itemDisplay = (ItemDisplay) caster.getWorld().spawnEntity(startLocation, EntityType.ITEM_DISPLAY);
+        itemDisplay.setItemStack(paperitem);
+        itemDisplay.setCustomName(name);
+        itemDisplay.setCustomNameVisible(false);
+
+        Transformation transformation = itemDisplay.getTransformation();
+        Quaternionf rotation = new Quaternionf().rotateX(0).mul(new Quaternionf().rotateY(0)).mul(new Quaternionf().rotateZ(0));
+        Transformation newTransformation = new Transformation(
+                transformation.getTranslation(),
+                rotation,
+                new Vector3f((float) 2.3, (float) 2.3, (float) 2.3), // Scale tùy chỉnh
+                transformation.getRightRotation()
+        );
+        itemDisplay.setTransformation(newTransformation);
+
+        // Di chuyển item
         new BukkitRunnable() {
+            int ticks = 0;
+            final double maxDistance = 10.0; // Tối đa 10 mét
+            Location currentLocation = startLocation.clone();
+
             @Override
             public void run() {
-                deactivateSkill(caster);
-
-                Location startLocation = caster.getEyeLocation();
-                Vector direction = startLocation.getDirection().normalize();
-                caster.swingMainHand();
-                // Tạo một ItemDisplay
-                ItemStack paperitem = new ItemStack(Material.PAPER);
-                ItemMeta meta = paperitem.getItemMeta();
-                if (meta != null) {
-                    meta.setCustomModelData(191611);
-                    paperitem.setItemMeta(meta);
+                if (currentLocation.distance(startLocation) >= maxDistance) { // Nếu vượt quá 10 mét
+                    itemDisplay.remove();
+                    cancel();
+                    return;
                 }
 
-                ItemDisplay itemDisplay = (ItemDisplay) caster.getWorld().spawnEntity(startLocation, EntityType.ITEM_DISPLAY);
-                itemDisplay.setItemStack(paperitem);
-                itemDisplay.setCustomName(name);
-                itemDisplay.setCustomNameVisible(false);
+                // Di chuyển mỗi tick
+                Vector directionClone = direction.clone().multiply(0.5); // 0.5 block mỗi tick
+                currentLocation.add(directionClone);
+                itemDisplay.teleport(currentLocation);
 
-                Transformation transformation = itemDisplay.getTransformation();
-                Quaternionf rotation = new Quaternionf().rotateX(0).mul(new Quaternionf().rotateY(0)).mul(new Quaternionf().rotateZ(0));
-                Transformation newTransformation = new Transformation(
-                        transformation.getTranslation(),
-                        rotation,
-                        new Vector3f((float) 2.3, (float) 2.3, (float) 2.3), // Scale tùy chỉnh
-                        transformation.getRightRotation()
-                );
-                itemDisplay.setTransformation(newTransformation);
+                // Kiểm tra va chạm với Block
+                if (!currentLocation.getBlock().isPassable()) { // Nếu va chạm với block không thể đi qua
+                    spawnExplosionEffect(currentLocation); // Hiệu ứng nổ
+                    itemDisplay.remove(); // Xóa ItemDisplay
+                    cancel(); // Dừng BukkitRunnable
+                    return;
+                }
 
-                // Di chuyển item
-                new BukkitRunnable() {
-                    int ticks = 0;
-                    final double maxDistance = 10.0; // Tối đa 10 mét
-                    Location currentLocation = startLocation.clone();
+                // Kiểm tra va chạm với LivingEntity
+                for (LivingEntity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5).stream()
+                        .filter(e -> e instanceof LivingEntity)
+                        .map(e -> (LivingEntity) e)
+                        .toList()) {
+                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, (LivingEntity) entity);
+                    if (entity != caster) { // Không va chạm chính người bắn
+                        // Gây sát thương cho entity
+                        SkillManager.gaydmgSkill(caster, entity, finaldmg);
 
-                    @Override
-                    public void run() {
-                        if (currentLocation.distance(startLocation) >= maxDistance) { // Nếu vượt quá 10 mét
-                            itemDisplay.remove();
-                            cancel();
-                            return;
-                        }
+                        // Tính toán knockback: Đẩy entity ngược về hướng của caster
+                        Vector knockbackDirection = entity.getLocation().toVector().subtract(startLocation.toVector()).normalize(); // Tính vector ngược lại
+                        knockbackDirection.multiply(1.0); // Nhân với một hệ số để điều chỉnh mức độ đẩy
+                        entity.setVelocity(knockbackDirection); // Áp dụng lực đẩy lên entity
 
-                        // Di chuyển mỗi tick
-                        Vector directionClone = direction.clone().multiply(0.5); // 0.5 block mỗi tick
-                        currentLocation.add(directionClone);
-                        itemDisplay.teleport(currentLocation);
+                        // Tạo hiệu ứng nổ tại vị trí entity
+                        spawnExplosionEffect(entity.getLocation());
 
-                        // Kiểm tra va chạm với Block
-                        if (!currentLocation.getBlock().isPassable()) { // Nếu va chạm với block không thể đi qua
-                            spawnExplosionEffect(currentLocation); // Hiệu ứng nổ
-                            itemDisplay.remove(); // Xóa ItemDisplay
-                            cancel(); // Dừng BukkitRunnable
-                            return;
-                        }
-
-                        // Kiểm tra va chạm với LivingEntity
-                        for (LivingEntity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5).stream()
-                                .filter(e -> e instanceof LivingEntity)
-                                .map(e -> (LivingEntity) e)
-                                .toList()) {
-                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, (LivingEntity) entity);
-                            if (entity != caster) { // Không va chạm chính người bắn
-                                // Gây sát thương cho entity
-                                SkillManager.gaydmgSkill(caster, entity, finaldmg);
-
-                                // Tính toán knockback: Đẩy entity ngược về hướng của caster
-                                Vector knockbackDirection = entity.getLocation().toVector().subtract(startLocation.toVector()).normalize(); // Tính vector ngược lại
-                                knockbackDirection.multiply(1.0); // Nhân với một hệ số để điều chỉnh mức độ đẩy
-                                entity.setVelocity(knockbackDirection); // Áp dụng lực đẩy lên entity
-
-                                // Tạo hiệu ứng nổ tại vị trí entity
-                                spawnExplosionEffect(entity.getLocation());
-
-                                // Xóa ItemDisplay và dừng Runnable
-                                itemDisplay.remove();
-                                cancel(); // Dừng BukkitRunnable
-                                return;
-                            }
-                        }
-                        ticks++;
+                        // Xóa ItemDisplay và dừng Runnable
+                        itemDisplay.remove();
+                        cancel(); // Dừng BukkitRunnable
+                        return;
                     }
-
-                }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+                }
+                ticks++;
             }
-        }.runTaskLater(Main.getPlugin(), timecast * 20L);
+
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
     private void spawnExplosionEffect(Location location) {

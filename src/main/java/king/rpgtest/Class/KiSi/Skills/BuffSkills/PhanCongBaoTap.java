@@ -6,8 +6,10 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -28,53 +30,58 @@ public class PhanCongBaoTap extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
         timecast = (levelSkill == 1) ? 20 : (levelSkill == 2) ? 13 : (levelSkill == 3) ? 6 : 20;
         time = (levelSkill == 1) ? 4 : (levelSkill == 2) ? 8 : (levelSkill == 3) ? 15 : 3;
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1,0,0,150,timecast);
 
-        // Tạo một BukkitRunnable trì hoãn thời gian trước khi áp dụng buff
-        new BukkitRunnable(){
+        deactivateSkill(caster);
+        List<Player> partyMembers = PartyManager.getPartyMembers(caster);
+        for (Player member : partyMembers) {
+            Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(member);
+            if (playerBuffs.containsKey(name)) {
+                Buff existTinhThanKSi = playerBuffs.get(name);
+                existTinhThanKSi.extend(time); // Kéo dài thời gian buff nếu đã tồn tại
+                return;
+            }
+            SkillManager.itemdisplaySkill(member, Material.PAPER, 2216, 2219, 1, 0, 0, 0, time); // Hiển thị item skill
+            Buff phanDmg = new Buff(name, "Phản Damage", 0, time, Buff.BuffType.BUFF);
+            phanDmg.apply(member); // Áp dụng buff phản damage
+
+            applyShield(member); // Áp dụng khiên
+
+            // Tắt kỹ năng sau khi sử dụng
+            deactivateSkill(caster);
+        }
+
+        // Đặt thời gian cho buff
+        new BukkitRunnable() {
             @Override
             public void run() {
-                deactivateSkill(caster);
-                List<Player> partyMembers = PartyManager.getPartyMembers(caster);
                 for (Player member : partyMembers) {
-                    Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(member);
-                    if (playerBuffs.containsKey(name)) {
-                        Buff existTinhThanKSi = playerBuffs.get(name);
-                        existTinhThanKSi.extend(time); // Kéo dài thời gian buff nếu đã tồn tại
-                        return;
-                    }
-                    SkillManager.itemdisplaySkill(member, Material.PAPER, 2216, 2219, 1, 0, 0, 0, time); // Hiển thị item skill
-                    Buff phanDmg = new Buff(name, "Phản Damage", 0, time, Buff.BuffType.BUFF);
-                    phanDmg.apply(member); // Áp dụng buff phản damage
-
-                    applyShield(member); // Áp dụng khiên
-
-                    // Tắt kỹ năng sau khi sử dụng
-                    deactivateSkill(caster);
+                    removeShield(member); // Xóa khiên khi hết buff
                 }
-
-                // Đặt thời gian cho buff
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        for (Player member : partyMembers) {
-                            removeShield(member); // Xóa khiên khi hết buff
-                        }
-                    }
-                }.runTaskLater(Main.getPlugin(), time * 20L); // Xóa khiên sau khi buff hết thời gian
             }
-        }.runTaskLater(Main.getPlugin(), timecast * 20L); // Chờ timecast trước khi áp dụng buff
+        }.runTaskLater(Main.getPlugin(), time * 20L); // Xóa khiên sau khi buff hết thời gian
     }
 
     private void applyShield(Player player) {

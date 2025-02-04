@@ -6,6 +6,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.ChemKiemNguocLen;
@@ -28,11 +29,24 @@ public class RutDaoTram extends Skill {
 
     @Override
     public void use(Player caster) {
-        if(!canActiveSkill(caster)){
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         // Lấy target trong phạm vi 2m phía trước mặt caster
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
 

@@ -5,6 +5,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -31,12 +32,25 @@ public class ThuanKich extends Skill {
     private int timeStun;
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
         ItemStack shieldItem = createCustomItem(Material.SHIELD, 123456); // Tạo item shield
@@ -67,6 +81,7 @@ public class ThuanKich extends Skill {
 
                 // Dừng task nếu item không còn tồn tại
                 if (!itemDisplay.isValid()) {
+                    deactivateSkill(player);
                     itemDisplay.remove();
                     cancel(); // Hủy task để giải phóng bộ nhớ
                     return;
@@ -84,14 +99,17 @@ public class ThuanKich extends Skill {
                     SkillManager.gaydmgSkill(player, target, finaldmg);
                     applySlowEffect(target); // Áp dụng hiệu ứng Slow
                     itemDisplay.remove();
+                    deactivateSkill(player);
                     cancel(); // Hủy task
                 } else if (distanceTravelled >= maxDistance) {
                     itemDisplay.remove(); // Xóa item sau khi đã bay 10m
+                    deactivateSkill(player);
                     cancel(); // Hủy task
                 } else if (blockInFront.getType() != Material.AIR) {
                     triggerExplosion(player, itemDisplay.getLocation());
                     knockBackNearbyEntities(itemDisplay.getLocation(), player); // Hất entity xung quanh
                     itemDisplay.remove();
+                    deactivateSkill(player);
                     cancel(); // Hủy task
                 } else {
                     // Di chuyển item về phía trước
@@ -117,6 +135,10 @@ public class ThuanKich extends Skill {
         for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) { // Tăng bán kính kiểm tra
             if (entity instanceof LivingEntity && !entity.equals(player)) {
                 if (entity instanceof Player && partyMembers.contains(entity)) {
+                    continue;
+                }
+
+                if (entity instanceof ArmorStand){
                     continue;
                 }
                 return (LivingEntity) entity;

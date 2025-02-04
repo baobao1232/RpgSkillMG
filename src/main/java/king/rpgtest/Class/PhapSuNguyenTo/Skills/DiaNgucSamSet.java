@@ -3,10 +3,12 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.VongTronBungRa;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
@@ -30,12 +32,24 @@ public class DiaNgucSamSet extends Skill {
     private final int damage = super.getDamage();
     @Override
     public void use(Player caster) {
-
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
         int timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 12 : (levelSkill == 3) ? 10 : (levelSkill == 4) ? 8 : (levelSkill == 6) ? 6 : (levelSkill == 7) ? 4 : 15;
@@ -47,51 +61,42 @@ public class DiaNgucSamSet extends Skill {
                                                 (levelSkill == 6)? 7:
                                                         (levelSkill == 7)? 8: 1;
         int scale = (levelSkill == 1) ? 2 : (levelSkill == 4) ? 3 : (levelSkill == 7) ? 5 : 1;
-        // Lấy vị trí của caster ngay khi bắt đầu kỹ năng
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150, timecast);
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 150,0,0, timecast);
         final Location center = caster.getLocation();
 
-        // Tạo độ trễ 5 giây trước khi kích hoạt kỹ năng
+        deactivateSkill(caster);
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
+        // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
+        VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 3,252,169, timecast);
         new BukkitRunnable() {
+            int elapsedTime = 0;
+
             @Override
             public void run() {
-                deactivateSkill(caster);
-                SkillManager.itemdisplaySkill(caster, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
-                // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
-                VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 3,252,169, timecast);
-                new BukkitRunnable() {
-                    int elapsedTime = 0;
+                List<Entity> nearbyEntities = center.getWorld().getEntities();
+                for (Entity entity : nearbyEntities) {
+                    if (entity.getLocation().distance(center) <= RADIUS && entity instanceof LivingEntity) {
+                        LivingEntity livingEntity = (LivingEntity) entity;
+                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
 
-                    @Override
-                    public void run() {
-                        List<Entity> nearbyEntities = center.getWorld().getEntities();
-                        for (Entity entity : nearbyEntities) {
-                            if (entity.getLocation().distance(center) <= RADIUS && entity instanceof LivingEntity) {
-                                LivingEntity livingEntity = (LivingEntity) entity;
-                                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
-
-                                // Kiểm tra nếu entity không phải là caster
-                                if (livingEntity != caster) {
-                                    SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
-                                    // Gây sát thương
-                                    SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
-                                    // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity
-                                    livingEntity.getWorld().createExplosion(livingEntity.getLocation(), 0.5f, false, false);
-                                }
-                            }
-                        }
-
-                        elapsedTime++;
-
-                        // Dừng lại sau 5 giây
-                        if (elapsedTime >= DURATION) {
-                            cancel();
+                        // Kiểm tra nếu entity không phải là caster
+                        if (livingEntity != caster) {
+                            SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
+                            // Gây sát thương
+                            SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
+                            // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity
+                            livingEntity.getWorld().createExplosion(livingEntity.getLocation(), 0.5f, false, false);
                         }
                     }
-                }.runTaskTimer(Main.getPlugin(), 0, DAMAGE_INTERVAL * 20); // 20 ticks = 1 giây
+                }
+
+                elapsedTime++;
+
+                // Dừng lại sau 5 giây
+                if (elapsedTime >= DURATION) {
+                    cancel();
+                }
             }
-        }.runTaskLater(Main.getPlugin(), timecast * 20L); // Chờ 5 giây (5 * 20 ticks) trước khi kích hoạt kỹ năng
+        }.runTaskTimer(Main.getPlugin(), 0, DAMAGE_INTERVAL * 20); // 20 ticks = 1 giây
     }
 
 }

@@ -1,9 +1,11 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -23,13 +25,25 @@ public class AnhDungBatNhay extends Skill {
     private final String name = super.getName();
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
-//        player.sendMessage("Bạn đã sử dụng 'Anh Dũng Bật Nhảy'!");
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
 
         // Nhảy về phía trước (3m)
         Vector jumpDirection = player.getLocation().getDirection().multiply(1.5).setY(1);

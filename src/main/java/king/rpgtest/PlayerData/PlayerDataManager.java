@@ -1115,4 +1115,34 @@ public class PlayerDataManager {
         return PlayerDataListener.phanDmg.contains(playerUUID);
     }
 
+    public static void resetPlayerSkills(String playerName) {
+        if (playerName == null || playerName.isEmpty()) return;
+
+        OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
+        UUID playerUUID = offlinePlayer.getUniqueId();
+
+        PlayerData playerData = getPlayerDataCache().get(playerUUID);
+        if (playerData == null) {
+            System.out.println("Không tìm thấy dữ liệu của người chơi: " + playerName);
+            return;
+        }
+
+        int skillPoints = playerData.getLEVEL() + 1;
+
+        playerData.getSkills().clear();
+        playerData.getSLOTSKILL().clear();
+        // Đặt lại điểm kỹ năng
+        playerData.getStats().setSkillPoints(skillPoints);
+        Player playerOnline = Bukkit.getPlayer(playerName);
+        if (playerOnline != null) {
+            displaySkills(playerOnline);
+        }
+
+        System.out.println("Đã reset kỹ năng và slot skill của người chơi: " + playerData.getName());
+    }
+
+
+    public static void resetPlayerPoints(String player){
+
+    }
 }

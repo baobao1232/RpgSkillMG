@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
@@ -27,7 +28,26 @@ public class GamRu extends Skill {
 
     private final String name = super.getName();
     @Override
-    public void use(Player player) {
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
+            return;
+        }
+
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
+        deactivateSkill(player);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
@@ -63,7 +83,7 @@ public class GamRu extends Skill {
                             } else {
                                 // Tính toán vector hướng đến player và kéo entity về phía player
                                 Vector direction = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
-                                entity.setVelocity(direction.multiply(0.3)); // Điều chỉnh lực kéo
+                                entity.setVelocity(direction.multiply(0.2)); // Điều chỉnh lực kéo
                             }
 
                             // Nếu là player, khoá skill của họ trong 3 giây

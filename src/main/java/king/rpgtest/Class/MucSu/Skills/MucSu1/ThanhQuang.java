@@ -5,9 +5,11 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -33,13 +35,26 @@ public class ThanhQuang extends Skill {
     private final double radius = 5.0;  // Bán kính AOE
     private Set<Entity> processedEntities = new HashSet<>(); // Di chuyển ra ngoài
 
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    @Override
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int skillLevel = playerData.getSkillLevel(name);

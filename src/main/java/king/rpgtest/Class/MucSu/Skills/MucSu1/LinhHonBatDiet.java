@@ -6,6 +6,7 @@ import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.VongTronBungRa;
@@ -31,16 +32,28 @@ public class LinhHonBatDiet extends Skill {
     private final String name = super.getName();
     private int timeCast;
     @Override
-    public void use(Player player) {
-        double radius = 1.0; // Bán kính tìm kiếm ArmorStand
-        Location location = player.getLocation();
-
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
+        double radius = 1.0; // Bán kính tìm kiếm ArmorStand
+        Location location = player.getLocation();
+
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
         switch(levelSkill){

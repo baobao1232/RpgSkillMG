@@ -1592,27 +1592,33 @@ public class ItemListener implements Listener {
     //huy su kien tools cua item weap
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
-        // Lấy item mà người chơi đang sử dụng (có thể là cuốc, xẻng, v.v.)
-        ItemStack itemStack = event.getPlayer().getInventory().getItemInMainHand();
+        Player player = event.getPlayer();
+        ItemStack item = player.getInventory().getItemInMainHand();
+
+        // Kiểm tra nếu item rỗng hoặc là AIR
+        if (item == null || item.getType() == Material.AIR) {
+            return; // Không làm gì nếu người chơi không cầm item hợp lệ
+        }
 
         // Kiểm tra nếu item là vũ khí
-        if (itemStack != null && isWeaponItem(itemStack)) {
-            // Nếu item là vũ khí, hủy hành động đào
+        if (isWeaponItem(item)) {
+            // Nếu item là vũ khí, hủy hành động đào block
             event.setCancelled(true);
-            Bukkit.getLogger().info("Block break event cancelled because the item is a weapon.");
+            Bukkit.getLogger().info(player.getName() + " tried to break a block with a weapon. Event cancelled.");
         }
     }
 
-    @EventHandler
-    public void onPlayerUse(PlayerInteractEvent event) {
-        ItemStack itemStack = event.getItem();
 
-        // Kiểm tra nếu item là vũ khí
-        if (itemStack != null && isWeaponItem(itemStack)) {
-            event.setCancelled(true);
-            Bukkit.getLogger().info("Player tried using a weapon, but action is cancelled.");
-        }
-    }
+//    @EventHandler
+//    public void onPlayerUse(PlayerInteractEvent event) {
+//        ItemStack itemStack = event.getItem();
+//
+//        // Kiểm tra nếu item là vũ khí
+//        if (itemStack != null && isWeaponItem(itemStack)) {
+//            event.setCancelled(true);
+//            Bukkit.getLogger().info("Player tried using a weapon, but action is cancelled.");
+//        }
+//    }
 
     @EventHandler
     public void onPlayerHoeInteract(PlayerInteractEvent event) {

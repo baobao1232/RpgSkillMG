@@ -5,6 +5,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
@@ -30,12 +31,26 @@ public class ThienPhat extends Skill {
     private static final long ARMORSTAND_DURATION = EFFECT_DURATION + 40L; // Thời gian thêm cho ArmorStand tồn tại sau khi hiệu ứng kết thúc
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
+        deactivateSkill(player);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Integer skillLevel = playerData.getSkillLevel(name);
 

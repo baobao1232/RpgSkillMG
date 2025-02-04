@@ -5,12 +5,10 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -26,7 +24,26 @@ public class VongQuangDien extends Skill {
     private final int damage = super.getDamage();
     private final String name = super.getName();
 
-    public void use(Player player) {
+    @Override
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
+            return;
+        }
+
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
@@ -42,11 +59,13 @@ public class VongQuangDien extends Skill {
             @Override
             public void run() {
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    deactivateSkill(player);
                     cancel();
                     return;
                 }
 
                 if (ticks >= duration * 20 || !player.isOnline()) {
+                    deactivateSkill(player);
                     cancel();
                     return;
                 }
@@ -89,5 +108,6 @@ public class VongQuangDien extends Skill {
                 ticks++;
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Lặp lại mỗi tick
+        deactivateSkill(player);
     }
 }

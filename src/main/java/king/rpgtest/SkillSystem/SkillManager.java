@@ -68,27 +68,27 @@ public class SkillManager {
         skillsList.add(new NewbieSkills("Xung Kích", 1, 1, 1, 1, newbie, 1, 5, 123, ""));
         skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1, 1, 1, 1, newbie, 1, 5, 123, ""));
         // kiem khach
-        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, ""));
-        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123, ""));
-        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123, ""));
-        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123, ""));
+        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, "LLL"));
+        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, "LRL"));
+        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123, "LLRR"));
+        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123, "LLLR"));
+        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123, "LRLR"));
+        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123, "LRRR"));
+        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123, "RRLR"));
         skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123, ""));
+        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123, "LRRL"));
+        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123, "RLRRLR"));
         // phapsunguyento
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 25, phapsunguyento, 1, 9, 123, ""));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123, "RRR"));
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123, "RLR"));
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123, "RLL"));
+        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123, "RLRR"));
+        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 35, phapsunguyento, 1, 9, 123, ""));
         skillsList.add(new PhapSuNguyenToSkills("Di Chuyển Ngâm Phép", 37, 0, 0, 0, phapsunguyento, 1, 1, 123, ""));
         skillsList.add(new PhapSuNguyenToSkills("Tinh Hoa Pháp Thuật", 40, 0,0,0,phapsunguyento, 1, 10, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, ""));
+        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, "LLRLR"));
+        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123, "LRRRL"));
+        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, "RRLRL"));
         //bacthayphaosung
         skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 7, 123, "LLL"));
         skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123, "LRL"));
@@ -103,31 +103,31 @@ public class SkillManager {
         skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45, 7, 45, 15, bacthayphaosung, 1, 5, 123, "LLRRLR"));
 
         //mucsu
-        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, ""));
-        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 7, mucsu, 1, 3, 123, ""));
-        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123, ""));
-        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123, ""));
-        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123, ""));
-        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123, ""));
-        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123, ""));
-        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123, ""));
-        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123, ""));
-        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123, ""));
+        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, "LRL"));
+        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 10, mucsu, 1, 3, 001001, ""));
+        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123, "RRL"));
+        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123, "RLLR"));
+        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123, "RRLR"));
+        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123, "LLRL"));
+        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123, "LRLRR"));
+        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123, "RLLRL"));
+        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123, "RRRLL"));
+        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123, "RLRRLL"));
 
         //trieuhoisu
         skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói", 1, 0, 1, 4, trieuhoisu, 1, 5, 123, ""));
 
         //kisi
-        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123, ""));
+        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123, "LRL"));
+        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123, "RRL"));
+        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123, "RRLR"));
         skillsList.add(new KiSiSkills("Khiêu Khích", 29, 0, 28, 20, kisi, 1, 3, 123, ""));
         skillsList.add(new KiSiSkills("Cố Thủ", 33, 0, 0, 0, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123, ""));
-        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123, ""));
-        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, ""));
+        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123, "RLLR"));
+        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123, "RRLLR"));
+        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123, "RRLRL"));
+        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123, "LLRLR"));
+        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, "LRRLL"));
 
         //thuatsi
 
@@ -961,9 +961,8 @@ public class SkillManager {
         }
 
         // Nếu không có phản damage, tiến hành gây sát thương cho target
-        target.damage(finaldmg, player);
+        target.damage(finaldmg);
         PlayerDataManager.showHologram(target, "attack", finaldmg);
-
         // Giảm độ bền của vũ khí
         ItemManager.setDurabilityItem(player, player.getItemInHand());
 

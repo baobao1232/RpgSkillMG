@@ -4,8 +4,10 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Entity;
@@ -23,13 +25,25 @@ public class SongAnhSang extends Skill {
     private final String name = super.getName();
 
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)){
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
-        // Tạo một ItemStack giấy và hiển thị hologram
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         SkillManager.itemdisplaySkill(player, Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
         // Tạo hiệu ứng swing cho người chơi
         player.swingMainHand();

@@ -5,15 +5,12 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -38,15 +35,27 @@ public class AnhSangPhuocLanh extends Skill {
     private BukkitTask lightCircleTask;
     private BukkitTask healTask;
     private int timeCast;
+
     @Override
-    public void use(Player player) {
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
-        activateSkill(player);
+        activateSkill(caster);
 
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         skillLocation = player.getLocation(); // Cập nhật biến trường
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Integer skillLevel = playerData.getSkillLevel(name);
@@ -61,58 +70,48 @@ public class AnhSangPhuocLanh extends Skill {
             default: timeCast = 15; break;
         }
 
-        PlayerDataManager.sendCountdownTitle(player, timeCast);
+        deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
 
-        // Hiển thị hologram ngay lập tức
-        ItemStack paperitem = new ItemStack(Material.PAPER);
-        PlayerDataManager.showHologramSkill(player, paperitem, 1311401, 1311405, 5, "DAU");
+        // Bắt đầu hồi máu và tạo vòng ánh sáng
+        healTask = new BukkitRunnable() {
+            private int duration = initialDuration * skillLevel; // 140 ticks
 
-        // Sau 5 giây, hủy kích hoạt kỹ năng
-        new BukkitRunnable() {
             @Override
             public void run() {
-                deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
-
-                // Bắt đầu hồi máu và tạo vòng ánh sáng
-                healTask = new BukkitRunnable() {
-                    private int duration = initialDuration * skillLevel;
-
-                    @Override
-                    public void run() {
-                        if (duration <= 0) {
-                            cancel();
-                            if (lightCircleTask != null) {
-                                lightCircleTask.cancel(); // Hủy task ánh sáng khi thời gian kết thúc
-                            }
-                            return;
-                        }
-
-                        createLightCircle(finalRadius);
-                        healPlayersInArea(player, finalRadius, totalHeal);
-                        duration--;
+                if (duration <= 0) {
+                    Bukkit.getLogger().info("Stopping heal task...");
+                    this.cancel();
+                    if (lightCircleTask != null) {
+                        deactivateSkill(player);
+                        lightCircleTask.cancel();
                     }
-                }.runTaskTimer(Main.getPlugin(), 0L, 60L); // Cập nhật mỗi giây
+                    return;
+                }
 
-                // Tạo vòng ánh sáng sau khi hồi máu đã được kích hoạt
-                lightCircleTask = new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        // Tạo vòng ánh sáng xung quanh vị trí
-                        int particlesPerCircle = 360 / 5; // Tăng độ phân giải vòng tròn
-                        for (int i = 0; i < particlesPerCircle; i++) {
-                            double angle = (i * 360.0 / particlesPerCircle) * Math.PI / 180;
-                            double x = finalRadius * Math.cos(angle);
-                            double z = finalRadius * Math.sin(angle);
-                            Location particleLocation = skillLocation.clone().add(x, 0, z);
-
-                            particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
-                        }
-                    }
-                }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng
+                createLightCircle(finalRadius);
+                healPlayersInArea(player, finalRadius, totalHeal);
+                duration -= 60; // Giảm đúng số tick task đang chạy
             }
-        }.runTaskLater(Main.getPlugin(), timeCast * 20L); //20L = 1s
-    }
+        }.runTaskTimer(Main.getPlugin(), 0L, 60L); // Chạy mỗi 3 giây
 
+        // Tạo vòng ánh sáng sau khi hồi máu đã được kích hoạt
+        lightCircleTask = new BukkitRunnable() {
+            @Override
+            public void run() {
+                // Tạo vòng ánh sáng xung quanh vị trí
+                int particlesPerCircle = 360 / 5; // Tăng độ phân giải vòng tròn
+                for (int i = 0; i < particlesPerCircle; i++) {
+                    double angle = (i * 360.0 / particlesPerCircle) * Math.PI / 180;
+                    double x = finalRadius * Math.cos(angle);
+                    double z = finalRadius * Math.sin(angle);
+                    Location particleLocation = skillLocation.clone().add(x, 0, z);
+
+                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 5L);
+        deactivateSkill(player);
+    }
 
 
     private void createLightCircle(double finalRadius) {

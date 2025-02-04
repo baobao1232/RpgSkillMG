@@ -4,8 +4,10 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -21,12 +23,24 @@ public class TinhNhuNuocDong extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
@@ -34,23 +48,17 @@ public class TinhNhuNuocDong extends Skill {
         timebuff = (levelSkill == 1) ? 9 : (levelSkill == 2) ? 15 : (levelSkill == 3) ? 25 : 9;
         SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150,timecast);
 
-        new BukkitRunnable(){
+        deactivateSkill(caster);
+        Buff noDebuffBuff = new Buff(name, "None", 0, timebuff, Buff.BuffType.BUFF);
+        noDebuffBuff.apply(caster);
+
+        deactivateSkill(caster);
+        // Tự động xóa buff sau 10 giây
+        new BukkitRunnable() {
             @Override
             public void run() {
-                deactivateSkill(caster);
-                Buff noDebuffBuff = new Buff(name, "None", 0, timebuff, Buff.BuffType.BUFF);
-                noDebuffBuff.apply(caster);
-
-                deactivateSkill(caster);
-                // Tự động xóa buff sau 10 giây
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        noDebuffBuff.remove(caster);
-                    }
-                }.runTaskLater(Main.getPlugin(), timebuff * 20L); // 200 ticks = 10 giây
+                noDebuffBuff.remove(caster);
             }
-        }.runTaskLater(Main.getPlugin(), timecast * 20L);
-
+        }.runTaskLater(Main.getPlugin(), timebuff * 20L); // 200 ticks = 10 giây
     }
 }

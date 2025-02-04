@@ -106,7 +106,7 @@ public class PlayerDataListener implements Listener {
         }
 
         setNametag(player);
-        updateActionBar(player);
+//        updateActionBar(player);
     }
 
 
@@ -131,64 +131,6 @@ public class PlayerDataListener implements Listener {
             });
         }
 
-    }
-
-    // Phương thức cập nhật action bar với thông tin về máu và mana
-    private void updateActionBar(Player player) {
-        // Lấy thông tin từ cache của người chơi
-        UUID playerUUID = player.getUniqueId();
-        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-            int currentHP = (int) player.getHealth();
-            int maxHP = playerData.getMAXHP();
-            int currentMP = playerData.getCURRENTMP();
-            int maxMP = playerData.getMAXMP();
-            int currentLevel = playerData.getLEVEL();
-            int currentExp = playerData.getEXP();
-            int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-            int str = playerData.getStats().getSTR();
-            // Tạo chuỗi action bar với dòng mới
-
-            String actionBarMessage = "\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
-                    " \uEA66§9❈ MP: §f" + currentMP + "/" + maxMP;
-                    /*+ " §6Level: §f" + currentLevel +
-                    " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
-
-            // Gửi action bar cho người chơi
-            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
-        }
-    }
-
-    public static void startActionBarUpdateTask() {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    // Lấy thông tin từ cache của người chơi
-                    UUID playerUUID = player.getUniqueId();
-                    if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-                        int currentHP = (int) player.getHealth();
-                        int maxHP = playerData.getMAXHP();
-                        int currentMP = playerData.getCURRENTMP();
-                        int maxMP = playerData.getMAXMP();
-                        int currentLevel = playerData.getLEVEL();
-                        int currentExp = playerData.getEXP();
-                        int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
-                        int str = playerData.getStats().getSTR();
-
-                        // Tạo chuỗi action bar với dòng mới
-                        String actionBarMessage = "\uEA70§c❤ HP: §f" + currentHP + "/" + maxHP +
-                                " \uEA66§9❈ MP: §f" + currentMP + "/" + maxMP;
-                            /*+ " §6Level: §f" + currentLevel +
-                            " §bEXP: §f" + currentExp + "/" + expRequiredForNextLevel;*/
-
-                        // Gửi action bar cho người chơi
-                        player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(actionBarMessage));
-                    }
-                }
-            }
-        }.runTaskTimer(Main.getPlugin(), 20, 20); // Chạy mỗi tick (mỗi giây)
     }
 
     public static void startMPRegenerationTask() {

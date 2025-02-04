@@ -5,13 +5,11 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.XoanOcQuanhNguoiChoi;
-import org.bukkit.Bukkit;
-import org.bukkit.Color;
-import org.bukkit.Location;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -27,39 +25,39 @@ public class NgonLuaThanThanh extends Skill {
     }
 
     private final String name = super.getName();
-    private int timeCast;
     private int timeLock;
+
     @Override
-    public void use(Player player){
-        if (!canActiveSkill(player)) {
-            player.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+    public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
-        activateSkill(player);
+
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player player){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
 
-        timeCast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 11 : (levelSkill == 3) ? 9 : (levelSkill == 4) ? 7 : (levelSkill == 5) ? 5 : 15;
-
         timeLock = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;
 
-        PlayerDataManager.sendCountdownTitle(player, timeCast);
+        deactivateSkill(player);
 
-        Location eyeLocation = player.getEyeLocation();
-        Vector direction = eyeLocation.getDirection();
-        Location targetLocation = eyeLocation.add(direction.multiply(15)); // Xác định vị trí đích
+        createFireEffect(player);
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                deactivateSkill(player);
-
-                createFireEffect(player);
-
-                // Kiểm tra người chơi trong phạm vi 1 block quanh targetLocation
-                checkPlayersInRange(player, timeLock);
-            }
-        }.runTaskLater(Main.getPlugin(), timeCast * 20L); // 100L tương ứng với 5 giây
+        // Kiểm tra người chơi trong phạm vi 1 block quanh targetLocation
+        checkPlayersInRange(player, timeLock);
     }
 
     private void createFireEffect(Player player) {
@@ -139,12 +137,12 @@ public class NgonLuaThanThanh extends Skill {
 
             // Kiểm tra để xác nhận kết quả
             if (playerInRange) {
-                Bukkit.getLogger().info("Có người chơi trong phạm vi.");
+//                Bukkit.getLogger().info("Có người chơi trong phạm vi.");
             } else {
-                Bukkit.getLogger().info("Không có người chơi trong phạm vi.");
+//                Bukkit.getLogger().info("Không có người chơi trong phạm vi.");
             }
         } else {
-            Bukkit.getLogger().info("Không tìm thấy block nào trong phạm vi ray trace.");
+//            Bukkit.getLogger().info("Không tìm thấy block nào trong phạm vi ray trace.");
         }
 
         return playerInRange;

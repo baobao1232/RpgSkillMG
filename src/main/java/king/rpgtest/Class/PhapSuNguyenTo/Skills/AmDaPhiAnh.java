@@ -4,6 +4,7 @@ import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.VongTronBungRa;
@@ -23,89 +24,96 @@ public class AmDaPhiAnh extends Skill {
     }
     private final String name = super.getName();
 
+    @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
         int levelskill = playerData.getSkillLevel(name);
 
-        // Gọi hiệu ứng vòng tròn xung quanh người chơi
-        int timecast = (levelskill == 1) ? 10 : (levelskill == 2) ? 9 : (levelskill == 3) ? 8 : (levelskill == 4) ? 7 : (levelskill == 5) ? 6 : (levelskill == 6) ? 5 : (levelskill == 7) ? 3 : 9;
-
         double radius = (levelskill == 1) ? 2 : (levelskill == 3) ? 3 : (levelskill == 5) ? 4 : (levelskill == 7) ? 5 : 2;
+        int dura = 3;
+        deactivateSkill(caster);
+        VongTronBungRa.VongTronBungRa(caster, radius, 0.4, 70, 186, 85, 211, 0);
 
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0, 0, 0, timecast);
+        // Lấy vị trí của người chơi và bán kính tác động
+        Location center = caster.getLocation();
 
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                deactivateSkill(caster);
-                VongTronBungRa.VongTronBungRa(caster, radius, 0.4, 70, 186, 85, 211, 0);
-
-                // Lấy vị trí của người chơi và bán kính tác động
-                Location center = caster.getLocation();
-
-                // Lấy danh sách tất cả các LivingEntity trong bán kính
-                Set<LivingEntity> entitiesInRadius = new HashSet<>();
-                for (LivingEntity entity : center.getWorld().getLivingEntities()) {
-                    if (entity.getLocation().distance(center) <= radius && entity != caster) {
-                        if(SkillManager.isTargetInParty(caster, entity)){
-                            continue;
-                        }
-                        entitiesInRadius.add(entity);
-                    }
+        // Lấy danh sách tất cả các LivingEntity trong bán kính
+        Set<LivingEntity> entitiesInRadius = new HashSet<>();
+        for (LivingEntity entity : center.getWorld().getLivingEntities()) {
+            if (entity.getLocation().distance(center) <= radius && entity != caster) {
+                if(SkillManager.isTargetInParty(caster, entity)){
+                    continue;
                 }
-
-                // Hất tung và tạo hiệu ứng particles cho từng entity
-                for (LivingEntity target : entitiesInRadius) {
-                    // Hất tung lên không trung nhiều lần để đảm bảo hiệu quả với Player
-                    new BukkitRunnable() {
-                        int ticks = 0;
-
-                        @Override
-                        public void run() {
-                            ticks++;
-                            if (ticks >= 10) { // Dừng sau 10 lần (0.5 giây)
-                                cancel();
-                                return;
-                            }
-                            target.setVelocity(new Vector(0, 0.4, 0)); // Điều chỉnh lực hất tung
-                        }
-                    }.runTaskTimer(Main.getPlugin(), 0L, 1L);
-
-                    // Tạo hiệu ứng particles xung quanh đối tượng
-                    attachParticlesToEntity(target);
-
-                    // Runnable để xử lý xoay hướng nhìn
-                    new BukkitRunnable() {
-                        private int ticks = 0;
-                        private final double rotationSpeed = 20; // Tốc độ quay mỗi tick
-
-                        @Override
-                        public void run() {
-                            ticks++;
-                            if (!target.isValid() || ticks >= 40) { // Hủy sau khoảng 2 giây (40 ticks)
-                                cancel();
-                                return;
-                            }
-
-                            // Lấy vị trí hiện tại của đối tượng
-                            Location targetLocation = target.getLocation();
-
-                            // Quay hướng nhìn của đối tượng (Yaw và Pitch)
-                            targetLocation.setYaw((float) (targetLocation.getYaw() + rotationSpeed));
-                            targetLocation.setPitch((float) (targetLocation.getPitch() + rotationSpeed / 2));
-
-                            // Cập nhật hướng nhìn
-                            target.teleport(targetLocation);
-                        }
-                    }.runTaskTimer(Main.getPlugin(), 0L, 1L);
-                }
+                entitiesInRadius.add(entity);
             }
-        }.runTaskLater(Main.getPlugin(), timecast * 20L);
+        }
+
+        // Hất tung và tạo hiệu ứng particles cho từng entity
+        for (LivingEntity target : entitiesInRadius) {
+            // Hất tung lên không trung nhiều lần để đảm bảo hiệu quả với Player
+            new BukkitRunnable() {
+                int ticks = 0;
+
+                @Override
+                public void run() {
+                    ticks++;
+                    if (ticks >= dura * 20) { // Dừng sau 10 lần (0.5 giây)
+                        deactivateSkill(caster);
+                        cancel();
+                        return;
+                    }
+                    target.setVelocity(new Vector(0, 0.4, 0)); // Điều chỉnh lực hất tung
+                }
+            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+
+            // Tạo hiệu ứng particles xung quanh đối tượng
+            attachParticlesToEntity(target);
+
+            // Runnable để xử lý xoay hướng nhìn
+            new BukkitRunnable() {
+                private int ticks = 0;
+                private final double rotationSpeed = 20; // Tốc độ quay mỗi tick
+
+                @Override
+                public void run() {
+                    ticks++;
+                    if (!target.isValid() || ticks >= 40) { // Hủy sau khoảng 2 giây (40 ticks)
+                        deactivateSkill(caster);
+                        cancel();
+                        return;
+                    }
+
+                    // Lấy vị trí hiện tại của đối tượng
+                    Location targetLocation = target.getLocation();
+
+                    // Quay hướng nhìn của đối tượng (Yaw và Pitch)
+                    targetLocation.setYaw((float) (targetLocation.getYaw() + rotationSpeed));
+                    targetLocation.setPitch((float) (targetLocation.getPitch() + rotationSpeed / 2));
+
+                    // Cập nhật hướng nhìn
+                    target.teleport(targetLocation);
+                }
+            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+            deactivateSkill(caster);
+        }
     }
 
     // Phương thức để tạo hiệu ứng hạt particles xung quanh đối tượng
