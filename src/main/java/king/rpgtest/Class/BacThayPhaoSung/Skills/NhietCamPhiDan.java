@@ -185,6 +185,10 @@ public class NhietCamPhiDan extends Skill {
                         LivingEntity target = (LivingEntity) entity;
                         UUID targetId = target.getUniqueId();
 
+                        if (target instanceof ArmorStand){
+                            continue;
+                        }
+                        
                         if (target instanceof Player && SkillManager.isTargetInParty(caster, target)){
                             continue;
                         }

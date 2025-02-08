@@ -9,10 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
@@ -84,6 +81,9 @@ public class PhaoChongTank extends Skill {
                 for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
                     if (entity instanceof LivingEntity && !entity.equals(player)) {
                         target = (LivingEntity) entity;
+                        if(target instanceof ArmorStand){
+                            continue;
+                        }
 
                         if(target instanceof Player && SkillManager.isTargetInParty(player, target)){
                             continue;

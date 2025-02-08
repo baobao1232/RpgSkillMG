@@ -9,6 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -58,6 +59,9 @@ public class VongQuangDien extends Skill {
 
             @Override
             public void run() {
+                System.out.println("Skill Duration: " + duration);
+                System.out.println("Ticks Running: " + ticks);
+
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
                     deactivateSkill(player);
                     cancel();
@@ -93,10 +97,12 @@ public class VongQuangDien extends Skill {
 
                 // Gây sát thương cho các sinh vật trong bán kính vòng particles
                 for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
-                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, (LivingEntity) entity);
 
+                    if (entity instanceof ArmorStand){
+                        continue;
+                    }
                     if (entity instanceof LivingEntity && !(entity instanceof Player) && entity.getLocation().distance(center) <= radius) {
-
+                        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, (LivingEntity) entity);
                         SkillManager.gaydmgSkill(player, (LivingEntity) entity, finaldmg);
                         Vector direction = entity.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.0);
                         direction.setY(0.6); // Hất ngược lên

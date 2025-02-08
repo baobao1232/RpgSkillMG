@@ -11,6 +11,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -98,6 +99,10 @@ public class TamDoanTram extends Skill {
                 for (LivingEntity target : livingEntities) {
                     int finalDmg = SkillManager.tinhDmgSkill(caster, basedamage, name, 1.5, target);
                     if (SkillManager.isTargetInParty(caster, target)){
+                        continue;
+                    }
+
+                    if (target instanceof ArmorStand){
                         continue;
                     }
 

@@ -74,7 +74,7 @@ public class ItemUpdateListener implements Listener {
 
             if (cuongHoaTask != null && !cuongHoaTask.isCancelled()) {
                 // Hiển thị thông báo "Vui lòng đợi" ở subtitle
-                player.sendMessage("Vui lòng đợi");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_waiting", null));
                 event.setCancelled(true); // Hủy sự kiện để ngăn chặn thao tác click vào GUI
                 return; // Kết thúc xử lý sự kiện
             }
@@ -96,7 +96,7 @@ public class ItemUpdateListener implements Listener {
                     if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem) || itemManager.isTrangSuc(clickedItem)) {
 
                         if(itemManager.isItemUnidentified(clickedItem)){
-                            player.sendMessage("Vui lòng giám định vật phẩm trước");
+                            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_unidentified", null));
                             return;
                         }
                         if (itemInSlot2 == null) {
@@ -113,7 +113,7 @@ public class ItemUpdateListener implements Listener {
                         }
                     } else if (daCuongHoa.equals("weapon") || daCuongHoa.equals("armor") || daCuongHoa.equals("trangsuc")) {
                         if (itemInSlot2 == null) {
-                            player.sendMessage("Vui lòng bỏ item cần cường hoá vào trước");
+                            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_noitem",null));
                         } else {
                             String isDaCuongHoa = itemManager.isDaCuongHa(clickedItem);
                             if (itemManager.isWeapon(itemInSlot2) || itemManager.isArmor(itemInSlot2) || itemManager.isTrangSuc(itemInSlot2)) {
@@ -127,7 +127,7 @@ public class ItemUpdateListener implements Listener {
                                         event.setCurrentItem(null);
                                     }
                                 } else {
-                                    player.sendMessage("Vui lòng sử dụng đúng loại đá cường hoá");
+                                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_wrong",null));
                                 }
                             }
                         }
@@ -151,7 +151,7 @@ public class ItemUpdateListener implements Listener {
             if(itemManager.isBuaTangChance(clickedItem)){
                 if (itemInSlot6 == null || itemInSlot6.getType() == Material.AIR) {
                     if(itemInSlot2 == null){
-                        player.sendMessage("Vui lòng bỏ vật phẩm cần cường hoá vào trước");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.mể.item_update_noitem",null));
                     }else{
                         if (clickedItem != null && clickedItem.hasItemMeta()) {
                             ItemMeta clickedItemMeta = clickedItem.getItemMeta();
@@ -191,17 +191,17 @@ public class ItemUpdateListener implements Listener {
     }
     private void DongyCuongHoa(Player player, ItemStack itemInSlot2, ItemStack itemInSlot8, ItemStack itemInSlot4, ItemStack itemInSlot6, ItemStack itemInSlot19) {
         if (itemInSlot2 == null) {
-            player.sendMessage("Vui lòng bỏ vật phẩm muốn cường hoá và đá cường hoá vào.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_noitem",null));
             return;
         }
 
         if(itemInSlot8 == null){
-            player.sendMessage("Vui lòng bỏ đá cường hoá vào");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_nostone",null));
             return;
         }
         PersistentDataContainer itemContainer = itemInSlot2.getItemMeta().getPersistentDataContainer();
         if (!itemContainer.has(new NamespacedKey(Main.getPlugin(), "lvcuonghoa"), PersistentDataType.INTEGER)) {
-            player.sendMessage("Không tìm thấy lv cường hoá trên vật phẩm.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound_level",null));
             return;
         }
         int itemCuongHoaLevel = itemContainer.get(new NamespacedKey(Main.getPlugin(), "lvcuonghoa"), PersistentDataType.INTEGER);
@@ -209,14 +209,14 @@ public class ItemUpdateListener implements Listener {
         // Lấy metadata của đá cường hoá từ update_lv
         PersistentDataContainer stoneContainer = itemInSlot8.getItemMeta().getPersistentDataContainer();
         if (!stoneContainer.has(new NamespacedKey(Main.getPlugin(), "update_lv"), PersistentDataType.INTEGER)) {
-            player.sendMessage("Không tìm thấy update lv trên vật phẩm.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound_level",null));
             return;
         }
         int stoneCuongHoaLevel = stoneContainer.get(new NamespacedKey(Main.getPlugin(), "update_lv"), PersistentDataType.INTEGER);
 
         // Kiểm tra xem cấp độ cường hoá của vật phẩm hợp lệ với đá cường hoá không
         if (!isCuongHoaLevelValid(itemCuongHoaLevel, stoneCuongHoaLevel)) {
-            player.sendMessage("Cấp độ cường hoá của vật phẩm không phù hợp với đá cường hoá.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_wrong",null));
             return;
         }
         itemManager.cancelCountdownTask(player);
@@ -239,7 +239,7 @@ public class ItemUpdateListener implements Listener {
                     if (player.getOpenInventory().getTitle().contains("Cường Hoá")) {
                         continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
                     } else {
-                        player.sendMessage("Cường hoá bị huỷ do bạn đã thực hiện hành động khác.");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_cancel",null));
                     }
                     this.cancel(); // Dừng BukkitRunnable
                 }
@@ -367,7 +367,7 @@ public class ItemUpdateListener implements Listener {
                 player.getOpenInventory().setItem(26, newItem);
             }
 
-            player.sendMessage("Vật phẩm đã được cường hoá thành công!");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_success",null));
         }else{
             if (getCurrentCuongHoaLevel(itemToUpgrade) >= 4) {
                 if(buaBaoHo != null){
@@ -376,14 +376,14 @@ public class ItemUpdateListener implements Listener {
                     player.getOpenInventory().setItem(13, null);
                     player.getOpenInventory().setItem(31, null);
                     player.getOpenInventory().setItem(26, itemToUpgrade);
-                    player.sendMessage("Cường hoá thất bại! Vật phẩm đã được bảo vệ không mất");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail_protect",null));
                 }else{
                     // Nếu cường hóa ở cấp độ +4 trở lên, xóa mất vật phẩm được cường hóa
                     player.getOpenInventory().setItem(18, null);
                     player.getOpenInventory().setItem(20, null);
                     player.getOpenInventory().setItem(13, null);
                     player.getOpenInventory().setItem(31, null);
-                    player.sendMessage("Cường hoá thất bại! Vật phẩm đã mất.");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail",null));
                 }
             } else {
                 // Nếu cường hóa ở cấp độ dưới +4, thông báo cường hoá thất bại
@@ -392,7 +392,7 @@ public class ItemUpdateListener implements Listener {
                 player.getOpenInventory().setItem(13, null);
                 player.getOpenInventory().setItem(31, null);
                 player.getOpenInventory().setItem(26, itemToUpgrade);
-                player.sendMessage("Cường hoá thất bại!");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail",null));
             }
         }
     }

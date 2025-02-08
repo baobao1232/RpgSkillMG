@@ -81,7 +81,9 @@ public class NganQuangLacNhan extends Skill {
             // Kiểm tra nếu entity là LivingEntity và ép kiểu an toàn
             if (entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) entity;
-
+                if (entity instanceof ArmorStand){
+                    continue;
+                }
                 // Tính sát thương cho entity
                 int finaldmg = SkillManager.tinhDmgSkill(player, basedmg, name, 1.5, livingEntity);
 

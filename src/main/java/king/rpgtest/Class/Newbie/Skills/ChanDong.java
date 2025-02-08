@@ -1,8 +1,13 @@
 package king.rpgtest.Class.Newbie.Skills;
 
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
@@ -15,14 +20,29 @@ public class ChanDong extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
+    private final int damage = super.getDamage();
+    private final String name = super.getName();
+
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
         if (!canActiveSkill(caster)) {
-            caster.sendMessage("Bạn đang kích hoạt kỹ năng, vui lòng đợi");
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
         }
 
         activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
 
         Location playerLoc = caster.getLocation(); // Lấy vị trí người chơi
         Vector direction = playerLoc.getDirection(); // Hướng mà người chơi đang nhìn
@@ -30,7 +50,7 @@ public class ChanDong extends Skill {
         // Tính toán vị trí phía trước mặt player (2 block trước và 2 block ngang)
         Location targetLoc = playerLoc.add(direction.multiply(2)); // Vị trí cách 2 block trước mặt
         caster.swingMainHand();
-        caster.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, targetLoc, 3); // Hiệu ứng nổ lớn
+        caster.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, targetLoc, 1); // Hiệu ứng nổ lớn
 
         // Lấy tất cả các thực thể sống (LivingEntity) trong phạm vi 2 block xung quanh vị trí đó
         List<LivingEntity> entities = caster.getWorld().getNearbyEntities(targetLoc, 2, 2, 2).stream()
@@ -42,8 +62,17 @@ public class ChanDong extends Skill {
         deactivateSkill(caster);
         for (LivingEntity entity : entities) {
             if (entity != caster) { // Đảm bảo không đánh chính mình
-                entity.damage(5);
+                if (entity instanceof Player && SkillManager.isTargetInParty(caster, entity)){
+                    continue;
+                }
 
+                if (entity instanceof ArmorStand) {
+                    continue;
+                }
+
+                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.5, entity);
+                SkillManager.gaydmgSkill(caster, entity, finaldmg);
+                SkillManager.itemdisplaySkill(entity, Material.PAPER, 2726, 2731,1,0,0,0, 0);
                 // Hướng vector hất văng: tính từ vị trí player đến vị trí thực thể, đẩy ngược ra
                 Vector knockbackDirection = entity.getLocation().toVector().subtract(playerLoc.toVector()).normalize();
                 knockbackDirection.multiply(1.5); // Tăng lực đẩy

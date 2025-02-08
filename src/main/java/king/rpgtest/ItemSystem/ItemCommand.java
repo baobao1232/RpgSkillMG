@@ -4,6 +4,7 @@ import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemSeller.SellerGui;
 import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
 import king.rpgtest.Main;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -42,34 +43,38 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("???");
             return false;
         }
-
+        List<String> helpMessages = Main.getPlugin().getConfig().getStringList("messages.items.admin.help");
         if (args.length == 0) {
-            player.sendMessage("Usage: /items give <player_name> <file_name>");
-            player.sendMessage("Usage: /items load");
-            player.sendMessage("Usage: /items reload");
-            player.sendMessage("Usage: /items giamdinh");
-            if(player.isOp()) {
-                player.sendMessage("Usage: /items admingui");
+
+            if (!helpMessages.isEmpty()) {
+                for (String line : helpMessages) {
+                    player.sendMessage(ChatColor.translateAlternateColorCodes('&', line));
+                }
+            } else {
+                player.sendMessage(Main.getPlugin().getMessage("message.commands_null", null));
             }
+
             return false;
         }
 
         if (args[0].equalsIgnoreCase("give")) {
             if (args.length < 3) {
-                player.sendMessage("Usage: /items give <player_name> <file_name>");
+                for (String line : helpMessages) {
+                    player.sendMessage(Main.getPlugin().getMessage(line, null));
+                }
                 return false;
             }
 
             Player target = plugin.getServer().getPlayer(args[1]);
             if (target == null || !target.isOnline()) {
-                player.sendMessage("Player not found or is offline.");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.player_notfound", null));
                 return false;
             }
 
             String fileName = args[2];
             ItemStack itemStack = itemManager.loadItemFromFileWithName(fileName);
             if (itemStack == null) {
-                player.sendMessage("Item not found.");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound",null));
                 return false;
             }
 
@@ -87,7 +92,7 @@ public class ItemCommand implements CommandExecutor {
 
             List<String> fileNames = itemManager.loadItemsFromFolder(itemsFolder);
             if (fileNames.isEmpty()) {
-                player.sendMessage("No items found in the folder.");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound",null));
             } else {
                 player.sendMessage("List of items:");
                 for (String fileName : fileNames) {
@@ -118,7 +123,7 @@ public class ItemCommand implements CommandExecutor {
         if (args[0].equalsIgnoreCase("admingui")) {
             File itemsFolder = new File(plugin.getDataFolder(), "items");
             if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
-                player.sendMessage("Items folder not found.");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound",null));
                 return true;
             }
 
@@ -136,7 +141,7 @@ public class ItemCommand implements CommandExecutor {
         if (args[0].equalsIgnoreCase("price")){
             ItemStack itemInHand = player.getInventory().getItemInMainHand();
             if (itemInHand == null || itemInHand.getType() == Material.AIR) {
-                player.sendMessage("Bạn phải cầm một item trên tay.");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_not_inhand",null));
                 return true;
             }
 
@@ -156,7 +161,7 @@ public class ItemCommand implements CommandExecutor {
 
     private boolean checkItemsFolder(File itemsFolder, Player player) {
         if (!itemsFolder.exists() || !itemsFolder.isDirectory()) {
-            player.sendMessage("Item folder not found.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound",null));
             return false;
         }
         return true;

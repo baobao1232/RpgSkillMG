@@ -306,7 +306,7 @@ public class PlayerData {
         if (foodLevel >= 10 && foodLevel < 20) {
             mpRestoreAmount = 1;
         } else if (foodLevel >= 20) {
-            mpRestoreAmount = 3;
+            mpRestoreAmount = 2;
         }
 
         if (mpRestoreAmount > 0) {

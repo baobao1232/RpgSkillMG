@@ -809,7 +809,8 @@ public class ItemManager {
         if (!excessItems.isEmpty()) {
             // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
             player.getWorld().dropItem(player.getLocation(), item);
-            player.sendMessage("Kho chứa của bạn đã đầy, vật phẩm đã được thả ra ngoài.");
+            player.sendMessage(Main.getPlugin().getMessage("messages.items.member.full_inventory", null));
+
         } else {
             //player.sendMessage("Vật phẩm đã được trả lại vào kho chứa.");
         }
@@ -1507,7 +1508,7 @@ public class ItemManager {
                     // Kiểm tra lại ItemMeta sau khi cập nhật độ bền
                     ItemMeta meta = armorItem.getItemMeta();
                     if (meta == null) {
-                        player.sendMessage(ChatColor.RED + "ItemMeta của giáp null, không thể giảm độ bền.");
+                        player.sendMessage(Main.getPlugin().getMessage("mesage.items.admin.meta_null",null));
                         continue;
                     }
 

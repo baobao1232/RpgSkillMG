@@ -64,9 +64,9 @@ public class SkillManager {
         String kisi = "KISI";
         String newbie = "NEWBIE";
         // Newbie
-        skillsList.add(new NewbieSkills("Chấn Động", 1, 1, 1, 1, newbie, 1, 5, 123, ""));
-        skillsList.add(new NewbieSkills("Xung Kích", 1, 1, 1, 1, newbie, 1, 5, 123, ""));
-        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 1, 1, 1, 1, newbie, 1, 5, 123, ""));
+        skillsList.add(new NewbieSkills("Chấn Động", 1, 3, 5, 3, newbie, 1, 5, 123, "RRR"));
+        skillsList.add(new NewbieSkills("Xung Kích", 5, 9, 7, 7, newbie, 1, 3, 123, "RLL"));
+        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 3, 0, 10, 10, newbie, 1, 2, 123, "RLRL"));
         // kiem khach
         skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, "LLL"));
         skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, "LRL"));
@@ -411,6 +411,19 @@ public class SkillManager {
             }
         }
         return maxLevel;
+    }
+
+    public static int getLevelSkill(Player player, String name) {
+        if (player == null || name == null || name.trim().isEmpty()) {
+            return 0;
+        }
+
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        if (playerData == null) {
+            return 0;
+        }
+
+        return playerData.getSkillLevel(name);
     }
 
     //Debuff
@@ -777,10 +790,10 @@ public class SkillManager {
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
 
-    public static int healAmout(Player player, int baseHeal, double Factor) {
+    public static int healAmout(Player player, int baseHeal, double Factor, String name) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int playerAP = playerData.getStats().getAP();
-
+        int baseUP = playerData.getSkillLevel(name) + baseHeal;
         double sqrtAP = Math.sqrt(playerAP);
         double additionalHeal = sqrtAP * Factor;
 
@@ -1050,21 +1063,22 @@ public class SkillManager {
 
     // Hàm duy trì endModelID theo player và thời gian duration
     public static void maintainItemDisplay(LivingEntity entity, ItemDisplay itemDisplay, int endModelID, int duration) {
+        Location initialLocation = itemDisplay.getLocation(); // Lưu vị trí ban đầu
+
         new BukkitRunnable() {
-            int ticksElapsed = 0; // Đếm số tick đã chạy
+            int ticksElapsed = 0;
 
             @Override
             public void run() {
-                // Điều kiện dừng: hết thời gian hoặc entity/itemDisplay không còn hợp lệ
-                if (ticksElapsed >= duration || !entity.isValid() || !itemDisplay.isValid()) {
+                if (ticksElapsed >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
                     if (itemDisplay.isValid()) {
-                        itemDisplay.remove(); // Xóa ItemDisplay khi hết thời gian
+                        itemDisplay.remove();
                     }
                     cancel();
                     return;
                 }
 
-                // Cập nhật model ID cuối cùng cho ItemDisplay
+                // Cập nhật model ID cho ItemDisplay
                 ItemStack updatedItemStack = itemDisplay.getItemStack();
                 ItemMeta updatedMeta = updatedItemStack.getItemMeta();
                 if (updatedMeta != null) {
@@ -1073,17 +1087,23 @@ public class SkillManager {
                     itemDisplay.setItemStack(updatedItemStack);
                 }
 
-                // Lấy vị trí cố định của `LivingEntity` (trên đầu)
-                Location fixedLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí trên đầu entity
+                // Lấy vị trí mới của entity (không thay đổi độ cao đột ngột)
+                Location targetLocation = entity.getLocation().add(0, initialLocation.getY() - entity.getLocation().getY(), 0);
+                Location currentLocation = itemDisplay.getLocation();
 
-                // Đặt ItemDisplay đứng yên tại vị trí cố định
-                itemDisplay.teleport(fixedLocation);
+                // Sử dụng vector nội suy để di chuyển mượt mà
+                Vector direction = targetLocation.toVector().subtract(currentLocation.toVector()).multiply(1.0);
+                Location smoothLocation = currentLocation.add(direction);
 
-                // Tăng ticks đã chạy
-                ticksElapsed++; // Mỗi lần chạy thêm 1 tick
+                // Cập nhật vị trí của ItemDisplay
+                itemDisplay.teleport(smoothLocation);
+
+                // Đếm tick
+                ticksElapsed++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Cập nhật mỗi giây (20 ticks) để giảm tải
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
     }
+
 
 
     private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {

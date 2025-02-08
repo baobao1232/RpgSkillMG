@@ -4,6 +4,7 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
+import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PlayerData.PlayerData;
@@ -351,7 +352,7 @@ public class SkillGui {
             case "bacthayphaosung":
                 return BacThayPhaoSungListener.bacthayPhaosung_Color_chat + className;
             default:
-                return "&f" + className; // Mặc định không có màu
+                return NewbieListener.newbie_color_chat + className; // Mặc định không có màu
         }
     }
 

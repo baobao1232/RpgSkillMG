@@ -4,6 +4,7 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
+import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PlayerData.PlayerData;
@@ -135,9 +136,9 @@ public class SkillLore {
                 } else if (playerClass.equals("MUCSU")){
                     skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else if (playerClass.equals("THUATSI")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat +skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 } else {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + NewbieListener.newbie_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
                 }
             }
 
@@ -156,22 +157,52 @@ public class SkillLore {
 
                 case "skill":
                     switch (skillNoColor) {
+                        //newbie
+                        case "Chấn Động":
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Dùng sức tạo 1 cú nổ lớn ở trước mặt");
+                            lore.add("&7 Hất tung kẻ địch ở trước mặt ra xa");
+                            lore.add(" &8[&c" + damage + " &f+ &c" + str + "&f + (&c" + level + " &f* &c1.5&f)&8] &7sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Xung Kích":
+                            int range = SkillManager.getLevelSkill(player, skillName) + 4;
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Lướt thẳng về mục tiêu trước mặt &7(&e" + range + "&7)");
+                            lore.add("&7 Chém mục tiêu gây sát thương");
+                            lore.add(" &8[&c" + damage + " &f+ &c" + str + "&f + (&c" + level + " &f* &c1.3&f)&8] &7sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+                        case "Thuật Hồi Máu":
+                            int basehealNB = SkillManager.healAmout(player, 3, 0.5, skillName);
+                            lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
+                            lore.add("");
+                            lore.add("&7 Một kỹ thuật nhỏ dùng để hồi máu &7(&e" + basehealNB +"&7) cho bản thân");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+                            break;
+
                         //bacthayphaosung
                         case "Bạt Kích":
-                            int baseDmgBatKich = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");
                             lore.add(" &7Khi trúng đích, viên đạn sẽ phát nổ");
                             lore.add(" &7và &chất tung &eMục Tiêu &7lên không.");
-                            lore.add(" &8[&c" + baseDmgBatKich + " &f+ &c" + str + "&f + (&c" + level + " &f* &c1.6&f)&8] &7sát thương");
+                            lore.add(" &8[&c" + damage + " &f+ &c" + str + "&f + (&c" + level + " &f* &c1.6&f)&8] &7sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
 
                         case "Pháo Chống Tank":
-                            int baseDmgPhao = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bắn ra một viên đạn không thể");
@@ -179,7 +210,7 @@ public class SkillLore {
                             lore.add("&7 Khi trúng đích, viên đạn có thể gây");
                             lore.add("&7 ngẫu nhiên một trong các hiệu ứng:");
                             lore.add("&7 &cThiêu Đốt&7, &8Mù&7, hoặc &eHất Tung&7.");
-                            lore.add(" &8[&c" + baseDmgPhao + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add(" &8[&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
@@ -194,25 +225,23 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Đạn Liên Hoàn":
-                            int baseDmgDanLienHoan = damage + level * 3;
                             int cosoDan = level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bắn liên tục &c" + cosoDan + "&7 viên đạn siêu tốc về trước");
                             lore.add("&7 Gây sát thương lên các &emục tiêu&7 bị dính đạn");
-                            lore.add(" &8[&c" + baseDmgDanLienHoan + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.4&f)&8]&7 sát thương");
+                            lore.add(" &8[&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.4&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Pháo Canon":
-                            int baseDmgPhaoCanon = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Triệu hồi đại pháo bay thẳng về trước");
                             lore.add("&7 Gây sát thương khi trúng &emục tiêu");
                             lore.add("&7 Sau đó phát nổ &chất tung &7mọi &emục tiêu&7 xung quanh.");
-                            lore.add("&8 [&c" + baseDmgPhaoCanon + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
@@ -229,7 +258,6 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Nhiệt Cảm Phi Đạn":
-                            int baseDmgNhietCam = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Ném &chộp quẹt&f xuống đất,");
@@ -237,7 +265,7 @@ public class SkillLore {
                             lore.add("&7 Từng viên đạn rơi xuống,");
                             lore.add("&7 gây sát thương mạnh mẽ cho &ekẻ thù");
                             lore.add("&7 trong bán kính xung quanh.");
-                            lore.add("&8 [&c" + baseDmgNhietCam + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c2.0&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c2.0&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
@@ -277,56 +305,57 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Pháo Hoả Tiễn":
-                            int baseDmgPhaoHoaTien = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Quét tất cả &emục tiêu&7 xung quanh bản thân");
                             lore.add("&7 và tặng cho mỗi &emục tiêu&7 1 quả tên lửa làm quà.");
-                            lore.add("&8 [&c" + baseDmgPhaoHoaTien + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.8&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.8&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Xiên Liên":
-                            int baseDmgXienLien = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Dùng mũi kiếm quét 1 đường từ dưới lên");
                             lore.add("&7 &eHất tung &7kẻ địch đang nhìn lên không trung");
-                            lore.add("&8 [&c" + baseDmgXienLien + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Đâm Liên Chớp":
-                            int baseDmgDamLienChop = damage + level * 3;
                             int solan = level * 2;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Đâm liên tục về phía trước &8(&c"+ solan +"&8)");
                             lore.add("&7 Gây tổn thương cho &emục tiêu&7 trước mặt");
-                            lore.add("&8 [&c" + baseDmgDamLienChop + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Hồi Phong Thức":
-                            int basedmgHoiPhongThuc = damage + level * 3;
                             int radius_hoiphong = level * 3;
                             int timestun = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 5 : 0;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Lướt thẳng về &emục tiêu&7 ở phía trước mặt &8(&c" + radius_hoiphong + "&8)");
                             lore.add("&7 Chém 1 nhát thật mạnh vào mục tiêu, gây &cchoáng &a " + timestun + "&7 giây");
-                            lore.add("&8 [&c" + basedmgHoiPhongThuc + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Ngân Quang Lạc Nhẫn":
-                            int basedmgNganQuang = damage + level * 3;
                             int radius_nganquang = level * 2;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tung mình lên không trung, vung kiếm tạo vòng");
                             lore.add("&7 sáng chói lóa, quét sạch &ekẻ địch&7 xung quanh &8(&c" + radius_nganquang + "&8)");
-                            lore.add("&8 [&c" + basedmgNganQuang + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Lưu Tinh Thức":
@@ -336,15 +365,18 @@ public class SkillLore {
                             lore.add("&7 Tăng &f5&7/&a10&7/&e15&7/&625&7/&c35&7 máu và phòng thủ");
                             lore.add("&7 Duy trì trong &a" + time_ltt + "&7 giây");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Rút Đao Trảm":
-                            int basedmgRutDaoTram = damage + level * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 &eHất tung&7 mục tiêu lên không trung,");
                             lore.add("&7 lao theo với một nhát chém uy lực,");
                             lore.add("&7 khiến &ekẻ địch&7 văng mạnh xuống mặt đất.");
-                            lore.add("&8 [&c" + basedmgRutDaoTram + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Kiếm Vũ Tinh Thông":
@@ -357,13 +389,14 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Tam Đoạn Trảm":
-                            int basedmgTamDoanTram = (damage + level) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Chém liên tục 3 lần về phía trước,");
                             lore.add("&7 mỗi nhát chém gây sát thương cho &emục tiêu&7.");
                             lore.add("&7 Mỗi đòn khiến mục tiêu bị đẩy lùi.");
-                            lore.add("&8 [&c" + basedmgTamDoanTram + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Kiếm Định Thiên Hạ":
@@ -373,67 +406,81 @@ public class SkillLore {
                             lore.add("&7 &cSức Mạnh&7 lên &f10%&7/&a15%&7/&e25%&7/&635%&7/&c45%");
                             lore.add("&7 Giúp bạn mạnh mẽ hơn trong trận chiến!");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Lưỡi Kiếm Bão Táp":
-                            int basedmgLuoiKiemBaoTap = (damage + level) * 3;
                             lore.add("");
-                            lore.add("Tạo ra lốc xoáy kiếm khí");
-                            lore.add("gây sát thương lớn và hất tung kẻ địch");
-                            lore.add("&8 [&c" + basedmgLuoiKiemBaoTap + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("&7 Tạo ra lốc xoáy kiếm khí");
+                            lore.add("&7 gây sát thương lớn và &ehất tung&7 kẻ địch");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         //MUc su
                         case "Sóng Ánh Sáng":
-                            int basedmgSongAnhSang = (damage + level) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Phát ra một đợt sóng ánh sáng mạnh mẽ");
                             lore.add("&7 Bắn thẳng về phía trước, gây sát thương");
                             lore.add("&7 Và đẩy lùi &ekẻ địch&7 ra xa bản thân.");
-                            lore.add("&8 [&c" + basedmgSongAnhSang + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
+
                             break;
                         case "Hào Quang Hộ Mệnh":
-                            int baseheal = SkillManager.healAmout(player, 5, 0.5);
+                            int baseheal = SkillManager.healAmout(player, 5, 0.5, skillName);
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tạo ra một hào quang mình");
                             lore.add("&7 Hồi phục một ít máu &7(&e" + baseheal +"&7) cho bản thân.");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Thánh Quang Trị Liệu":
-                            int basehealHaoQuang = SkillManager.healAmout(player, 5, 0.5);
+                            int basehealHaoQuang = SkillManager.healAmout(player, 5, 0.5, skillName);
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Sau khi ngâm xướng, một dòng năng lượng hồi phục");
                             lore.add("&7 Thiêng liêng được giải phóng, hồi phục máu &7(&e" + basehealHaoQuang + "&7)");
                             lore.add("&7 Cho tất cả &ađồng đội&7 xung quanh &7(&c20&7).");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Thiên Phạt":
                             int radiusTP = (int) (level * 1.5);
-                            int damageTP = (damage + level) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Thánh giá linh thiêng lơ lửng, tỏa sáng rực rỡ.");
                             lore.add("&7 Tạo vòng sáng, gây sát thương liên tục cho kẻ thù trong phạm vi &7(&c" + radiusTP +"&7).");
                             lore.add("&7 Mục tiêu trong vòng sáng sẽ bị ảnh hưởng.");
-                            lore.add("&8 [&c" + damageTP + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Ánh Sáng Phước Lành":
-                            int healanhsangphuoclanh = SkillManager.healAmout(player, 3, 0.5);
+                            int healanhsangphuoclanh = SkillManager.healAmout(player, 3, 0.5, skillName);
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add ("");
                             lore.add("&7 Sau một bài ngâm xướng, người sử dụng tạo ra một vòng sáng");
                             lore.add("&7 thần thánh. Tất cả thành viên đứng trong vòng");
                             lore.add("&7 sẽ được hồi phục &7(&e" + healanhsangphuoclanh  + "&7) máu theo thời gian trong &e" + 20 * level + "&7 giây.");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Lời Chúc Phúc Của Thần":
                             lore.add("");
                             lore.add("&7 Dâng lên một lời cầu nguyện, chúc phúc cho toàn bộ đồng đội");
                             lore.add("&7 Hồi phục &f5&7%/&615&7%/&c29&7% &bmana&7 cho tất cả &ethành viên");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Linh Hồn Bất Diệt":
@@ -443,6 +490,8 @@ public class SkillLore {
                             lore.add("&7 Triệu hồi sức mạnh huyền bí để &6hồi sinh&7 đồng đội");
                             lore.add("&7 Trở lại với cuộc chiến");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Khúc Hát Ru Nữ Thần":
                             double radiusKhucRu = (level == 1) ? 4.0 : (level == 2) ? 4.5 : (level == 3) ? 5.0 : (level == 4) ? 6.0 : 4.0;
@@ -450,6 +499,8 @@ public class SkillLore {
                             lore.add("");
                             lore.add("&7 Phát ra một vòng ánh sáng bao trùm khu vực &7(&c" +(int) radiusKhucRu + "&7)");
                             lore.add("&7 Mục tiêu trong tầm ảnh hưởng sẽ rơi vào trạng thái &cngủ say");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Ngọn Lửa Thần Thánh":
@@ -459,37 +510,42 @@ public class SkillLore {
                             lore.add("&7 Triệu hồi ngọn lửa thiên tạ vị trí chỉ định.");
                             lore.add("&e Kẻ thù&7 đứng trong vùng lửa đó sẽ bị khoá kỹ năng &7(&c" + timeLock + "&7).");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Thánh Quang":
                             double radiusthanHQuang = 2.0 * level;
-                            int basedmgAnhSang = (level + damage) * 3;
-                            int healAmount = SkillManager.healAmout(player, 8, 0.8);
+                            int healAmount = SkillManager.healAmout(player, 8, 0.8, skillName);
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bay lên cao, tạo một vòng tròn ánh sáng &7(&c" +radiusthanHQuang+ "&7)");
                             lore.add("&7 Gây sát thương cho kẻ thù và tạo thêm một");
                             lore.add("&7 vòng tròn phục hồi &7(&c"+healAmount+"&7) máu cho các &eđồng đội");
-                            lore.add("&8 [&c" + basedmgAnhSang + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                             //Kisi
                         case "Lạc Phượng Kích":
-                            int baseLPK = (level + damage) * 3;
                             lore.add("");
                             lore.add("&7 Đập mạnh kiếm xuống đất tạo một trận động đốt");
                             lore.add("&7 &eHất tung&7 kẻ địch xung quanh lên");
-                            lore.add("&8 [&c" + baseLPK + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Thuẫn Kích":
-                            int baseTK = (level + damage) * 3;
                             int radius = level * 2;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Ném một lá chắn về phía mục tiêu (&c" + radius + "&7).");
                             lore.add("&7 Trúng mục tiêu sẽ gây &echoáng &7và sát thương.");
                             lore.add("&7 Trúng vật cản sẽ phát nổ và &ehất tung &7xung quanh.");
-                            lore.add("&8 [&c" + baseTK + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Gầm Rú":
@@ -500,6 +556,8 @@ public class SkillLore {
                             lore.add("&7 Gầm lên một tiếng, hút tất cả kẻ thù xung quanh &7(&c" + radiusGR + "&7)!");
                             lore.add("&7 Cuỡng chế &emục tiêu&7 đi theo bản thân &c" + cuongcheTimeGR + "&7 giây");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Khiêu Khích":
                             int cuongcheTimeKK = (level == 1) ? 2 : (level == 2) ? 4 : (level == 3) ? 5 : 1;
@@ -508,6 +566,8 @@ public class SkillLore {
                             lore.add("&7 Gầm lên &ekhiêu khích&7 đối phương trước mặt");
                             lore.add("&7 Kéo về phía bản thân và cưỡng chế trong &c" + cuongcheTimeKK + "&7 giây");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Cố Thủ":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
@@ -515,6 +575,8 @@ public class SkillLore {
                             lore.add("&7 gia tăng chỉ số phòng thủ &7(&3DEF&7) vững chắc");
                             lore.add("&7 Tăng thêo cấp độ &f3&7/&a5&7/&e7&7/&69&7/&c15&7, mang lại sự bền bỉ ");
                             lore.add("&7 như một cổ thụ vững chãi.");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Tinh Thần Kị Sĩ":
@@ -526,13 +588,14 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Anh Dũng Bật Nhảy":
-                            int baseADBN = (level + damage) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Nhảy vọt về phía trước với lòng dũng cảm bất tận.");
                             lore.add("&7 Tiếp đất gây sát thương lớn cho &ekẻ địch&7 gần đó.");
                             lore.add("&7 Kẻ địch xa hơn bị &ehất văng&7 khỏi tâm chấn.");
-                            lore.add("&8 [&c" + baseADBN + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + str + " &f+ (&c" + level + " &f* &c1.5&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Thuẫn Phản":
@@ -543,6 +606,8 @@ public class SkillLore {
                             lore.add("&7 Hiệu quả tăng theo cấp độ, bảo vệ người sử dụng .");
                             lore.add("&7 trong thời gian &7(&c" + timePhan + "&7) giây");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Phản Công Bão Táp":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
@@ -550,6 +615,8 @@ public class SkillLore {
                             lore.add("&7 Áp dụng khiên bảo vệ và phản lại sát thương khi bị tấn công.");
                             lore.add("&7 Hỗ trợ đồng đội trong những trận chiến cam go.");
                             lore.add("&7 Tăng theo cấp độ: &f3s&7/&a5s&7/&e8s&7/&69s&7/&c15s&7 thời gian buff.");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Tĩnh Như Nước Đọng":
@@ -560,25 +627,29 @@ public class SkillLore {
                             lore.add("&7 hiệu ứng xấu sẽ được xóa bỏ khỏi cơ thể bạn.");
                             lore.add("&7 Bạn sẽ được bảo vệ khỏi mọi hiệu ứng xấu trong &7(&c"+ timebuff +")&7 giây.");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         //phapsugnuyento
                         case "Hoả Diễm Bạo Đạn":
-                            int basedmgHDBD = (level + damage) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bắn một quả cầu lửa bay thẳng về phía trước.");
                             lore.add("&7 Khi va chạm, gây sát thương và hất văng &ekẻ địch&7 ra xa.");
-                            lore.add("&8 [&c" + basedmgHDBD + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.4&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.4&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Vòng Quang Điện":
-                            int baseVQD = (level + damage) * 3;
                             int duraVQD = (level == 1) ? 5 : (level == 2) ? 7 : (level == 3) ? 9 : (level == 4) ? 11 : (level == 5) ? 13 : (level == 6) ? 15 : 5;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Kích hoạt 1 vòng tròn phép thuật xung quanh &7(&c"+ duraVQD +"&7s)");
                             lore.add("&7 Bảo vệ bản thân và hất tung &ekẻ địch&7 ra ngoài");
-                            lore.add("&8 [&c" + baseVQD + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Ám Dạ Phi Ảnh":
@@ -586,6 +657,8 @@ public class SkillLore {
                             lore.add("");
                             lore.add("&7 Tạo một vòng tròn năng lượng đen tối bung ra xung quanh.");
                             lore.add("&7 &eMục tiêu&7 dính phải sẽ bị &chất tung&7 lên trời và mất kiểm soát.");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Chuyên Tâm Toàn Phần":
@@ -595,6 +668,8 @@ public class SkillLore {
                             lore.add("&7 Kỹ năng kế tiếp sẽ được sử dụng ngay lập tức");
                             lore.add("&7 Bỏ qua thời gian niệm chú.");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Dịch Chuyển":
                             int khoangcach = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : (level == 6) ? 7 : (level == 7) ? 8 : (level == 8) ? 9 : (level == 9) ? 10 : 1;
@@ -603,6 +678,8 @@ public class SkillLore {
                             lore.add("§7 Một kỹ năng cho phép pháp sư dịch chuyển");
                             lore.add("§7 về phía trước một khoảng &7(&e" + khoangcach +"&7), né tránh đòn tấn công");
                             lore.add("§7 hoặc tiếp cận mục tiêu nhanh chóng.");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Di Chuyển Ngâm Phép":
@@ -621,13 +698,14 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Địa Ngục Sấm Sét":
-                            int basedmgDNSS = (level + damage) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Kỹ năng có sát thương cao, phạm vi tấn công rộng");
                             lore.add("&7 Khi niệm tạo ra 1 vùng &cĐịa ngục sấm sét");
                             lore.add("&7 Gây ra nỗi khiếp sợ cho &ekẻ địch");
-                            lore.add("&8 [&c" + basedmgDNSS + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.6&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                         case "Không Độ Tuyệt Đối":
@@ -639,32 +717,34 @@ public class SkillLore {
                             lore.add("&7 Bắn thẳng ra, khi va chạm với &emục tiêu");
                             lore.add("&7 &bĐóng băng&7 &7(&c" + duraKDTD +"&7) mục tiêu và mặt đất xung quanh &7(&c" + radiusKDTD + "&7)");
                             lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Liệt Diễm Xung Kích":
-                            int basedmgLDXK = (level + damage) * 3;
                             int RADIUSLDXK = (level == 1) ? 2 : (level == 2) ? 3 : (level == 3) ? 4 : (level == 4) ? 5 : (level == 5) ? 6 : (level == 6) ? 7 : 2;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Đánh dấu mục tiêu mà bạn nhìn vào trong vòng 3 giây");
                             lore.add("&7 Nguyên tố tại vị trí của &emục tiêu&7 sẽ gây ra vụ nổ");
                             lore.add("&7 Hất tung tất cả mục tiêu xung quanh &7(&c"+ RADIUSLDXK +"&7)");
-                            lore.add("&8 [&c" + basedmgLDXK + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
                             //THUATSI
                         case "Bạo Liệt Hoả":
-                            int basedmgblh = (level + damage) * 3;
                             int radiusblh = level + 1;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tạo ra vụ nổ ở phía trước mặt, gây sát thương");
                             lore.add("&7 diện rộng lên &emục tiêu&7 phía trước (&c" +radiusblh+ "&7m)");
-                            lore.add("&8 [&c" + basedmgblh + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
+                            lore.add("");
                             break;
                         case "Bóng Lửa":
-                            int basedmgbl = (level + damage) * 3;
                             double radius_bl = (level == 1) ? 2 : (level == 2) ? 3: (level == 3) ? 4: (level == 4) ? 5: (level == 5) ? 6: (level == 6) ? 7: (level == 7) ? 8 : 1;
                             int timedot_bl = (level == 1) ? 2 : (level == 4) ? 4 : (level == 7) ? 6 : 1;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
@@ -672,7 +752,7 @@ public class SkillLore {
                             lore.add("&7 Quét 1 vùng xung quanh (&c" + radius_bl + "&7) bản thân");
                             lore.add("&7 Gây sát thương diện rộng lên &emục tiêu&7 xung quanh");
                             lore.add("&7 Mục tiêu bị &6làm chậm&7 và &cthiêu đốt&7 liên tục trong &c" + timedot_bl + " giây");
-                            lore.add("&8 [&c" + basedmgbl + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
@@ -709,11 +789,10 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Huyết Phệ":
-                            int basedmghp = (level + damage) * 3;
                             lore.add("");
                             lore.add("&7 Bắn ra 1 mũi tên ma thuật với sát ý mạnh mẽ");
                             lore.add("&7 &eMục tiêu&7 dính phải sẽ bị gán hiệu ứng xấu");
-                            lore.add("&8 [&c" + basedmghp + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.3&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
@@ -730,13 +809,12 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Quỷ Ám":
-                            int basedmgQA = (level + damage) * 3;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&e Triệu hồi một con &cquỷ&7 bay đến ám &emục tiêu&7 được chọn");
                             lore.add("&7 Mục tiêu bị ám sẽ phải chịu sát thương theo thời gian");
                             lore.add("&7 Khi con quỷ quay về, người thi triển sẽ được hồi máu");
-                            lore.add("&8 [&c" + basedmgQA + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.2&f)&8]&7 sát thương");
                             lore.add("");
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");

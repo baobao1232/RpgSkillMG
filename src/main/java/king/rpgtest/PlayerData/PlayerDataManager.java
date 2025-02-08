@@ -8,6 +8,7 @@ import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
+import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.ItemSystem.ItemListener;
@@ -688,7 +689,7 @@ public class PlayerDataManager {
     public static String displayClass(String className) {
         switch (className) {
             case "NEWBIE":
-                return "§2NB";
+                return NewbieListener.newbie_color_chat + "Lính Mới";
             case "PHAPSUNGUYENTO":
                 return PhapSuNguyenToListener.phapsu_color_chat + "PS";
             case "KIEMKHACH":

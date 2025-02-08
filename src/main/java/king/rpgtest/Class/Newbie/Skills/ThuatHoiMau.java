@@ -3,9 +3,11 @@ package king.rpgtest.Class.Newbie.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.HealParticles;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -15,24 +17,41 @@ public class ThuatHoiMau extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
 
+    private final String name = super.getName();
+
     @Override
     public void use(Player caster) {
-        // Hồi một lượng máu cho bản thân
-        int totalHeal = SkillManager.healAmout(caster, 3, 0.5); // Lượng máu hồi phục
-        double newHealth = Math.min(caster.getHealth() + totalHeal, caster.getMaxHealth());
-        PlayerDataManager.sendCountdownTitle(caster, 3);
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
+            return;
+        }
 
-        new BukkitRunnable(){
-            @Override
-            public void run() {
-                if(PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
-                    cancel();
-                }
-                caster.setHealth(newHealth);
-                HealParticles.createHealParticles(caster);
-                PlayerDataManager.showHologram(caster, "buff", totalHeal);
-                cancel();
-            }
-        }.runTaskLater(Main.getPlugin(), 60L);
+        activateSkill(caster);
+
+        new CastHandler(
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    private void ThucHienSkill(Player caster){
+
+        int totalHeal = SkillManager.healAmout(caster, 3, 0.5, name);
+        double newHealth = Math.min(caster.getHealth() + totalHeal, caster.getMaxHealth());
+
+
+        if(PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
+            deactivateSkill(caster);
+            return;
+        }
+
+        caster.setHealth(newHealth);
+        HealParticles.createHealParticles(caster);
+        PlayerDataManager.showHologram(caster, "buff", totalHeal);
+        deactivateSkill(caster);
     }
 }

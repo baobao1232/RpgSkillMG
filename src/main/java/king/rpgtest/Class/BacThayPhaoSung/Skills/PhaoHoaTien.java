@@ -9,10 +9,7 @@ import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.util.Vector;
@@ -67,7 +64,7 @@ public class PhaoHoaTien extends Skill {
 
         // Lấy tất cả các thực thể trong bán kính radius xung quanh caster
         for (Entity entity : caster.getNearbyEntities(radius, radius, radius)) {
-            if (entity instanceof LivingEntity && entity != caster) {
+            if (entity instanceof LivingEntity && entity instanceof ArmorStand && entity != caster) {
                 if (SkillManager.isTargetInParty(caster, (LivingEntity) entity)) {
                     continue;
                 }

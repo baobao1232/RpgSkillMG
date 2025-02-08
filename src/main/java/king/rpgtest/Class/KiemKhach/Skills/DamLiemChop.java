@@ -90,43 +90,7 @@ public class DamLiemChop extends Skill {
         }
         deactivateSkill(caster);
         // Dù có mục tiêu hay không, vẫn gọi hiệu ứng particles
-        startParticles(caster, direction, startLocation, levelSkill);
-    }
-
-    // Phương thức để bắt đầu hiệu ứng particles
-    private void startParticles(Player player, Vector direction, Location startLocation, int levelSkill) {
-        // Tạo DustOptions cho particle REDSTONE với màu đỏ
-        Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1);
-        int solan = levelSkill * 2;
-        for (int j = 0; j < solan; j++) { // Chạy 3 lần
-            new BukkitRunnable() {
-                double distanceTraveled = 0;
-
-                @Override
-                public void run() {
-                    // Nếu particle đã di chuyển được 2 blocks thì dừng
-                    if (distanceTraveled > 2) {
-                        this.cancel();
-                        return;
-                    }
-
-                    // Tạo vị trí hiện tại cho particle
-                    double randomOffsetX = (Math.random() - 0.5) * 0.5; // Ngẫu nhiên từ -0.25 đến 0.25
-                    double randomOffsetZ = (Math.random() - 0.5) * 0.5; // Ngẫu nhiên từ -0.25 đến 0.25
-
-                    Location currentLocation = startLocation.clone().add(direction.clone().multiply(distanceTraveled))
-                            .add(randomOffsetX, 0, randomOffsetZ);
-
-                    // Tạo particles REDSTONE tại vị trí tính toán
-                    for (int i = 0; i < 10; i++) { // Tạo 10 particles
-                        player.getWorld().spawnParticle(Particle.REDSTONE, currentLocation, 0, dustOptions);
-                    }
-
-                    // Tăng khoảng cách di chuyển của particles
-                    distanceTraveled += 0.7; // Điều chỉnh khoảng cách di chuyển
-                }
-            }.runTaskTimer(Main.getPlugin(), 5, 1); // Chạy mỗi tick (20 lần mỗi giây), cách nhau 5 ticks
-        }
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2182, 2186, 1,90,0,0,0);
     }
 
 }

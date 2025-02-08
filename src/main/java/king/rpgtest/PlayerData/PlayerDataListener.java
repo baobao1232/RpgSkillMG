@@ -341,6 +341,11 @@ public class PlayerDataListener implements Listener {
 
         // Kiểm tra nếu người đánh là MUCSU
         if ("MUCSU".equals(damagerClass)) {
+            if (CastManager.isCasting(damager.getName())) {
+                event.setCancelled(true);
+                return;
+            }
+
             SkillManager.itemdisplaySkill(damager, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
         }
 

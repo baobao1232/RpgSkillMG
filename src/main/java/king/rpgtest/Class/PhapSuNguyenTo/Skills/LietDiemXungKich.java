@@ -12,6 +12,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -62,7 +63,6 @@ public class LietDiemXungKich extends Skill {
                                                 (levelSkill == 6) ? 7 : 2;
         deactivateSkill(caster);
         if (target != null) {
-            caster.sendMessage("2");
             int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.7, target);
             // Phát particles REDSTONE trước khi thực hiện kỹ năng
             new BukkitRunnable() {
@@ -70,24 +70,20 @@ public class LietDiemXungKich extends Skill {
 
                 @Override
                 public void run() {
-                    caster.sendMessage("3");
                     if (duration >= 3 * 20){
                         this.cancel();
                     }
-                    caster.sendMessage("3.1");
                     if (!target.isValid()){
                         this.cancel();
                         return;
 
                     }
-                    caster.sendMessage("3.2");
                     if (target instanceof Player){
                         if (PlayerDeathManager.isPlayerDead(target.getUniqueId())){
                             this.cancel();
                             return;
                         }
                     }
-                    caster.sendMessage("3.3");
                     Location particleLocation = target.getLocation().add(0, 1.5, 0);
                     // Phát particles REDSTONE
                     target.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 5, 0.2, 0.2, 0.2, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1.0F));
@@ -101,7 +97,6 @@ public class LietDiemXungKich extends Skill {
             new BukkitRunnable() {
                 @Override
                 public void run() {
-                    caster.sendMessage("4");
                     if (!target.isValid()){
                         cancel();
                         return;
@@ -127,6 +122,9 @@ public class LietDiemXungKich extends Skill {
 
                     // Hất tung mục tiêu và tất cả LivingEntity trong radius
                     for (LivingEntity entity : entitiesInRadius) {
+                        if (entity instanceof ArmorStand){
+                            continue;
+                        }
                         SkillManager.gaydmgSkill(caster, entity, finaldmg / 2);
                         entity.setVelocity(entity.getLocation().getDirection().multiply(1.5).setY(1)); // Điều chỉnh lực hất tung
                     }

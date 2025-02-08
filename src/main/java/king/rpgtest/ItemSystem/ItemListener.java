@@ -184,7 +184,7 @@ public class ItemListener implements Listener {
 
             if (armorType == ArmorType.CHESTPLATE) {
                 // Thực hiện logic khi mặc chestplate
-                player.sendMessage("Bạn đã mặc chestplate!");
+                player.sendMessage("DEBUG: Bạn đã mặc chestplate!");
                 // Bắt đầu hiệu ứng particles nếu là chestplate
 //                HieuUngTest.HieuUng(player, 999999, 1); // Thay thế với giá trị Time và Level phù hợp
             }
@@ -196,7 +196,7 @@ public class ItemListener implements Listener {
             itemManager.ThaoGiap(player, oldArmorPiece);
             if (armorType == ArmorType.CHESTPLATE) {
                 // Thực hiện hành động khi người chơi tháo chestplate
-                player.sendMessage("Bạn đã tháo một chestplate!");
+                player.sendMessage("DEBUG: Bạn đã tháo một chestplate!");
                 // Ví dụ: hủy bỏ hiệu ứng particles
                 HieuUngTest.StopHieuUng();
             }
@@ -214,7 +214,7 @@ public class ItemListener implements Listener {
 
         // Kiểm tra xem level của người chơi có đủ để mặc giáp không
         if (playerLevel < requiredLevel) {
-            player.sendMessage("Bạn không đủ cấp độ để mặc vật phẩm này!");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.level_to_low",null));
             return false; // Trả về false nếu không đủ level để mặc giáp
         }
 
@@ -238,23 +238,23 @@ public class ItemListener implements Listener {
         int playerMP = playerData.getStats().getMP();
 
         if (playerSTR < requiredSTR) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ STR để sử dụng vật phẩm");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "STR"));
             return false;
         }
         if (playerDEF < requiredDEF) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ DEF để sử dụng vật phẩm");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "DEF"));
             return false;
         }
         if (playerDEX < requiredDEX) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ DEX để sử dụng vật phẩm");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "DEX"));
             return false;
         }
         if (playerAP < requiredAP) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ AP để sử dụng vật phẩm");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "AP"));
             return false;
         }
         if (playerMP < requiredMP) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ MP để sử dụng vật phẩm");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "MP"));
             return false;
         }
 
@@ -266,7 +266,7 @@ public class ItemListener implements Listener {
         PersistentDataContainer container = weap.getItemMeta().getPersistentDataContainer();
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if(playerData == null){
-            player.sendMessage("Không tìm thấy dữ liệu người chơi.");
+            player.sendMessage(Main.getPlugin().getMessage("message.player_data_notfound", null));
             return false;
         }
 
@@ -434,11 +434,11 @@ public class ItemListener implements Listener {
                     double currentHealth = player.getHealth();
                     double maxHealth = player.getMaxHealth();
                     if (currentHealth >= maxHealth) {
-                        player.sendMessage("Máu của bạn đã đầy.");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_full", "Máu"));
                         return;
                     }
 
-                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_waiting", null));
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 3, false, false, true));
                     BukkitRunnable task = new BukkitRunnable() {
                         int countdown = 3;
@@ -472,7 +472,7 @@ public class ItemListener implements Listener {
                                         player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
                                     }
                                 } else {
-                                    player.sendMessage("Ủa đang đầy bình máu mà?");
+                                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_full", "Máu"));
                                 }
 
                                 // Xóa task khỏi HashMap sau khi hoàn thành
@@ -492,11 +492,11 @@ public class ItemListener implements Listener {
                     int currentMP = playerData.getCURRENTMP();
                     int maxMP = playerData.getMAXMP();
                     if (currentMP >= maxMP) {
-                        player.sendMessage("Mana của bạn đã đầy.");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_full", "Mana"));
                         return;
                     }
 
-                    player.sendMessage("Đang chuẩn bị sử dụng bình thuốc, đợi 3 giây...");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_waiting", null));
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 3, false, false, true));
 
                     BukkitRunnable task = new BukkitRunnable() {
@@ -529,7 +529,7 @@ public class ItemListener implements Listener {
                                         player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
                                     }
                                 } else {
-                                    player.sendMessage("Bạn không thể uống bình thuốc mana khi đã đầy năng lượng.");
+                                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_full", "Mana"));
                                 }
 
                                 // Xóa task khỏi HashMap sau khi hoàn thành
@@ -557,7 +557,7 @@ public class ItemListener implements Listener {
             // Hủy task đang chạy
             activePotionTasks.get(playerUUID).cancel();
             activePotionTasks.remove(playerUUID);
-            player.sendMessage("Đã hủy việc sử dụng bình thuốc vì bạn đã đổi item trên tay.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_cancel", null));
         }
     }
 
@@ -684,13 +684,13 @@ public class ItemListener implements Listener {
                 event.setCancelled(true);
 
                 if (itemInSlot19 == null){
-                   player.sendMessage("Vui lòng bỏ item muốn giám định vào");
+                   player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_noitem", null));
                    return;
                 }
                 double price = fileconfig.getDouble("gia_giam_dinh");
                 double playerBalance = PlayerDataManager.getPlayerMoney(player);
                 if (playerBalance < price){
-                    player.sendMessage("Bạn không đủ tiền để giám định món đồ này");
+                    player.sendMessage(Main.getPlugin().getMessage("message.not_enough_money", "Giám định vật phẩm này"));
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
                     return;
                 }
@@ -716,7 +716,7 @@ public class ItemListener implements Listener {
                             if (title.equalsIgnoreCase(giamdinhName)) {
                                 DongyGiamDinh(player, itemInSlot19);
                             } else {
-                                player.sendMessage("Giám định bị huỷ do bạn đã thực hiện hành động khác.");
+                                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_cancel", null));
                             }
                             this.cancel(); // Dừng BukkitRunnable
                         }
@@ -765,19 +765,19 @@ public class ItemListener implements Listener {
 
     private void DongyGiamDinh(Player player, ItemStack itemInSlot19) {
         if (itemInSlot19 == null) {
-            player.sendMessage("Vui lòng bỏ vật phẩm muốn giám định vào.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_noitem", null));
             return;
         }
 
         if (!itemManager.isItemUnidentified(itemInSlot19)) {
-            player.sendMessage("Vui lòng bỏ item chưa giám định vào");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_noitem", null));
             return;
         }
 
         // Lấy metadata từ itemInSlot19
         ItemMeta meta = itemInSlot19.getItemMeta();
         if (meta == null) {
-            player.sendMessage("Vật phẩm không hợp lệ.");
+            player.sendMessage(Main.getPlugin().getMessage("message.item_error", null));
             return;
         }
 

@@ -16,6 +16,7 @@ public class ThanhQuangTriLieu extends Skill {
     public ThanhQuangTriLieu(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
     }
+    private final String name = super.getName();
 
     @Override
     public void use(Player caster) {
@@ -47,7 +48,7 @@ public class ThanhQuangTriLieu extends Skill {
             double distance = caster.getLocation().distance(member.getLocation());
             if (distance <= 20) { // Khoảng cách 20 mét
                 // Tính toán lượng máu hồi phục
-                int totalHeal = SkillManager.healAmout(caster, 5, 0.5);
+                int totalHeal = SkillManager.healAmout(caster, 5, 0.5, name);
                 double currentHealth = member.getHealth();
                 // Áp dụng hồi máu cho thành viên
                 member.setHealth(currentHealth + totalHeal);

@@ -9,6 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -88,6 +89,10 @@ public class ConThinhNo extends Skill {
                         // Kiểm tra nếu entity là một thành viên trong party, nếu có thì bỏ qua
                         if (entity instanceof Player && partyMembers.contains(entity)) {
                             continue; // Bỏ qua thành viên trong party
+                        }
+
+                        if (entity instanceof ArmorStand){
+                            continue;
                         }
 
                         // Tính toán hướng để hất tung

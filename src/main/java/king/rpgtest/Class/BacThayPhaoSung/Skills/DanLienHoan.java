@@ -9,6 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -114,6 +115,7 @@ public class DanLienHoan extends Skill {
                             // Xử lý va chạm
                             if (result.getHitEntity() instanceof LivingEntity) {
                                 LivingEntity hitEntity = (LivingEntity) result.getHitEntity();
+
                                 // Kiểm tra nếu hitEntity là thành viên trong party
                                 if (!(hitEntity instanceof Player && partyMembers.contains((Player) hitEntity))) {
                                     int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, hitEntity);

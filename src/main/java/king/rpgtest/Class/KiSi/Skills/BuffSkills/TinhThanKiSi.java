@@ -25,7 +25,7 @@ public class TinhThanKiSi extends Skill {
     }
 
     private final String name = super.getName();
-    private final int time = 10;
+    private int timebuff;
     private int timecast;
     @Override
     public void use(Player caster) {
@@ -51,6 +51,7 @@ public class TinhThanKiSi extends Skill {
         int levelSkill = playerData.getSkillLevel(name);
 
         timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 2 : 15;
+        timebuff = 3 + levelSkill;
         double ratebuff = (levelSkill == 1) ? 0.1 : (levelSkill == 2) ? 0.2 : (levelSkill == 3) ? 0.3 : (levelSkill == 4) ? 0.4 : (levelSkill == 5) ? 0.5 : 0.1;
         deactivateSkill(caster);
         int currentHP = playerData.getStats().getHP();
@@ -69,10 +70,12 @@ public class TinhThanKiSi extends Skill {
         }
 
         caster.swingMainHand();
+        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2216, 2219,2,0,0,0, 0);
+
         caster.getWorld().playSound(caster.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
         // Tạo buff
-        Buff hpBuff = new Buff(name, "HP", hpAmount, time, Buff.BuffType.BUFF);
-        Buff strBuff = new Buff(name, "DEF", defAmount, time, Buff.BuffType.BUFF);
+        Buff hpBuff = new Buff(name, "HP", hpAmount, timebuff, Buff.BuffType.BUFF);
+        Buff strBuff = new Buff(name, "DEF", defAmount, timebuff, Buff.BuffType.BUFF);
 
         // Áp dụng buff cho từng thành viên
         hpBuff.apply(caster);
@@ -90,6 +93,6 @@ public class TinhThanKiSi extends Skill {
                 PlayerDataManager.modifyStat(caster.getUniqueId(), "HP", hpAmount, false);
                 PlayerDataManager.modifyStat(caster.getUniqueId(), "DEF", defAmount, false);
             }
-        }.runTaskLater(Main.getPlugin(), time * 20L);
+        }.runTaskLater(Main.getPlugin(), timebuff * 20L);
     }
 }

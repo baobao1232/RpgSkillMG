@@ -9,10 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
@@ -103,8 +100,8 @@ public class PhaoDongBang extends Skill {
     private LivingEntity findTarget(ItemDisplay itemDisplay, Player player, List<Player> partyMembers) {
         for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
             if (entity instanceof LivingEntity && !entity.equals(player)) {
-                if (entity instanceof Player && partyMembers.contains(entity)) {
-                    continue; // Bỏ qua các đồng đội
+                if (entity instanceof Player && entity instanceof ArmorStand && partyMembers.contains(entity)) {
+                    continue;
                 }
                 return (LivingEntity) entity; // Trả về LivingEntity đầu tiên trúng
             }

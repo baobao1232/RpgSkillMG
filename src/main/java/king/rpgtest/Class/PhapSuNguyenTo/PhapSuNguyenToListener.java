@@ -67,6 +67,12 @@ public class PhapSuNguyenToListener implements Listener {
 
             if (playerCLASS.equals("PHAPSUNGUYENTO")) {
                 if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE) {
+
+                    if (CastManager.isCasting(player.getName())) {
+                        event.setCancelled(true);
+                        return;
+                    }
+
                     event.setCancelled(true); // Hủy sát thương mặc định
 
                     // Kiểm tra xem mục tiêu có phải là LivingEntity không

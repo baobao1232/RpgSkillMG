@@ -2,33 +2,64 @@ package king.rpgtest.Class.Newbie;
 
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Color;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
+import java.util.HashMap;
+import java.util.UUID;
+
 public class NewbieListener implements Listener {
+
+    public static Color newbie_color = Color.fromRGB(3, 252, 169);
+    public static net.md_5.bungee.api.ChatColor newbie_color_chat = net.md_5.bungee.api.ChatColor.of("#03fca9");
+    private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
+    private final double baseCooldown = 3.0; // Thời gian cooldown
 
     @EventHandler
     public void onNewbieAttack(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player damager)) return;
-        if (!(event.getEntity() instanceof Player target)) return;
+        UUID damagerUUID = damager.getUniqueId();
 
-        // Lấy PlayerData của damager và target
-        PlayerData damagerData = PlayerDataManager.getPlayerDataCache().get(damager.getUniqueId());
+        PlayerData damagerData = PlayerDataManager.getPlayerDataCache().get(damagerUUID);
+        if (damagerData == null) return;
 
-        // Kiểm tra nếu PlayerData của damager không null và là "NEWBIE"
-        if (damagerData == null || !"NEWBIE".equalsIgnoreCase(damagerData.getCLASS())) return;
+        boolean isNewbieDamager = "NEWBIE".equalsIgnoreCase(damagerData.getCLASS());
 
-        // Lấy PlayerData của target
-        PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+        // Kiểm tra nếu người bị tấn công là Player
+        boolean isNewbieTarget = false;
+        if (event.getEntity() instanceof Player target) {
+            PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+            if (targetData != null) {
+                isNewbieTarget = "NEWBIE".equalsIgnoreCase(targetData.getCLASS());
+            }
+        }
 
-        // Kiểm tra nếu PlayerData của target không null và là "NEWBIE"
-        if (targetData == null || !"NEWBIE".equalsIgnoreCase(targetData.getCLASS())) return;
+        // Nếu cả người tấn công và mục tiêu đều là "NEWBIE", hủy sự kiện
+        if (isNewbieDamager && isNewbieTarget) {
+            event.setCancelled(true);
+            damager.sendMessage("Bạn không thể tấn công người chơi khác khi đang là NEWBIE!");
+            return;
+        }
 
-        // Hủy sự kiện tấn công
-        event.setCancelled(true);
-        damager.sendMessage("Bạn không thể tấn công người chơi khác khi đang là NEWBIE!");
+        // Nếu chỉ người tấn công là NEWBIE, kiểm tra cooldown
+        if (isNewbieDamager) {
+            long currentTime = System.currentTimeMillis();
+            double atkCooldown = PlayerDataManager.getAttackCooldown(damager, baseCooldown);
+
+            if (attackTimestamps.containsKey(damagerUUID)) {
+                long lastATK = attackTimestamps.get(damagerUUID);
+                if (currentTime - lastATK < atkCooldown * 1000) {
+                    event.setCancelled(true);
+//                    damager.sendMessage("Vui lòng đợi trước khi tấn công tiếp!");
+                    return;
+                }
+            }
+
+            attackTimestamps.put(damagerUUID, currentTime);
+        }
     }
 
 

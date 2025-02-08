@@ -41,7 +41,7 @@ public class HaoQuangHoMenh extends Skill {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
 
         HealParticles.createHealParticles(caster);
-        int totalHeal = SkillManager.healAmout(caster, 5, 0.5);
+        int totalHeal = SkillManager.healAmout(caster, 5, 0.5, name);
         double maxHealth = playerData.getMAXHP();
         caster.setHealth(Math.min(caster.getHealth() + totalHeal, maxHealth));
         PlayerDataManager.showHologram(caster, "buff", totalHeal);

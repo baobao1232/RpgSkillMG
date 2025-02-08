@@ -9,10 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.potion.PotionEffect;
@@ -88,7 +85,8 @@ public class PhaoTrongLuc extends Skill {
                 // Kiểm tra va chạm với LivingEntity
                 Set<LivingEntity> affectedEntities = new HashSet<>();
                 for (Entity entity : itemDisplay.getNearbyEntities(1.0, 1.0, 1.0)) { // Kiểm tra vùng 1 khối xung quanh
-                    if (entity instanceof LivingEntity && !entity.equals(player)) {
+                    if (entity instanceof LivingEntity && entity instanceof ArmorStand && !entity.equals(player)) {
+                        
                         if(SkillManager.isTargetInParty(player, (LivingEntity) entity)){
                             continue;
                         }

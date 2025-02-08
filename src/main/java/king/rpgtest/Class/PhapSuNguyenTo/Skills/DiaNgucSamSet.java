@@ -11,6 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -76,6 +77,10 @@ public class DiaNgucSamSet extends Skill {
                 for (Entity entity : nearbyEntities) {
                     if (entity.getLocation().distance(center) <= RADIUS && entity instanceof LivingEntity) {
                         LivingEntity livingEntity = (LivingEntity) entity;
+                        if (livingEntity instanceof ArmorStand){
+                            continue;
+                        }
+
                         int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
 
                         // Kiểm tra nếu entity không phải là caster

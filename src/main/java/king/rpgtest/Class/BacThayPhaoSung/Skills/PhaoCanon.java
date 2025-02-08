@@ -9,10 +9,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -106,7 +103,7 @@ public class PhaoCanon extends Skill {
     private LivingEntity getCollidingEntity(ItemDisplay itemDisplay, Player caster) {
         List<Entity> nearbyEntities = itemDisplay.getNearbyEntities(0.5, 0.5, 0.5); // Bán kính kiểm tra nhỏ
         for (Entity entity : nearbyEntities) {
-            if (entity instanceof LivingEntity && entity != caster) {
+            if (entity instanceof LivingEntity && entity instanceof ArmorStand && entity != caster) {
                 return (LivingEntity) entity;
             }
         }

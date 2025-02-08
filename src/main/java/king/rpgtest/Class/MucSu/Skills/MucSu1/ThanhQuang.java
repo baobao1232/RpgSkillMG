@@ -221,7 +221,7 @@ public class ThanhQuang extends Skill {
         Particle.DustOptions dustOptions = new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f); // Tùy chọn redstone với màu đỏ
 
         List<Player> partyMembers = PartyManager.getPartyMembers(player); // Lấy danh sách thành viên trong party
-        int healAmount = SkillManager.healAmout(player, 8, 0.8);
+        int healAmount = SkillManager.healAmout(player, 8, 0.8, name);
         new BukkitRunnable() {
             double radius = 0; // Bắt đầu từ bán kính 0
             double maxRadius = levelskill * 2; // Bán kính tối đa

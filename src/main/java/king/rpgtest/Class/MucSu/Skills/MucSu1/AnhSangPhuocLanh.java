@@ -61,7 +61,7 @@ public class AnhSangPhuocLanh extends Skill {
         Integer skillLevel = playerData.getSkillLevel(name);
 
         double finalRadius = skillLevel * radius;
-        int totalHeal = SkillManager.healAmout(player, 3, 0.7);
+        int totalHeal = SkillManager.healAmout(player, 3, 0.7, name);
         switch(skillLevel){
             case 1: timeCast = 15; break;
             case 2: timeCast = 10; break;

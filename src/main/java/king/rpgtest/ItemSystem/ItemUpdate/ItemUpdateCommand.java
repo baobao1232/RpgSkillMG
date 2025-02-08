@@ -2,6 +2,7 @@ package king.rpgtest.ItemSystem.ItemUpdate;
 
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -20,7 +21,7 @@ public class ItemUpdateCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         // Kiểm tra xem người gửi lệnh có phải là một người chơi không
         if (!(sender instanceof Player)) {
-            sender.sendMessage("Chỉ người chơi mới có thể sử dụng lệnh này.");
+            sender.sendMessage(Main.getPlugin().getMessage("message.onlyplayer",null));
             return true;
         }
 

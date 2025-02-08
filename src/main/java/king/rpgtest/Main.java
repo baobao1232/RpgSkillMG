@@ -43,12 +43,15 @@ import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 
 public class Main extends JavaPlugin {
@@ -59,9 +62,12 @@ public class Main extends JavaPlugin {
     private static ShopManager shopManager;
     private static Main instance;
     private AdminItemsGUI adminItemsGUI;
+    private File messageFile;
+    private FileConfiguration messageConfig;
 
     @Override
     public void onEnable() {
+        loadMessage();
         instance = this;
         if (!setupDependencies()) {
             getLogger().severe("Missing dependencies! Disabling plugin...");
@@ -226,4 +232,44 @@ public class Main extends JavaPlugin {
             getLogger().warning("Không tìm thấy plugin ArmorEquipEvent, vui lòng kiểm tra lại plugin");
         }
     }
+
+    public void loadMessage() {
+        messageFile = new File(getDataFolder(), "message.yml");
+
+        // Kiểm tra xem file message.yml có tồn tại không, nếu không thì tạo mới
+        if (!messageFile.exists()) {
+            getDataFolder().mkdirs();
+            try {
+                // Tạo file và sao chép nội dung từ file trong resources
+                saveResource("message.yml", false);  // Đây là cách dùng đúng
+                getLogger().info("message.yml đã được tạo.");
+            } catch (Exception e) {
+                getLogger().severe("Không thể tạo file message.yml: " + e.getMessage());
+            }
+        }
+
+        // Sau khi tạo hoặc file tồn tại, tải cấu hình từ file
+        messageConfig = YamlConfiguration.loadConfiguration(messageFile);
+        getLogger().info("Đã tải message.yml thành công!");
+    }
+
+    public String getMessage(String path, String replace) {
+        // Kiểm tra xem messageConfig có chứa path không
+        if (messageConfig.contains(path)) {
+            // Lấy thông điệp từ file config
+            String message = messageConfig.getString(path, "§cMessage not found: " + path);
+
+            // Nếu có giá trị replace, thay thế placeholder %c
+            if (replace != null && !replace.isEmpty()) {
+                message = message.replace("%c", replace);
+            }
+
+            // Chuyển mã màu từ '&' thành màu sắc Minecraft
+            return ChatColor.translateAlternateColorCodes('&', message);
+        } else {
+            return "§cMessage not found: " + path;
+        }
+    }
+
+
 }

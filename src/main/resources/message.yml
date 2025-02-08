@@ -1,0 +1,44 @@
+message:
+  player_data_notfound: "Không tìm thấy dữ liệu người chơi"
+  commands_null: "Không tìm thấy lệnh trợ giúp"
+  onlyplayer: "Chỉ người chơi mới có thể sử dụng commands"
+  not_enough_money: "Bạn không đủ tiền để %c"
+  item_error: "Vật phẩm không hợp lệ"
+  items:
+    member:
+      level_to_low: "Bạn không đủ level để mặc vật phẩm"
+      not_enough_stats: "Bạn không có đủ %c đẻ mặc"
+      full_inventory: "&cKho đồ của bạn đã đầy"
+      item_update_cancel: "Bạn đã huỷ cường hoá vì làm hành động khác"
+      item_update_waiting: "Vui lòng đợi"
+      item_unidentified: "Vui lòng giám định vật phẩm trước"
+      item_update_noitem: "Vui lòng bỏ item cần cường hoá vào trước"
+      item_update_nostone: "Vui lòng đặt đá cường hoá vào"
+      item_update_wrong: "Vui lòng sử dụng đúng loại đá cường hoá"
+      item_update_success: "Cường hoá thành công"
+      item_update_fail: "Cường hoá thất bại"
+      item_update_fail_protect: "Cường hoá thất bại, item được bảo vệ"
+      item_identified_noitem: "Vui lòng bỏ vật phẩm muốn giám định vào"
+      item_identified_cancel: "Bạn đã huỷ giám định vì làm hành động khác"
+      item_potion_full: "Bạn đã đầy %c"
+      item_potion_waiting: "Bạn đang sử dụng bình thuốc, vui lòng đợi 3 gây"
+      item_potion_cancel: "Bạn đã huỷ sử dụng bình thuốc"
+    admin:
+      help:
+        - "/items give <player_name> <file_name>"
+        - "Usage: /items load"
+        - "Usage: /items reload"
+        - "Usage: /items giamdinh"
+      meta_null: "&cItemMeta của giáp null, không thể giảm độ bền."
+      player_notfound: "Không tìm thấy player này"
+      item_notfound: "Không tìm thấy item"
+      item_notfound_level: "Không tìm thấy lvcuonghoa trên item"
+      item_not_inhand: "Bạn phải cầm item trên tay""
+  skills:
+    member:
+
+    admin:
+  marketplace:
+    member:
+
+    admin:

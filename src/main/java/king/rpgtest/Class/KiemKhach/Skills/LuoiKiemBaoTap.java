@@ -137,6 +137,10 @@ public class LuoiKiemBaoTap extends Skill {
                             continue; // Nếu đã gây sát thương thì bỏ qua
                         }
 
+                        if (target instanceof ArmorStand){
+                            continue;
+                        }
+
                         int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, target);
 
                         if (target instanceof Player) {
