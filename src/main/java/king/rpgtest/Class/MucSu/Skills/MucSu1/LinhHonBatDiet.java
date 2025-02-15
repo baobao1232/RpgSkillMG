@@ -19,7 +19,10 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
 import java.util.List;
 
@@ -30,7 +33,7 @@ public class LinhHonBatDiet extends Skill {
 
 
     private final String name = super.getName();
-    private int timeCast;
+
     @Override
     public void use(Player caster) {
         long timecast = 5000;
@@ -50,19 +53,14 @@ public class LinhHonBatDiet extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
-        double radius = 1.0; // Bán kính tìm kiếm ArmorStand
-        Location location = player.getLocation();
+    private void ThucHienSkill(Player player) {
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         int levelSkill = playerData.getSkillLevel(name);
-        switch(levelSkill){
-            case 1: timeCast = 20; break;
-            case 2: timeCast = 10; break;
-            default: timeCast = 20; break;
-        }
-        startParticles(player, timeCast);
-        PlayerDataManager.sendCountdownTitle(player, timeCast);
+        int timecast = 3; // 3 giây chờ hồi sinh
+
+        // Bắt đầu hiệu ứng xoay ItemDisplay
+        startParticles(player, timecast);
 
         new BukkitRunnable() {
             @Override
@@ -70,100 +68,139 @@ public class LinhHonBatDiet extends Skill {
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     player.sendMessage(ChatColor.RED + "Bạn đã chết và không thể hồi sinh ai đó.");
                     deactivateSkill(player);
-                    cancel(); // Hủy runnable nếu caster đã chết
+                    cancel();
                     return;
                 }
 
-                deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
-                for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
-                    if (entity instanceof ArmorStand) {
-                        ArmorStand armorStand = (ArmorStand) entity;
-                        PersistentDataContainer container = armorStand.getPersistentDataContainer();
-
-                        // Lấy thông tin từ MetaData
-                        String playerName = container.get(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING);
-
-                        if (playerName != null) {
-                            List<Player> partyMembers = PartyManager.getPartyMembers(player);
-                            boolean isInParty = partyMembers.stream()
-                                    .anyMatch(partyMember -> partyMember.getName().equals(playerName));
-
-                            if (isInParty) {
-                                Player deadPlayer = player.getServer().getPlayer(playerName);
-                                if (deadPlayer != null) {
-                                    // Kiểm tra trạng thái chết
-                                    if (PlayerDeathManager.isPlayerDead(deadPlayer.getUniqueId())) {
-                                        new BukkitRunnable() {
-                                            @Override
-                                            public void run() {
-                                                deadPlayer.teleport(location); // Di chuyển đến vị trí người chơi hiện tại
-                                                deadPlayer.setGameMode(org.bukkit.GameMode.SURVIVAL);
-                                                revivePlayer(deadPlayer, levelSkill);
-                                                deadPlayer.sendMessage(ChatColor.GREEN + "Bạn đã được hồi sinh với 1/10 sức khỏe!");
-                                                // Xóa ArmorStand
-                                                armorStand.remove();
-                                                deadPlayer.resetTitle();
-                                                // Xóa khỏi danh sách chết
-                                                PlayerDeathManager.removeDeadPlayer(deadPlayer.getUniqueId());
-                                            }
-                                        }.runTaskLater(Main.getPlugin(), 20L); // Chạy sau 1 giây
-                                    } else {
-                                        player.sendMessage(ChatColor.RED + "Player " + playerName + " is not dead.");
-                                    }
-                                } else {
-                                    player.sendMessage(ChatColor.RED + "Player " + playerName + " not found online.");
-                                }
-                            } else {
-                                player.sendMessage(ChatColor.RED + " Người này " + playerName + " không có trong party.");
-                            }
-                        }
+                new BukkitRunnable() {
+                    @Override
+                    public void run() {
+                        checkReviveTargets(player, levelSkill);
                     }
-                }
+                }.runTaskLater(Main.getPlugin(), 40L); // Chạy sau 2 giây
             }
-        }.runTaskLater(Main.getPlugin(), timeCast * 20L); //20L = 1s
+        }.runTaskLater(Main.getPlugin(), timecast * 20L); // Chạy sau 3 giây
+        deactivateSkill(player);
     }
 
-
     public void startParticles(Player player, int time) {
-        // Tạo item Paper với CustomModelData = 130319
+        player.sendMessage("Con di me may");
         ItemStack paperItem = new ItemStack(Material.PAPER);
         ItemMeta paperMeta = paperItem.getItemMeta();
         if (paperMeta != null) {
-            paperMeta.setCustomModelData(130319); // Gán CustomModelData = 130319
+            paperMeta.setCustomModelData(130319);
             paperItem.setItemMeta(paperMeta);
         }
 
-        // Lấy vị trí hiện tại của player và tạo ra ItemDisplay
-        Location startLocation = player.getLocation().add(0, 5, 0); // Vị trí bắt đầu cách player 5 block lên trên
-        ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawnEntity(startLocation, EntityType.ITEM_DISPLAY);
-        itemDisplay.setItemStack(paperItem); // Gắn item Paper vào ItemDisplay
+        // **Tạo ItemDisplay ngay trên đầu player**
+        Location spawnLocation = player.getLocation().add(0, 2.2, 0);
+        ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawnEntity(spawnLocation, EntityType.ITEM_DISPLAY);
+        itemDisplay.setItemStack(paperItem);
 
-        // Tính toán khoảng cách hạ xuống mỗi lần
-        double fallDistance = 5.0 / time; // Số block cần di chuyển trong 1 giây (5 block xuống trong `time` giây)
-        double stepDistance = fallDistance / 20; // Số block di chuyển mỗi tick (20 ticks = 1 giây)
-
-        // Tạo một BukkitRunnable để hạ item từ từ xuống
         new BukkitRunnable() {
-            private int elapsedTime = 0;
+            float rotation = 0;
+            int elapsedTime = 0;
 
             @Override
             public void run() {
-                if (elapsedTime < time * 20) { // Thực hiện mỗi tick trong tổng số time giây
-                    // Cập nhật vị trí của ItemDisplay, di chuyển mượt mà
-                    Location currentLocation = itemDisplay.getLocation();
-                    itemDisplay.teleport(currentLocation.add(0, -stepDistance, 0)); // Di chuyển item xuống từ từ
-
-                    elapsedTime++;
-                } else {
-                    // Sau khi hết thời gian, dừng di chuyển và gửi thông điệp cho người chơi
-                    VongTronBungRa.VongTronBungRa(player, 3, 2.0, 50, 254, 253, 167, 0);
-                    itemDisplay.remove(); // Xóa ItemDisplay
-                    this.cancel(); // Dừng BukkitRunnable
+                if (!player.isOnline() || elapsedTime >= time * 20) {
+                    itemDisplay.remove();
+                    this.cancel();
+                    return;
                 }
+
+                // **Giữ ItemDisplay ở trên đầu player**
+                Location newLocation = player.getLocation().add(0, 2.2, 0);
+                itemDisplay.teleport(newLocation);
+
+                // **Xoay quanh trục Y tại chỗ**
+                rotation += 10;
+                if (rotation >= 360) rotation -= 360;
+                itemDisplay.setRotation(rotation, 0);
+
+                elapsedTime++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi tick (1 tick = 1/20 giây) để tạo chuyển động mượt mà
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
+
+    private void showReviveEffect(Player player) {
+        Location loc = player.getLocation();
+
+        // Hiệu ứng vòng sáng xung quanh
+        for (int i = 0; i < 30; i++) {
+            double angle = i * Math.PI / 15;
+            double x = Math.cos(angle) * 1.8;
+            double z = Math.sin(angle) * 1.8;
+            Location particleLoc = loc.clone().add(x, 0.3, z);
+
+            player.getWorld().spawnParticle(Particle.SOUL_FIRE_FLAME, particleLoc, 1, 0, 0, 0, 0);
+        }
+
+        // Hiệu ứng ánh sáng từ mặt đất đi lên
+        new BukkitRunnable() {
+            int count = 0;
+            @Override
+            public void run() {
+                if (count >= 10) {
+                    this.cancel();
+                    return;
+                }
+
+                player.getWorld().spawnParticle(Particle.END_ROD, loc.clone().add(0, count * 0.3, 0), 10, 0.3, 0.3, 0.3, 0.1);
+                count++;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 5L);
+
+        // Hiệu ứng ánh sáng chớp lóe
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                player.getWorld().spawnParticle(Particle.FLASH, loc, 1);
+            }
+        }.runTaskLater(Main.getPlugin(), 20L); // Phát sáng sau 1 giây
+
+        // Âm thanh mạnh hơn khi hồi sinh
+        player.getWorld().playSound(loc, Sound.ENTITY_PLAYER_LEVELUP, 1.5f, 1.0f);
+    }
+
+
+    /**
+     * Kiểm tra và hồi sinh người chơi nếu có trong phạm vi.
+     */
+    private void checkReviveTargets(Player player, int levelSkill) {
+        double radius = 1.0;
+
+        for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {
+            if (entity instanceof ArmorStand) {
+                ArmorStand armorStand = (ArmorStand) entity;
+                PersistentDataContainer container = armorStand.getPersistentDataContainer();
+
+                String playerName = container.get(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING);
+                if (playerName != null) {
+                    List<Player> partyMembers = PartyManager.getPartyMembers(player);
+                    boolean isInParty = partyMembers.stream().anyMatch(p -> p.getName().equals(playerName));
+
+                    if (isInParty) {
+                        Player deadPlayer = player.getServer().getPlayer(playerName);
+                        if (deadPlayer != null && PlayerDeathManager.isPlayerDead(deadPlayer.getUniqueId())) {
+                            showReviveEffect(player);
+                            revivePlayer(deadPlayer, levelSkill);
+                            deadPlayer.sendMessage(ChatColor.GREEN + "Bạn đã được hồi sinh!");
+                            deadPlayer.teleport(armorStand.getLocation());
+                            deadPlayer.setGameMode(org.bukkit.GameMode.SURVIVAL);
+                            deadPlayer.resetTitle();
+                            armorStand.remove();
+                            PlayerDeathManager.removeDeadPlayer(deadPlayer.getUniqueId());
+                            deactivateSkill(player);
+                        }
+                    } else {
+                        player.sendMessage(ChatColor.RED + "Người này không có trong party.");
+                    }
+                }
+            }
+        }
+    }
 
     public void revivePlayer(Player deadPlayer, int skillLevel) {
         // Lấy giá trị máu tối đa của người chơi

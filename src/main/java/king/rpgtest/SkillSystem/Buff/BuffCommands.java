@@ -93,7 +93,7 @@ public class BuffCommands implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage("Chỉ người chơi mới có thể sử dụng lệnh này.");
+            sender.sendMessage(Main.getPlugin().getMessage("message.onlyplayer", null));
             return true;
         }
 

@@ -85,7 +85,7 @@ public class PlayerDeathListener implements Listener {
     }
 
     private void handlePlayerDeath(Player player, Player killer, PlayerData playerData) {
-        // Xóa tất cả buff của người chơi khi chết
+        // Xóa buff khi chết
         if (Buff.hasAnyBuff(player)) {
             Buff.removeAllBuffs(player);
         }
@@ -93,16 +93,12 @@ public class PlayerDeathListener implements Listener {
 
         Location deathLocation = player.getLocation();
 
+        // **Tạo ArmorStand đại diện cho người chết**
         ArmorStand armorStand = (ArmorStand) player.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
-        // Set player to spectator mode
-        player.setGameMode(GameMode.SPECTATOR);
-        player.setFlying(false);
-
-        // Spawn armor stand at the death location
         armorStand.setCustomName(player.getName());
         armorStand.setCustomNameVisible(true);
-        armorStand.setVisible(false); // Make the armor stand invisible
-        armorStand.setGravity(true); // Bật trọng lực cho armor stand
+        armorStand.setVisible(false);
+        armorStand.setGravity(true);
 
         setArmorStandPlayerHead(armorStand, player);
 
@@ -110,51 +106,57 @@ public class PlayerDeathListener implements Listener {
         container.set(new NamespacedKey(Main.getPlugin(), "player_uuid"), PersistentDataType.STRING, player.getUniqueId().toString());
         container.set(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING, player.getName());
 
-        // Give the armor stand an item
-        ItemStack item = new ItemStack(Material.PAPER); // Có thể thay đổi loại item
+        // **Gán item đại diện cho trạng thái chết**
+        ItemStack item = new ItemStack(Material.PAPER);
         int currentDeathID = playerData.getCurrentDeathId();
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(currentDeathID); // Set model data ID
-            item.setItemMeta(meta); // Gán lại item meta đã cập nhật
+            meta.setCustomModelData(currentDeathID);
+            item.setItemMeta(meta);
         }
         armorStand.getEquipment().setHelmet(item);
-
-        // Save the ArmorStand to the map
         armorStandMap.put(player.getUniqueId(), armorStand);
 
-        // Không cần dịch chuyển ArmorStand, để nó rơi tự do
+        // **Set chế độ Spectator**
+        player.setGameMode(GameMode.SPECTATOR);
+        player.setFlying(false);
 
-        // Schedule a task to check if the player has been revived
+        // **Bắt đầu bộ đếm chờ hồi sinh**
         new BukkitRunnable() {
-            private int countdown = 15;
+            private int countdown = 30;
 
             @Override
             public void run() {
+                if (player.getGameMode() != GameMode.SPECTATOR) {
+                    cancel(); // Nếu người chơi đã hồi sinh, dừng task
+                    return;
+                }
+
                 if (countdown > 0) {
-                    player.sendTitle(ChatColor.RED + "You are dead!", ChatColor.YELLOW + "Respawning in " + countdown + " seconds...", 10, 20, 10);
+                    player.sendTitle(ChatColor.RED + "Bạn đã chết!", ChatColor.YELLOW + "Hồi sinh sau " + countdown + " giây...", 10, 20, 10);
                     countdown--;
                 } else {
-                    if (player.getGameMode() == GameMode.SPECTATOR) {
-                        // If still in spectator mode after 10 seconds, teleport to the designated safe location
-                        Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723); // Replace with your safe location
-                        player.teleport(safeLocation);
-                        player.setGameMode(GameMode.SURVIVAL);
-                        double maxHealth = player.getMaxHealth();
-                        player.setHealth(maxHealth / 2.0);
-                        TakePlayerExp(player, killer);
-                        player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
-                        PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-                        // Remove the ArmorStand
-                        ArmorStand stand = armorStandMap.remove(player.getUniqueId());
-                        if (stand != null) {
-                            stand.remove();
-                        }
+                    // **Hết thời gian -> Dịch chuyển về vị trí an toàn**
+                    Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723);
+                    player.teleport(safeLocation);
+                    player.setGameMode(GameMode.SURVIVAL);
+                    player.setHealth(player.getMaxHealth() / 2.0);
+                    TakePlayerExp(player, killer);
+                    player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
+
+                    // **Xóa khỏi danh sách chết**
+                    PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
+
+                    // **Xóa ArmorStand**
+                    ArmorStand stand = armorStandMap.remove(player.getUniqueId());
+                    if (stand != null) {
+                        stand.remove();
                     }
-                    cancel(); // Stop the task
+
+                    cancel(); // Dừng task
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Schedule to run every second (20 ticks)
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L);
     }
 
 

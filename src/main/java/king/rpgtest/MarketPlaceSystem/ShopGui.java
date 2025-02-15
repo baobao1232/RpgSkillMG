@@ -29,48 +29,71 @@ public class ShopGui {
     private static final File ADmarketplaceDir = new File(Main.getPlugin().getDataFolder(), "marketplace");
 
     public static void openAdminGui(Player player) {
-
         Inventory gui = Bukkit.createInventory(player, 54, "Admin Gui Shops");
 
         File[] shopFiles = ADmarketplaceDir.listFiles((dir, name) -> name.endsWith(".yml"));
         if (shopFiles != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
             Date currentDate = new Date();
-            player.sendMessage("Ngay hien tai la: " + currentDate.toString());
             int slot = 0;
+
             for (File shopFile : shopFiles) {
                 YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
-
                 String createDateString = config.getString("shops.create_date");
 
                 if (createDateString != null) {
                     try {
                         Date createDate = sdf.parse(createDateString);
-                        // So sánh ngày tạo với ngày hiện tại
-                        if (createDate.before(currentDate)) {
-                            // Thêm shop vào GUI
-                            ItemStack item = new ItemStack(Material.PAPER); // Thay đổi Material nếu cần
-                            ItemMeta meta = item.getItemMeta();
-                            if (meta != null) {
-                                String shopName = config.getString("name", "Unknown Shop");
-                                meta.setDisplayName(ChatColor.GREEN + shopName);
 
-                                // Thêm thông tin thêm vào lore nếu cần
-                                meta.setLore(Arrays.asList(
-                                        ChatColor.GRAY + "Created on: " + createDateString
-                                ));
-                                item.setItemMeta(meta);
+                        // Kiểm tra nếu shop đã quá 7 ngày
+                        long diffInMillies = currentDate.getTime() - createDate.getTime();
+                        long diffInDays = diffInMillies / (1000 * 60 * 60 * 24);
 
-                                // Đảm bảo không vượt quá số lượng slot
-                                if (slot < gui.getSize()) {
-                                    gui.setItem(slot, item);
-                                    slot++;
-                                } else {
-                                    player.sendMessage(ChatColor.RED + "GUI is full, not all shops are displayed.");
-                                    break;
-                                }
+                        ItemStack item = null;
+
+                        // Tạo lore mặc định
+                        List<String> lore = new ArrayList<>();
+                        lore.add(ChatColor.YELLOW + "Chủ shop: " + ChatColor.GOLD + config.getString("shops.owmer_name", "Unknown Owner"));
+                        lore.add(ChatColor.GRAY + "Ngày tạo: " + ChatColor.AQUA + createDateString);
+                        lore.add(ChatColor.GREEN + "Số tiền trong shop: " + ChatColor.GOLD + config.getDouble("shops.bank", 0.0) + "$");
+                        // Đếm số lượng items trong shop
+                        int itemCount = 0;
+                        if (config.contains("shops.items")) {
+                            itemCount = config.getConfigurationSection("shops.items").getKeys(false).size();
+                        }
+                        lore.add(ChatColor.LIGHT_PURPLE + "Số lượng items: " + ChatColor.AQUA + itemCount);
+                        lore.add("");
+                        lore.add(ChatColor.RED + "Shift + Right Click: Xóa shop");
+                        lore.add(ChatColor.BLUE + "Shift + Left Click: Dịch chuyển tới shop");
+                        if (diffInDays > 7) {
+                            // Nếu đã quá 7 ngày, sử dụng BARRIER
+                            item = new ItemStack(Material.BARRIER);
+                            lore.add(ChatColor.RED + "Shop này đã quá hạn 7 ngày!");
+                        } else {
+                            // Nếu chưa quá hạn, sử dụng PLAYER_HEAD
+                            String shopName = config.getString("shops.name", "Unknown Shop");
+
+                            // Tạo item head của chủ shop
+                            item = new ItemStack(Material.PLAYER_HEAD);
+                            SkullMeta skullMeta = (SkullMeta) item.getItemMeta();
+                            if (skullMeta != null) {
+                                skullMeta.setOwner(config.getString("shops.owmer_name", "Unknown Owner"));
+                                skullMeta.setDisplayName(ChatColor.GREEN + config.getString("shops.name", "Unknown Shop"));
+                                skullMeta.setLore(lore);
+
+                                item.setItemMeta(skullMeta);
                             }
                         }
+
+                        // Thêm item vào GUI nếu còn chỗ
+                        if (slot < gui.getSize() && item != null) {
+                            gui.setItem(slot, item);
+                            slot++;
+                        } else {
+                            player.sendMessage(ChatColor.RED + "GUI is full, not all shops are displayed.");
+                            break;
+                        }
+
                     } catch (ParseException e) {
                         player.sendMessage(ChatColor.RED + "Error parsing create_date for shop: " + shopFile.getName());
                     }
@@ -80,6 +103,7 @@ public class ShopGui {
 
         player.openInventory(gui);
     }
+
 
     public static void openPlayerShop(Player player, File marketplaceDir, String ownerUUID) {
         File ownerFile = new File(marketplaceDir, ownerUUID.toString() + ".yml");

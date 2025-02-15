@@ -19,7 +19,6 @@ king\rpgtest\effect\HinhThoi.class
 king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$2.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
-king\rpgtest\PlayerData\PlayerDataManager$3.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\CircleEffect$2.class
 king\rpgtest\effect\ThanhGia.class
@@ -80,7 +79,6 @@ king\rpgtest\Class\KiSi\Skills\LacPhuongKich$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$1$1.class
-king\rpgtest\PlayerData\PlayerDataManager$2.class
 king\rpgtest\SkillSystem\SkillManager$2.class
 king\rpgtest\Class\Newbie\NewbieSkills.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich.class
@@ -105,6 +103,7 @@ king\rpgtest\ItemSystem\ItemManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang.class
 king\rpgtest\effect\CircleMagicSpell$1.class
+king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$2.class
 king\rpgtest\PlayerData\ActionBarManager$1.class
 king\rpgtest\SkillSystem\Skill.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoDongBang$3.class
@@ -138,6 +137,7 @@ king\rpgtest\Class\KiemKhach\KiemKhachListener.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AnhSangPhuocLanh$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuangTriLieu.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoDongBang.class
+king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$3.class
 king\rpgtest\effect\ChemKiemNguocLen.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\SongAnhSang.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoCanon$2.class
@@ -249,6 +249,7 @@ king\rpgtest\Class\KiemKhach\Skills\RutDaoTram$1.class
 king\rpgtest\SkillSystem\SkillListener$1.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$3.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.class
+king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$3.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi.class
@@ -290,6 +291,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich.class
 king\rpgtest\SkillSystem\SkillManager$7.class
 king\rpgtest\HorseSystem\HorseTaskClear.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$2.class
+king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$4.class
 king\rpgtest\Class\KiemKhach\Skills\LuoiKiemBaoTap.class
 king\rpgtest\Class\KiemKhach\KiemKhachSkills.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$2.class

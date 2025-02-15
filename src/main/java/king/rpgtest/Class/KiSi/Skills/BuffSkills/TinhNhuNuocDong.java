@@ -19,7 +19,6 @@ public class TinhNhuNuocDong extends Skill {
     }
     private final String name = super.getName();
     private int timebuff;
-    private int timecast;
 
     @Override
     public void use(Player caster) {
@@ -41,12 +40,9 @@ public class TinhNhuNuocDong extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
-        int levelSkill = playerData.getSkillLevel(name);
+        int levelSkill = SkillManager.getLevelSkill(caster, name);
 
-        timecast = (levelSkill == 1) ? 25 : (levelSkill == 2) ? 18 : (levelSkill == 3) ? 10 : 25;
         timebuff = (levelSkill == 1) ? 9 : (levelSkill == 2) ? 15 : (levelSkill == 3) ? 25 : 9;
-        SkillManager.castSpell(caster, Material.PAPER, 191210, 1, 0,0,150,timecast);
 
         deactivateSkill(caster);
         Buff noDebuffBuff = new Buff(name, "None", 0, timebuff, Buff.BuffType.BUFF);

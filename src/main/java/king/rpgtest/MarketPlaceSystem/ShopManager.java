@@ -17,9 +17,11 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -143,19 +145,33 @@ public class ShopManager {
                     ArmorStand armorStand = (ArmorStand) entity;
                     String shopName = shopSection.getString("name");
                     String ownerShop = shopSection.getString("owmer_name");
-                    if (shopName != null && armorStand.getCustomName().equals(shopName)) {
-                        armorStand.remove();
-                        plugin.getLogger().info("Đã xoá cửa hàng: " + shopName + " của người chơi " + ownerShop);
+                    double bankBalance = shopSection.getDouble("bank");
+
+                    // Lấy số lượng items trong shop
+                    int itemCount = 0;
+                    List<String> itemsInShop = new ArrayList<>();
+                    if (shopSection.contains("items")) {
+                        ConfigurationSection itemsSection = shopSection.getConfigurationSection("items");
+                        itemCount = itemsSection.getKeys(false).size();
+                        for (String itemKey : itemsSection.getKeys(false)) {
+                            itemsInShop.add(itemKey + ": " + itemsSection.getString(itemKey));
+                        }
                     }
-                } else {
-                    plugin.getLogger().warning("Entity not found or not an ArmorStand for UUID: " + armorStandUUIDStr);
+                    spawnRedstoneParticles(armorStand.getLocation());
+                    // Lưu log thông tin trước khi xóa
+                    logShopDeletion(player, ownerShop, shopName, itemCount, bankBalance, itemsInShop);
+
+                    // Xóa ArmorStand và shop
+                    armorStand.remove();
+                    plugin.getLogger().info("Đã xoá cửa hàng: " + shopName + " của người chơi " + ownerShop);
                 }
             }
         }
 
+        // Xóa file YAML của player
         if (playerFile.exists()) {
             if (playerFile.delete()) {
-                //plugin.getLogger().info("Deleted YAML file for player: " + player.getName());
+                plugin.getLogger().info("Deleted YAML file for player: " + player.getName());
             } else {
                 plugin.getLogger().warning("Failed to delete YAML file for player: " + player.getName());
             }
@@ -163,6 +179,54 @@ public class ShopManager {
             plugin.getLogger().warning("YAML file does not exist for player: " + player.getName());
         }
     }
+
+    private void logShopDeletion(Player admin, String ownerName, String shopName, int itemCount, double bankBalance, List<String> itemsInShop) {
+        // Lưu log vào file hoặc database (ở đây là file)
+        File logFile = new File(plugin.getDataFolder(), "shop_deletion_logs.yml");
+
+        // Kiểm tra xem file log đã tồn tại chưa, nếu chưa tạo mới
+        if (!logFile.exists()) {
+            try {
+                logFile.createNewFile();
+            } catch (IOException e) {
+                plugin.getLogger().warning("Failed to create log file.");
+                e.printStackTrace();
+                return;
+            }
+        }
+
+        // Load file log hiện tại
+        YamlConfiguration logConfig = YamlConfiguration.loadConfiguration(logFile);
+
+        // Lấy thời gian hiện tại
+        String timeStamp = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss").format(new Date());
+
+        // Tạo section mới với thời gian làm key
+        ConfigurationSection logSection = logConfig.createSection(timeStamp);
+        logSection.set("admin", admin.getName());
+        logSection.set("owner", ownerName);
+        logSection.set("shopName", shopName);
+        logSection.set("itemCount", itemCount);
+        logSection.set("bankBalance", bankBalance);
+        logSection.set("items", itemsInShop); // Đảm bảo rằng itemsInShop là một List<String>
+        logSection.set("time", timeStamp);
+
+        // Lưu file log lại sau khi thêm entry mới
+        try {
+            logConfig.save(logFile);  // Lưu vào file log hiện tại
+        } catch (IOException e) {
+            plugin.getLogger().warning("Failed to save shop deletion log.");
+            e.printStackTrace();
+        }
+    }
+
+
+
+    private void spawnRedstoneParticles(Location location) {
+        // Sử dụng Particle.REDSTONE với hiệu ứng chớp nháy
+        location.getWorld().spawnParticle(Particle.REDSTONE, location, 50, 0.5, 0.5, 0.5, 0.1, new Particle.DustOptions(Color.RED, 1));
+    }
+
 
 
     public boolean isOwner(Player player, ArmorStand armorStand) {

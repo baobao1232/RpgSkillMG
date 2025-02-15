@@ -200,6 +200,49 @@ public class PartyCommands implements CommandExecutor {
 
                 return true;
             }
+
+            if (args[0].equalsIgnoreCase("admin")) {
+                if (!player.hasPermission("party.admin")) {
+                    player.sendMessage(PartyManager.prefix + "Bạn không có quyền sử dụng lệnh này!");
+                    return true;
+                }
+
+                if (args.length < 3) {
+                    player.sendMessage(PartyManager.prefix + "Sử dụng: §b/pt admin invite <player>");
+                    return true;
+                }
+
+                if (args[1].equalsIgnoreCase("invite")) {
+                    Player target = Bukkit.getPlayer(args[2]);
+                    if (target == null || !target.isOnline()) {
+                        player.sendMessage(PartyManager.prefix + "Người chơi " + args[2] + " không tồn tại hoặc không đang online.");
+                        return true;
+                    }
+
+                    if (!partyManager.isPlayerInAnyParty(player)) {
+                        player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào!");
+                        return true;
+                    }
+
+                    if (!partyManager.isPartyLeader(player)) {
+                        player.sendMessage(PartyManager.prefix + "Chỉ leader mới có thể thêm người vào party!");
+                        return true;
+                    }
+
+                    if (partyManager.isPlayerInAnyParty(target)) {
+                        player.sendMessage(PartyManager.prefix + "Người chơi " + args[2] + " đã ở trong một nhóm rồi!");
+                        return true;
+                    }
+
+                    // Ép target vào party của player mà không cần accept
+                    partyManager.addPlayerToParty(player, target);
+                    player.sendMessage(PartyManager.prefix + "Bạn đã ép §e" + target.getName() + "§f vào party của bạn!");
+                    target.sendMessage(PartyManager.prefix + "§eBạn đã bị ép vào party của " + player.getName() + "§f!");
+
+                    return true;
+                }
+            }
+
         }
         player.sendMessage(PartyManager.prefix + "Lệnh không hợp lệ. Sử dụng §b/party help §fđể xem danh sách các lệnh.");
         return false;

@@ -161,7 +161,7 @@ public class SkillManager {
 
         // Kiểm tra nếu kỹ năng bị khóa
         if (isSkillLocked(player)) {
-            player.sendMessage("Bi khoa roi, test cc");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_locked",null));
             return -1;
         }
 
@@ -171,7 +171,7 @@ public class SkillManager {
 
         // Kiểm tra nếu người chơi đủ mana
         if (playerMana < manaCost) {
-            player.sendMessage("Bạn không đủ mana để sử dụng kỹ năng này.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_mana",null));
             return -1;
         }
 
@@ -1088,7 +1088,7 @@ public class SkillManager {
                 }
 
                 // Lấy vị trí mới của entity (không thay đổi độ cao đột ngột)
-                Location targetLocation = entity.getLocation().add(0, initialLocation.getY() - entity.getLocation().getY(), 0);
+                Location targetLocation = entity.getLocation().add(0, 1.0, 0); // Giữ nó trên đầu entity
                 Location currentLocation = itemDisplay.getLocation();
 
                 // Sử dụng vector nội suy để di chuyển mượt mà
@@ -1103,8 +1103,6 @@ public class SkillManager {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
     }
-
-
 
     private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {
         Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí entity (1 block trên đầu)

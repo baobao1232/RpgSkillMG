@@ -833,9 +833,12 @@ public class SkillLore {
                         case "Cánh Cửa Tử Vong":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
-                            lore.add("Triệu hồi một cánh cửa nối tới địa ngục.");
-                            lore.add("Kéo tất cả mục tiêu trong tầm về phía cửa.");
-                            lore.add("Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
+                            lore.add("&7 Triệu hồi một cánh cửa nối tới địa ngục.");
+                            lore.add("&7 Kéo tất cả mục tiêu trong tầm về phía cửa.");
+                            lore.add("&7 Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
+                            lore.add("&8 [&c" + damage + " &f+ &c" + ap + " &f+ (&c" + level + " &f* &c1.7&f)&8]&7 sát thương");
+                            lore.add("");
+                            lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
 
@@ -1251,9 +1254,9 @@ public class SkillLore {
                             break;
                         case "Cánh Cửa Tử Vong":
                             lore.add("");
-                            lore.add("Triệu hồi một cánh cửa nối tới địa ngục.");
-                            lore.add("Kéo tất cả mục tiêu trong tầm về phía cửa.");
-                            lore.add("Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
+                            lore.add("&7 Triệu hồi một cánh cửa nối tới địa ngục.");
+                            lore.add("&7 Kéo tất cả mục tiêu trong tầm về phía cửa.");
+                            lore.add("&7 Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
                             lore.add("");
                             break;
                     }

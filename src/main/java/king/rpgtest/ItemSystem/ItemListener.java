@@ -785,7 +785,7 @@ public class ItemListener implements Listener {
         NamespacedKey fileKey = new NamespacedKey(Main.getPlugin(), "fileName");
         PersistentDataContainer container = meta.getPersistentDataContainer();
         if (!container.has(fileKey, PersistentDataType.STRING)) {
-            player.sendMessage("Không tìm thấy thông tin file trong vật phẩm.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound", null));
             return;
         }
 
@@ -794,13 +794,13 @@ public class ItemListener implements Listener {
         // Sử dụng hàm loadItemFromFileWithName để tải item từ tên file
         ItemStack itemFromFile = itemManager.loadItemFromFileWithNameForGiamDinh(fileName);
         if (itemFromFile == null) {
-            player.sendMessage("Không tìm thấy tệp cấu hình cho vật phẩm này.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound", null));
             return;
         }
         player.getOpenInventory().setItem(19, null);
         player.getOpenInventory().setItem(25, itemFromFile);
 
-        player.sendMessage("Đã giám định thành công vật phẩm.");
+        player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_identified_success", null));
     }
 
     @EventHandler
@@ -1253,7 +1253,7 @@ public class ItemListener implements Listener {
 
             if (slot == 23) {
                 if (itemInSlot19 == null || itemRune == null) {
-                    player.sendMessage("Vui lòng bỏ item vào trước");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_rune_notem", null));
                     return;
                 }
 
@@ -1583,7 +1583,7 @@ public class ItemListener implements Listener {
                         player.getInventory().setItem(event.getHotbarButton(), null);
                     }
 
-                    player.sendMessage("Item đã được sửa chữa.");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_repair_success", null));
                 }
             }
         }

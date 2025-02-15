@@ -60,7 +60,7 @@ public class PlayerDataManager {
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
-    private final Map<String, String> currentHolograms = new HashMap<>();
+    private static final Set<String> activeHolograms = new HashSet<>();
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -743,14 +743,11 @@ public class PlayerDataManager {
     }
 
     public static void showHologram(Entity entity, String type, int amount) {
-        // Lấy vị trí hiện tại của Entity
         Location entityLocation = entity.getLocation();
-        double yOffset = 1.5; // Điều chỉnh độ cao
-        double distanceOffset = 1.0; // Khoảng cách hologram lệch ra ngoài
-        Vector direction = entityLocation.getDirection().normalize(); // Hướng mà entity đang nhìn
-        Vector offset = direction.multiply(distanceOffset); // Tính toán offset dựa trên hướng
-
-        // Thêm khoảng lệch ra ngoài theo hướng + nâng lên
+        double yOffset = 1.5;
+        double distanceOffset = 1.0;
+        Vector direction = entityLocation.getDirection().normalize();
+        Vector offset = direction.multiply(distanceOffset);
         Location location = entityLocation.clone().add(offset).add(0, yOffset, 0);
 
         // Tạo thông điệp hologram dựa trên type
@@ -772,24 +769,23 @@ public class PlayerDataManager {
                 message = "§fᎤ " + ChatColor.of("#d7f542") + "ᎍ " + amount;
                 break;
             default:
-                return; // Nếu type không khớp, không làm gì cả
+                return;
         }
 
-        // Tạo và hiển thị hologram
         String hologramName = "Holo_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
         try {
             Hologram hologram = DHAPI.createHologram(hologramName, location);
             DHAPI.addHologramLine(hologram, message);
 
-            // Lên lịch xóa hologram sau 2 giây (40 ticks)
+            // Lưu tên hologram để xóa khi reload plugin
+            activeHolograms.add(hologramName);
+
+            // Xóa hologram sau 2 giây
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                try {
-                    if (DHAPI.getHologram(hologramName) != null) {
-                        hologram.delete();
-                    }
-                } catch (Exception e) {
-                    Bukkit.getLogger().severe("Failed to delete hologram: " + hologramName);
-                    e.printStackTrace();
+                Hologram holo = DHAPI.getHologram(hologramName);
+                if (holo != null) {
+                    holo.delete();
+                    activeHolograms.remove(hologramName);
                 }
             }, 40L);
         } catch (Exception e) {
@@ -798,82 +794,14 @@ public class PlayerDataManager {
         }
     }
 
-    public static void showHologramSkill(Entity entity, ItemStack itemStack, int startModelId, int endModelId, int displayTimeSeconds, String type) {
-        // Tạo vị trí cho ArmorStand
-        Location location = entity.getLocation().clone();
-
-        // Tạo ArmorStand tại vị trí tính toán
-        ArmorStand armorStand = entity.getWorld().spawn(location, ArmorStand.class);
-
-        // Cấu hình ArmorStand
-        armorStand.setInvisible(true); // Không hiển thị ArmorStand
-        armorStand.setGravity(false); // Ngừng tác động của trọng lực
-        armorStand.setMarker(true); // Đặt ArmorStand thành Marker để không bị nhìn thấy
-        armorStand.setSmall(true);
-        armorStand.setCustomNameVisible(false); // Không hiển thị tên
-
-        // Tạo một ItemStack với CustomModelData
-        ItemStack item = itemStack.clone();
-        ItemMeta itemMeta = item.getItemMeta();
-
-        if (itemMeta != null) {
-            itemMeta.setCustomModelData(startModelId); // Đặt Custom Model Data bắt đầu
-            item.setItemMeta(itemMeta);
-        }
-
-        armorStand.getEquipment().setHelmet(item);
-
-        if (type.equalsIgnoreCase("DAU")) {
-            // Nếu type là "DAU", thêm ArmorStand làm hành khách của entity
-            entity.addPassenger(armorStand);
-            // Không cần điều chỉnh vị trí
-        } else if (type.equalsIgnoreCase("MAT")) {
-            // Nếu type là "MAT", tính toán vị trí trước mặt entity cách 1 block
-            Vector direction = entity.getLocation().getDirection().normalize();
-            location.add(direction.multiply(1)).add(0, 1.5, 0);
-            armorStand.teleport(location); // Đặt vị trí mới cho ArmorStand
-        }
-
-        long ticks = type.equalsIgnoreCase("MAT") ? 3L : 5L;
-
-        // Tạo một BukkitRunnable để thay đổi CustomModelData theo thời gian
-        new BukkitRunnable() {
-            private int currentModelId = startModelId;
-
-            @Override
-            public void run() {
-                if (armorStand.isValid() && armorStand.getEquipment().getHelmet() != null) {
-                    // Cập nhật CustomModelData của ItemStack
-                    ItemStack item = armorStand.getEquipment().getHelmet();
-                    ItemMeta itemMeta = item.getItemMeta();
-
-                    if (itemMeta != null) {
-                        itemMeta.setCustomModelData(currentModelId);
-                        item.setItemMeta(itemMeta);
-
-                        armorStand.getEquipment().setHelmet(item); // Đảm bảo ArmorStand nhận item mới
-                    }
-
-                    // Cập nhật Model ID cho lần lặp tiếp theo
-                    currentModelId++;
-                    if (currentModelId > endModelId) {
-                        currentModelId = startModelId;
-                    }
-                } else {
-                    this.cancel(); // Hủy tác vụ nếu ArmorStand đã bị xóa hoặc item không còn
-                }
+    public static void removeAllHolograms() {
+        for (String holoName : new HashSet<>(activeHolograms)) {
+            Hologram hologram = DHAPI.getHologram(holoName);
+            if (hologram != null) {
+                hologram.delete();
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, ticks);
-
-        // Đếm ngược thời gian và xóa ArmorStand
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (armorStand.isValid()) {
-                    armorStand.remove();
-                }
-            }
-        }.runTaskLater(Main.getPlugin(), displayTimeSeconds * 20L); // 1 giây = 20 ticks
+        }
+        activeHolograms.clear();
     }
 
     public static Hologram getHologram(Player player) {

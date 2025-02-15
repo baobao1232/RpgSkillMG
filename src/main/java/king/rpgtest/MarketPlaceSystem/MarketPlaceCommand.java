@@ -34,9 +34,13 @@ public class MarketPlaceCommand implements CommandExecutor {
 
         Player player = (Player) sender;
 
-        // Check the command and arguments
         if (args.length < 1) {
-            return false;
+            player.sendMessage(ChatColor.YELLOW + "===== Marketplace Commands =====");
+            player.sendMessage(ChatColor.GREEN + "/mk create <tên_shop> " + ChatColor.WHITE + "- Tạo shop mới");
+            player.sendMessage(ChatColor.GREEN + "/mk delete " + ChatColor.WHITE + "- Xóa shop của bạn");
+            player.sendMessage(ChatColor.GREEN + "/mk add <giá> " + ChatColor.WHITE + "- Thêm item vào shop");
+            player.sendMessage(ChatColor.GREEN + "/mk admingui " + ChatColor.WHITE + "- Mở giao diện quản lý shop");
+            return true;
         }
 
         // Command: /marketplace create <shopName>

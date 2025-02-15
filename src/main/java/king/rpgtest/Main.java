@@ -98,6 +98,7 @@ public class Main extends JavaPlugin {
             ItemListener.clearhash(player);
         }
 
+        PlayerDataManager.removeAllHolograms();
         PlayerDataManager.saveAllPlayerDataToJson();
         getLogger().info("RPGTEST đã được tắt");
         instance = null;

@@ -19,6 +19,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -52,7 +53,6 @@ public class SkillListener implements Listener {
         "Kiếm Vũ Tinh Thông", "Khí Thế Bùng Nổ", "Cố Thủ", "Di Chuyển Ngâm Phép", "Tinh Hoa Pháp Thuật"
 
     );
-
 
 
     @EventHandler
@@ -120,18 +120,19 @@ public class SkillListener implements Listener {
                                                         Integer maxLevel = SkillManager.getMaxSkillLevel(itemName);
 
                                                         if (newLevel > maxLevel) {
-                                                            player.sendMessage(ChatColor.RED + "Bạn đã đạt mức tối đa cho kỹ năng này.");
+                                                            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_max_level", null));
                                                             return;
                                                         }
                                                         playerData.setSkillLevel(itemName, newLevel);
                                                         playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
 //                                                        player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
                                                         applySkillPassive(player, itemName, newLevel); // Call passive skill
+                                                        player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
                                                     } else {
 //                                                        player.sendMessage(ChatColor.RED + "Không tìm thấy số lần click hợp lệ trong dòng lore!");
                                                     }
                                                 } catch (NumberFormatException e) {
-                                                    player.sendMessage(ChatColor.RED + "Lỗi trong quá trình xử lý lore kỹ năng.");
+                                                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin..skill_error4404", null));
                                                     e.printStackTrace();
                                                 }
                                                 break;
@@ -146,7 +147,7 @@ public class SkillListener implements Listener {
                             player.sendMessage(ChatColor.GREEN + "Các skill của bạn đã được cập nhật thành công!");
                             player.closeInventory();
                         } else {
-                            player.sendMessage(ChatColor.RED + "Không thể tìm thấy dữ liệu của bạn trong cache. Vui lòng thử lại sau.");
+                            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.playerdata_notfound", null));
                         }
                     }
 
@@ -162,12 +163,12 @@ public class SkillListener implements Listener {
                                 incrementSkillPoint(player);
                                 updateSkillItemLore(clickedItem, player);
                             } else {
-                                player.sendMessage("Bạn chưa đủ cấp độ để nâng cấp kỹ năng này!");
+                                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_level", null));
 //                                player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
 //                                player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
                             }
                         } else {
-                            player.sendMessage("Đây không phải là một item kỹ năng hợp lệ!");
+                            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_error4404", null));
                         }
                     }
                 }
@@ -190,6 +191,15 @@ public class SkillListener implements Listener {
         if (title.equalsIgnoreCase("Kỹ năng" + " (" + playerData.getCLASS() + ")")) {
             int slotClicked = event.getRawSlot();
 
+            if (event.isShiftClick()){
+                event.setCancelled(true);
+                return;
+            }
+
+            if(event.getClick() == ClickType.NUMBER_KEY){
+                event.setCancelled(true);
+                return;
+            }
             // Kiểm tra nếu người chơi click vào slot không hợp lệ
             if (slotClicked == 7){
                 event.setCancelled(true);
@@ -209,7 +219,7 @@ public class SkillListener implements Listener {
                 // Kiểm tra xem item có phải là kỹ năng thụ động không
                 if (PASSIVE_SKILLS.contains(itemName)) {
                     event.setCancelled(true); // Không cho phép kéo hoặc thay đổi vị trí kỹ năng thụ động
-                    player.sendMessage(ChatColor.RED + "Bạn không thể kéo hoặc thay đổi vị trí kỹ năng thụ động!");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_passive_warning", null));
                     return; // Ngừng xử lý
                 }
             }
@@ -239,7 +249,7 @@ public class SkillListener implements Listener {
 
         // Kiểm tra xem slot hotbar mới không nằm trong khoảng từ 2 đến 8 và không có kỹ năng
         if (newHotbarSlot > 2 && newHotbarSlot < 9 && (item == null || !item.hasItemMeta())) {
-            player.sendMessage("Slot này không chứa kỹ năng.");
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_hotbar.empty",null));
             if (previousHotbarSlots.get(player) > 2 && previousHotbarSlots.get(player) < 9) {
                 player.getInventory().setHeldItemSlot(0); // Slot 1 có index là 0
             } else {
@@ -258,7 +268,7 @@ public class SkillListener implements Listener {
 
                 if (skill != null) {
                     if (!vukhiPhuHop) {
-                        player.sendMessage("Bạn không đang cầm loại vũ khí phù hợp cho class của mình.");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_noweapon", null));
                         player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                         return;
                     }
@@ -267,7 +277,7 @@ public class SkillListener implements Listener {
                     if (skillIndex != -1) { // Kiểm tra nếu index hợp lệ
                         if (skillManager.hasCooldown(player, skill.getName())) {
                             long cooldown = skillManager.getRemainingCooldown(player, skill.getName());
-                            player.sendMessage("Kỹ năng của bạn đang trong thời gian cooldown. Thời gian còn lại: " + cooldown + " giây");
+                            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_cooldown", cooldown + "giây"));
                             player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                         } else {
                             long cooldown = skillManager.useSkill(player, skillIndex, newHotbarSlot); // Sử dụng useSkill từ SkillManager
@@ -280,7 +290,7 @@ public class SkillListener implements Listener {
                             }
                         }
                     } else {
-                        player.sendMessage("Không tìm thấy kỹ năng trong danh sách.");
+                        player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_error_notfound",null));
                     }
                 }
             }
@@ -329,7 +339,7 @@ public class SkillListener implements Listener {
                 } else {
                     Bukkit.getLogger().info("Debug: PlayerData not found.");
                     // Nếu không tìm thấy PlayerData, bạn có thể thông báo cho người chơi hoặc thực hiện các xử lý phù hợp khác
-                    player.sendMessage("Không thể tìm thấy dữ liệu của bạn. Vui lòng thử lại sau.");
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin.playerdata_notfound", null) );
                 }
             }
         }
@@ -762,7 +772,7 @@ public class SkillListener implements Listener {
         if (event.getHand() == EquipmentSlot.HAND) {
             ItemStack item = player.getInventory().getItemInMainHand();
             if(!ItemManager.isWeapon(item)){
-                player.sendMessage("Vui lòng càm vũ khí để có thể cast skill");
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_noweapon",null));
                 return;
             }
 

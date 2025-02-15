@@ -97,7 +97,7 @@ public class CastHandler {
 
                 StringBuilder currentCast = CastManager.castMap.getOrDefault(caster.getName(), new StringBuilder());
                 if (currentCast.length() > requiredCast.length()) {
-                    caster.sendMessage(ChatColor.RED + "Phép bị huỷ vì bạn đã cast sai!");
+                    caster.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_cast_cancel",null));
                     CastManager.clearCastEvent(caster.getName());
                     CastManager.setCastingStatus(caster.getName(), false);
 
@@ -108,7 +108,7 @@ public class CastHandler {
                 }
 
                 if (CastManager.checkCast(caster.getName(), requiredCast)) {
-                    caster.sendMessage(ChatColor.GREEN + "Cast thành công!");
+                    //caster.sendMessage(ChatColor.GREEN + "Cast thành công!");
                     CastManager.clearCastEvent(caster.getName());
                     CastManager.setCastingStatus(caster.getName(), false);
 

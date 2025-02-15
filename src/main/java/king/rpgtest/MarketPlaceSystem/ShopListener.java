@@ -50,40 +50,39 @@ public class ShopListener implements Listener {
     @EventHandler
     public void InteractArmorStand(PlayerInteractAtEntityEvent e) {
         Player player = e.getPlayer();
-        if (e.getRightClicked() instanceof ArmorStand) {
-            ArmorStand armorStand = (ArmorStand) e.getRightClicked();
+        if (!(e.getRightClicked() instanceof ArmorStand)) return;
 
-            // Debug: In ra UUID của ArmorStand để kiểm tra
-            //Bukkit.getLogger().info("ArmorStand UUID: " + armorStand.getUniqueId());
+        ArmorStand armorStand = (ArmorStand) e.getRightClicked();
+        PersistentDataContainer container = armorStand.getPersistentDataContainer();
+        NamespacedKey shopKey = new NamespacedKey(plugin, "shop-owner-uuid");
 
-            if (shopManager.isOwner(player, armorStand)) {
-                e.setCancelled(true);
-                ShopGui.openShopGui(player, marketplaceDir);
-                // player.sendMessage(ChatColor.GREEN + "You are the owner of this shop!");
-            } else {
-                // Lấy metadata shop-owner-uuid của ArmorStand
-                PersistentDataContainer container = armorStand.getPersistentDataContainer();
-                if (container.has(new NamespacedKey(plugin, "shop-owner-uuid"), PersistentDataType.STRING)) {
-                    e.setCancelled(true);
-                    String ownerUUIDStr = container.get(new NamespacedKey(plugin, "shop-owner-uuid"), PersistentDataType.STRING);
-                    UUID ownerUUID = UUID.fromString(ownerUUIDStr); // Convert String to UUID
+        // Kiểm tra xem ArmorStand có NamespacedKey không
+        if (!container.has(shopKey, PersistentDataType.STRING)) return;
 
-                    File shopFile = new File(marketplaceDir, ownerUUIDStr + ".yml");
-                    FileConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+        e.setCancelled(true);
 
-                    if (config.getBoolean("shops.open", false)) {
-                        ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID.toString());
-                    }else{
-                        player.sendMessage(ChatColor.RED + "Cửa hàng này hiện đang đóng.");
+        // Nếu player là chủ shop, mở giao diện shop
+        if (shopManager.isOwner(player, armorStand)) {
+            ShopGui.openShopGui(player, marketplaceDir);
+            return;
+        }
 
-                    }
+        // Lấy UUID của chủ cửa hàng từ PersistentDataContainer
+        String ownerUUIDStr = container.get(shopKey, PersistentDataType.STRING);
+        if (ownerUUIDStr == null) {
+            player.sendMessage(ChatColor.RED + "Cửa hàng này không có chủ.");
+            return;
+        }
 
-                    //player.sendMessage(ChatColor.RED + "This shop belongs to: " + ownerUUID);
-                }
-                else {
-                    player.sendMessage(ChatColor.RED + "This shop does not have an owner.");
-                }
-            }
+        UUID ownerUUID = UUID.fromString(ownerUUIDStr);
+        File shopFile = new File(marketplaceDir, ownerUUIDStr + ".yml");
+        FileConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+
+        // Kiểm tra cửa hàng có mở không
+        if (config.getBoolean("shops.open", false)) {
+            ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID.toString());
+        } else {
+            player.sendMessage(ChatColor.RED + "Cửa hàng này hiện đang đóng.");
         }
     }
 
@@ -343,4 +342,72 @@ public class ShopListener implements Listener {
         return item;
     }
 
+    @EventHandler
+    public void onAdminShopClick(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        Inventory clickedInventory = event.getClickedInventory();
+
+        if (clickedInventory == null || !event.getView().getTitle().equals("Admin Gui Shops")) return;
+
+        event.setCancelled(true); // Ngăn chặn việc di chuyển item trong GUI
+
+        ItemStack clickedItem = event.getCurrentItem();
+        if (clickedItem == null || !clickedItem.hasItemMeta()) return;
+
+        String shopName = ChatColor.stripColor(clickedItem.getItemMeta().getDisplayName());
+        File[] shopFiles = marketplaceDir.listFiles((dir, name) -> name.endsWith(".yml"));
+
+        if (shopFiles != null) {
+            for (File shopFile : shopFiles) {
+                YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+                String storedShopName = ChatColor.stripColor(config.getString("shops.name", "Unknown Shop"));
+                String ownerName = config.getString("shops.owmer_name");
+                if (storedShopName.equals(shopName)) {
+                    // Kiểm tra người chơi có nhấn SHIFT không
+                    boolean isShiftClick = event.isShiftClick();
+                    boolean isLeftClick = event.isLeftClick();
+                    boolean isRightClick = event.isRightClick();
+
+                    if (isShiftClick && isLeftClick) {
+                        // Dịch chuyển tới shop
+                        teleportToShop(player, config);
+                    } else if (isShiftClick && isRightClick) {
+                        Player owner = Bukkit.getPlayer(ownerName);
+                        if (owner != null){
+                            shopManager.deletePlayerShop(owner);
+                            player.closeInventory();
+                            ShopGui.openAdminGui(player);
+                            if(owner.isOnline()){
+                                owner.sendMessage("Shop của bạn đã bị admin " + player.getName() + " xoá, vui lòng báo cáo cho admin nếu có sai sót");
+                            }
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+    }
+
+    private void teleportToShop(Player player, YamlConfiguration config) {
+        String worldName = config.getString("shops.location.world");
+        double x = config.getDouble("shops.location.x");
+        double y = config.getDouble("shops.location.y");
+        double z = config.getDouble("shops.location.z");
+        float yaw = (float) config.getDouble("shops.location.yaw");
+        float pitch = (float) config.getDouble("shops.location.pitch");
+
+        if (worldName != null) {
+            World world = Bukkit.getWorld(worldName);
+            if (world != null) {
+                Location shopLocation = new Location(world, x, y, z, yaw, pitch);
+                player.closeInventory();
+                player.teleport(shopLocation);
+                player.sendMessage(ChatColor.GREEN + "Bạn đã được dịch chuyển tới " + ChatColor.AQUA + config.getString("shops.name"));
+            } else {
+                player.sendMessage(ChatColor.RED + "Thế giới không tồn tại: " + worldName);
+            }
+        } else {
+            player.sendMessage(ChatColor.RED + "Dữ liệu vị trí của shop bị thiếu.");
+        }
+    }
 }
