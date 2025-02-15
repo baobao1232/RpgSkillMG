@@ -137,7 +137,21 @@ public class PlayerGuiStats {
             lore.addAll(customLore); // Thêm lore tùy chỉnh
             lore.add(" ");
             lore.add(color + " Thông tin:");
-            lore.add(color + "  • " + name + ": &a" + value);
+            if ("Tốc Độ".equals(name)) {
+                float BASE_SPEED = 0.2f;
+                float newSpeed = BASE_SPEED + (value * 0.001f); // Tính tốc độ
+
+                // Giới hạn tốc độ từ [0.1, 1]
+                newSpeed = Math.max(0.1f, Math.min(1f, newSpeed));
+
+                // Thêm dòng điểm tốc độ
+                lore.add(color + "  • " + name + ": &a" + value);
+                // Xuống hàng và thêm dòng tốc độ thực tế
+                lore.add("   &7→ Tốc độ thực: &e" + String.format("%.2f", newSpeed));
+            } else {
+                lore.add(color + "  • " + name + ": &a" + value);
+            }
+
             lore.add("");
             lore.add(" &cYêu cầu:");
             lore.add("  &c• &fPotential Points: &c1");

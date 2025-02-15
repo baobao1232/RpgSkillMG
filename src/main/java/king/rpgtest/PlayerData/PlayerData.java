@@ -275,6 +275,22 @@ public class PlayerData {
         this.SKILLS.remove(skillName);
     }
 
+    public void resetStats() {
+        this.STATS.setHP(1);
+        this.STATS.setMP(1);
+        this.setCURRENTMP(5);
+        this.STATS.setSTR(1);
+        this.STATS.setDEX(1);
+        this.STATS.setAP(1);
+        this.STATS.setSPD(1);
+        this.STATS.setDEF(1);
+        this.STATS.setXPBONUS(1);
+        this.STATS.setATKSPD(1);
+        this.getStats().settotalPoints(0);
+
+    }
+
+
     // Friend and enemy management
     public void addFriend(String newFriend) {
         if (!FRIENDSLIST.contains(newFriend)) {

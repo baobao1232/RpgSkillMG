@@ -29,39 +29,43 @@ import java.util.UUID;
 
 public class PlayerDeathListener implements Listener {
     public static final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
+    private final Map<UUID, Boolean> canRespawnMap = new HashMap<>();
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPlayerChet(EntityDamageByEntityEvent event) {
+    public void onPlayerTakeDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player) {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
 
-            // Tính lượng máu cuối cùng sau khi bị đánh
+            // Tính lượng máu còn lại sau khi nhận sát thương
             double finalHealth = player.getHealth() - event.getFinalDamage();
 
             if (finalHealth <= 0) {
-                event.setCancelled(true); // Hủy bỏ sự kiện chết
+                event.setCancelled(true); // Hủy bỏ cái chết mặc định
                 player.setHealth(1.0); // Đặt máu về 1 để ngăn người chơi chết ngay lập tức
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
 
                 if (playerData == null) {
                     Bukkit.getLogger().warning("PlayerData is null for player: " + player.getName());
-                    return; // Nếu không có dữ liệu của người chơi, dừng tại đây
+                    return;
                 }
 
-                // Lấy kẻ tấn công (nếu có)
+                // Kiểm tra nếu sát thương đến từ một thực thể (Entity)
                 Player killer = null;
-                if (event.getDamager() instanceof Player) {
-                    killer = (Player) event.getDamager();
+                if (event instanceof EntityDamageByEntityEvent entityEvent) {
+                    if (entityEvent.getDamager() instanceof Player) {
+                        killer = (Player) entityEvent.getDamager();
+                    }
                 }
 
-                // Xử lý logic cái chết
+                // Xử lý khi người chơi chết
                 handlePlayerDeath(player, killer, playerData);
 
-                // Thông báo ai đã giết
+                // Thông báo về cái chết
                 if (killer != null) {
                     Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị " + killer.getName() + " giết!");
                 } else {
-                    Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị giết!");
+                    Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị giết bởi "
+                            + event.getCause().name().toLowerCase().replace("_", " ") + "!");
                 }
             }
         }
@@ -106,7 +110,6 @@ public class PlayerDeathListener implements Listener {
         container.set(new NamespacedKey(Main.getPlugin(), "player_uuid"), PersistentDataType.STRING, player.getUniqueId().toString());
         container.set(new NamespacedKey(Main.getPlugin(), "player_deadth_name"), PersistentDataType.STRING, player.getName());
 
-        // **Gán item đại diện cho trạng thái chết**
         ItemStack item = new ItemStack(Material.PAPER);
         int currentDeathID = playerData.getCurrentDeathId();
         ItemMeta meta = item.getItemMeta();
@@ -120,6 +123,7 @@ public class PlayerDeathListener implements Listener {
         // **Set chế độ Spectator**
         player.setGameMode(GameMode.SPECTATOR);
         player.setFlying(false);
+        canRespawnMap.put(player.getUniqueId(), false); // Ban đầu không thể respawn
 
         // **Bắt đầu bộ đếm chờ hồi sinh**
         new BukkitRunnable() {
@@ -128,38 +132,59 @@ public class PlayerDeathListener implements Listener {
             @Override
             public void run() {
                 if (player.getGameMode() != GameMode.SPECTATOR) {
-                    cancel(); // Nếu người chơi đã hồi sinh, dừng task
+                    cancel();
                     return;
                 }
 
                 if (countdown > 0) {
                     player.sendTitle(ChatColor.RED + "Bạn đã chết!", ChatColor.YELLOW + "Hồi sinh sau " + countdown + " giây...", 10, 20, 10);
+
+                    if (countdown == 20) {
+                        player.sendMessage(ChatColor.YELLOW + "💀 Bạn có thể sử dụng /respawn để hồi sinh ngay lập tức!");
+                        canRespawnMap.put(player.getUniqueId(), true); // Cho phép dùng lệnh /respawn
+                    }
                     countdown--;
                 } else {
-                    // **Hết thời gian -> Dịch chuyển về vị trí an toàn**
-                    Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723);
-                    player.teleport(safeLocation);
-                    player.setGameMode(GameMode.SURVIVAL);
-                    player.setHealth(player.getMaxHealth() / 2.0);
-                    TakePlayerExp(player, killer);
-                    player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
-
-                    // **Xóa khỏi danh sách chết**
-                    PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-
-                    // **Xóa ArmorStand**
-                    ArmorStand stand = armorStandMap.remove(player.getUniqueId());
-                    if (stand != null) {
-                        stand.remove();
-                    }
-
-                    cancel(); // Dừng task
+                    respawnPlayer(player, killer);
+                    cancel();
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L);
     }
 
+    // Xử lý hồi sinh người chơi
+    private void respawnPlayer(Player player, Player killer) {
+        Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723);
+        player.teleport(safeLocation);
+        player.setGameMode(GameMode.SURVIVAL);
+        player.setHealth(player.getMaxHealth() / 2.0);
+        TakePlayerExp(player, killer);
+        player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
 
+        PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
+        ArmorStand stand = armorStandMap.remove(player.getUniqueId());
+        if (stand != null) {
+            stand.remove();
+        }
+        canRespawnMap.remove(player.getUniqueId());
+    }
+
+    // Xử lý lệnh /respawn
+    @EventHandler
+    public void onRespawnCommand(PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        if (event.getMessage().equalsIgnoreCase("/respawn")) {
+            if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                if (canRespawnMap.getOrDefault(player.getUniqueId(), false)) {
+                    event.setCancelled(true);
+                    respawnPlayer(player, null);
+                } else {
+                    player.sendMessage(ChatColor.RED + "❌ Bạn chưa thể sử dụng /respawn!");
+                    event.setCancelled(true);
+                }
+            }
+        }
+    }
     public static void setArmorStandPlayerHead(ArmorStand armorStand, Player player) {
         ItemStack playerHead = getPlayerHead(player);
         armorStand.getEquipment().setHelmet(playerHead);

@@ -9,6 +9,7 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HealParticles;
 import king.rpgtest.effect.HieuUngTest;
+import king.rpgtest.effect.MagicEffect;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -1604,7 +1605,36 @@ public class ItemListener implements Listener {
         if (isWeaponItem(item)) {
             // Nếu item là vũ khí, hủy hành động đào block
             event.setCancelled(true);
-            Bukkit.getLogger().info(player.getName() + " tried to break a block with a weapon. Event cancelled.");
+            //Bukkit.getLogger().info(player.getName() + " tried to break a block with a weapon. Event cancelled.");
+        }
+    }
+
+    @EventHandler
+    public void onScollResetSkillPoints(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = event.getItem();
+
+        // Kiểm tra nếu item không null và là giấy (PAPER)
+        if (item != null && item.getType() == Material.PAPER) {
+            ItemMeta meta = item.getItemMeta();
+
+            // Kiểm tra nếu item có meta
+            if (meta != null) {
+                NamespacedKey key = new NamespacedKey(Main.getPlugin(), "type-item");
+                if (meta.getPersistentDataContainer().has(key, PersistentDataType.STRING)) {
+                    String type = meta.getPersistentDataContainer().get(key, PersistentDataType.STRING);
+
+                    if ("resetSkill".equalsIgnoreCase(type)) {
+                        PlayerDataManager.resetPlayerSkills(player.getName());
+                    } else if ("resetPoints".equalsIgnoreCase(type)) {
+                        PlayerDataManager.resetPlayerPoints(player.getName());
+                    }
+
+                    // Xóa item sau khi sử dụng
+                    item.setAmount(item.getAmount() - 1);
+                    MagicEffect.startMagicEffect(player);
+                }
+            }
         }
     }
 

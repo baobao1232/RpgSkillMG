@@ -141,7 +141,7 @@ public class PlayerDataManager {
                         defaultSkills,
                         0,
                         0,
-                        1,
+                        19961,
                         deathInventory
                 );
                 playerDataCache.put(playerUUID, playerData);
@@ -1071,7 +1071,28 @@ public class PlayerDataManager {
     }
 
 
-    public static void resetPlayerPoints(String player){
+    public static void resetPlayerPoints(String playerName){
+        if (playerName == null || playerName.isEmpty()) return;
 
+        OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
+        UUID playerUUID = offlinePlayer.getUniqueId();
+
+        PlayerData playerData = getPlayerDataCache().get(playerUUID);
+        if (playerData == null){
+            System.out.println("Không tìm thấy dữ liệu của người chơi: " + playerName);
+            return;
+        }
+
+        int levelPoints = (playerData.getLEVEL() - 1) * 3;
+
+        //1 hàm reset lại all stats về 1
+
+        playerData.resetStats();
+        playerData.getStats().settotalPoints(levelPoints);
+
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (player != null){
+            player.setWalkSpeed(0.2f);
+        }
     }
 }
