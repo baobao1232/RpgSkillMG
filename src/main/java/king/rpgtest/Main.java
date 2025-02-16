@@ -21,6 +21,9 @@ import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
+import king.rpgtest.MapSystem.MapCommands;
+import king.rpgtest.MapSystem.MapListener;
+import king.rpgtest.MapSystem.MapManager;
 import king.rpgtest.MarketPlaceSystem.MarketPlaceCommand;
 import king.rpgtest.MarketPlaceSystem.ShopListener;
 import king.rpgtest.MarketPlaceSystem.ShopManager;
@@ -175,12 +178,13 @@ public class Main extends JavaPlugin {
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
         HorseManager horseManager = new HorseManager(this);
+        MapManager mapManager = new MapManager();
 
-        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager);
-        registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
+        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager, mapManager);
+        registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager, mapManager);
     }
 
-    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
+    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager, MapManager mapManager) {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
@@ -191,9 +195,10 @@ public class Main extends JavaPlugin {
         getCommand("market").setExecutor(new MarketPlaceCommand(shopManager));
         getCommand("horse").setExecutor(new HorseCommand(horseManager));
         getCommand("buff").setExecutor(new BuffCommands());
+        getCommand("map").setExecutor(new MapCommands(mapManager));
     }
 
-    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
+    private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager, MapManager mapManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager, itemManager), this);
         getServer().getPluginManager().registerEvents(new SkillListener(skillManager), this);
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
@@ -215,6 +220,8 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new KiSiListener(), this);
         getServer().getPluginManager().registerEvents(new NewbieListener(), this);
         getServer().getPluginManager().registerEvents(new ThuatSiListener(), this);
+        getServer().getPluginManager().registerEvents(new MapListener(mapManager), this);
+        getServer().getPluginManager().registerEvents(new Test(), this);
     }
 
     private void updatePlayerData() {

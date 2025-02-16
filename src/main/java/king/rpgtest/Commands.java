@@ -359,8 +359,9 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
+                Test.openGUI(player);
                 //VongTronBungRa.VongTronBungRa(player, 5.0,0.5,100, 255, 100, 50); // Đây là giá trị hợp lệ
-                startParticles2(player, 3);
+                //startParticles2(player, 3);
                 return true;
             }
 

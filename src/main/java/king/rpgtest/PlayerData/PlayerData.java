@@ -277,6 +277,7 @@ public class PlayerData {
 
     public void resetStats() {
         this.STATS.setHP(1);
+        this.setCURRENTHP(10);
         this.STATS.setMP(1);
         this.setCURRENTMP(5);
         this.STATS.setSTR(1);
@@ -290,8 +291,6 @@ public class PlayerData {
 
     }
 
-
-    // Friend and enemy management
     public void addFriend(String newFriend) {
         if (!FRIENDSLIST.contains(newFriend)) {
             FRIENDSLIST.add(newFriend);
