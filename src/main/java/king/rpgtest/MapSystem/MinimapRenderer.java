@@ -66,39 +66,34 @@ public class MinimapRenderer extends MapRenderer {
 
     @Override
     public void render(MapView map, MapCanvas canvas, Player player) {
-        map.setScale(MapView.Scale.CLOSEST);
+        // 🔥 Đặt trung tâm bản đồ về vị trí hiện tại của người chơi
+        map.setScale(MapView.Scale.CLOSEST); // Hoặc MapView.Scale.NORMAL nếu muốn bản đồ rộng hơn
         map.setCenterX(player.getLocation().getBlockX());
         map.setCenterZ(player.getLocation().getBlockZ());
 
         // Xóa toàn bộ cursor cũ để tránh trùng icon
         canvas.setCursors(new MapCursorCollection());
 
-        // Xóa icon cũ trước khi vẽ lại
+        // Xóa icon player cũ trước khi vẽ lại
         for (UUID playerId : new HashSet<>(previousPositions.keySet())) {
             Point oldPos = previousPositions.get(playerId);
             if (oldPos != null) {
                 clearOldIcon(canvas, oldPos.x, oldPos.y);
             }
         }
+
+        // Reset danh sách vị trí cũ
         previousPositions.clear();
 
-        // Lấy góc quay của người chơi
-        float yaw = player.getLocation().getYaw();
-        double angleRad = Math.toRadians(-yaw); // Đổi thành radian và đảo chiều
-
-        // Vẽ lại icon player mới với tọa độ đã xoay
+        // Vẽ lại icon player mới
         for (Player target : Bukkit.getOnlinePlayers()) {
             if (target.getWorld().equals(player.getWorld())) {
-                int dx = (int) (target.getLocation().getX() - player.getLocation().getX());
-                int dz = (int) (target.getLocation().getZ() - player.getLocation().getZ());
+                int x = (int) (target.getLocation().getX() - player.getLocation().getX());
+                int z = (int) (target.getLocation().getZ() - player.getLocation().getZ());
 
-                if (dx >= -64 && dx <= 64 && dz >= -64 && dz <= 64) {
-                    // Xoay tọa độ theo hướng nhìn của player
-                    int rotatedX = (int) (dx * Math.cos(angleRad) - dz * Math.sin(angleRad));
-                    int rotatedZ = (int) (dx * Math.sin(angleRad) + dz * Math.cos(angleRad));
-
-                    int mapX = rotatedX + 64;
-                    int mapZ = rotatedZ + 64;
+                if (x >= -64 && x <= 64 && z >= -64 && z <= 64) {
+                    int mapX = x + 64;
+                    int mapZ = z + 64;
 
                     previousPositions.put(target.getUniqueId(), new Point(mapX, mapZ));
 
