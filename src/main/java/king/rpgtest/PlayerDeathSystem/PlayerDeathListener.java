@@ -14,8 +14,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerCommandPreprocessEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
@@ -154,14 +153,13 @@ public class PlayerDeathListener implements Listener {
 
     // Xử lý hồi sinh người chơi
     private void respawnPlayer(Player player, Player killer) {
+        PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
         Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723);
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);
         TakePlayerExp(player, killer);
         player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
-
-        PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
         ArmorStand stand = armorStandMap.remove(player.getUniqueId());
         if (stand != null) {
             stand.remove();
@@ -258,4 +256,44 @@ public class PlayerDeathListener implements Listener {
             }
         }
     }
+
+    @EventHandler
+    public void onSpectatorScroll(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "❌ Bạn không thể chọn người chơi khi đã chết!");
+        }
+    }
+
+    // Chặn nhấn số hotbar để chọn người chơi
+    @EventHandler
+    public void onSpectatorHotbarSelect(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        if (player.getGameMode() == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "❌ Bạn không thể chọn người chơi khi đã chết!");
+        }
+    }
+
+    // Chặn mở menu Spectator (F3 + N hoặc swap hand)
+    @EventHandler
+    public void onSpectatorSwapHand(PlayerSwapHandItemsEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "❌ Bạn không thể mở menu Spectator khi đã chết!");
+        }
+    }
+
+    // Chặn Spectator teleport qua Spectator menu
+    @EventHandler
+    public void onSpectatorTeleport(PlayerTeleportEvent event) {
+        Player player = event.getPlayer();
+        if (player.getGameMode() == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true);
+            player.sendMessage(ChatColor.RED + "❌ Bạn không thể dịch chuyển khi đã chết!");
+        }
+    }
+
 }

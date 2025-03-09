@@ -27,6 +27,7 @@ import king.rpgtest.MapSystem.MapManager;
 import king.rpgtest.MarketPlaceSystem.MarketPlaceCommand;
 import king.rpgtest.MarketPlaceSystem.ShopListener;
 import king.rpgtest.MarketPlaceSystem.ShopManager;
+import king.rpgtest.Papi.ManaPlaceholderExpansion;
 import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
@@ -93,6 +94,10 @@ public class Main extends JavaPlugin {
         registerCommandsAndEvents();
         updatePlayerData();
         checkArmorEquipEventPlugin();
+
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new ManaPlaceholderExpansion().register();
+        }
     }
 
     @Override

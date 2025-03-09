@@ -50,21 +50,19 @@ public class MapManager {
     public void giveMap(Player player) {
         MapView mapView = Bukkit.createMap(player.getWorld());
         mapView.getRenderers().clear();
-        MinimapRenderer renderer = new MinimapRenderer(player, mapView, mapImage, playerIcon);
+        MinimapRenderer renderer = new MinimapRenderer(Main.getPlugin());
         mapView.addRenderer(renderer);
 
         ItemStack mapItem = new ItemStack(Material.FILLED_MAP);
         MapMeta mapMeta = (MapMeta) mapItem.getItemMeta();
         if (mapMeta != null) {
             mapMeta.setMapView(mapView);
-            mapMeta.getPersistentDataContainer().set(key, PersistentDataType.STRING, "true");
+            mapMeta.getPersistentDataContainer().set(new NamespacedKey(Main.getPlugin(), "custom_map"), PersistentDataType.STRING, "true");
             mapItem.setItemMeta(mapMeta);
         }
 
         player.getInventory().setItemInOffHand(mapItem);
         playerMaps.put(player.getUniqueId(), mapView.getId());
-
-        renderer.startUpdating();
     }
 
     public boolean isCustomMap(ItemStack item) {
