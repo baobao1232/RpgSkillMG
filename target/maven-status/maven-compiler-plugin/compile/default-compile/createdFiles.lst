@@ -48,7 +48,6 @@ king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\Class\TrieuHoiSu\Skills\SummonSoi.class
 king\rpgtest\effect\CircleEffect$1.class
-king\rpgtest\MapSystem\MapListener.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$4.class
 king\rpgtest\SkillSystem\SkillManager$9.class
 king\rpgtest\Class\KiSi\Skills\AnhDungBatNhay$1.class
@@ -102,7 +101,6 @@ king\rpgtest\Class\KiemKhach\Skills\BuffSkills\LuuTinhThuc$1.class
 king\rpgtest\Class\KiSi\Skills\ThuanPhan$1.class
 king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
-king\rpgtest\MapSystem\MinimapRenderer$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang.class
 king\rpgtest\effect\CircleMagicSpell$1.class
@@ -254,7 +252,6 @@ king\rpgtest\effect\CircleMagicSpell.class
 king\rpgtest\Class\KiemKhach\Skills\RutDaoTram$1.class
 king\rpgtest\SkillSystem\SkillListener$1.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$3.class
-king\rpgtest\MapSystem\MinimapRenderer.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$3.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
@@ -276,10 +273,8 @@ king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoTrongLuc$2.class
 king\rpgtest\SkillSystem\Cast\CastHandler$1.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich.class
-king\rpgtest\MapSystem\MapCommands.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1.class
-king\rpgtest\MapSystem\MapManager.class
 king\rpgtest\SkillSystem\SkillManager$6.class
 king\rpgtest\effect\VongTronBungRa$1.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$1.class
