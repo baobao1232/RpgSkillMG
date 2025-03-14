@@ -1,6 +1,7 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills.BuffSkills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -40,7 +41,7 @@ public class ChuyenTamToanPhan extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int timeBuff = 60;
 

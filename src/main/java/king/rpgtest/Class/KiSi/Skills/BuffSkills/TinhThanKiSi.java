@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiSi.Skills.BuffSkills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -47,15 +48,15 @@ public class TinhThanKiSi extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
 
         timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 2 : 15;
         timebuff = 3 + levelSkill;
         double ratebuff = (levelSkill == 1) ? 0.1 : (levelSkill == 2) ? 0.2 : (levelSkill == 3) ? 0.3 : (levelSkill == 4) ? 0.4 : (levelSkill == 5) ? 0.5 : 0.1;
         deactivateSkill(caster);
-        int currentHP = playerData.getStats().getHP();
-        int currentDEF = playerData.getStats().getDEF();
+        int currentHP = playerData.getSTATS().getHP();
+        int currentDEF = playerData.getSTATS().getDEF();
 
         int hpAmount = (int) (currentHP * ratebuff); // Tính 20% hp
         int defAmount = (int) (currentDEF * ratebuff);

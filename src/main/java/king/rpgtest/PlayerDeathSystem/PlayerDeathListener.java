@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerDeathSystem;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -201,8 +202,8 @@ public class PlayerDeathListener implements Listener {
     private static void TakePlayerExp(Player player, Player killer){
         UUID playerUUID = player.getUniqueId();
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+            CharacterData charData = PlayerDataManager.getCharacterData(player);
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-
             if(killer instanceof Player){
                 if (killer != null) {
                     // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
@@ -212,7 +213,7 @@ public class PlayerDeathListener implements Listener {
             }
 
             // Trừ exp khi chết
-            int currentExp = playerData.getEXP();
+            int currentExp = charData.getEXP();
             int expToSubtract = (int) (currentExp * 0.1);
             int newExp = currentExp - expToSubtract;
 
@@ -222,7 +223,7 @@ public class PlayerDeathListener implements Listener {
             }
 
             // Cập nhật exp mới cho người chơi
-            playerData.setEXP(newExp);
+            charData.setEXP(newExp);
 
             // Cập nhật lại cache
             PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);

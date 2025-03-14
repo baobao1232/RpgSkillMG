@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -44,7 +45,7 @@ public class DamLiemChop extends Skill {
 
     private void ThucHienSkill(Player caster){
         PlayerDataManager.showHoloSkill(caster, name);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int baseDamage = damage + levelSkill * 3;
         Vector direction = caster.getLocation().getDirection().normalize();

@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills.BuffSkills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -46,7 +47,7 @@ public class LuuTinhThuc extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int time = 3 * levelSkill;
 
@@ -57,11 +58,11 @@ public class LuuTinhThuc extends Skill {
                 continue;
             }
 
-            PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
-            int currentHP = memberData.getStats().getHP();
+            CharacterData memberData = PlayerDataManager.getCharacterData(member);
+            int currentHP = memberData.getSTATS().getHP();
             //member.sendMessage("hp " + currentHP);
             int buffHPamout = currentHP >= 5 ? (int) (currentHP * 0.2) : 1; // Đảm bảo buffHPamount tối thiểu là 1
-            int currentDEF = memberData.getStats().getDEF();
+            int currentDEF = memberData.getSTATS().getDEF();
             //member.sendMessage("def " + currentDEF);
             int buffDEFamout = currentDEF >= 5 ? (int) (currentDEF * 0.2) : 1; // Đảm bảo buffHPamount tối thiểu là 1
 

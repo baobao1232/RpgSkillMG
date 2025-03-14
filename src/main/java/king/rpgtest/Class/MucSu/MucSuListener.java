@@ -1,5 +1,6 @@
 package king.rpgtest.Class.MucSu;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
@@ -29,7 +30,7 @@ public class MucSuListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
         UUID playerUUID = player.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         if (item.getType() == Material.IRON_HOE && event.getAction().name().contains("LEFT_CLICK")) {
             if (playerData != null && playerData.getCLASS().equalsIgnoreCase("MUCSU")) {
@@ -60,7 +61,7 @@ public class MucSuListener implements Listener {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
 
-            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
             if(playerCLASS.equals("MUCSU")){
                 long currentTime = System.currentTimeMillis();

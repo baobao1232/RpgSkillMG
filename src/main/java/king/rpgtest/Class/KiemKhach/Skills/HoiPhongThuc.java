@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -45,7 +46,7 @@ public class HoiPhongThuc extends Skill {
     private void ThucHienSkill(Player caster){
         Vector direction = caster.getLocation().getDirection().normalize();
         Location eyeLocation = caster.getEyeLocation();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
 
         // Tìm kiếm mục tiêu trong tầm nhìn

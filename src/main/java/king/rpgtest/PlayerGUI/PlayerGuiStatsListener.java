@@ -2,6 +2,7 @@ package king.rpgtest.PlayerGUI;
 
 import king.rpgtest.FriendAndEnemySystem.FaEGUI;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -78,7 +79,7 @@ public class PlayerGuiStatsListener implements Listener {
     public void onClickGuiStats(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         UUID playerUUID = player.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Inventory inventory = event.getClickedInventory();
 
         if (inventory != null && event.getView().getOriginalTitle().contains("Stats")) {
@@ -92,7 +93,7 @@ public class PlayerGuiStatsListener implements Listener {
                 if (statsType != null) {
                     Map<String, Integer> playerClickMap = clickCountMap.getOrDefault(playerUUID, new HashMap<>());
                     int clickCount = playerClickMap.getOrDefault(statsType, 0);
-                    int totalPoints = playerData.getStats().gettotalPoints();
+                    int totalPoints = playerData.getSTATS().gettotalPoints();
                     int totalClicks = playerClickMap.values().stream().mapToInt(Integer::intValue).sum();
 
                     if (event.isLeftClick()) {
@@ -133,9 +134,9 @@ public class PlayerGuiStatsListener implements Listener {
         }
     }
 
-    private void updatePotentialPointsLore(Player player, Inventory inventory, PlayerData playerData)  {
+    private void updatePotentialPointsLore(Player player, Inventory inventory, CharacterData playerData)  {
         // Lấy tổng số điểm từ PlayerData
-        int totalPoints = playerData.getStats().gettotalPoints();
+        int totalPoints = playerData.getSTATS().gettotalPoints();
         int totalClicks = 0;
 
         // Tính tổng số lần click cho tất cả các loại stats
@@ -185,9 +186,9 @@ public class PlayerGuiStatsListener implements Listener {
 
     private boolean checkTotalClicks(Player player) {
         // Lấy PlayerData từ cache
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if (playerData != null) {
-            int totalPoints = playerData.getStats().gettotalPoints();
+            int totalPoints = playerData.getSTATS().gettotalPoints();
 
             // Đếm số lượng item stats mà người chơi đã click
             int totalClicks = 0;
@@ -266,10 +267,10 @@ public class PlayerGuiStatsListener implements Listener {
                             player.sendMessage(ChatColor.GREEN + "Các chỉ số bạn đã tăng:");
 
                             // Lấy PlayerData từ cache
-                            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                            CharacterData playerData = PlayerDataManager.getCharacterData(player);
                             if (playerData != null) {
                                 // Giảm totalPoints đi số lần click đã thực hiện
-                                playerData.getStats().settotalPoints(playerData.getStats().gettotalPoints() - totalClicks);
+                                playerData.getSTATS().settotalPoints(playerData.getSTATS().gettotalPoints() - totalClicks);
                                 player.sendMessage(ChatColor.GREEN + "Đã cập nhật điểm thành công!");
                                 // Đóng inventory sau khi xử lý
                                 player.closeInventory();

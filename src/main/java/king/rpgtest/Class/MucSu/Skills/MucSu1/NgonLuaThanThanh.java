@@ -2,6 +2,7 @@ package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -47,7 +48,7 @@ public class NgonLuaThanThanh extends Skill {
     }
 
     private void ThucHienSkill(Player player){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
 
         timeLock = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;

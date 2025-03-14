@@ -2,6 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -45,7 +46,7 @@ public class VongQuangDien extends Skill {
     }
 
     private void ThucHienSkill(Player player){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
 
         int duration = (levelSkill == 1) ? 5 : (levelSkill == 2) ? 7 : (levelSkill == 3) ? 9 : (levelSkill == 4) ? 11 : (levelSkill == 5) ? 13 : (levelSkill == 6) ? 15 : 5;

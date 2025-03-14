@@ -55,7 +55,7 @@ commands:
     usage: /buff
     permission: rpgtest.buff
     aliases: [bf]
-  map:
-    description: map
-    usage: /map
-    permission: rpgtest.map
+  character:
+    description: character
+    usage: /character
+    permission: rpgtest.character

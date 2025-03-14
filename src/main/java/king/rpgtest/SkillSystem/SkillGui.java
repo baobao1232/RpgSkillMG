@@ -7,6 +7,7 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -23,7 +24,7 @@ import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
 public class SkillGui {
     public static Inventory createSkillTree(Player player, List<Skill> skillList) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         String className = playerData.getCLASS();
         int playerLevel = playerData.getLEVEL();
         Inventory skillTree = Bukkit.createInventory(player, 54, "Cây Kỹ Năng: " + className);
@@ -35,10 +36,10 @@ public class SkillGui {
         int slot = 0;
 
         // Lấy danh sách kỹ năng đã học của người chơi, nếu null thì khởi tạo một HashMap mới
-        Map<String, Integer> playerSkills = playerData.getSkills();
+        Map<String, Integer> playerSkills = playerData.getSKILLS();
         if (playerSkills == null) {
             playerSkills = new HashMap<>();
-            playerData.setSkills(playerSkills); // Cập nhật lại vào PlayerData
+            playerData.setSKILLS(playerSkills); // Cập nhật lại vào PlayerData
         }
 
         // Tạo một Set để lưu trữ các kỹ năng đã được thêm vào
@@ -86,7 +87,7 @@ public class SkillGui {
 
 
     public static Inventory createSkillGui(Player player, String title) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         String className = playerData.getCLASS();
         int playerLevel = playerData.getLEVEL();
         Inventory gui = Bukkit.createInventory(player, 54, title + " (" + className + ")");
@@ -95,7 +96,7 @@ public class SkillGui {
         int[] desiredSlots = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 22, 23, 24, 27, 28, 29, 30, 31, 32, 33, 36, 37, 38, 39, 40, 41, 42};
 
         // Lấy danh sách kỹ năng của người chơi
-        Map<String, Integer> playerSkills = playerData.getSkills();
+        Map<String, Integer> playerSkills = playerData.getSKILLS();
 
         int slotIndex = 0;
 
@@ -168,7 +169,7 @@ public class SkillGui {
     }
 
 //    public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
-//        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+//        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 //        String className = playerData.getCLASS();
 //        int playerLevel = playerData.getLEVEL();
 //        Inventory gui = Bukkit.createInventory(player, 54, title + " (" + className + ")");

@@ -1,6 +1,7 @@
 package king.rpgtest;
 
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -62,7 +63,7 @@ public class ClassListener implements Listener {
                     return;
                 }
 
-                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                CharacterData playerData = PlayerDataManager.getCharacterData(player);
                 String className = playerData.getCLASS();
                 ItemStack itemType = itemInHand;
                 Material itemweap = itemInHand.getType();
@@ -116,7 +117,7 @@ public class ClassListener implements Listener {
     @EventHandler
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if (playerData != null) {
             String playerName = player.getName();
 

@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -47,7 +48,7 @@ public class ConThinhNo extends Skill {
 
     private void ThucHienSkill(Player caster){
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int skillLevel = playerData.getSkillLevel(name);
         Location location = caster.getLocation(); // Lấy vị trí của người chơi
         int particleCount = 200; // Số lượng particle tăng lên

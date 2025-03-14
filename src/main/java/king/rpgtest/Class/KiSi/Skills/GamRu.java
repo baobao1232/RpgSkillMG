@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -48,7 +49,7 @@ public class GamRu extends Skill {
 
     private void ThucHienSkill(Player player){
         deactivateSkill(player);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
 
         int radius = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 5 : (levelSkill == 3) ? 7 : 1;

@@ -32,7 +32,7 @@ public class PhapSuNguyenToListener implements Listener {
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
-        String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+        String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
         if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.LEFT_CLICK_AIR) {
 
@@ -63,7 +63,7 @@ public class PhapSuNguyenToListener implements Listener {
     @EventHandler
     public void onMageDanhThuong(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player player) {
-            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
             if (playerCLASS.equals("PHAPSUNGUYENTO")) {
                 if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE) {

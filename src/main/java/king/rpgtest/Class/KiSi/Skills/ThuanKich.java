@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -50,7 +51,7 @@ public class ThuanKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    private void ThucHienSkill(Player player) {
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
         ItemStack shieldItem = createCustomItem(Material.SHIELD, 123456); // Tạo item shield
@@ -59,7 +60,7 @@ public class ThuanKich extends Skill {
         itemDisplay.setItemStack(shieldItem);
 
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
         int timeStun = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;
         final int maxDistance = levelSkill * 2;
@@ -92,7 +93,7 @@ public class ThuanKich extends Skill {
                 Block blockInFront = itemDisplay.getLocation().getBlock(); // Kiểm tra block phía trước
                 int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.3, target);
                 if (target != null) {
-                    if (target instanceof Player){
+                    if (target instanceof Player) {
                         SkillManager.applyStun(target, timeStun);
                     }
                     triggerExplosion(player, itemDisplay.getLocation());
@@ -138,7 +139,7 @@ public class ThuanKich extends Skill {
                     continue;
                 }
 
-                if (entity instanceof ArmorStand){
+                if (entity instanceof ArmorStand) {
                     continue;
                 }
                 return (LivingEntity) entity;

@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -47,7 +48,7 @@ public class XienLien extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelskill = playerData.getSkillLevel(name);
         int baseDamage = damage + levelskill * 3;
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);

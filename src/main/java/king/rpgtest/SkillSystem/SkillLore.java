@@ -7,6 +7,7 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -111,7 +112,7 @@ public class SkillLore {
         }
 
         // Lấy dữ liệu của người chơi, kiểm tra null
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if (playerData == null) {
             throw new IllegalStateException("Dữ liệu của người chơi không tồn tại.");
         }
@@ -150,8 +151,8 @@ public class SkillLore {
 
             List<String> lore = new ArrayList<>();
             String skillNoColor = ChatColor.stripColor(SkillManager.extractName(skillDisplayName));
-            int str = playerData.getStats().getSTR();
-            int ap = playerData.getStats().getAP();
+            int str = playerData.getSTATS().getSTR();
+            int ap = playerData.getSTATS().getAP();
             // Thêm mô tả kỹ năng với mã màu tùy theo loại GUI
             switch (guiType) {
 
@@ -1283,7 +1284,7 @@ public class SkillLore {
                     lore.add(" &cYêu cầu:");
                     lore.add("");
                     lore.add("  &c• &fLevels req: &e" + levelRequired);
-                    lore.add("  &c• &fSkill Points: &a" + playerData.getStats().getSkillPoints());
+                    lore.add("  &c• &fSkill Points: &a" + playerData.getSTATS().getSkillPoints());
                     lore.add("");
                     lore.add("&8[&f᎘&8/&f᎙&8] &fCộng điểm");
                     break;

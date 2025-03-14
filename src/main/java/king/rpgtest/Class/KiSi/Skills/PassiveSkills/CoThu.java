@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiSi.Skills.PassiveSkills;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -17,7 +18,7 @@ public class CoThu extends Skill {
     }
 
     public void applyCoThu(Player player){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int currentLevel = playerData.getSkillLevel(super.getName());
 
         // Tổng điểm STR cần thêm

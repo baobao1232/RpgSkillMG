@@ -1,6 +1,7 @@
 package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -129,7 +130,7 @@ public class QuyAm extends Skill {
     // Hàm tạo ArmorStand đi theo target trong 10 giây và hồi máu cho caster
     private void attachFollowerToTarget(LivingEntity target, Player caster) {
         deactivateSkill(caster);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int duration = 5 + levelSkill;
 

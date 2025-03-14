@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -52,7 +53,7 @@ public class LacPhuongKich extends Skill {
 
     private void ThucHienSkill(Player player){
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Integer skillLevel = playerData.getSkillLevel(name);
 
         int radius = Math.min(skillLevel * 2, 5); // Giới hạn bán kính tối đa là 5

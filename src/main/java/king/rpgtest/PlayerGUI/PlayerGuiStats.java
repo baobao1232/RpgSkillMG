@@ -1,6 +1,7 @@
 package king.rpgtest.PlayerGUI;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -23,7 +24,7 @@ public class PlayerGuiStats {
     public static void openOtherPlayerGui(Player viewer, Player targetPlayer) {
         UUID targetUUID = targetPlayer.getUniqueId();
         if (PlayerDataManager.getPlayerDataCache().containsKey(targetUUID)) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(targetUUID);
+            CharacterData playerData = PlayerDataManager.getCharacterData(targetPlayer);
 
             String title = targetPlayer.getName() + " profile (Lv: " + playerData.getLEVEL() + ")";
             // Tạo GUI
@@ -69,10 +70,10 @@ public class PlayerGuiStats {
         // Lấy dữ liệu của người chơi từ cache
         UUID targetUUID = targetPlayer.getUniqueId();
         if (PlayerDataManager.getPlayerDataCache().containsKey(targetUUID)) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(targetUUID);
+            CharacterData playerData = PlayerDataManager.getCharacterData(targetPlayer);
 
             // Tạo tiêu đề GUI với thông tin về tổng điểm
-            String title = "Stats: " + targetPlayer.getName() + " (Lv: " + playerData.getLEVEL() + " " + playerData.getEXP() +"/"+ playerData.getEXPRequiredForNextLevel() + ")";
+            String title = "Stats: " + targetPlayer.getName() + " (Lv: " + playerData.getLEVEL() + " " + playerData.getEXP() +"/"+ playerData.getExpRequirementForLevel() + ")";
 
             // Tạo GUI
             Inventory gui = Bukkit.createInventory(player, 54, title);
@@ -82,31 +83,31 @@ public class PlayerGuiStats {
             strengthLore.add(" &8Tăng điểm &f sức mạnh &8 sẽ cho bạn");
             strengthLore.add(" &8thêm&f sức mạnh&8 với nhiều loại");
             strengthLore.add("&f vũ khí&8 khác nhau");
-            addStatItem(gui, Material.PAPER, "Sức Mạnh", playerData.getStats().getSTR(), playerData.getStats().gettotalPoints(), 45, strengthLore, "&c");
+            addStatItem(gui, Material.PAPER, "Sức Mạnh", playerData.getSTATS().getSTR(), playerData.getSTATS().gettotalPoints(), 45, strengthLore, "&c");
 
             List<String> defenseLore = new ArrayList<>();
             defenseLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getStats().getDEF(), playerData.getStats().gettotalPoints(), 46, defenseLore, "&3");
+            addStatItem(gui, Material.PAPER, "Phòng Thủ", playerData.getSTATS().getDEF(), playerData.getSTATS().gettotalPoints(), 46, defenseLore, "&3");
 
             List<String> dexLore = new ArrayList<>();
             dexLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getStats().getDEX(), playerData.getStats().gettotalPoints(), 47, dexLore, "&6");
+            addStatItem(gui, Material.PAPER, "Nhanh Nhẹn", playerData.getSTATS().getDEX(), playerData.getSTATS().gettotalPoints(), 47, dexLore, "&6");
 
             List<String> magicLore = new ArrayList<>();
             magicLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getStats().getAP(), playerData.getStats().gettotalPoints(), 48, magicLore, "&d");
+            addStatItem(gui, Material.PAPER, "Phép Thuật", playerData.getSTATS().getAP(), playerData.getSTATS().gettotalPoints(), 48, magicLore, "&d");
 
             List<String> hpLore = new ArrayList<>();
             hpLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Máu", playerData.getStats().getHP(), playerData.getStats().gettotalPoints(), 49, hpLore, "&4");
+            addStatItem(gui, Material.PAPER, "Máu", playerData.getSTATS().getHP(), playerData.getSTATS().gettotalPoints(), 49, hpLore, "&4");
 
             List<String> manaLore = new ArrayList<>();
             manaLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Mana", playerData.getStats().getMP(), playerData.getStats().gettotalPoints(), 50, manaLore, "&9");
+            addStatItem(gui, Material.PAPER, "Mana", playerData.getSTATS().getMP(), playerData.getSTATS().gettotalPoints(), 50, manaLore, "&9");
 
             List<String> speedLore = new ArrayList<>();
             speedLore.add("Lore cho sức mạnh");
-            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getStats().getSPD(), playerData.getStats().gettotalPoints(), 51, speedLore, "&b");
+            addStatItem(gui, Material.PAPER, "Tốc Độ", playerData.getSTATS().getSPD(), playerData.getSTATS().gettotalPoints(), 51, speedLore, "&b");
 
             //
             addEquippedItems(gui, targetPlayer);

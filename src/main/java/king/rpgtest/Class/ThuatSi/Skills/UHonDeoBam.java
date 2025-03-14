@@ -1,6 +1,7 @@
 package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -32,7 +33,7 @@ public class UHonDeoBam extends Skill {
 
     @Override
     public void use(Player caster) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
 
         double radius = 2 + levelSkill;// Bán kính để tìm LivingEntity

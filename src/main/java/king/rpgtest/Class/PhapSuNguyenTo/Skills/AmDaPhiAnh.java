@@ -2,6 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -44,7 +45,7 @@ public class AmDaPhiAnh extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelskill = playerData.getSkillLevel(name);
 
         double radius = (levelskill == 1) ? 2 : (levelskill == 3) ? 3 : (levelskill == 5) ? 4 : (levelskill == 7) ? 5 : 2;

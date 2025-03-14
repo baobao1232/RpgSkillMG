@@ -2,6 +2,7 @@ package king.rpgtest.SkillSystem.Cast;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.ActionBarManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -48,7 +49,7 @@ public class CastHandler {
     }
 
     public void start() {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
 
         if (Buff.hasBuff(caster, "Tâm Thức Siêu Việt")) {
 //            caster.sendMessage(ChatColor.GREEN + "Bạn đang ở trạng thái 'Tâm Thức Siêu Việt', cast được bỏ qua!");

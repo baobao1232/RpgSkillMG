@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills.BuffSkills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -47,7 +48,7 @@ public class KhongCheHoaLuc extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int time = (3 + 1) * levelSkill;
         int buffAmount = (levelSkill == 1 ) ? 5 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 20 : (levelSkill == 4) ? 40 : 1;

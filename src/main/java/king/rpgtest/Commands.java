@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -13,6 +14,7 @@ import king.rpgtest.effect.HinhVuong;
 import king.rpgtest.effect.VongTronBungRa;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -67,7 +69,7 @@ public class Commands implements CommandExecutor {
                     lastChatTime = currentTime;
                 }
 
-                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                CharacterData playerData = PlayerDataManager.getCharacterData(player);
                 String playerClass = PlayerDataManager.displayClass(playerData.getCLASS());
                 int playerLV = playerData.getLEVEL();
                 String colorLevel = PlayerDataManager.ColorLevel(playerLV);
@@ -121,7 +123,7 @@ public class Commands implements CommandExecutor {
 
             if (args[0].equalsIgnoreCase("skills")) {
                 if(player.hasPermission("rpgtest.rpg.member.skills")) {
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    CharacterData playerData = PlayerDataManager.getCharacterData(player);
                     if (playerData == null) {
                         player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
                         return true;
@@ -311,9 +313,9 @@ public class Commands implements CommandExecutor {
                     }
                     PlayerDataManager.savePlayerDatainCache(cacheTargetPlayer);
                     // Lấy dữ liệu cache của người chơi đã cập nhật
-                    PlayerData cachedPlayerData = PlayerDataManager.getPlayerDataCache().get(cacheTargetPlayer.getUniqueId());
+                    CharacterData cachedPlayerData = PlayerDataManager.getCharacterData(cacheTargetPlayer);
                     int exp = cachedPlayerData.getEXP();
-                    int expRequiredForNextLevel = cachedPlayerData.getEXPRequiredForNextLevel();
+                    int expRequiredForNextLevel = cachedPlayerData.getExpRequirementForLevel();
                     float expPercent = (float) exp / expRequiredForNextLevel;
                     cacheTargetPlayer.setLevel(cachedPlayerData.getLEVEL());
                     cacheTargetPlayer.setExp(expPercent);
@@ -331,29 +333,30 @@ public class Commands implements CommandExecutor {
                 }
             }
 
-            if(args[0].equalsIgnoreCase("heal")) {
-                if(player.hasPermission("rpgtest.rpg.admin")) {
+            if (args[0].equalsIgnoreCase("heal")) {
+                if (player.hasPermission("rpgtest.rpg.admin")) {
                     if (args.length < 2) {
                         player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập tên người chơi cần hồi máu và mana.");
                         return true;
                     }
 
                     String playerName = args[1];
-                    OfflinePlayer targetPlayer = Bukkit.getOfflinePlayer(playerName);
-                    if (targetPlayer != null && targetPlayer.hasPlayedBefore() && targetPlayer.isOnline()) {
-                        Player target = (Player) targetPlayer;
-                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+                    Player target = Bukkit.getPlayerExact(playerName); // Lấy Player online
 
-                        // Đặt lại lượng máu và mana của người chơi về mức tối đa
-                        target.setHealth(playerData.getMAXHP());
+                    if (target != null) { // Kiểm tra nếu target không null (nghĩa là đang online)
+                        CharacterData playerData = PlayerDataManager.getCharacterData(target);
+
+                        // Cập nhật máu và mana cho Player
+                        target.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(playerData.getMAXHP());
+                        target.setHealth(playerData.getMAXHP()); // Giới hạn không vượt quá MAXHP
                         playerData.setCURRENTMP(playerData.getMAXMP());
                         target.setFoodLevel(20);
-                        // Thông báo cho người chơi rằng họ đã được hồi máu và mana
+
+                        // Thông báo
                         player.sendMessage(PlayerDataManager.rpgprefix + "Đã hồi máu và mana cho người chơi §e" + playerName + ".");
                     } else {
                         player.sendMessage(PlayerDataManager.rpgprefix + "Người chơi §e" + playerName + " §fkhông tồn tại hoặc không đang trực tuyến.");
                     }
-
                     return true;
                 }
             }

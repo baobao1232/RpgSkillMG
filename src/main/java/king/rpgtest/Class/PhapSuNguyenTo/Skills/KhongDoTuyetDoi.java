@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 import com.google.common.util.concurrent.AtomicDouble;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -50,7 +51,7 @@ public class KhongDoTuyetDoi extends Skill {
 
     private void ThucHienSkill(Player caster){
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int radius = (levelSkill == 1)? 2: (levelSkill == 2)? 4: (levelSkill == 4)? 5: (levelSkill == 6)? 7: 2;
         int dura = (levelSkill == 1)? 1:

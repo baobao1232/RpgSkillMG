@@ -1,6 +1,7 @@
 package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -38,7 +39,7 @@ public class HaoQuangHoMenh extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
 
         HealParticles.createHealParticles(caster);
         int totalHeal = SkillManager.healAmout(caster, 5, 0.5, name);

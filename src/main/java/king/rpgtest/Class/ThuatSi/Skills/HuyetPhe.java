@@ -2,6 +2,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -54,7 +55,7 @@ public class HuyetPhe extends Skill {
 
     private void ThucHienSkill(Player caster){
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int duration = 3 + levelSkill;
         int distance = 8 + levelSkill;

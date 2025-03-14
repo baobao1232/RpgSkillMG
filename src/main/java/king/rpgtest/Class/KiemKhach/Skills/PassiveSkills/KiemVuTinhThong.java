@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiemKhach.Skills.PassiveSkills;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -20,7 +21,7 @@ public class KiemVuTinhThong extends Skill {
     }
 
     public void applyPassiveKiemVuTinhThong(Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int currentLevel = playerData.getSkillLevel(name);
 
         // Tổng điểm STR cần thêm

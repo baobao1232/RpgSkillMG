@@ -3,6 +3,7 @@ package king.rpgtest.Class.MucSu.Skills.MucSu1;
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -55,7 +56,7 @@ public class LinhHonBatDiet extends Skill {
 
     private void ThucHienSkill(Player player) {
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
         int timecast = 3; // 3 giây chờ hồi sinh
 

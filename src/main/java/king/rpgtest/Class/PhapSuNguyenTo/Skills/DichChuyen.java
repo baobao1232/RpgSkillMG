@@ -1,5 +1,6 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -19,7 +20,7 @@ public class DichChuyen extends Skill {
     @Override
     public void use(Player caster) {
         // Lấy dữ liệu kỹ năng của người chơi
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int[] distanceTable = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};
         int khoangcach = (levelSkill >= 1 && levelSkill <= 9) ? distanceTable[levelSkill] : 1;

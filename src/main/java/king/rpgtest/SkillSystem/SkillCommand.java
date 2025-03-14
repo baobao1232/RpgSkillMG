@@ -1,6 +1,7 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.command.Command;
@@ -33,7 +34,7 @@ public class SkillCommand implements CommandExecutor {
 
 
         if (cmd.getName().equalsIgnoreCase("skill")) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+            CharacterData playerData = PlayerDataManager.getCharacterData(player);
             if(playerData == null){
                 player.sendMessage(PlayerDataManager.rpgprefix + "Không có dữ liệu kỹ năng cho bạn. Hãy kiểm tra lại sau.");
                 return true;

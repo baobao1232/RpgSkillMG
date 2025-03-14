@@ -1,5 +1,6 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Skill;
@@ -17,7 +18,7 @@ public class TinhHoaPhapThuat extends Skill {
     }
 
     public void applyTinhHoaPhapThuat(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int currentLevel = playerData.getSkillLevel(super.getName());
 
         // Tổng điểm STR cần thêm

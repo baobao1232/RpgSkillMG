@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -43,7 +44,7 @@ public class ThuanPhan extends Skill {
 
     private void ThucHienSkill(Player player){
         deactivateSkill(player);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
         timePhan = (levelSkill == 1) ? 3 : (levelSkill == 2) ? 5 : (levelSkill == 3) ? 9 : 3;
         Buff thuanPhan = new Buff(name, "none", 0, timePhan, Buff.BuffType.BUFF);

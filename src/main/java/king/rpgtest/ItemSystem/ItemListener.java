@@ -5,6 +5,7 @@ import com.codingforcookies.armorequip.ArmorType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HealParticles;
@@ -207,7 +208,7 @@ public class ItemListener implements Listener {
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {
 
         // Lấy level của người chơi
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int playerLevel = playerData.getLEVEL();
 
         // Lấy level yêu cầu từ item giáp
@@ -224,7 +225,7 @@ public class ItemListener implements Listener {
 
     private boolean checkStatsRequiredArmor(Player player, ItemStack armorPiece) {
         PersistentDataContainer container = armorPiece.getItemMeta().getPersistentDataContainer();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         int requiredSTR = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER, 0);
         int requiredDEF = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_def"), PersistentDataType.INTEGER, 0);
@@ -232,11 +233,11 @@ public class ItemListener implements Listener {
         int requiredAP = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_ap"), PersistentDataType.INTEGER, 0);
         int requiredMP = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_mp"), PersistentDataType.INTEGER, 0);
 
-        int playerSTR = playerData.getStats().getSTR();
-        int playerDEF = playerData.getStats().getDEF();
-        int playerDEX = playerData.getStats().getDEX();
-        int playerAP = playerData.getStats().getAP();
-        int playerMP = playerData.getStats().getMP();
+        int playerSTR = playerData.getSTATS().getSTR();
+        int playerDEF = playerData.getSTATS().getDEF();
+        int playerDEX = playerData.getSTATS().getDEX();
+        int playerAP = playerData.getSTATS().getAP();
+        int playerMP = playerData.getSTATS().getMP();
 
         if (playerSTR < requiredSTR) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "STR"));
@@ -265,7 +266,7 @@ public class ItemListener implements Listener {
     private static boolean onCheckStatsRequierdWeap(Player player, ItemStack weap){
 
         PersistentDataContainer container = weap.getItemMeta().getPersistentDataContainer();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if(playerData == null){
             player.sendMessage(Main.getPlugin().getMessage("message.player_data_notfound", null));
             return false;
@@ -279,11 +280,11 @@ public class ItemListener implements Listener {
         int requiredMP = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_mp"), PersistentDataType.INTEGER, 0);
 
         int playerLV = playerData.getLEVEL();
-        int playerSTR = playerData.getStats().getSTR();
-        int playerDEF = playerData.getStats().getDEF();
-        int playerDEX = playerData.getStats().getDEX();
-        int playerAP = playerData.getStats().getAP();
-        int playerMP = playerData.getStats().getMP();
+        int playerSTR = playerData.getSTATS().getSTR();
+        int playerDEF = playerData.getSTATS().getDEF();
+        int playerDEX = playerData.getSTATS().getDEX();
+        int playerAP = playerData.getSTATS().getAP();
+        int playerMP = playerData.getSTATS().getMP();
 
         if(playerLV < requiredlv){
             return false;
@@ -452,7 +453,7 @@ public class ItemListener implements Listener {
                             } else {
                                 player.sendMessage("Đã phát hiện bình thuốc HP.");
                                 int healthValue = getHealthFromBinhThuoc(item);
-                                PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                                CharacterData playerData = PlayerDataManager.getCharacterData(player);
                                 int currentHP = (int) player.getHealth();
                                 int maxHP = playerData.getMAXHP();
                                 int newHP = currentHP + healthValue;
@@ -489,7 +490,7 @@ public class ItemListener implements Listener {
 
                 } else if (itemManager.isBinhThuocMana(item)) {
                     // Kiểm tra xem mana của người chơi có đủ thấp không
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    CharacterData playerData = PlayerDataManager.getCharacterData(player);
                     int currentMP = playerData.getCURRENTMP();
                     int maxMP = playerData.getMAXMP();
                     if (currentMP >= maxMP) {

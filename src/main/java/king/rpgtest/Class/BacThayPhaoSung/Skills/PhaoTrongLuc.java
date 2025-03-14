@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -57,7 +58,7 @@ public class PhaoTrongLuc extends Skill {
 
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
         final double maxDistance = 10;
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int skillLevel = playerData.getSkillLevel(name);
         new BukkitRunnable() {
             @Override

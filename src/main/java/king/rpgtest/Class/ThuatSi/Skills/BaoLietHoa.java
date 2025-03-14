@@ -2,6 +2,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -46,7 +47,7 @@ public class BaoLietHoa extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int radius = levelSkill + 1;
         int scale = (levelSkill == 1) ? 1 : (levelSkill == 3 ) ? 2 : (levelSkill == 5) ? 3 : (levelSkill == 8) ? 4 : 1;

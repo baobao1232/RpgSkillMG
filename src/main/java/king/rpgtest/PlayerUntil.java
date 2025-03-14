@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.entity.Entity;
@@ -26,9 +27,9 @@ public class PlayerUntil {
         if (entity instanceof Player) {
             // Lấy DEF của player
             Player player = (Player) entity;
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+            CharacterData playerData = PlayerDataManager.getCharacterData(player);
             if (playerData != null) {
-                targetDef = playerData.getStats().getDEF();
+                targetDef = playerData.getSTATS().getDEF();
             }
         } else {
             // Lấy DEF của mob (nếu có)

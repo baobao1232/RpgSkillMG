@@ -24,6 +24,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -36,6 +37,7 @@ import org.bukkit.util.Vector;
 import net.md_5.bungee.api.ChatColor;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.DecimalFormat;
@@ -72,24 +74,33 @@ public class PlayerDataManager {
         // Kiểm tra xem người chơi đã có dữ liệu trong cache chưa
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
-            sendPlayerStats(player, playerData);
-            displaySkills(player);
+
+            // Lấy ID nhân vật đã chọn gần nhất từ lastCharacterSelect
+            int lastCharacterSelectId = playerData.getLastCharacterSelect();
+            CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+
+            // Gọi hàm sendPlayerStats nếu bạn cần gửi stats nhân vật cho người chơi
+            sendPlayerStats(player, characterData);
         } else {
             // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc tạo mới
             File playerFile = new File(playerFolder, playerUUID + ".json");
-
 
             if (playerFile.exists()) {
                 // Nếu có tệp JSON, đọc dữ liệu từ tệp
                 try {
                     String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
                     PlayerData playerData = PlayerData.fromJson(jsonData);
-                    player.setHealth(playerData.getCURRENTHP());
                     playerDataCache.put(playerUUID, playerData);
-                    sendPlayerStats(player, playerData);
-                    displaySkills(player);
+
+                    // Lấy ID nhân vật đã chọn gần nhất từ lastCharacterSelect
+                    int lastCharacterSelectId = playerData.getLastCharacterSelect();
+                    CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+
+                    // Gọi hàm sendPlayerStats nếu bạn cần gửi stats nhân vật cho người chơi
+                    sendPlayerStats(player, characterData);
                 } catch (IOException e) {
                     e.printStackTrace();
+                    player.sendMessage("Đã xảy ra lỗi khi tải dữ liệu của bạn.");
                 }
             } else {
                 // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
@@ -110,52 +121,70 @@ public class PlayerDataManager {
                 defaultFriendsList.add("KingCiC");
                 List<String> defaultSubCLASS = new ArrayList<>();
 
-                Map<String, Integer> defaultElements = new HashMap<>();
-                defaultElements.put("FIRE", 0);
-                defaultElements.put("WATER", 0);
+                // Tạo CharacterData với stats mặc định
+                CharacterData characterData = new CharacterData(
+                        "DefaultCharacter", "NEWBIE", defaultSubCLASS, 1, 0, 100, defaultStats, defaultSlotSkills,
+                        defaultMAXHP, defaultMAXMP, defaultMAXHP, defaultMAXMP, new HashMap<>(), new HashMap<>(), 0);
 
-                Map<String, Integer> defaultSkills = new HashMap<>();
-                Map<Integer, String> deathInventory = new HashMap<>(); // Hoặc kiểu dữ liệu khác nếu cần
+                // Tạo một Map chứa các nhân vật
+                Map<Integer, CharacterData> characters = new HashMap<>();
+                characters.put(1, characterData); // Giả sử ID nhân vật là 1
 
-                // Tạo đối tượng PlayerData với thông tin mới
+                // Tạo đối tượng PlayerData với thông tin mới và lưu lastCharacterSelect là 1
                 PlayerData playerData = new PlayerData(
                         playerUUID,
                         player.getName(),
                         formattedTime,
-                        "NEWBIE",
-                        defaultSubCLASS,
-                        1,
-                        0,
-                        100,
-                        defaultStats,
-                        defaultSlotSkills,
-                        10,
-                        5,
-                        defaultMAXHP,
-                        defaultMAXMP,
+                        characters, // Sử dụng Map chứa nhân vật
                         defaultFriendsList,
                         new ArrayList<>(),
                         new ArrayList<>(),
                         new ArrayList<>(),
-                        defaultElements, // Thêm ELEMENTS mặc định
-                        defaultSkills,
-                        0,
-                        0,
-                        19961,
-                        deathInventory
+                        0, // Trang bạn bè mặc định
+                        0, // ID chết mặc định
+                        new HashMap<>(),
+                        1 // Lưu ID nhân vật được chọn gần nhất (mặc định là 1)
                 );
+
+                // Gọi hàm sendPlayerStats để gửi stats nhân vật cho người chơi ngay khi tạo
+                sendPlayerStats(player, characterData);
+
+                // Lưu playerData vào cache và tệp
                 playerDataCache.put(playerUUID, playerData);
                 savePlayerData(playerData);
-                sendPlayerStats(player, playerData);
             }
+        }
+    }
+
+
+    public static void setLastCharacterSelect(Player player, int characterId) {
+        UUID playerUUID = player.getUniqueId();
+
+        // Lấy dữ liệu người chơi từ cache
+        if (playerDataCache.containsKey(playerUUID)) {
+            PlayerData playerData = playerDataCache.get(playerUUID);
+
+            // Cập nhật ID nhân vật đã chọn gần nhất
+            playerData.setLastCharacterSelect(characterId);
+
+            // Cập nhật lại vào cache và lưu lại tệp JSON
+            playerDataCache.put(playerUUID, playerData);
+            savePlayerData(playerData);
 
         }
     }
 
-    public static void sendPlayerStats(Player player, PlayerData playerData) {
-        // Gửi thông tin về stats của người chơi cho họ
-        player.sendMessage("Stats của bạn: " + playerData.getStats().toJSON());
+
+    public static void sendPlayerStats(Player player, CharacterData characterData) {
+        // Lấy thông tin Stats từ CharacterData
+        Stats stats = characterData.getSTATS();
+
+        // Gửi thông tin stats cho người chơi
+        // Giả sử Stats có phương thức toJSON() để chuyển đổi thành chuỗi JSON hoặc có thể dùng phương thức khác
+        player.sendMessage("Stats của bạn: " + stats.toJSON());
     }
+
+
 
     public static void savePlayerData(PlayerData playerData) {
         Bukkit.getLogger().info("day la save player data");
@@ -186,50 +215,48 @@ public class PlayerDataManager {
         }
     }
 
-    private static PlayerData readPlayerDataFromFile(UUID playerUUID) {
-        // Thực hiện logic để đọc dữ liệu từ tệp JSON hoặc cơ sở dữ liệu
-        // Trả về thông tin của người chơi dưới dạng PlayerData
-        return null; // Hoặc trả về dữ liệu từ tệp hoặc cơ sở dữ liệu
-    }
-
     public static void updatePlayerExpAndLevel(Player player, int expToAdd) {
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = playerDataCache.get(playerUUID);
 
-        // Cập nhật kinh nghiệm của người chơi
-        playerData.setEXP(playerData.getEXP() + expToAdd);
+        // Lấy nhân vật đã chọn từ playerData (sử dụng lastCharacterSelect)
+        int selectedCharacterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
 
-        // Kiểm tra nếu người chơi đạt đủ điều kiện để lên cấp
-        while (playerData.getEXP() >= playerData.getEXPRequiredForNextLevel()) {
-            // Tăng cấp độ của người chơi lên 1
-            playerData.setLEVEL(playerData.getLEVEL() + 1);
-
-            // Cập nhật tổng kinh nghiệm
-            player.setTotalExperience(player.getTotalExperience() + playerData.getEXPRequiredForNextLevel());
-
-            // Đặt lại giá trị kinh nghiệm của người chơi
-            playerData.setEXP(playerData.getEXP() - playerData.getEXPRequiredForNextLevel());
-
-            // Thiết lập lại kinh nghiệm cần để lên cấp tiếp theo từ bản đồ expRequirements
-            playerData.setEXPRequiredForNextLevel(PlayerData.getExpRequirementForLevel(playerData.getLEVEL() + 1));
-
-            // Cập nhật điểm thống kê
-            Stats stats = playerData.getStats();
-            stats.settotalPoints(stats.gettotalPoints() + 3);
-
-            player.sendMessage("Chúc mừng bạn đã lên cấp độ mới! Cấp độ hiện tại: " + playerData.getLEVEL());
-            player.sendMessage("Exp: " + playerData.getEXP());
-            player.sendMessage("Need Exp: " + playerData.getEXPRequiredForNextLevel());
-            player.sendMessage("TotalExp: " + player.getTotalExperience());
-
-            // Tăng điểm kỹ năng
-            int skillP = playerData.getStats().getSkillPoints();
-            playerData.getStats().setSkillPoints(skillP + 1);
+        if (characterData == null) {
+            player.sendMessage("Không tìm thấy nhân vật với ID đã chọn.");
+            return;
         }
 
-        // Cập nhật dữ liệu trong cache
+        // Cập nhật kinh nghiệm của nhân vật
+        characterData.setEXP(characterData.getEXP() + expToAdd);
+
+        // Kiểm tra nếu nhân vật đạt đủ điều kiện để lên cấp
+        while (characterData.getEXP() >= characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL()) {
+            // Tăng cấp độ của nhân vật
+            characterData.setLEVEL(characterData.getLEVEL() + 1);
+
+            // Cập nhật kinh nghiệm còn lại của nhân vật
+            characterData.setEXP(characterData.getEXP() - characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL());
+
+            // Tính kinh nghiệm yêu cầu cho cấp độ tiếp theo
+            int nextLevelExp = PlayerData.getExpRequirementForLevel(characterData.getLEVEL() + 1);
+            characterData.setEXP_REQUIRED_FOR_NEXT_LEVEL(nextLevelExp);
+
+            // Tăng điểm thống kê
+            characterData.getSTATS().settotalPoints(characterData.getSTATS().gettotalPoints() + 3);
+
+            // Tăng điểm kỹ năng
+            characterData.getSTATS().setSkillPoints(characterData.getSTATS().getSkillPoints() + 1);
+
+            player.sendMessage("Chúc mừng bạn đã lên cấp độ mới! Cấp độ hiện tại: " + characterData.getLEVEL());
+            player.sendMessage("Exp: " + characterData.getEXP());
+            player.sendMessage("Cần Exp tiếp theo: " + characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL());
+            player.sendMessage("TotalExp: " + player.getTotalExperience());
+        }
+
+        // Cập nhật lại dữ liệu vào cache
         playerDataCache.put(playerUUID, playerData);
-        player.setLevel(playerData.getLEVEL());
     }
 
     public static void saveAllPlayerDataToJson() {
@@ -243,16 +270,22 @@ public class PlayerDataManager {
 
             if (player != null) { // Kiểm tra xem người chơi có tồn tại không
                 // Cập nhật CURRENTHP từ sức khỏe hiện tại
-                playerData.setCURRENTHP((int) player.getHealth());
+                int currentHP = (int) player.getHealth();
+                int selectedCharacterId = playerData.getLastCharacterSelect();
+                CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+                if (characterData != null) {
+                    characterData.setCURRENTHP(currentHP); // Cập nhật CURRENTHP cho nhân vật đã chọn
+                }
             }
 
+            // Xóa thống kê người chơi trước khi lưu
             ItemListener.removePlayerStats(playerUUID);
 
-            // Tạo tên tệp dựa trên UUID của người chơi
+            // Tạo tên tệp dựa trên UUID
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(playerFolder, fileName);
 
-            // Ghi dữ liệu người chơi vào tệp JSON
+            // Ghi dữ liệu người chơi vào tệp
             try (FileWriter writer = new FileWriter(playerFile)) {
                 // Sử dụng Gson để chuyển đối PlayerData thành JSON và ghi vào tệp
                 String jsonData = gson.toJson(playerData);
@@ -308,6 +341,11 @@ public class PlayerDataManager {
 
     private static void updatePlayerDataWithArmor(PlayerData playerData, ItemStack armor) {
 
+        // Kiểm tra nếu item giáp không phải là null hoặc AIR
+        if (armor == null || armor.getType() == Material.AIR) {
+            return;  // Không có giáp nào thì thoát
+        }
+
         // Lấy stats từ item giáp
         int str = itemManager.getStatFromItem(armor, "STR");
         int hp = itemManager.getStatFromItem(armor, "HP");
@@ -316,15 +354,27 @@ public class PlayerDataManager {
         int mp = itemManager.getStatFromItem(armor, "MP");
         int spd = itemManager.getStatFromItem(armor, "SPD");
 
-        // Trừ các chỉ số hiện tại của người chơi
-        playerData.getStats().setSTR(playerData.getStats().getSTR() - str);
-        playerData.getStats().setHP(playerData.getStats().getHP() - hp);
-        playerData.getStats().setDEF(playerData.getStats().getDEF() - def);
-        playerData.getStats().setDEX(playerData.getStats().getDEX() - dex);
-        playerData.getStats().setMP(playerData.getStats().getMP() - mp);
-        playerData.getStats().setSPD(playerData.getStats().getSPD() - spd);
+        // Lấy nhân vật hiện tại từ playerData (dùng lastCharacterSelect để lấy ID nhân vật)
+        int selectedCharacterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
 
+        if (characterData == null) {
+            return;  // Nếu không có nhân vật thì thoát
+        }
+
+        // Trừ các chỉ số hiện tại của nhân vật
+        Stats stats = characterData.getSTATS();  // Lấy stats của nhân vật
+        stats.setSTR(stats.getSTR() - str);
+        stats.setHP(stats.getHP() - hp);
+        stats.setDEF(stats.getDEF() - def);
+        stats.setDEX(stats.getDEX() - dex);
+        stats.setMP(stats.getMP() - mp);
+        stats.setSPD(stats.getSPD() - spd);
+
+        // Cập nhật lại stats vào trong characterData
+        characterData.setSTATS(stats);
     }
+
 
     private static void updatePlayerDataWithWeapon(PlayerData playerData, ItemStack weapon) {
         // Lấy stats từ item vũ khí
@@ -332,12 +382,25 @@ public class PlayerDataManager {
         int dex = itemManager.getStatsFromWeap(weapon, "DEX");
         int ap = itemManager.getStatsFromWeap(weapon, "AP");
 
-        // Trừ các chỉ số hiện tại của người chơi
-        playerData.getStats().setSTR(playerData.getStats().getSTR() - str);
-        playerData.getStats().setSTR(playerData.getStats().getDEX() - dex);
-        playerData.getStats().setSTR(playerData.getStats().getAP() - ap);
-    }
+        // Lấy nhân vật hiện tại từ playerData (dùng lastCharacterSelect để lấy ID nhân vật)
+        int selectedCharacterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
 
+        if (characterData == null) {
+            return;  // Nếu không có nhân vật thì thoát
+        }
+
+        // Lấy stats của nhân vật
+        Stats stats = characterData.getSTATS();
+
+        // Trừ các chỉ số hiện tại của nhân vật
+        stats.setSTR(stats.getSTR() - str);
+        stats.setDEX(stats.getDEX() - dex);
+        stats.setAP(stats.getAP() - ap);
+
+        // Cập nhật lại stats vào trong characterData
+        characterData.setSTATS(stats);
+    }
 
     public static void savePlayerDatainCache(Player player) {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
@@ -347,209 +410,197 @@ public class PlayerDataManager {
         String fileName = playerUUID.toString() + ".json";
         File playerFile = new File(playerFolder, fileName);
 
-
         // Kiểm tra xem tệp JSON có tồn tại không
         if (playerFile.exists()) {
-            try (BufferedReader reader = new BufferedReader(new FileReader(playerFile))) {
+            try {
                 // Đọc toàn bộ dữ liệu JSON từ tệp
-                StringBuilder jsonData = new StringBuilder();
-                String line;
-                while ((line = reader.readLine()) != null) {
-                    jsonData.append(line);
-                }
+                String jsonData = new String(Files.readAllBytes(playerFile.toPath()), StandardCharsets.UTF_8);
 
                 // Sử dụng Gson để chuyển dữ liệu JSON thành đối tượng PlayerData
-                PlayerData playerData = gson.fromJson(jsonData.toString(), PlayerData.class);
+                PlayerData playerData = gson.fromJson(jsonData, PlayerData.class);
 
                 // Lưu vào cache
                 playerDataCache.put(playerUUID, playerData);
             } catch (IOException e) {
+                Bukkit.getLogger().severe("Không thể đọc tệp JSON của người chơi " + player.getName());
                 e.printStackTrace();
             }
+        } else {
+            Bukkit.getLogger().warning("Tệp JSON của người chơi " + player.getName() + " không tồn tại.");
         }
     }
 
     public static void modifyStat(UUID playerUUID, String statType, int value, boolean isAddition) {
         PlayerData playerData = playerDataCache.get(playerUUID);
         Player player = Bukkit.getPlayer(playerUUID);
+
         if (playerData != null) {
-            Stats stats = playerData.getStats();
+            // Lấy dữ liệu character từ playerData (mỗi player có thể có nhiều nhân vật)
+            int selectedCharacterId = playerData.getLastCharacterSelect();
+            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+            Stats stats = characterData.getSTATS(); // Lấy Stats từ CharacterData
+
             switch (statType.toLowerCase()) {
                 case "hp":
+                    int currentHP = stats.getHP();
                     if (isAddition) {
-                        stats.setHP(stats.getHP() + value);
-                        int maxHP = playerData.getMAXHP();
-                        playerData.setMAXHP(maxHP);
-                        player.setMaxHealth(maxHP);
-                        player.setHealthScale(20.0);
+                        stats.setHP(currentHP + value);
                     } else {
-                        stats.setHP(stats.getHP() - value);
-                        int maxHP = playerData.getMAXHP();
-                        playerData.setMAXHP(maxHP);
-                        player.setMaxHealth(maxHP);
-                        player.setHealthScale(20.0);
+                        stats.setHP(Math.max(0, currentHP - value)); // Đảm bảo HP không âm
                     }
 
+                    int maxHP = characterData.getMAXHP();
+                    characterData.setMAXHP(maxHP);
+                    player.setMaxHealth(maxHP);
+                    player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+                    player.setHealthScale(20.0);
+
+                    // 🔍 Debug message
+                    player.sendMessage(ChatColor.YELLOW + "DEBUG: maxHP = " + maxHP);
+                    Bukkit.getLogger().info("DEBUG: Player " + player.getName() + " - maxHP = " + maxHP);
                     break;
+
+
                 case "mp":
+                    int currentMP = stats.getMP();
                     if (isAddition) {
-                        stats.setMP(stats.getMP() + value);
-                        playerData.setMAXMP(playerData.getMAXMP());
+                        stats.setMP(currentMP + value);
+                        characterData.setMAXMP(characterData.getMAXMP()); // Cập nhật lại MAXMP nếu cần
                     } else {
-                        int currentMP = stats.getMP();
-                        if (currentMP >= value) {
+                        if (currentMP - value >= 0) {
                             stats.setMP(currentMP - value);
-                            // Giảm MAXMP đi 5 mỗi lần trừ MP nếu MAXMP lớn hơn 5
-                            int currentMaxMP = playerData.getMAXMP();
+                            int currentMaxMP = characterData.getMAXMP();
                             if (currentMaxMP > 5) {
-                                int newMaxMP = currentMaxMP - 5; // Giảm 5 MAXMP
-                                playerData.setMAXMP(newMaxMP); // Cập nhật MAXMP mới
+                                characterData.setMAXMP(currentMaxMP - 5); // Giảm 5 MAXMP nếu cần
                             }
                         } else {
-                            stats.setMP(1);
+                            stats.setMP(0);
                         }
                     }
-
                     break;
+
                 case "str":
+                    int currentSTR = stats.getSTR();
                     if (isAddition) {
-                        stats.setSTR(stats.getSTR() + value);
+                        stats.setSTR(currentSTR + value);
                     } else {
-                        int currentSTR = stats.getSTR();
-                        if (currentSTR >= value) {
-                            stats.setSTR(currentSTR - value);
-                        } else {
-                            stats.setSTR(1);
-                        }
+                        stats.setSTR(Math.max(currentSTR - value, 1)); // Không để STR âm
                     }
                     break;
-                case "dex":
-                    if (isAddition) {
-                        stats.setDEX(stats.getDEX() + value);
-                    } else {
-                        int currentDEX = stats.getDEX();
-                        if (currentDEX >= value) {
-                            stats.setDEX(currentDEX - value);
-                        } else {
-                            stats.setDEX(1);
-                        }
-                    }
-                    break;
-                case "ap":
-                    if (isAddition) {
-                        stats.setAP(stats.getAP() + value);
-                    } else {
-                        int currentAP = stats.getAP();
-                        if (currentAP >= value) {
-                            stats.setAP(currentAP - value);
-                        } else {
-                            stats.setAP(1);
-                        }
-                    }
-                    break;
-                case "spd":
-                    if (isAddition) {
-                        stats.setSPD(stats.getSPD() + value);
-                        int speed = playerData.getStats().getSPD();
-                        setPlayerSpeed(player, speed);
-                    } else {
-                        int currentSPD = stats.getSPD();
-                        if (currentSPD >= value) {
-                            stats.setSPD(currentSPD - value);
-                            setPlayerSpeed(player, currentSPD - value);
-                        } else {
-                            stats.setSPD(1);
-                            setPlayerSpeed(player, 0);
-                        }
-                    }
-                    break;
-                case "def":
-                    if (isAddition) {
-                        stats.setDEF(stats.getDEF() + value);
-                    } else {
-                        int currentDEF = stats.getDEF();
-                        if (currentDEF >= value) {
-                            stats.setDEF(currentDEF - value);
-                        } else {
-                            stats.setDEF(1);
-                        }
-                    }
-                    break;
-                case "xpbonus":
-                    if(isAddition){
-                        stats.setXPBONUS(stats.getXPBONUS() + value);
-                    }else{
-                        int currentXP = stats.getXPBONUS();
-                        if(currentXP >= value){
-                            stats.setXPBONUS(currentXP - value);
-                        }else{
-                            stats.setXPBONUS(0);
-                        }
-                    }
-                    break;
-                case "totalpoints":
-                    if (isAddition) {
-                        stats.settotalPoints(stats.gettotalPoints() + value);
-                    } else {
-                        int currentTotalPoints = stats.gettotalPoints();
-                        if (currentTotalPoints >= value) {
-                            stats.settotalPoints(currentTotalPoints - value);
-                        } else {
-                            stats.settotalPoints(0);
-                        }
-                    }
-                    break;
-                case "skillpoints":
-                    if (isAddition){
-                        stats.setSkillPoints(stats.getSkillPoints() + value);
-                    } else {
-                        int currentSkillPoints = stats.getSkillPoints();
-                        if (currentSkillPoints >= value) {
-                            stats.setSkillPoints(currentSkillPoints - value);
-                        } else{
-                            stats.setSkillPoints(0);
-                        }
-                    }
-                    break;
-                case "atkspd":
-                    if (isAddition){
-                        stats.setATKSPD(stats.getATKSPD() + value);
-                    }else{
-                        int currentAtkSPD = stats.getATKSPD();
-                        if (currentAtkSPD >= value){
-                            stats.setATKSPD(currentAtkSPD - value);
-                        } else {
-                            stats.setATKSPD(1);
-                        }
-                    }
-                    break;
-                case "level":
-                    if (isAddition){
-                        int currentLevel = playerData.getLEVEL();
-                        int newLevel = currentLevel + value;
-                        playerData.setLEVEL(newLevel);
-                        player.setLevel(newLevel);
-                    }else{
 
+                case "dex":
+                    int currentDEX = stats.getDEX();
+                    if (isAddition) {
+                        stats.setDEX(currentDEX + value);
+                    } else {
+                        stats.setDEX(Math.max(currentDEX - value, 1)); // Không để DEX âm
                     }
                     break;
+
+                case "ap":
+                    int currentAP = stats.getAP();
+                    if (isAddition) {
+                        stats.setAP(currentAP + value);
+                    } else {
+                        stats.setAP(Math.max(currentAP - value, 1)); // Không để AP âm
+                    }
+                    break;
+
+                case "spd":
+                    int currentSPD = stats.getSPD();
+                    if (isAddition) {
+                        stats.setSPD(currentSPD + value);
+                        setPlayerSpeed(player, currentSPD + value);
+                    } else {
+                        int newSPD = Math.max(currentSPD - value, 1);
+                        stats.setSPD(newSPD);
+                        setPlayerSpeed(player, newSPD);
+                    }
+                    break;
+
+                case "def":
+                    int currentDEF = stats.getDEF();
+                    if (isAddition) {
+                        stats.setDEF(currentDEF + value);
+                    } else {
+                        stats.setDEF(Math.max(currentDEF - value, 1)); // Không để DEF âm
+                    }
+                    break;
+
+                case "xpbonus":
+                    int currentXPBonus = stats.getXPBONUS();
+                    if (isAddition) {
+                        stats.setXPBONUS(currentXPBonus + value);
+                    } else {
+                        stats.setXPBONUS(Math.max(currentXPBonus - value, 0)); // Không để XPBonus âm
+                    }
+                    break;
+
+                case "totalpoints":
+                    int currentTotalPoints = stats.gettotalPoints();
+                    if (isAddition) {
+                        stats.settotalPoints(currentTotalPoints + value);
+                    } else {
+                        stats.settotalPoints(Math.max(currentTotalPoints - value, 0)); // Không để totalPoints âm
+                    }
+                    break;
+
+                case "skillpoints":
+                    int currentSkillPoints = stats.getSkillPoints();
+                    if (isAddition) {
+                        stats.setSkillPoints(currentSkillPoints + value);
+                    } else {
+                        stats.setSkillPoints(Math.max(currentSkillPoints - value, 0)); // Không để skillPoints âm
+                    }
+                    break;
+
+                case "atkspd":
+                    int currentAtkSPD = stats.getATKSPD();
+                    if (isAddition) {
+                        stats.setATKSPD(currentAtkSPD + value);
+                    } else {
+                        stats.setATKSPD(Math.max(currentAtkSPD - value, 1)); // Không để ATKSPD âm
+                    }
+                    break;
+
+                case "level":
+                    if (isAddition) {
+                        int currentLevel = characterData.getLEVEL();
+                        int newLevel = currentLevel + value;
+                        characterData.setLEVEL(newLevel);
+                        player.setLevel(newLevel);
+                    }
+                    break;
+
                 default:
                     Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
                     return;
             }
-            playerData.setStats(stats);
+
+            characterData.setSTATS(stats); // Lưu lại stats vào CharacterData
             Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
         } else {
             Bukkit.getLogger().info("Không tìm thấy người chơi có UUID " + playerUUID);
         }
     }
 
+
     // Hàm để cập nhật CURRENT MP
     public static void updateCurrentMP(UUID playerUUID, int currentMP) {
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
-            playerData.setCURRENTMP(currentMP);
-            playerDataCache.put(playerUUID, playerData);
+
+            // Lấy nhân vật đã chọn
+            int selectedCharacterId = playerData.getLastCharacterSelect();
+            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+
+            if (characterData != null) {
+                // Cập nhật MP cho nhân vật
+                characterData.getSTATS().setMP(currentMP);
+                playerDataCache.put(playerUUID, playerData);
+            } else {
+                Bukkit.getLogger().info("Không tìm thấy nhân vật với ID đã chọn.");
+            }
         }
     }
 
@@ -558,54 +609,72 @@ public class PlayerDataManager {
             // Lấy dữ liệu của người chơi từ cache
             PlayerData playerData = playerDataCache.get(playerUUID);
 
-            playerData.setLEVEL(1);
-            playerData.setEXP(0);
-            playerData.setEXPRequiredForNextLevel(100);  // Giá trị mặc định
-            playerData.setCLASS("NEWBIE");  // Lớp mặc định
-            playerData.setSUBCLASS(new ArrayList<>());
-            playerData.setStats(new Stats( // Reset tất cả stats về mặc định
-                    1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
-            ));
-            playerData.setMAXHP(10);
-            playerData.setMAXMP(5);      // Max MP
-            playerData.setCURRENTHP(10);
-            playerData.setCURRENTMP(5);  // MP hiện tại mặc định
-            playerData.setFriendsList(new ArrayList<>()); // Xóa danh sách bạn bè
-            playerData.clearEnemies();
-            playerData.setSkills(new HashMap<>());       // Reset tất cả kỹ năng
-            playerData.setSLOTSKILL(new HashMap<>());    // Reset vị trí kỹ năng
-            playerData.setKILL(0);
-            // Thiết lập mặc định trên server cho player (nếu đang online)
-            Player resetPlayer = Bukkit.getPlayer(playerUUID);
-            if (resetPlayer != null) {
-                resetPlayer.setLevel(1);
-                resetPlayer.setExp(0);
-                resetPlayer.setMaxHealth(10);
-                resetPlayer.setHealth(10);
-                resetPlayer.setWalkSpeed(0.2f);
+            // Lấy nhân vật đã chọn
+            int selectedCharacterId = playerData.getLastCharacterSelect();
+            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+
+            if (characterData != null) {
+                // Reset các chỉ số của nhân vật
+                characterData.setLEVEL(1);
+                characterData.setEXP(0);
+                characterData.setEXP_REQUIRED_FOR_NEXT_LEVEL(100);  // Giá trị mặc định
+                characterData.setCLASS("NEWBIE");  // Lớp mặc định
+                characterData.setSUBCLASS(new ArrayList<>());
+                characterData.setSTATS(new Stats( // Reset tất cả stats về mặc định
+                        1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
+                ));
+                characterData.setMAXHP(10);
+                characterData.setMAXMP(5);      // Max MP
+                characterData.setCURRENTHP(10);
+                characterData.setCURRENTMP(5);  // MP hiện tại mặc định
+                characterData.setSKILLS(new HashMap<>());       // Reset tất cả kỹ năng
+                characterData.setSLOTSKILL(new HashMap<>());    // Reset vị trí kỹ năng
+                characterData.setKILL(0);
+
+                // Thiết lập lại trạng thái trên server cho player nếu đang online
+                Player resetPlayer = Bukkit.getPlayer(playerUUID);
+                if (resetPlayer != null) {
+                    resetPlayer.setLevel(1);
+                    resetPlayer.setExp(0);
+                    resetPlayer.setMaxHealth(10);
+                    resetPlayer.setHealth(10);
+                    resetPlayer.setWalkSpeed(0.2f);
+                }
+
+                // Cập nhật dữ liệu trong cache
+                playerDataCache.put(playerUUID, playerData);
+
+                // Lưu dữ liệu mới vào tệp
+                savePlayerData(playerData);
+            } else {
+                player.sendMessage("Không tìm thấy nhân vật đã chọn.");
             }
-
-            // Cập nhật dữ liệu trong cache
-            playerDataCache.put(playerUUID, playerData);
-
-            // Lưu dữ liệu mới vào tệp
-            savePlayerData(playerData);
         } else {
             player.sendMessage("Người chơi không tồn tại trong cache.");
         }
     }
 
     public static void displaySkills(Player player) {
+        // Lấy CharacterData từ cache của người chơi
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData != null) {
-            if(player.getGameMode() == GameMode.CREATIVE){
+            // Lấy nhân vật đã chọn của người chơi
+            int selectedCharacterId = playerData.getLastCharacterSelect();
+            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+
+            if (characterData == null) {
+                player.sendMessage("Không tìm thấy nhân vật đã chọn.");
+                return;
+            }
+
+            if (player.getGameMode() == GameMode.CREATIVE) {
                 return;
             }
 
             Inventory hotbar = player.getInventory();
 
-            // Lấy danh sách kỹ năng từ cache của người chơi
-            Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
+            // Lấy danh sách kỹ năng từ SLOTSKILL của nhân vật
+            Map<Integer, String> slotSkills = characterData.getSLOTSKILL();
 
             // Duyệt qua các slot trong hotbar (từ 45 đến 53)
             for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
@@ -615,7 +684,7 @@ public class PlayerDataManager {
                     // Kiểm tra xem tên kỹ năng có null không
                     if (skillName != null) {
                         Skill skill = getSkillByName(skillName);
-                        int skillLevel = playerData.getSkillLevel(skillName);
+                        int skillLevel = characterData.getSkillLevel(skillName);  // Lấy level kỹ năng từ CharacterData
                         // Kiểm tra xem kỹ năng có null không
                         if (skill != null) {
                             // Tạo ItemStack để đặt vào hotbar
@@ -652,8 +721,6 @@ public class PlayerDataManager {
         item.setItemMeta(meta);
         return item;
     }
-
-
 
     public static int convertCacheslot(int cacheSlot){
         switch (cacheSlot) {
@@ -885,51 +952,64 @@ public class PlayerDataManager {
         // Lấy UUID của người chơi
         UUID playerUUID = player.getUniqueId();
 
-        // Lấy dữ liệu của người chơi từ PlayerDataManager
+        // Lấy dữ liệu người chơi từ PlayerDataManager hoặc phương thức bạn có
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
 
         // Kiểm tra nếu playerData không phải là null
         if (playerData == null) {
-            // Nếu không có dữ liệu của người chơi, trả về lượng sát thương cơ bản
-            return baseDmg;
+            return baseDmg;  // Nếu không có dữ liệu người chơi, trả về sát thương cơ bản
         }
 
-        if (CastManager.isCasting(player.getName())){
-            return 0;
+        // Lấy ID của nhân vật đã chọn
+        int characterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(characterId);
+
+        // Kiểm tra nếu characterData không phải là null
+        if (characterData == null) {
+            return baseDmg;  // Nếu không có dữ liệu nhân vật, trả về sát thương cơ bản
+        }
+
+        // Kiểm tra nếu người chơi đang thực hiện casting (phép thuật)
+        if (CastManager.isCasting(player.getName())) {
+            return 0;  // Không gây sát thương nếu đang casting
         }
 
         // Lấy lớp của người chơi
-        String playerClass = playerData.getCLASS();
+        String playerClass = characterData.getCLASS();
         ItemStack weapon = player.getInventory().getItemInMainHand();
 
+        // Kiểm tra nếu vũ khí trong tay người chơi không phải là vũ khí hợp lệ
         if (!itemManager.isWeapon(weapon)) {
-            return baseDmg;
+            return baseDmg;  // Trả về sát thương cơ bản nếu không phải vũ khí
         }
 
+        // Kiểm tra nếu lớp người chơi không khớp với loại vũ khí đang sử dụng
         if (!isWeaponClass(playerClass, weapon)) {
-            return baseDmg;
+            return baseDmg;  // Trả về sát thương cơ bản nếu lớp không khớp với vũ khí
         }
 
-        // Khai báo biến stats ở cấp độ cao hơn
+        // Khai báo biến stats, sử dụng AP hoặc STR tùy vào lớp người chơi
         int stats;
-
         if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass) || "THUATSI".equals(playerClass)) {
-            // Nếu lớp là PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm AP
-            stats = playerData.getStats().getAP();
+            // Nếu lớp là PHAPSUNGUYENTO, MUCSU, hoặc THUATSI, sử dụng điểm AP
+            stats = characterData.getSTATS().getAP();
         } else {
-            // Nếu lớp không phải PHAPSUNGUYENTO hoặc MUCSU, sử dụng điểm STR
-            stats = playerData.getStats().getSTR();
+            // Nếu lớp không phải PHAPSUNGUYENTO, MUCSU hoặc THUATSI, sử dụng điểm STR
+            stats = characterData.getSTATS().getSTR();
         }
 
+        // Chuyển đổi baseDmg thành int để tính toán sát thương
         int intBaseDmg = (int) baseDmg;
 
         // Tính sát thương cuối cùng với khả năng chí mạng
-        double finalDamage = PlayerUntil.crit(stats, playerData.getStats().getDEX(), intBaseDmg, entity, "attack");
-        player.sendMessage("Damage ne ma: " + finalDamage);
+        double finalDamage = PlayerUntil.crit(stats, characterData.getSTATS().getDEX(), intBaseDmg, entity, "attack");
+
+        // Optional: Hiển thị thông báo về sát thương cho người chơi (Có thể tắt khi cần)
+        player.sendMessage("Calculated Damage: " + finalDamage);
+
         // Trả về lượng sát thương cuối cùng
         return finalDamage;
     }
-
 
     public static void sendCountdownTitle(Player player, int countdownTime) {
         // Tạo chuỗi tiêu đề ban đầu với các ký tự '=' màu xám
@@ -1021,24 +1101,41 @@ public class PlayerDataManager {
         }
     }
 
-    public static double getAttackCooldown(Player player, Double baseCooldown){
-        double attackCooldownMin = 0.3;
-        double reductionFactor = 0.05;
-        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
-        int atkSpd = playerData.getStats().getATKSPD();
+    public static double getAttackCooldown(Player player, Double baseCooldown) {
+        double attackCooldownMin = 0.3;  // Giá trị tối thiểu cho thời gian hồi chiêu
+        double reductionFactor = 0.05;   // Hệ số giảm theo tốc độ tấn công
 
+        // Lấy CharacterData của người chơi
+        CharacterData characterData = getCharacterData(player);
+
+        // Kiểm tra nếu characterData không tồn tại
+        if (characterData == null) {
+            return baseCooldown;  // Nếu không có dữ liệu nhân vật, trả về thời gian hồi chiêu cơ bản
+        }
+
+        // Lấy điểm tốc độ tấn công (ATKSPD) từ characterData
+        int atkSpd = characterData.getSTATS().getATKSPD();
+
+        // Tính toán thời gian hồi chiêu theo tốc độ tấn công
         double attackCooldown = baseCooldown - (atkSpd * reductionFactor);
 
+        // Đảm bảo không nhỏ hơn giá trị tối thiểu
         return Math.max(attackCooldown, attackCooldownMin);
     }
 
-    public static String getplayerCLASS(Player player){
-        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
+    public static String getPlayerClass(Player player) {
+        // Lấy CharacterData của người chơi
+        CharacterData characterData = getCharacterData(player);
 
-        String playerClass = playerData.getCLASS();
+        // Kiểm tra nếu characterData không tồn tại
+        if (characterData == null) {
+            return "Unknown";  // Nếu không có dữ liệu nhân vật, trả về "Unknown"
+        }
 
-        return playerClass;
+        // Lấy lớp của nhân vật từ characterData
+        return characterData.getCLASS();
     }
+
 
     public static boolean isInPhanDmg(UUID playerUUID) {
         return PlayerDataListener.phanDmg.contains(playerUUID);
@@ -1047,6 +1144,7 @@ public class PlayerDataManager {
     public static void resetPlayerSkills(String playerName) {
         if (playerName == null || playerName.isEmpty()) return;
 
+        // Lấy dữ liệu của người chơi
         OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
         UUID playerUUID = offlinePlayer.getUniqueId();
 
@@ -1056,12 +1154,24 @@ public class PlayerDataManager {
             return;
         }
 
-        int skillPoints = playerData.getLEVEL() + 1;
+        // Lấy CharacterData của người chơi (ví dụ như chọn nhân vật gần nhất)
+        CharacterData characterData = getCharacterData(offlinePlayer.getPlayer());
+        if (characterData == null) {
+            System.out.println("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
+            return;
+        }
 
-        playerData.getSkills().clear();
-        playerData.getSLOTSKILL().clear();
-        // Đặt lại điểm kỹ năng
-        playerData.getStats().setSkillPoints(skillPoints);
+        // Tính điểm kỹ năng mới
+        int skillPoints = characterData.getLEVEL() + 1;
+
+        // Reset kỹ năng và slot kỹ năng của nhân vật
+        characterData.getSKILLS().clear();
+        characterData.getSLOTSKILL().clear();
+
+        // Cập nhật điểm kỹ năng cho nhân vật
+        characterData.getSTATS().setSkillPoints(skillPoints);
+
+        // Nếu người chơi online, hiển thị lại kỹ năng
         Player playerOnline = Bukkit.getPlayer(playerName);
         if (playerOnline != null) {
             displaySkills(playerOnline);
@@ -1070,29 +1180,59 @@ public class PlayerDataManager {
         System.out.println("Đã reset kỹ năng và slot skill của người chơi: " + playerData.getName());
     }
 
-
-    public static void resetPlayerPoints(String playerName){
+    public static void resetPlayerPoints(String playerName) {
         if (playerName == null || playerName.isEmpty()) return;
 
+        // Lấy dữ liệu của người chơi
         OfflinePlayer offlinePlayer = Bukkit.getOfflinePlayer(playerName);
         UUID playerUUID = offlinePlayer.getUniqueId();
 
         PlayerData playerData = getPlayerDataCache().get(playerUUID);
-        if (playerData == null){
+        if (playerData == null) {
             System.out.println("Không tìm thấy dữ liệu của người chơi: " + playerName);
             return;
         }
 
-        int levelPoints = (playerData.getLEVEL() - 1) * 3;
-
-        //1 hàm reset lại all stats về 1
-
-        playerData.resetStats();
-        playerData.getStats().settotalPoints(levelPoints);
-
-        Player player = Bukkit.getPlayer(playerUUID);
-        if (player != null){
-            player.setWalkSpeed(0.2f);
+        // Lấy CharacterData của người chơi (ví dụ như chọn nhân vật gần nhất)
+        CharacterData characterData = getCharacterData(offlinePlayer.getPlayer());
+        if (characterData == null) {
+            System.out.println("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
+            return;
         }
+
+        // Tính điểm level (level - 1) * 3
+        int levelPoints = (characterData.getLEVEL() - 1) * 3;
+
+        // Reset lại tất cả stats của nhân vật
+        characterData.resetStats();  // Giả sử resetStats là một phương thức trong Stats
+
+        // Đặt lại tổng điểm
+        characterData.getSTATS().settotalPoints(levelPoints);
+
+        // Nếu người chơi online, chỉnh sửa tốc độ di chuyển
+        Player player = Bukkit.getPlayer(playerUUID);
+        if (player != null) {
+            player.setWalkSpeed(0.2f);  // Đặt lại tốc độ di chuyển về mặc định
+        }
+
+        System.out.println("Đã reset điểm và stats của nhân vật người chơi: " + playerName);
     }
+
+
+    // Giả sử bạn muốn lấy nhân vật của người chơi bằng cách sử dụng ID nhân vật đã chọn
+    public static CharacterData getCharacterData(Player player) {
+        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
+
+        // Kiểm tra xem playerData có tồn tại không
+        if (playerData == null) {
+            return null;  // Không có dữ liệu người chơi, trả về null
+        }
+
+        // Lấy ID của nhân vật đã chọn gần đây (có thể là lastCharacterSelect)
+        int characterId = playerData.getLastCharacterSelect();
+
+        // Lấy thông tin nhân vật theo ID từ playerData
+        return playerData.getCharacters().get(characterId);  // Trả về dữ liệu của nhân vật
+    }
+
 }

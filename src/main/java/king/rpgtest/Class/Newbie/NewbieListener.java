@@ -1,5 +1,6 @@
 package king.rpgtest.Class.Newbie;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Color;
@@ -23,7 +24,7 @@ public class NewbieListener implements Listener {
         if (!(event.getDamager() instanceof Player damager)) return;
         UUID damagerUUID = damager.getUniqueId();
 
-        PlayerData damagerData = PlayerDataManager.getPlayerDataCache().get(damagerUUID);
+        CharacterData damagerData = PlayerDataManager.getCharacterData(damager);
         if (damagerData == null) return;
 
         boolean isNewbieDamager = "NEWBIE".equalsIgnoreCase(damagerData.getCLASS());
@@ -31,7 +32,7 @@ public class NewbieListener implements Listener {
         // Kiểm tra nếu người bị tấn công là Player
         boolean isNewbieTarget = false;
         if (event.getEntity() instanceof Player target) {
-            PlayerData targetData = PlayerDataManager.getPlayerDataCache().get(target.getUniqueId());
+            CharacterData targetData = PlayerDataManager.getCharacterData(target);
             if (targetData != null) {
                 isNewbieTarget = "NEWBIE".equalsIgnoreCase(targetData.getCLASS());
             }

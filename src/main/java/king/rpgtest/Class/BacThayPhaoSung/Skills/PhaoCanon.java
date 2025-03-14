@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -54,7 +55,7 @@ public class PhaoCanon extends Skill {
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(2.0);  // Hướng di chuyển của item
         final int maxDistance = 15;  // Tối đa 15m
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int skillLevel = playerData.getSkillLevel(name);
 
         new BukkitRunnable() {

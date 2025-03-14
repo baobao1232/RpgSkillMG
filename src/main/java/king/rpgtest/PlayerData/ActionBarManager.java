@@ -14,7 +14,7 @@ public class ActionBarManager {
     private static String hpMpText = "";
 
     public static void updateHPMP(Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         // Chuyển double thành int để không có số thập phân
         int currentHP = (int) player.getHealth();

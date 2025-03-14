@@ -35,6 +35,9 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
+import king.rpgtest.SelectCharacter.CharacterCommands;
+import king.rpgtest.SelectCharacter.CharacterListener;
+import king.rpgtest.SelectCharacter.CharacterManager;
 import king.rpgtest.SkillSystem.Buff.BuffCommands;
 import king.rpgtest.SkillSystem.SkillCommand;
 import king.rpgtest.SkillSystem.SkillListener;
@@ -196,6 +199,7 @@ public class Main extends JavaPlugin {
         getCommand("market").setExecutor(new MarketPlaceCommand(shopManager));
         getCommand("horse").setExecutor(new HorseCommand(horseManager));
         getCommand("buff").setExecutor(new BuffCommands());
+        getCommand("character").setExecutor(new CharacterCommands());
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
@@ -221,6 +225,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new NewbieListener(), this);
         getServer().getPluginManager().registerEvents(new ThuatSiListener(), this);
         getServer().getPluginManager().registerEvents(new Test(), this);
+        getServer().getPluginManager().registerEvents(new CharacterListener(), this);
     }
 
     private void updatePlayerData() {

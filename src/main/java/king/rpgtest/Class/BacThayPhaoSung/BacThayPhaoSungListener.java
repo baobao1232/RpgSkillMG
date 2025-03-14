@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
@@ -32,7 +33,7 @@ public class BacThayPhaoSungListener implements Listener {
         Player player = event.getPlayer();
         ItemStack item = player.getInventory().getItemInMainHand();
         UUID playerUUID = player.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         // Kiểm tra nếu người chơi đang cầm nỏ và nhấp chuột trái
         if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
@@ -149,7 +150,7 @@ public class BacThayPhaoSungListener implements Listener {
     @EventHandler
     public void onBacThayPhaoSungDanhThuong(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player player) {
-            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
             if (playerCLASS.equalsIgnoreCase("BACTHAYPHAOSUNG")) {
                 // Kiểm tra nếu không phải Crossbow

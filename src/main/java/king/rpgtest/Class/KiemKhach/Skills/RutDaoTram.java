@@ -3,6 +3,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -55,7 +56,7 @@ public class RutDaoTram extends Skill {
             deactivateSkill(caster);
             return;  // Nếu không có mục tiêu, kết thúc
         }
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int basedmg = damage + levelSkill * 3;
         int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.6, target);

@@ -2,6 +2,7 @@ package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -51,7 +52,7 @@ public class KhucHatRuNuThan extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
 
         int skillLevel = playerData.getSkillLevel(name);
 

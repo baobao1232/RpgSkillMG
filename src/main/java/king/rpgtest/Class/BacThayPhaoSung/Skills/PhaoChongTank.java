@@ -2,6 +2,7 @@ package king.rpgtest.Class.BacThayPhaoSung.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -120,7 +121,7 @@ public class PhaoChongTank extends Skill {
     }
 
     private void handleCollisionEffect(Player shooter, LivingEntity target, int finaldmg) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(shooter.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(shooter);
         // Chọn ngẫu nhiên một trong ba hiệu ứng
         int durationTime = 2 + playerData.getSkillLevel(name);
 

@@ -28,7 +28,7 @@ public class ThuatSiListener implements Listener {
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
-        String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+        String playerCLASS = PlayerDataManager.getPlayerClass(player);
         if(CastManager.isCasting(player.getName())){
             return;
         }

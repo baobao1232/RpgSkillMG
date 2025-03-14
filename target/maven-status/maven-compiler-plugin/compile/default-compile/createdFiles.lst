@@ -63,6 +63,7 @@ king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoTrongLuc.class
 king\rpgtest\SkillSystem\Cast\CastHandler$2.class
 king\rpgtest\effect\MagicEffect.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\KhucHatRuNuThan$1.class
+king\rpgtest\SelectCharacter\CharacterListener.class
 king\rpgtest\ItemSystem\ItemListener.class
 king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoDongBang$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\NgonLuaThanThanh.class
@@ -73,6 +74,7 @@ king\rpgtest\Class\BacThayPhaoSung\Skills\PhaoHoaTien.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$3.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$3.class
 king\rpgtest\Class\MucSu\MucSuListener.class
+king\rpgtest\PlayerData\CharacterData.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
@@ -256,6 +258,7 @@ king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$3.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\ItemSystem\ItemManager.class
+king\rpgtest\SelectCharacter\CharacterManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi.class
 king\rpgtest\effect\HinhChuX.class
 king\rpgtest\effect\HinhChuX$1.class
@@ -275,6 +278,7 @@ king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich.class
 king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1.class
+king\rpgtest\SelectCharacter\CharacterCommands.class
 king\rpgtest\SkillSystem\SkillManager$6.class
 king\rpgtest\effect\VongTronBungRa$1.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$1.class

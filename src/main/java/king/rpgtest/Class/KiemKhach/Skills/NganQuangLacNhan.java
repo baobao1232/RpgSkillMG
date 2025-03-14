@@ -1,6 +1,7 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -66,7 +67,7 @@ public class NganQuangLacNhan extends Skill {
 
     private void kichhoat(Player player) {
         deactivateSkill(player);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelskill = playerData.getSkillLevel(name);
         double radius = 2 * levelskill;
         int basedmg = damage + levelskill * 3;

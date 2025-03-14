@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -55,7 +56,7 @@ public class TamDoanTram extends Skill {
 
     private void dealDamage(Player caster) {
         UUID playerID = caster.getUniqueId();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerID);
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         if (playerData == null) {
             caster.sendMessage(PlayerDataManager.rpgprefix + "Không tìm thấy thông tin stats của bạn, vui lòng thoát ra vào lại");
             return;

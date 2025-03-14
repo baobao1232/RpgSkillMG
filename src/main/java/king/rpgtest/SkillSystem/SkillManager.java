@@ -11,6 +11,7 @@ import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -165,18 +166,24 @@ public class SkillManager {
             return -1;
         }
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        int manaCost = skill.getMana();
-        int playerMana = playerData.getCURRENTMP();
-
-        // Kiểm tra nếu người chơi đủ mana
-        if (playerMana < manaCost) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_mana",null));
+        // Lấy CharacterData của người chơi
+        CharacterData characterData = PlayerDataManager.getCharacterData(player);
+        if (characterData == null) {
+            player.sendMessage("Dữ liệu nhân vật không tìm thấy!");
             return -1;
         }
 
-        // Trừ mana của người chơi
-        playerData.setCURRENTMP(playerMana - manaCost);
+        int manaCost = skill.getMana();
+        int playerMana = characterData.getCURRENTMP();  // Sử dụng mana từ CharacterData
+
+        // Kiểm tra nếu người chơi đủ mana
+        if (playerMana < manaCost) {
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_mana", null));
+            return -1;
+        }
+
+        // Trừ mana của người chơi trong CharacterData
+        characterData.setCURRENTMP(playerMana - manaCost);
 
         // Nếu kỹ năng không có cooldown, thực hiện kỹ năng và đặt cooldown
         if (!hasCooldown(player, skill.getName())) {
@@ -212,6 +219,7 @@ public class SkillManager {
         // Trả về thời gian cooldown đã giảm theo level của kỹ năng
         return SkillManager.getCooldownByLevel(player, skill);
     }
+
 
 //    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
 //        ItemStack[] contents = player.getInventory().getContents();
@@ -418,12 +426,12 @@ public class SkillManager {
             return 0;
         }
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData == null) {
+        CharacterData characterData = PlayerDataManager.getCharacterData(player);
+        if (characterData == null) {
             return 0;
         }
 
-        return playerData.getSkillLevel(name);
+        return characterData.getSkillLevel(name);
     }
 
     //Debuff
@@ -791,8 +799,8 @@ public class SkillManager {
     }
 
     public static int healAmout(Player player, int baseHeal, double Factor, String name) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        int playerAP = playerData.getStats().getAP();
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        int playerAP = playerData.getSTATS().getAP();
         int baseUP = playerData.getSkillLevel(name) + baseHeal;
         double sqrtAP = Math.sqrt(playerAP);
         double additionalHeal = sqrtAP * Factor;
@@ -867,7 +875,7 @@ public class SkillManager {
 
     public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoLevel, LivingEntity target) {
         // Kiểm tra xem playerData có null không
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if (playerData == null) {
             Bukkit.getLogger().info("PlayerData is null. Cannot calculate skill damage.");
             return 0; // Trả về 0 nếu playerData là null
@@ -885,11 +893,11 @@ public class SkillManager {
         if (playerClass.equalsIgnoreCase("MUCSU") ||
                 playerClass.equalsIgnoreCase("PHAPSUNGUYENTO") ||
                 playerClass.equalsIgnoreCase("THUATSI")) {
-            power = playerData.getStats().getAP();
+            power = playerData.getSTATS().getAP();
         } else {
-            power = playerData.getStats().getSTR();
+            power = playerData.getSTATS().getSTR();
         }
-        int dex = playerData.getStats().getDEX();
+        int dex = playerData.getSTATS().getDEX();
         // Tính toán sát thương
         double damage = baseDamage + power + (skillLevel * heSoLevel);
         int finaldmg = PlayerUntil.crit(power, dex, (int) damage, target, "skill");
@@ -1186,7 +1194,7 @@ public class SkillManager {
     }
 
     public static void castSpell(LivingEntity entity, Material material, int startModelID, int scale, int trucX, int trucY, int trucZ, int duration) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(entity.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData((Player) entity);
         if(playerData != null && playerData.getCLASS().equals("PHAPSUNGUYENTO")){
             if(!playerData.hasSkill("Di Chuyển Ngâm Phép")){
                 PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, duration * 20, 5); // 1 = mức độ chậm
@@ -1306,7 +1314,7 @@ public class SkillManager {
 
     public static int getCooldownByLevel(Player player, Skill skill) {
         // Lấy cooldown gốc và level của kỹ năng
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         int cooldown = skill.getCooldown();
         String name = skill.getName();

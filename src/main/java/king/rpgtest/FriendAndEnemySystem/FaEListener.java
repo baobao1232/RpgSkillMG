@@ -1,5 +1,6 @@
 package king.rpgtest.FriendAndEnemySystem;
 
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
@@ -36,7 +37,7 @@ public class FaEListener implements Listener {
 
                     // Xử lý shift + right click để xoá kết bạn
                     if (event.isShiftClick() && event.isRightClick()) {
-                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player);
                         if (playerData != null && playerData.getFriendsList().contains(friendName)) {
                             // Xoá kết bạn ở bên người chơi hiện tại
                             playerData.removeFriend(friendName);

@@ -30,7 +30,7 @@ public class KiSiListener implements Listener {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
 
-            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
             if(playerCLASS.equals("KISI")){
                 long currentTime = System.currentTimeMillis();

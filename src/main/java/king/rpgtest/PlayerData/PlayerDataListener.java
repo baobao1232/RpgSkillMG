@@ -73,7 +73,7 @@ public class PlayerDataListener implements Listener {
         UUID playerUUID = player.getUniqueId();
 
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+            CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
             // Lấy giá trị từ cache và đặt cho người chơi
             int currentHP = playerData.getCURRENTHP();
@@ -84,7 +84,7 @@ public class PlayerDataListener implements Listener {
 
             int level = playerData.getLEVEL();
             int exp = playerData.getEXP();
-            int expRequiredForNextLevel = playerData.getEXPRequiredForNextLevel();
+            int expRequiredForNextLevel = playerData.getExpRequirementForLevel();
 
             // Kiểm tra expRequiredForNextLevel
             float expPercent = 0;
@@ -92,7 +92,7 @@ public class PlayerDataListener implements Listener {
                 expPercent = (float) exp / expRequiredForNextLevel;
             }
 
-            int speed = playerData.getStats().getSPD();
+            int speed = playerData.getSTATS().getSPD();
 
             // Cập nhật cấp độ và thanh EXP của người chơi
             player.setLevel(level);
@@ -140,7 +140,7 @@ public class PlayerDataListener implements Listener {
                 // Lặp qua tất cả người chơi trực tuyến và hồi mana cho họ
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     // Lấy PlayerData từ cache
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    CharacterData playerData = PlayerDataManager.getCharacterData(player);
                     if (playerData != null) {
                         // Gọi phương thức consumeFoodToRestoreMP với foodLevel của người chơi
                         int foodLevel = player.getFoodLevel();
@@ -203,8 +203,8 @@ public class PlayerDataListener implements Listener {
                 //member.sendMessage(ChatColor.RED + "Bạn đang ở quá xa để nhận được exp từ thành viên " + player.getName());
             }
         }
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        int xpBonus = playerData.getStats().getXPBONUS();
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        int xpBonus = playerData.getSTATS().getXPBONUS();
         if (xpBonus > 0){
             double xpBonusPercentage = xpBonus * 0.10 / 100.0;
             int bonusExp = (int) (totalExpChange * xpBonusPercentage);
@@ -222,13 +222,13 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onPlayerLevelup(PlayerLevelChangeEvent event) {
         Player player = event.getPlayer();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         // Cập nhật cấp độ của người chơi
         player.setLevel(playerData.getLEVEL());
         updateNametag(player);
         // Tính toán EXP yêu cầu cho cấp độ tiếp theo
-        int requiredExp = playerData.getEXPRequiredForNextLevel();
+        int requiredExp = playerData.getExpRequirementForLevel();
 
         // Tính toán tiến trình kinh nghiệm
         int currentExp = playerData.getEXP();
@@ -260,7 +260,7 @@ public class PlayerDataListener implements Listener {
             team.addEntry(player.getName());
         }
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int level = playerData.getLEVEL(); // Lấy cấp độ của người chơi
         String playerClass = playerData.getCLASS(); // Lấy lớp của người chơi
 
@@ -276,7 +276,7 @@ public class PlayerDataListener implements Listener {
     }
 
     public static void updateNametag(Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Team team = player.getScoreboard().getTeam(player.getName());
 
         if (team == null) return; // Đảm bảo team tồn tại
@@ -337,7 +337,7 @@ public class PlayerDataListener implements Listener {
         int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
 
 
-        String damagerClass = PlayerDataManager.getplayerCLASS(damager);
+        String damagerClass = PlayerDataManager.getPlayerClass(damager);
 
         // Kiểm tra nếu người đánh là MUCSU
         if ("MUCSU".equals(damagerClass)) {

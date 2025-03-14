@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills.BuffSkills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -50,14 +51,14 @@ public class KiemDinhThienHa extends Skill {
 
         // Lấy danh sách thành viên trong party
         List<Player> partyMembers = PartyManager.getPartyMembers(caster);
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         double buffpercentLevel = buffPercentLevel(levelSkill);
 
         // Buff tăng 20% sức mạnh cho mỗi thành viên trong party trong vòng 10 giây
         for (Player member : partyMembers) {
-            PlayerData memberData = PlayerDataManager.getPlayerDataCache().get(member.getUniqueId());
-            int currentStrength = memberData.getStats().getSTR(); // Lấy chỉ số sức mạnh hiện tại
+            CharacterData memberData = PlayerDataManager.getCharacterData(member);
+            int currentStrength = memberData.getSTATS().getSTR(); // Lấy chỉ số sức mạnh hiện tại
             int buffAmount = (int) (currentStrength * buffpercentLevel);
 
             if (Buff.hasBuff(member, name)) {

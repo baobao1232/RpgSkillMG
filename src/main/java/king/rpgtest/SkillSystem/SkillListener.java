@@ -9,6 +9,7 @@ import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -60,8 +61,8 @@ public class SkillListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         String title = event.getView().getOriginalTitle();
         Inventory inventory = event.getClickedInventory();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (inventory != null && title.equalsIgnoreCase("Cây Kỹ Năng: " + playerData.getCLASS())) {
             event.setCancelled(true);
             ItemStack clickedItem = event.getCurrentItem();
@@ -106,7 +107,7 @@ public class SkillListener implements Listener {
                                                         int clickCount = Integer.parseInt(incrementString); // Chuyển đổi chuỗi thành số nguyên
 
                                                         // Logic cập nhật level của kỹ năng và kiểm tra max level
-                                                        if (!playerData.getSkills().containsKey(itemName)) {
+                                                        if (!playerData.getSKILLS().containsKey(itemName)) {
                                                             playerData.setSkillLevel(itemName, 0);
                                                         }
 
@@ -124,7 +125,7 @@ public class SkillListener implements Listener {
                                                             return;
                                                         }
                                                         playerData.setSkillLevel(itemName, newLevel);
-                                                        playerData.getStats().setSkillPoints(playerData.getStats().getSkillPoints() - clickCount);
+                                                        playerData.getSTATS().setSkillPoints(playerData.getSTATS().getSkillPoints() - clickCount);
 //                                                        player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
                                                         applySkillPassive(player, itemName, newLevel); // Call passive skill
                                                         player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
@@ -143,7 +144,7 @@ public class SkillListener implements Listener {
 
                                 }
                             }
-                            PlayerDataManager.savePlayerData(playerData);
+                            PlayerDataManager.savePlayerData(playerData2);
                             player.sendMessage(ChatColor.GREEN + "Các skill của bạn đã được cập nhật thành công!");
                             player.closeInventory();
                         } else {
@@ -186,7 +187,7 @@ public class SkillListener implements Listener {
     public void clickGuiSkills(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         String title = event.getView().getOriginalTitle();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         if (title.equalsIgnoreCase("Kỹ năng" + " (" + playerData.getCLASS() + ")")) {
             int slotClicked = event.getRawSlot();
@@ -308,8 +309,8 @@ public class SkillListener implements Listener {
     public void onAcceptClick(InventoryClickEvent event) {
         String title = event.getView().getOriginalTitle();
         Player player = (Player) event.getWhoClicked();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (title.startsWith("Kỹ năng")) {
             Inventory clickedInventory = event.getClickedInventory();
             int slotClicked = event.getRawSlot();
@@ -333,7 +334,7 @@ public class SkillListener implements Listener {
                     }
 
                     // Lưu PlayerData đã được cập nhật lại vào cache
-                    PlayerDataManager.savePlayerData(playerData);
+                    PlayerDataManager.savePlayerData(playerData2);
                     player.closeInventory();
                     PlayerDataManager.displaySkills(player); // Load lại hotbar sau khi cập nhật kỹ năng
                 } else {
@@ -360,7 +361,7 @@ public class SkillListener implements Listener {
                     for (int i = 3; i <= 8; i++) {
                         player.getInventory().setItem(i, null);
                     }
-                    PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                    CharacterData playerData = PlayerDataManager.getCharacterData(player);
                     playerData.clearSkills();
 
                     // Tạo lại GUI kỹ năng với danh sách kỹ năng mới và mở nó cho người chơi
@@ -451,16 +452,28 @@ public class SkillListener implements Listener {
     }
 
     private void setPlayerClass(Player player, String className) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
-        if(playerData != null){
-            playerData.setCLASS(className);
-            PlayerDataManager.getPlayerDataCache().put(player.getUniqueId(), playerData);
+        if (playerData != null) {
+            // Kiểm tra nếu className thay đổi và hợp lệ
+            if (className != null && !className.isEmpty()) {
+                PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                playerData.setCLASS(className);
+                // Cập nhật lại dữ liệu của người chơi trong cache
+                PlayerDataManager.getPlayerDataCache().put(player.getUniqueId(), playerData2);
+            } else {
+                // Thêm hành động khi className không hợp lệ, có thể thông báo cho người chơi
+                player.sendMessage("Invalid class name.");
+            }
+        } else {
+            // Thêm xử lý nếu không tìm thấy dữ liệu người chơi
+            player.sendMessage("Player data not found.");
         }
     }
 
+
     private String getPlayerClass(Player player) {
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         String playerClass = playerData.getCLASS();
 
         if (playerClass != null) {
@@ -572,7 +585,7 @@ public class SkillListener implements Listener {
 
     private void updateSkillItemLore(ItemStack item, Player player) {
         ItemMeta meta = item.getItemMeta();
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
         if (meta != null) {
             String itemName = ChatColor.stripColor(SkillManager.extractName(meta.getDisplayName()));
             List<String> lore = meta.getLore();

@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiSi.Skills.BuffSkills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -48,7 +49,7 @@ public class PhanCongBaoTap extends Skill {
     }
 
     private void ThucHienSkill(Player caster){
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
 
         timecast = (levelSkill == 1) ? 20 : (levelSkill == 2) ? 13 : (levelSkill == 3) ? 6 : 20;

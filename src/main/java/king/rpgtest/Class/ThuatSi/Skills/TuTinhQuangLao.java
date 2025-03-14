@@ -1,6 +1,7 @@
 package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -44,7 +45,7 @@ public class TuTinhQuangLao extends Skill {
 
     public void ThucHienSkill(Player caster) {
 
-        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(caster.getUniqueId());
+        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int level = playerData.getSkillLevel(name);
         double range = 10.0 + level;
         // Lấy target trong tầm nhìn của người chơi

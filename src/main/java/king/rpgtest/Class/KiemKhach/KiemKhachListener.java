@@ -24,7 +24,7 @@ public class KiemKhachListener implements Listener {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
 
-            String playerCLASS = PlayerDataManager.getplayerCLASS(player);
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
             if(playerCLASS.equals("KIEMKHACH")){
                 long currentTime = System.currentTimeMillis();
