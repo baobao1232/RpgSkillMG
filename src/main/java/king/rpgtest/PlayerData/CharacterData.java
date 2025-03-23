@@ -1,6 +1,10 @@
 package king.rpgtest.PlayerData;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.PlayerInventory;
 
 import java.util.List;
 import java.util.Map;
@@ -22,11 +26,13 @@ public class CharacterData {
     private Map<String, Integer> ELEMENTS;
     private Map<String, Integer> SKILLS;
     private int KILL;
+    private SerializableLocation location; // Sử dụng class mới
+    private String inventoryBase64; // 🔥 Lưu Inventory dưới dạng Base64
 
     // Constructor
     public CharacterData(String NAME, String CLASS, List<String> SUBCLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
                          Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
-                         Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int KILL) {
+                         Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int KILL, Location location, String inventory) {
         this.NAME = NAME;
         this.CLASS = CLASS;
         this.SUBCLASS = SUBCLASS;
@@ -42,6 +48,8 @@ public class CharacterData {
         this.ELEMENTS = ELEMENTS;
         this.SKILLS = SKILLS;
         this.KILL = KILL;
+        this.location = SerializableLocation.fromLocation(location);
+        this.inventoryBase64 = inventoryBase64; //
     }
 
     // Getters and setters
@@ -236,5 +244,20 @@ public class CharacterData {
             setCURRENTMP(newMP);
         }
     }
+    // Getter và Setter cho Location
+    public Location getLocation() {
+        return location.toBukkitLocation();
+    }
 
+    public void setLocation(Location location) {
+        this.location = SerializableLocation.fromLocation(location);
+    }
+
+    public String getInventoryBase64() {
+        return inventoryBase64;
+    }
+
+    public void setInventoryBase64(String inventoryBase64) {
+        this.inventoryBase64 = inventoryBase64;
+    }
 }

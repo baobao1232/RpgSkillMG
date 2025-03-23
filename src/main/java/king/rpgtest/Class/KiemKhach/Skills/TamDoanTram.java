@@ -123,11 +123,11 @@ public class TamDoanTram extends Skill {
                     caster.swingMainHand();
 
                     if (attackIndex == 0) {
-                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
+                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
                     } else if (attackIndex == 1) {
-                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 30, 0, 0);
+                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 30, 0, 0);
                     } else if (attackIndex == 2) {
-                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 120, 0, 0);
+                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 120, 0, 0);
                     }
                 }
 

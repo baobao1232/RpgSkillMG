@@ -84,7 +84,7 @@ public class HoiPhongThuc extends Skill {
             default: timestun = 0; return;
         }
 
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2109, 2112, 3, 0,-90,0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2109, 2112, 3, 0,-90,0,0);
         // Di chuyển caster về phía mục tiêu
         new BukkitRunnable() {
             private int steps = 0; // Biến để theo dõi số bước di chuyển
@@ -122,7 +122,7 @@ public class HoiPhongThuc extends Skill {
                         caster.swingMainHand();
                         SkillManager.gaydmgSkill(caster, finalTarget, finaldmg);
                         SkillManager.applyStun(finalTarget, timestun);
-                        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0, 0);
+                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0, 0);
                         caster.getWorld().playSound(
                                 caster.getLocation(),                 // Vị trí phát âm thanh
                                 Sound.ENTITY_PLAYER_ATTACK_SWEEP,    // Âm thanh khi chém quét

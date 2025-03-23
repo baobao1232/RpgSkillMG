@@ -197,7 +197,7 @@ public class ThanhQuang extends Skill {
                                     continue; // Bỏ qua entity này
                                 }
 
-                                SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 191201, 191209, 2, 0,0,0,0);
+                                SkillManager.itemdisplaySkill(livingEntity,null, Material.PAPER, 191201, 191209, 2, 0,0,0,0);
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
 //                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
 //                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);

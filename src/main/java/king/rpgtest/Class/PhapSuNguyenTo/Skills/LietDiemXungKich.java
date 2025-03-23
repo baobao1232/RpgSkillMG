@@ -113,7 +113,7 @@ public class LietDiemXungKich extends Skill {
 
                     // Lấy vị trí của mục tiêu
                     Location targetLocation = target.getLocation();
-                    SkillManager.itemdisplaySkill(target, Material.PAPER, 2383, 2388, 4, 90, 0, 0, 0);
+                    SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2383, 2388, 4, 90, 0, 0, 0);
                     SkillManager.gaydmgSkill(caster, target, finaldmg);
                     // Lấy danh sách các LivingEntity trong radius
                     List<LivingEntity> entitiesInRadius = target.getWorld().getEntitiesByClass(LivingEntity.class)

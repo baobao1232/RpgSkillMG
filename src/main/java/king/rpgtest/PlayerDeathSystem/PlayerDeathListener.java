@@ -155,7 +155,7 @@ public class PlayerDeathListener implements Listener {
     // Xử lý hồi sinh người chơi
     private void respawnPlayer(Player player, Player killer) {
         PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-        Location safeLocation = new Location(Bukkit.getWorld("rpg"), 1110, 96.5, -723);
+        Location safeLocation = new Location(Bukkit.getWorld("maprework"), 932, 67, -1216  );
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);

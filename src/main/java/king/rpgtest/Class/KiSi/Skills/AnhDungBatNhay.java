@@ -74,7 +74,7 @@ public class AnhDungBatNhay extends Skill {
                 .filter(entity -> entity instanceof LivingEntity && entity != player)
                 .map(entity -> (LivingEntity) entity)
                 .toList(); // Chuyển đổi danh sách
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 191100, 191107, 4,90,0,0,0);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 191100, 191107, 4,90,0,0,0);
         player.swingMainHand();
         for (LivingEntity entity : nearbyEntities) {
             double distance = entity.getLocation().distance(location);

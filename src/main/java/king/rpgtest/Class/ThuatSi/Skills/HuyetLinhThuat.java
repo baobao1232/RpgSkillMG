@@ -52,7 +52,7 @@ public class HuyetLinhThuat extends Skill {
         int scale = (int) radius + 2;
         double totalHealthStolen = 0; // Tổng số máu đã hút
 
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2744, 2751, scale, 90,0,0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2744, 2751, scale, 90,0,0,0);
         // Lấy danh sách các LivingEntity trong bán kính
         List<LivingEntity> entitiesInRange = caster.getWorld().getLivingEntities().stream()
                 .filter(entity -> entity.getLocation().distance(caster.getLocation()) <= radius && entity != caster)

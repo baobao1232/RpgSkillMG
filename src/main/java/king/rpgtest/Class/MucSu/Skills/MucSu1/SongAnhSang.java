@@ -44,7 +44,7 @@ public class SongAnhSang extends Skill {
     }
 
     private void ThucHienSkill(Player player){
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
         // Tạo hiệu ứng swing cho người chơi
         player.swingMainHand();
         deactivateSkill(player);
@@ -63,7 +63,7 @@ public class SongAnhSang extends Skill {
             // Gây sát thương cho đối tượng
             SkillManager.gaydmgSkill(player, target, finaldmg);
             // Tính toán knockback
-            SkillManager.itemdisplaySkill(target, Material.PAPER, 2744, 2751 ,2 , 0,0 ,0 ,0);
+            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2744, 2751 ,2 , 0,0 ,0 ,0);
             Vector entityDirection = target.getLocation().getDirection().normalize();
             Vector knockback = entityDirection.multiply(-1).setY(0).multiply(1.5); // Hất ngược 1.5 block về phía sau của entity
             target.setVelocity(target.getVelocity().add(knockback));

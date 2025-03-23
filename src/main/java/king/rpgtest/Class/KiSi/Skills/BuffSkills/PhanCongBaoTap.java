@@ -64,7 +64,7 @@ public class PhanCongBaoTap extends Skill {
                 existTinhThanKSi.extend(time); // Kéo dài thời gian buff nếu đã tồn tại
                 return;
             }
-            SkillManager.itemdisplaySkill(member, Material.PAPER, 2216, 2219, 1, 0, 0, 0, time); // Hiển thị item skill
+            SkillManager.itemdisplaySkill(member,null, Material.PAPER, 2216, 2219, 1, 0, 0, 0, time); // Hiển thị item skill
             Buff phanDmg = new Buff(name, "Phản Damage", 0, time, Buff.BuffType.BUFF);
             phanDmg.apply(member); // Áp dụng buff phản damage
 

@@ -109,6 +109,13 @@ public class PlayerDataListener implements Listener {
 //        updateActionBar(player);
     }
 
+    @EventHandler
+    public void onItemSwitch(PlayerItemHeldEvent event) {
+        Player player = event.getPlayer();
+
+        // Xóa action bar bằng cách gửi một chuỗi rỗng
+        player.sendActionBar("");
+    }
 
     @EventHandler
     public void onPlayerQuit(PlayerQuitEvent event) {
@@ -122,11 +129,12 @@ public class PlayerDataListener implements Listener {
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             // Truy xuất PlayerData từ cache
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+            int currentCharacterId = playerData.getLastCharacterSelect();
 
             // Sử dụng ExecutorService để thực hiện lưu trữ dữ liệu bất đồng bộ
             ExecutorService executor = Executors.newSingleThreadExecutor();
             executor.submit(() -> {
-                PlayerDataManager.savePlayerData(playerData); // Sử dụng PlayerData thay vì Player
+                PlayerDataManager.savePlayerData(playerData, currentCharacterId); // Sử dụng PlayerData thay vì Player
                 executor.shutdown();
             });
         }
@@ -336,17 +344,22 @@ public class PlayerDataListener implements Listener {
         double finalDamage = PlayerDataManager.getPlayerDamage(damager, 1, victim);
         int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
 
+        if(SkillManager.isTargetInParty(damager, victim)){
+            event.setCancelled(true);
+            return;
+        }
 
         String damagerClass = PlayerDataManager.getPlayerClass(damager);
 
         // Kiểm tra nếu người đánh là MUCSU
         if ("MUCSU".equals(damagerClass)) {
             if (CastManager.isCasting(damager.getName())) {
+                damager.sendMessage("Trong pt danh cc a?");
                 event.setCancelled(true);
                 return;
             }
 
-            SkillManager.itemdisplaySkill(damager, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
+            SkillManager.itemdisplaySkill(damager,null, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
         }
 
         if (victim instanceof Player victimPlayer) {
@@ -378,6 +391,10 @@ public class PlayerDataListener implements Listener {
         double finalDamage = PlayerDataManager.getPlayerDamage(player, rawDamage, player);
         int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
 
+        if (SkillManager.isTargetInParty(player, (LivingEntity) event.getDamager())) {
+            event.setCancelled(true);
+            return;
+        }
 
         if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
             if (event.getDamager() instanceof LivingEntity damager) {

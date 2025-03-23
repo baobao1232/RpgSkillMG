@@ -43,7 +43,7 @@ public class DamLiemChop extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    private void ThucHienSkill(Player caster) {
         PlayerDataManager.showHoloSkill(caster, name);
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
@@ -61,7 +61,7 @@ public class DamLiemChop extends Skill {
         if (!targets.isEmpty()) {
             // Nếu có mục tiêu, gây sát thương cho mục tiêu đầu tiên
             LivingEntity target = targets.get(0);
-            if(SkillManager.isTargetInParty(caster, target)){
+            if (SkillManager.isTargetInParty(caster, target)) {
                 return;
             }
 
@@ -83,6 +83,7 @@ public class DamLiemChop extends Skill {
                     public void run() {
                         // Gây sát thương cho mục tiêu
                         SkillManager.gaydmgSkill(caster, target, finalDmg);
+                        spawnModel(target);
                         caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
 
                     }
@@ -90,8 +91,27 @@ public class DamLiemChop extends Skill {
             }
         }
         deactivateSkill(caster);
-        // Dù có mục tiêu hay không, vẫn gọi hiệu ứng particles
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2182, 2186, 1,90,0,0,0);
     }
+    private void spawnModel(LivingEntity target){
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, 0, 0, 0);
+            }
+        }.runTaskLater(Main.getPlugin(), 6L); // 6 ticks = 0.3 giây
 
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, 45, 0, 0);
+            }
+        }.runTaskLater(Main.getPlugin(), 12L); // 12 ticks = 0.6 giây
+
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, -45, 0, 0);
+            }
+        }.runTaskLater(Main.getPlugin(), 18L); // 18 ticks = 0.9 giây
+    }
 }

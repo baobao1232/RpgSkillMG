@@ -1,6 +1,9 @@
 package king.rpgtest;
 
-import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.ChatSystem.ChatCommand;
+import king.rpgtest.ChatSystem.ChatListener;
+import king.rpgtest.ChatSystem.ChatManager;
+import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
@@ -37,7 +40,6 @@ import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SelectCharacter.CharacterCommands;
 import king.rpgtest.SelectCharacter.CharacterListener;
-import king.rpgtest.SelectCharacter.CharacterManager;
 import king.rpgtest.SkillSystem.Buff.BuffCommands;
 import king.rpgtest.SkillSystem.SkillCommand;
 import king.rpgtest.SkillSystem.SkillListener;
@@ -55,7 +57,6 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.UUID;
 
 public class Main extends JavaPlugin {
@@ -98,20 +99,28 @@ public class Main extends JavaPlugin {
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
             new ManaPlaceholderExpansion().register();
         }
+        ChatManager.setup();
     }
 
     @Override
     public void onDisable() {
+        // Xóa stats trước khi lưu
         for (Player player : Bukkit.getOnlinePlayers()) {
+            ItemListener.removePlayerStats(player.getUniqueId());
             ItemListener.clearhash(player);
         }
 
-        PlayerDataManager.removeAllHolograms();
+        // Lưu tất cả dữ liệu người chơi
         PlayerDataManager.saveAllPlayerDataToJson();
+
+        // Xóa holograms
+        PlayerDataManager.removeAllHolograms();
+
         getLogger().info("RPGTEST đã được tắt");
         instance = null;
         getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
     }
+
 
     public static Main getPlugin() {
         return instance;
@@ -200,6 +209,7 @@ public class Main extends JavaPlugin {
         getCommand("horse").setExecutor(new HorseCommand(horseManager));
         getCommand("buff").setExecutor(new BuffCommands());
         getCommand("character").setExecutor(new CharacterCommands());
+        getCommand("chat").setExecutor(new ChatCommand());
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
@@ -208,7 +218,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new MucSuListener(), this);
         getServer().getPluginManager().registerEvents(new ClassListener(itemManager), this);
-        getServer().getPluginManager().registerEvents(new BacThayPhaoSungListener(), this);
+        getServer().getPluginManager().registerEvents(new XaThuListener(), this);
         getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this, partyManager), this);
         getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
         getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
@@ -226,6 +236,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ThuatSiListener(), this);
         getServer().getPluginManager().registerEvents(new Test(), this);
         getServer().getPluginManager().registerEvents(new CharacterListener(), this);
+        getServer().getPluginManager().registerEvents(new ChatListener(), this);
     }
 
     private void updatePlayerData() {

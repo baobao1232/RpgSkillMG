@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
-import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
@@ -44,8 +44,6 @@ import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
@@ -69,131 +67,115 @@ public class PlayerDataManager {
         LocalDateTime currentTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = currentTime.format(formatter);
-        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
 
-        // Kiểm tra xem người chơi đã có dữ liệu trong cache chưa
+        Bukkit.getLogger().info("🔍 Player folder path: " + playerFolder.getAbsolutePath());
+
+        PlayerData playerData;
+
         if (playerDataCache.containsKey(playerUUID)) {
-            PlayerData playerData = playerDataCache.get(playerUUID);
-
-            // Lấy ID nhân vật đã chọn gần nhất từ lastCharacterSelect
-            int lastCharacterSelectId = playerData.getLastCharacterSelect();
-            CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
-
-            // Gọi hàm sendPlayerStats nếu bạn cần gửi stats nhân vật cho người chơi
-            sendPlayerStats(player, characterData);
+            playerData = playerDataCache.get(playerUUID);
         } else {
-            // Nếu không có dữ liệu trong cache, đọc từ tệp JSON hoặc tạo mới
             File playerFile = new File(playerFolder, playerUUID + ".json");
 
             if (playerFile.exists()) {
-                // Nếu có tệp JSON, đọc dữ liệu từ tệp
                 try {
                     String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
-                    PlayerData playerData = PlayerData.fromJson(jsonData);
+                    playerData = PlayerData.fromJson(jsonData);
                     playerDataCache.put(playerUUID, playerData);
-
-                    // Lấy ID nhân vật đã chọn gần nhất từ lastCharacterSelect
-                    int lastCharacterSelectId = playerData.getLastCharacterSelect();
-                    CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
-
-                    // Gọi hàm sendPlayerStats nếu bạn cần gửi stats nhân vật cho người chơi
-                    sendPlayerStats(player, characterData);
                 } catch (IOException e) {
+                    Bukkit.getLogger().severe("❌ Lỗi khi đọc dữ liệu từ file JSON!");
                     e.printStackTrace();
-                    player.sendMessage("Đã xảy ra lỗi khi tải dữ liệu của bạn.");
+                    player.sendMessage(ChatColor.RED + "Đã xảy ra lỗi khi tải dữ liệu của bạn.");
+                    return;
                 }
             } else {
-                // Nếu không có tệp JSON, tạo dữ liệu mới và lưu vào cache và tệp
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0); // Stats mặc định
-                int defaultMAXHP = defaultStats.getHP() * 10;
-                int defaultMAXMP = defaultStats.getMP() * 5;
+                Bukkit.getLogger().info("📂 Không tìm thấy dữ liệu, tạo nhân vật mới...");
 
-                // Tạo một đối tượng Map để lưu trữ thông tin về kỹ năng
-                Map<Integer, String> defaultSlotSkills = new HashMap<>();
-                defaultSlotSkills.put(45, "");
-                defaultSlotSkills.put(46, "");
-                defaultSlotSkills.put(47, "");
-                defaultSlotSkills.put(48, "");
-                defaultSlotSkills.put(49, "");
-                defaultSlotSkills.put(50, "");
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0);
+                Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
+                String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
-                List<String> defaultFriendsList = new ArrayList<>();
-                defaultFriendsList.add("KingCiC");
-                List<String> defaultSubCLASS = new ArrayList<>();
-
-                // Tạo CharacterData với stats mặc định
                 CharacterData characterData = new CharacterData(
-                        "DefaultCharacter", "NEWBIE", defaultSubCLASS, 1, 0, 100, defaultStats, defaultSlotSkills,
-                        defaultMAXHP, defaultMAXMP, defaultMAXHP, defaultMAXMP, new HashMap<>(), new HashMap<>(), 0);
-
-                // Tạo một Map chứa các nhân vật
-                Map<Integer, CharacterData> characters = new HashMap<>();
-                characters.put(1, characterData); // Giả sử ID nhân vật là 1
-
-                // Tạo đối tượng PlayerData với thông tin mới và lưu lastCharacterSelect là 1
-                PlayerData playerData = new PlayerData(
-                        playerUUID,
-                        player.getName(),
-                        formattedTime,
-                        characters, // Sử dụng Map chứa nhân vật
-                        defaultFriendsList,
-                        new ArrayList<>(),
-                        new ArrayList<>(),
-                        new ArrayList<>(),
-                        0, // Trang bạn bè mặc định
-                        0, // ID chết mặc định
-                        new HashMap<>(),
-                        1 // Lưu ID nhân vật được chọn gần nhất (mặc định là 1)
+                        player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
+                        new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0,
+                        spawnLocation, defaultInvBase64
                 );
 
-                // Gọi hàm sendPlayerStats để gửi stats nhân vật cho người chơi ngay khi tạo
-                sendPlayerStats(player, characterData);
+                Map<Integer, CharacterData> characters = new HashMap<>();
+                characters.put(1, characterData);
 
-                // Lưu playerData vào cache và tệp
+                playerData = new PlayerData(
+                        playerUUID, player.getName(), formattedTime, characters,
+                        new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                        0, 0, new HashMap<>(), 1
+                );
+
+                player.teleport(spawnLocation);
                 playerDataCache.put(playerUUID, playerData);
-                savePlayerData(playerData);
+
+                // 🟢 Gọi savePlayerData với ID nhân vật hiện tại
+                savePlayerData(playerData, 1);
             }
         }
+
+        int lastCharacterSelectId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+
+        if (characterData == null) {
+            player.sendMessage(ChatColor.RED + "❌ Lỗi: Không tìm thấy nhân vật được chọn.");
+            return;
+        }
+
+        Bukkit.getLogger().info("🛠️ Loading inventory for character ID " + lastCharacterSelectId + " -> " + characterData.getNAME());
+        player.getInventory().clear();
+
+        if (characterData.getInventoryBase64() != null) {
+            InventoryUtils.fromBase64(player.getInventory(), characterData.getInventoryBase64());
+            Bukkit.getLogger().info("✅ Inventory loaded for character ID " + lastCharacterSelectId);
+        } else {
+            Bukkit.getLogger().warning("⚠️ Không tìm thấy inventoryBase64 cho nhân vật ID: " + lastCharacterSelectId);
+        }
+
+        if (characterData.getLocation() != null) {
+            player.teleport(characterData.getLocation());
+            Bukkit.getLogger().info("🚀 Teleported player to saved location of character ID " + lastCharacterSelectId);
+        } else {
+            Bukkit.getLogger().warning("⚠️ Không tìm thấy vị trí lưu của nhân vật ID: " + lastCharacterSelectId);
+        }
+
+        displaySkills(player);
     }
 
-
-    public static void setLastCharacterSelect(Player player, int characterId) {
+    public static void setLastCharacterSelect(Player player, int newCharacterId) {
         UUID playerUUID = player.getUniqueId();
 
-        // Lấy dữ liệu người chơi từ cache
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
+            int previousCharacterId = playerData.getLastCharacterSelect(); // 🟢 Lưu ID nhân vật cũ
 
-            // Cập nhật ID nhân vật đã chọn gần nhất
-            playerData.setLastCharacterSelect(characterId);
+            Bukkit.getLogger().info("🔄 Switching character: " + previousCharacterId + " -> " + newCharacterId);
 
-            // Cập nhật lại vào cache và lưu lại tệp JSON
+            // ✅ Lưu inventory của nhân vật hiện tại trước khi đổi
+            savePlayerData(playerData, previousCharacterId);
+
+            // ✅ Cập nhật nhân vật mới sau khi đã lưu nhân vật cũ
+            playerData.setLastCharacterSelect(newCharacterId);
+
+            // ✅ Lưu lại dữ liệu mới
+            savePlayerData(playerData, newCharacterId);
+
+            // ✅ Cập nhật cache để tránh giữ dữ liệu cũ
             playerDataCache.put(playerUUID, playerData);
-            savePlayerData(playerData);
-
         }
     }
 
-
-    public static void sendPlayerStats(Player player, CharacterData characterData) {
-        // Lấy thông tin Stats từ CharacterData
-        Stats stats = characterData.getSTATS();
-
-        // Gửi thông tin stats cho người chơi
-        // Giả sử Stats có phương thức toJSON() để chuyển đổi thành chuỗi JSON hoặc có thể dùng phương thức khác
-        player.sendMessage("Stats của bạn: " + stats.toJSON());
-    }
-
-
-
-    public static void savePlayerData(PlayerData playerData) {
-        Bukkit.getLogger().info("day la save player data");
-        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
-
+    public static void savePlayerData(PlayerData playerData, int previousCharacterId) {
         UUID playerUUID = playerData.getUUID();
+
         if (!playerFolder.exists()) {
-            playerFolder.mkdirs(); // Tạo thư mục nếu chưa tồn tại
+            playerFolder.mkdirs();
         }
+
         File playerFile = new File(playerFolder, playerUUID + ".json");
 
         try {
@@ -201,16 +183,32 @@ public class PlayerDataManager {
                 playerFile.createNewFile();
             }
 
-            // Sử dụng Gson để chuyển đổi đối tượng PlayerData thành chuỗi JSON định dạng đẹp
+            Player player = Bukkit.getPlayer(playerUUID);
+
+            // 🟢 Debug: ID nhân vật trước và sau khi đổi
+            int lastCharacterSelectId = playerData.getLastCharacterSelect();
+            Bukkit.getLogger().info("💾 [DEBUG] Saving player data...");
+            Bukkit.getLogger().info("🔄 [DEBUG] Previous character ID: " + previousCharacterId);
+            Bukkit.getLogger().info("🔄 [DEBUG] Last character selected: " + lastCharacterSelectId);
+
+            // Lưu inventory của nhân vật trước khi đổi
+            CharacterData previousCharacter = playerData.getCharacters().get(previousCharacterId);
+            if (previousCharacter != null && player != null) {
+                previousCharacter.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
+                Bukkit.getLogger().info("💾 [DEBUG] Final inventory save for character ID " + previousCharacterId + " -> " + previousCharacter.getNAME());
+            }
+
             String jsonData = gson.toJson(playerData);
-            //Bukkit.getLogger().info("Saving player data: " + jsonData); // In ra nội dung JSON để kiểm tra
 
             try (FileWriter writer = new FileWriter(playerFile)) {
-                writer.write(jsonData); // Viết chuỗi JSON vào tệp
+                writer.write(jsonData);
             }
+
+            // 🟢 Debug sau khi lưu file
+            Bukkit.getLogger().info("✅ [DEBUG] Player data saved for " + playerUUID);
+
         } catch (IOException e) {
-            // Ghi thông báo lỗi chi tiết
-            System.err.println("Lỗi khi lưu dữ liệu người chơi " + playerUUID + ": " + e.getMessage());
+            Bukkit.getLogger().severe("❌ [ERROR] Lỗi khi lưu dữ liệu người chơi " + playerUUID + ": " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -261,37 +259,51 @@ public class PlayerDataManager {
 
     public static void saveAllPlayerDataToJson() {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
-        Bukkit.getLogger().info("Player folder path: " + playerFolder.getAbsolutePath());
+        Bukkit.getLogger().info("📂 Player folder path: " + playerFolder.getAbsolutePath());
+
+        // Đảm bảo thư mục tồn tại
+        if (!playerFolder.exists()) {
+            playerFolder.mkdirs();
+            Bukkit.getLogger().warning("⚠️ Thư mục playerFolder không tồn tại, đã tạo mới.");
+        }
 
         for (Map.Entry<UUID, PlayerData> entry : playerDataCache.entrySet()) {
             UUID playerUUID = entry.getKey();
-            Player player = Bukkit.getPlayer(playerUUID); // Lấy đối tượng Player
+            Player player = Bukkit.getPlayer(playerUUID);
             PlayerData playerData = entry.getValue();
 
-            if (player != null) { // Kiểm tra xem người chơi có tồn tại không
-                // Cập nhật CURRENTHP từ sức khỏe hiện tại
+            if (player != null) {
                 int currentHP = (int) player.getHealth();
                 int selectedCharacterId = playerData.getLastCharacterSelect();
                 CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+
+
                 if (characterData != null) {
-                    characterData.setCURRENTHP(currentHP); // Cập nhật CURRENTHP cho nhân vật đã chọn
+                    characterData.setLocation(player.getLocation());
+                    characterData.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
+                    characterData.setCURRENTHP((int) player.getHealth()); // ✅ Lưu HP hiện tại
+                    characterData.setCURRENTMP(player.getFoodLevel());   // ✅ Lưu MP (có thể đổi cách lưu)
+                }else{
+                    Bukkit.getLogger().warning("⚠️ Không tìm thấy characterData cho UUID: " + playerUUID);
+                    continue; // Bỏ qua nếu characterData không tồn tại
                 }
             }
 
-            // Xóa thống kê người chơi trước khi lưu
+            // Xóa stats trước khi lưu
             ItemListener.removePlayerStats(playerUUID);
 
-            // Tạo tên tệp dựa trên UUID
+            // Tạo tệp lưu trữ
             String fileName = playerUUID.toString() + ".json";
             File playerFile = new File(playerFolder, fileName);
 
-            // Ghi dữ liệu người chơi vào tệp
+            // Ghi dữ liệu vào file JSON
             try (FileWriter writer = new FileWriter(playerFile)) {
-                // Sử dụng Gson để chuyển đối PlayerData thành JSON và ghi vào tệp
                 String jsonData = gson.toJson(playerData);
                 writer.write(jsonData);
+                writer.flush();
+                Bukkit.getLogger().info("✅ Đã lưu dữ liệu cho player: " + playerUUID);
             } catch (IOException e) {
-                // Log lỗi nếu xảy ra
+                Bukkit.getLogger().severe("❌ Lỗi khi lưu dữ liệu player " + playerUUID + ": " + e.getMessage());
                 e.printStackTrace();
             }
         }
@@ -645,7 +657,7 @@ public class PlayerDataManager {
                 playerDataCache.put(playerUUID, playerData);
 
                 // Lưu dữ liệu mới vào tệp
-                savePlayerData(playerData);
+                savePlayerData(playerData, selectedCharacterId);
             } else {
                 player.sendMessage("Không tìm thấy nhân vật đã chọn.");
             }
@@ -655,55 +667,56 @@ public class PlayerDataManager {
     }
 
     public static void displaySkills(Player player) {
-        // Lấy CharacterData từ cache của người chơi
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        if (playerData != null) {
-            // Lấy nhân vật đã chọn của người chơi
-            int selectedCharacterId = playerData.getLastCharacterSelect();
-            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+        if (playerData == null) {
+            player.sendMessage("❌ Không tìm thấy dữ liệu nhân vật.");
+            return;
+        }
 
-            if (characterData == null) {
-                player.sendMessage("Không tìm thấy nhân vật đã chọn.");
-                return;
-            }
+        int selectedCharacterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
 
-            if (player.getGameMode() == GameMode.CREATIVE) {
-                return;
-            }
+        if (characterData == null) {
+            player.sendMessage("❌ Không tìm thấy nhân vật đã chọn.");
+            return;
+        }
 
-            Inventory hotbar = player.getInventory();
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
 
-            // Lấy danh sách kỹ năng từ SLOTSKILL của nhân vật
-            Map<Integer, String> slotSkills = characterData.getSLOTSKILL();
+        Inventory hotbar = player.getInventory();
+        Map<Integer, String> slotSkills = characterData.getSLOTSKILL();
 
-            // Duyệt qua các slot trong hotbar (từ 45 đến 53)
-            for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
-                // Kiểm tra xem tên kỹ năng không rỗng
-                if (slotSkills.containsKey(cacheSlot)) {
-                    String skillName = SkillManager.extractName(ChatColor.stripColor(slotSkills.get(cacheSlot)));
-                    // Kiểm tra xem tên kỹ năng có null không
-                    if (skillName != null) {
-                        Skill skill = getSkillByName(skillName);
-                        int skillLevel = characterData.getSkillLevel(skillName);  // Lấy level kỹ năng từ CharacterData
-                        // Kiểm tra xem kỹ năng có null không
-                        if (skill != null) {
-                            // Tạo ItemStack để đặt vào hotbar
-                            ItemStack skillItem = createSkillItem(skillName);
-                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(), skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), skill.getCast(), player, "skill");
-                            hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
-                            player.sendMessage(skillName);
-                        } else {
-                            // Nếu không có kỹ năng tương ứng với tên, đặt GLASS vào slot đó
-                            hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
-                        }
+        // ✅ Chuẩn bị item GLASS để tránh tạo lại nhiều lần
+        ItemStack emptySlotItem = new ItemStack(Material.GLASS);
+
+        for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
+            String rawSkillName = slotSkills.get(cacheSlot);
+
+            if (rawSkillName != null && !rawSkillName.isEmpty()) {
+                String skillName = SkillManager.extractName(ChatColor.stripColor(rawSkillName));
+
+                if (skillName != null) {
+                    Skill skill = getSkillByName(skillName);
+                    int skillLevel = characterData.getSkillLevel(skillName);
+
+                    if (skill != null) {
+                        ItemStack skillItem = createSkillItem(skillName);
+                        skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
+                                skill.getMana(), skill.getLevelRequired(), skillLevel,
+                                skill.getmaxLevel(), skill.getmodelId(), skill.getCast(),
+                                player, "skill");
+
+                        hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                     } else {
-                        // Nếu tên kỹ năng là null, đặt GLASS vào slot đó
-                        hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
+                        hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
                     }
                 } else {
-                    // Nếu slot không có kỹ năng, đặt GLASS vào slot đó
-                    hotbar.setItem(convertCacheslot(cacheSlot), new ItemStack(Material.GLASS));
+                    hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
                 }
+            } else {
+                hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
             }
         }
     }
@@ -761,8 +774,8 @@ public class PlayerDataManager {
                 return PhapSuNguyenToListener.phapsu_color_chat + "PS";
             case "KIEMKHACH":
                 return KiemKhachListener.kiemkhach_Color_chat + "KK";
-            case "BACTHAYPHAOSUNG":
-                return BacThayPhaoSungListener.bacthayPhaosung_Color_chat +"BT";
+            case "XATHU":
+                return XaThuListener.xathu_Color_chat +"XT";
             case "MUCSU":
                 return MucSuListener.mucSu_Color_chat + "MS";
             case "TRIEUHOISU":
@@ -773,6 +786,29 @@ public class PlayerDataManager {
                 return ThuatSiListener.thuatsi_color_chat + "TS";
             default:
                 return "§9NEW"; // Màu xám cho lớp mặc định
+        }
+    }
+
+    public static ChatColor displayClassColor(String className) {
+        switch (className) {
+            case "NEWBIE":
+                return NewbieListener.newbie_color_chat;
+            case "PHAPSUNGUYENTO":
+                return PhapSuNguyenToListener.phapsu_color_chat;
+            case "KIEMKHACH":
+                return KiemKhachListener.kiemkhach_Color_chat;
+            case "XATHU":
+                return XaThuListener.xathu_Color_chat;
+            case "MUCSU":
+                return MucSuListener.mucSu_Color_chat;
+            case "TRIEUHOISU":
+                return MucSuListener.mucSu_Color_chat;
+            case "KISI":
+                return KiSiListener.kiSi_color_chat;
+            case "THUATSI":
+                return ThuatSiListener.thuatsi_color_chat;
+            default:
+                return MucSuListener.mucSu_Color_chat;
         }
     }
 
@@ -1075,7 +1111,7 @@ public class PlayerDataManager {
                 return weapon.getType() == Material.IRON_HOE;
             case "KIEMKHACH":
                 return weapon.getType() == Material.WOODEN_SWORD;
-            case "BACTHAYPHAOSUNG":
+            case "XATHU":
                 return weapon.getType() == Material.CROSSBOW;
             case "TRIEUHOISU":
                 return weapon.getType() == Material.WOODEN_HOE;
@@ -1135,7 +1171,6 @@ public class PlayerDataManager {
         // Lấy lớp của nhân vật từ characterData
         return characterData.getCLASS();
     }
-
 
     public static boolean isInPhanDmg(UUID playerUUID) {
         return PlayerDataListener.phanDmg.contains(playerUUID);
@@ -1218,8 +1253,6 @@ public class PlayerDataManager {
         System.out.println("Đã reset điểm và stats của nhân vật người chơi: " + playerName);
     }
 
-
-    // Giả sử bạn muốn lấy nhân vật của người chơi bằng cách sử dụng ID nhân vật đã chọn
     public static CharacterData getCharacterData(Player player) {
         PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
 

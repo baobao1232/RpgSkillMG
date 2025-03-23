@@ -72,7 +72,7 @@ public class ChanDong extends Skill {
 
                 int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.5, entity);
                 SkillManager.gaydmgSkill(caster, entity, finaldmg);
-                SkillManager.itemdisplaySkill(entity, Material.PAPER, 2726, 2731,1,0,0,0, 0);
+                SkillManager.itemdisplaySkill(entity,null, Material.PAPER, 2726, 2731,1,0,0,0, 0);
                 // Hướng vector hất văng: tính từ vị trí player đến vị trí thực thể, đẩy ngược ra
                 Vector knockbackDirection = entity.getLocation().toVector().subtract(playerLoc.toVector()).normalize();
                 knockbackDirection.multiply(1.5); // Tăng lực đẩy

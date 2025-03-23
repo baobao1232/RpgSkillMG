@@ -59,7 +59,7 @@ public class TuTinhQuangLao extends Skill {
             // Hiển thị ItemDisplay trên đầu target
             Buff troichan = new Buff("Trói Chân", "none", 0, durationInSeconds, Buff.BuffType.DEBUFF);
             troichan.apply(target);
-            SkillManager.itemdisplaySkill(target, Material.PAPER, 2500, 2500, 1, 0, 0, 0, durationInSeconds);
+            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2500, 2500, 1, 0, 0, 0, durationInSeconds);
 
         }
 

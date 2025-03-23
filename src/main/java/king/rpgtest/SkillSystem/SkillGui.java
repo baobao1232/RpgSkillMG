@@ -1,6 +1,6 @@
 package king.rpgtest.SkillSystem;
 
-import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungListener;
+import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Class.MucSu.MucSuListener;
@@ -8,7 +8,6 @@ import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PlayerData.CharacterData;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -262,7 +261,7 @@ public class SkillGui {
     public static Inventory createClassSelectionGui() {
         Inventory gui = Bukkit.createInventory(null, 9, "Chọn Class");
 
-        String[] classNames = {"newbie", "kiemkhach", "phapsunguyento", "bacthayphaosung", "mucsu", "trieuhoisu", "kisi", "thuatsi"};
+        String[] classNames = {"newbie", "kiemkhach", "phapsunguyento", "xathu", "mucsu", "trieuhoisu", "kisi", "thuatsi"};
         ItemStack[] classItems = new ItemStack[classNames.length];
 
         // Reset nextAvailableSlot về 0 khi tạo GUI mới
@@ -301,7 +300,7 @@ public class SkillGui {
             case "phapsunguyento":
                 item = new ItemStack(Material.WOODEN_HOE);
                 break;
-            case "bacthayphaosung":
+            case "xathu":
                 item = new ItemStack(Material.CROSSBOW);
                 break;
             case "mucsu":
@@ -350,8 +349,8 @@ public class SkillGui {
                 return KiSiListener.kiSi_color_chat + className;
             case "thuatsi":
                 return ThuatSiListener.thuatsi_color_chat + className;
-            case "bacthayphaosung":
-                return BacThayPhaoSungListener.bacthayPhaosung_Color_chat + className;
+            case "xathu":
+                return XaThuListener.xathu_Color_chat + className;
             default:
                 return NewbieListener.newbie_color_chat + className; // Mặc định không có màu
         }

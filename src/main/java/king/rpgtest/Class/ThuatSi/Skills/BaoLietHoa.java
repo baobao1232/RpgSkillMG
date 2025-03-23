@@ -62,7 +62,7 @@ public class BaoLietHoa extends Skill {
         armorStand.setGravity(false); // Không để ArmorStand rơi
         armorStand.setMarker(true); // Giảm hitbox
 
-        SkillManager.itemdisplaySkill(armorStand, Material.PAPER, 2726, 2731, scale, 90,0,0,0);
+        SkillManager.itemdisplaySkill(armorStand,null, Material.PAPER, 2726, 2731, scale, 90,0,0,0);
 
         // Gây sát thương cho các LivingEntity trong khu vực
         List<LivingEntity> targets = getNearbyLivingEntities(caster, radius); // Lấy các LivingEntity trong bán kính 2 block

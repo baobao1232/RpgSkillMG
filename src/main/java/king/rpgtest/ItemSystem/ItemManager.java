@@ -700,7 +700,15 @@ public class ItemManager {
         if (enchantsSection != null) {
             for (String key : enchantsSection.getKeys(false)) {
                 int level = enchantsSection.getInt(key);
-                meta.addEnchant(Enchantment.getByKey(NamespacedKey.minecraft(key)), level, true);
+
+                // Chuyển đổi key thành Enchantment
+                Enchantment enchantment = Enchantment.getByKey(NamespacedKey.minecraft(key));
+
+                if (enchantment != null) {
+                    meta.addEnchant(enchantment, level, true);
+                } else {
+                    System.out.println("⚠️ Lỗi: Không tìm thấy enchantment với key: " + key);
+                }
             }
         }
 
@@ -741,7 +749,8 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
             }
         }
-
+        meta.setUnbreakable(true);
+        meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         itemStack.setItemMeta(meta);
     }
 
@@ -1254,117 +1263,35 @@ public class ItemManager {
 
     public HashMap<String, Integer> getItemStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            if (isWeapon(item)) {
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
-                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
-                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
-                NamespacedKey atkspdKey = new NamespacedKey(Main.getPlugin(), "ATKSPD");
+        if (meta == null) return new HashMap<>(); // Nếu item không có meta, trả về danh sách rỗng
 
-                HashMap<String, Integer> itemStats = new HashMap<>();
-                if (container.has(strKey, PersistentDataType.INTEGER)) {
-                    int str = container.get(strKey, PersistentDataType.INTEGER);
-                    itemStats.put("STR", str);
-                }
-                if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
-                    itemStats.put("DEX", dex);
-                }
-                if (container.has(apKey, PersistentDataType.INTEGER)) {
-                    int ap = container.get(apKey, PersistentDataType.INTEGER);
-                    itemStats.put("AP", ap);
-                }
-                if (container.has(atkspdKey, PersistentDataType.INTEGER)) {
-                    int atkspd = container.get(atkspdKey, PersistentDataType.INTEGER);
-                    itemStats.put("ATKSPD", atkspd);
-                }
-                return itemStats;
-            } else if (isArmor(item)) {
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
-                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
-                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
-                NamespacedKey defKey = new NamespacedKey(Main.getPlugin(), "DEF");
-                NamespacedKey mpKey = new NamespacedKey(Main.getPlugin(), "MP");
-                NamespacedKey hpKey = new NamespacedKey(Main.getPlugin(), "HP");
-                NamespacedKey spdKey = new NamespacedKey(Main.getPlugin(), "SPD");
-                NamespacedKey xpbonusKey = new NamespacedKey(Main.getPlugin(), "XPBONUS");
-                NamespacedKey atkspdKey = new NamespacedKey(Main.getPlugin(), "ATKSPD");
-                // Tương tự với các keys của các thuộc tính khác...
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        HashMap<String, Integer> itemStats = new HashMap<>();
 
-                HashMap<String, Integer> itemStats = new HashMap<>();
-                if (container.has(strKey, PersistentDataType.INTEGER)) {
-                    int str = container.get(strKey, PersistentDataType.INTEGER);
-                    itemStats.put("STR", str);
-                }
-                if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
-                    itemStats.put("DEX", dex);
-                }
-                if (container.has(apKey, PersistentDataType.INTEGER)) {
-                    int ap = container.get(apKey, PersistentDataType.INTEGER);
-                    itemStats.put("AP", ap);
-                }
-                if (container.has(defKey, PersistentDataType.INTEGER)) {
-                    int def = container.get(defKey, PersistentDataType.INTEGER);
-                    itemStats.put("DEF", def);
-                }
-                if (container.has(mpKey, PersistentDataType.INTEGER)) {
-                    int mp = container.get(mpKey, PersistentDataType.INTEGER);
-                    itemStats.put("MP", mp);
-                }
-                if (container.has(hpKey, PersistentDataType.INTEGER)) {
-                    int hp = container.get(hpKey, PersistentDataType.INTEGER);
-                    itemStats.put("HP", hp);
-                }
-                if (container.has(spdKey, PersistentDataType.INTEGER)) {
-                    int spd = container.get(spdKey, PersistentDataType.INTEGER);
-                    itemStats.put("SPD", spd);
-                }
-                if (container.has(xpbonusKey, PersistentDataType.INTEGER)) {
-                    int xpbonus = container.get(xpbonusKey, PersistentDataType.INTEGER);
-                    itemStats.put("XPBONUS", xpbonus);
-                }
-                if (container.has(atkspdKey, PersistentDataType.INTEGER)) {
-                    int atkspd = container.get(atkspdKey, PersistentDataType.INTEGER);
-                    itemStats.put("ATKSPD", atkspd);
-                }
-                // Thêm các thuộc tính khác vào itemStats
-                return itemStats;
-            } else if (isTrangSuc(item)) {
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
-                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
-                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
-                NamespacedKey xpbonusKey = new NamespacedKey(Main.getPlugin(), "XPBONUS");
-                NamespacedKey atkspdKey = new NamespacedKey(Main.getPlugin(), "ATKSPD");
+        // Xác định danh sách stats dựa trên loại item
+        List<String> validStats;
+        if (isWeapon(item)) {
+            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD");
+        } else if (isArmor(item)) {
+            validStats = Arrays.asList("STR", "DEX", "AP", "DEF", "MP", "HP", "SPD", "XPBONUS", "ATKSPD");
+        } else if (isTrangSuc(item)) {
+            validStats = Arrays.asList("STR", "DEX", "AP", "XPBONUS", "ATKSPD");
+        } else {
+            return new HashMap<>(); // Không phải vũ khí, giáp, trang sức thì không có stat
+        }
 
-                HashMap<String, Integer> itemStats = new HashMap<>();
-                if (container.has(strKey, PersistentDataType.INTEGER)) {
-                    int str = container.get(strKey, PersistentDataType.INTEGER);
-                    itemStats.put("STR", str);
+        // Lặp qua danh sách stats hợp lệ và lấy giá trị từ PersistentDataContainer
+        for (String stat : validStats) {
+            NamespacedKey key = new NamespacedKey(Main.getPlugin(), stat);
+            if (container.has(key, PersistentDataType.INTEGER)) {
+                int value = container.get(key, PersistentDataType.INTEGER);
+                if (value > 0) { // Chỉ lấy những stats có giá trị > 0
+                    itemStats.put(stat, value);
                 }
-                if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                    int dex = container.get(dexKey, PersistentDataType.INTEGER);
-                    itemStats.put("DEX", dex);
-                }
-                if (container.has(apKey, PersistentDataType.INTEGER)) {
-                    int ap = container.get(apKey, PersistentDataType.INTEGER);
-                    itemStats.put("AP", ap);
-                }
-                if (container.has(xpbonusKey, PersistentDataType.INTEGER)) {
-                    int xpbonus = container.get(xpbonusKey, PersistentDataType.INTEGER);
-                    itemStats.put("XPBONUS", xpbonus);
-                }
-                if (container.has(atkspdKey, PersistentDataType.INTEGER)) {
-                    int atkspd = container.get(atkspdKey, PersistentDataType.INTEGER);
-                    itemStats.put("ATKSPD", atkspd);
-                }
-                return itemStats;
             }
         }
-        return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
+
+        return itemStats; // Trả về danh sách stats có giá trị > 0
     }
 
     private String replacePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> dataType, String defaultValue, String warningMessage) {
@@ -1537,41 +1464,54 @@ public class ItemManager {
         player.getInventory().setArmorContents(armorContents);
     }
 
-
     private static void updateLore(ItemMeta meta, int newDura, int oldDura) {
         if (meta.hasLore()) {
+            Bukkit.getLogger().info("1");
             // Lấy danh sách lore hiện tại
             List<String> lore = meta.getLore();
             if (lore != null) {
+                Bukkit.getLogger().info("2");
+                boolean updated = false;
                 // Duyệt qua từng dòng của lore để tìm dòng chứa "Độ bền:"
                 for (int i = 0; i < lore.size(); i++) {
                     String line = lore.get(i);
 
                     // Tìm dòng có chứa "Độ bền:"
                     if (line.contains("Độ bền:")) {
-                        // Tách dòng "Độ bền" ra làm 2 phần dựa vào dấu "/"
-                        String[] parts = line.split("/");
+                        Bukkit.getLogger().info("3");
 
-                        // Kiểm tra xem phần đầu có chứa thông tin "Độ bền:" và phần sau có chứa tổng độ bền hay không
-                        if (parts.length == 2 && parts[0].contains("Độ bền:")) {
-                            // Giữ nguyên phần trước dấu "/" và thay thế giá trị độ bền hiện tại
-                            String updatedLine = parts[0].substring(0, parts[0].lastIndexOf(' ') + 1)
-                                    + "&f" + newDura + "/&f" + oldDura;
+                        // Tìm phần độ bền cũ (số độ bền) trong lore
+                        String oldDuraStr = ChatColor.stripColor(line.substring(line.indexOf("Độ bền:") + 8).trim()); // Lấy phần sau "Độ bền:" và bỏ màu sắc
 
-                            // Sử dụng ChatColor để dịch ký tự '&' thành ký tự màu thực tế
-                            updatedLine = ChatColor.translateAlternateColorCodes('&', updatedLine);
-
-                            // Cập nhật dòng mới vào lore
-                            lore.set(i, updatedLine);
-                            break; // Ngừng sau khi đã cập nhật
+                        // Kiểm tra xem phần số độ bền cũ có hợp lệ không
+                        try {
+                            Integer.parseInt(oldDuraStr); // Nếu có thể parse thì cập nhật
+                        } catch (NumberFormatException e) {
+                            oldDuraStr = "0"; // Nếu không hợp lệ thì dùng 0
                         }
+
+                        // Cập nhật lại dòng lore để thay đổi số độ bền
+                        String updatedLine = line.replace(oldDuraStr, Integer.toString(newDura));
+
+                        // Dịch ký tự màu để áp dụng màu sắc
+                        updatedLine = ChatColor.translateAlternateColorCodes('&', updatedLine);
+
+                        // Cập nhật dòng lore đã sửa
+                        lore.set(i, updatedLine);
+                        updated = true;
+                        break; // Ngừng duyệt khi đã cập nhật
                     }
                 }
-                // Cập nhật lại lore vào meta
-                meta.setLore(lore);
+
+                // Nếu đã cập nhật lore, gán lại lore mới vào meta
+                if (updated) {
+                    Bukkit.getLogger().info("5");
+                    meta.setLore(lore);
+                }
             }
         }
     }
+
 
     private int getLevelUpdateFromItem(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
@@ -1924,7 +1864,7 @@ public class ItemManager {
                 case WOODEN_SWORD:
                     return "KIEMKHACH";
                 case CROSSBOW:
-                    return "BACTHAYPHAOSUNG";
+                    return "XATHU";
                 case IRON_HOE:
                     return "MUCSU";
                 case IRON_SWORD:
@@ -1948,7 +1888,7 @@ public class ItemManager {
                 return "Pháp Sư Nguyên Tố";
             case "KIEMKHACH":
                 return "Kiếm Khách";
-            case "BACTHAYPHAOSUNG":
+            case "XATHU":
                 return "Bậc Thầy Pháo Súng";
             case "MUCSU":
                 return "Mục Sư";
@@ -2138,14 +2078,18 @@ public class ItemManager {
         // Kiểm tra nếu item có độ bền tùy chỉnh
         if (container.has(duraKey, PersistentDataType.INTEGER)) {
             int durability = container.get(duraKey, PersistentDataType.INTEGER);
+            Bukkit.getLogger().info("Current durability of item: " + durability); // Thêm log để kiểm tra
 
             // Kiểm tra nếu độ bền nhỏ hơn hoặc bằng 5
-            player.sendMessage("Độ bền của item quá thấp không thể sử dụng");
-            return durability <= 5;
+            if (durability <= 5) {
+                player.sendMessage("Độ bền của item quá thấp không thể sử dụng");
+                return true; // Độ bền quá thấp
+            }
         }
 
-        return false; // Nếu không có độ bền tùy chỉnh, trả về false
+        return false; // Nếu không có độ bền tùy chỉnh hoặc độ bền không thấp
     }
+
 
     public void repairItem(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) {
@@ -2188,5 +2132,15 @@ public class ItemManager {
         }
         return false;  // Trả về false nếu không tìm thấy hoặc giá trị không phải là "true"
     }
+
+    public static boolean isBaoHoItem(ItemStack itemStack) {
+        if (itemStack == null || !itemStack.hasItemMeta()) return false;
+
+        PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();
+        NamespacedKey key = new NamespacedKey(Main.getPlugin(), "type-item");
+
+        return "baoho".equalsIgnoreCase(container.get(key, PersistentDataType.STRING));
+    }
+
 
 }

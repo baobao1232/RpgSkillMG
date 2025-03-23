@@ -44,59 +44,6 @@ public class Commands implements CommandExecutor {
         }
 
         Player player = (Player) sender;
-        if (cmd.getName().equalsIgnoreCase("chat")) {
-            if (args.length == 0) {
-                player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập một lệnh. Sử dụng /chat help để xem danh sách các lệnh.");
-                return true;
-            }
-
-            if (args[0].equalsIgnoreCase("tg")) {
-                if (args.length < 2) {
-                    player.sendMessage(PlayerDataManager.rpgprefix + "Vui lòng nhập nội dung tin nhắn.");
-                    return true;
-                }
-
-                boolean isOp = player.isOp();
-
-                if (!isOp) {
-                    long currentTime = System.currentTimeMillis();
-                    long timePassed = currentTime - lastChatTime;
-                    if (timePassed < 60000) { // Kiểm tra nếu đã qua ít nhất 60 giây
-                        long remainingTime = (60000 - timePassed) / 1000; // Chuyển đổi thời gian còn lại thành giây
-                        player.sendMessage(PlayerDataManager.rpgprefix + "Bạn chỉ có thể sử dụng lệnh chat mỗi 60 giây. Vui lòng đợi " + remainingTime + " giây nữa.");
-                        return true;
-                    }
-                    lastChatTime = currentTime;
-                }
-
-                CharacterData playerData = PlayerDataManager.getCharacterData(player);
-                String playerClass = PlayerDataManager.displayClass(playerData.getCLASS());
-                int playerLV = playerData.getLEVEL();
-                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
-
-                // Tạo chuỗi tin nhắn từ các phần tử của mảng args, bắt đầu từ phần tử thứ hai
-                StringBuilder messageBuilder = new StringBuilder();
-                for (int i = 1; i < args.length; i++) {
-                    messageBuilder.append(args[i]).append(" ");
-                }
-                String message = messageBuilder.toString().trim();
-
-                // Gửi tin nhắn đến tất cả người chơi online
-                String formattedMessage = ChatColor.of("#FB086B") + "[" + ChatColor.of("#E10B7F") + "A" + ChatColor.of("#C60E94") + "L" + ChatColor.of("#AC11A8") + "L" + ChatColor.of("#9114BC") + "] " + PlayerDataManager.formatChat(player.getName(), colorLevel, playerClass, message);
-
-
-
-                // Gửi tin nhắn đến tất cả người chơi online
-                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    onlinePlayer.sendMessage(formattedMessage);
-                }
-
-                // Thông báo cho người gửi rằng tin nhắn đã được gửi đi
-                //player.sendMessage(PlayerDataManager.rpgprefix + "Đã gửi tin nhắn tổng đến tất cả người chơi online.");
-                return true;
-            }
-        }
-
 
         if (cmd.getName().equalsIgnoreCase("rpg")) {
             if (args.length == 0) {
@@ -401,7 +348,7 @@ public class Commands implements CommandExecutor {
                     int trucZ = Integer.parseInt(args[6]);      // Đọc trucZ từ args[6]
                     int dura = Integer.parseInt(args[7]);
                     // Gọi hàm itemdisplaySkill với các tham số
-                    SkillManager.itemdisplaySkill(player, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ, dura);
+                    SkillManager.itemdisplaySkill(player,null, Material.PAPER, startmodel, endmodel, scale, trucX, trucY, trucZ, dura);
                     player.sendMessage(ChatColor.GREEN + "Hiệu ứng item display đã được kích hoạt!");
                 } catch (NumberFormatException e) {
                     // Nếu người dùng nhập sai định dạng số

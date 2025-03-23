@@ -3,7 +3,7 @@ package king.rpgtest.SkillSystem;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
-import king.rpgtest.Class.BacThayPhaoSung.Skills.PassiveSkills.KhiTheBungNo;
+import king.rpgtest.Class.XaThu.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
@@ -54,7 +54,6 @@ public class SkillListener implements Listener {
         "Kiếm Vũ Tinh Thông", "Khí Thế Bùng Nổ", "Cố Thủ", "Di Chuyển Ngâm Phép", "Tinh Hoa Pháp Thuật"
 
     );
-
 
     @EventHandler
     public void onSkillTreeClick(InventoryClickEvent event) {
@@ -144,7 +143,11 @@ public class SkillListener implements Listener {
 
                                 }
                             }
-                            PlayerDataManager.savePlayerData(playerData2);
+                            // 🟢 Lấy ID nhân vật hiện tại trước khi lưu
+                            int currentCharacterId = playerData2.getLastCharacterSelect();
+
+                            PlayerDataManager.savePlayerData(playerData2, currentCharacterId);
+
                             player.sendMessage(ChatColor.GREEN + "Các skill của bạn đã được cập nhật thành công!");
                             player.closeInventory();
                         } else {
@@ -311,6 +314,7 @@ public class SkillListener implements Listener {
         Player player = (Player) event.getWhoClicked();
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int CurrentID = playerData2.getLastCharacterSelect();
         if (title.startsWith("Kỹ năng")) {
             Inventory clickedInventory = event.getClickedInventory();
             int slotClicked = event.getRawSlot();
@@ -334,7 +338,7 @@ public class SkillListener implements Listener {
                     }
 
                     // Lưu PlayerData đã được cập nhật lại vào cache
-                    PlayerDataManager.savePlayerData(playerData2);
+                    PlayerDataManager.savePlayerData(playerData2, CurrentID);
                     player.closeInventory();
                     PlayerDataManager.displaySkills(player); // Load lại hotbar sau khi cập nhật kỹ năng
                 } else {
@@ -484,8 +488,8 @@ public class SkillListener implements Listener {
                     return "KIEMKHACH";
                 case "PHAPSUNGUYENTO":
                     return "PHAPSUNGUYENTO";
-                case "BACTHAYPHAOSUNG":
-                    return "BACTHAYPHAOSUNG";
+                case "XATHU":
+                    return "XATHU";
                 case "MUCSU":
                     return "MUCSU";
                 case "TRIEUHOISU":
@@ -516,7 +520,7 @@ public class SkillListener implements Listener {
                         return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
                     case "PHAPSUNGUYENTO":
                         return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
-                    case "BACTHAYPHAOSUNG":
+                    case "XATHU":
                         return heldItem != null && heldItem.getType() == Material.CROSSBOW;
                     case "MUCSU":
                         return heldItem != null && heldItem.getType() == Material.IRON_HOE;
@@ -754,7 +758,7 @@ public class SkillListener implements Listener {
         }
 
         if (itemName.equals("Khí Thế Bùng Nổ")){
-            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "BACTHAYPHAOSUNG", newlevel, 5, 123, "");
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "XATHU", newlevel, 5, 123, "");
             skill.applyPassiveKhiTheBungNo(player);
         }
 

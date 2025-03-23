@@ -81,7 +81,7 @@ public class ClassListener implements Listener {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho kiếm khách");
                         event.setCancelled(true);
                     }
-                } else if (className.equalsIgnoreCase("BACTHAYPHAOSUNG") && itemManager.isWeapon(itemType)) {
+                } else if (className.equalsIgnoreCase("XATHU") && itemManager.isWeapon(itemType)) {
                     // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Bạch Thái Pháp Sư
                     if (itemweap != Material.CROSSBOW) {
                         player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho bậc thầy pháo súng");
@@ -111,49 +111,6 @@ public class ClassListener implements Listener {
                     }
                 }
             }
-        }
-    }
-
-    @EventHandler
-    public void onPlayerChat(AsyncPlayerChatEvent event) {
-        Player player = event.getPlayer();
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        if (playerData != null) {
-            String playerName = player.getName();
-
-            if(PlayerDeathManager.isPlayerDead(player.getUniqueId())){
-                player.sendMessage("Bạn đang chết không thể chat");
-                event.setCancelled(true);
-                return;
-            }
-            String message = event.getMessage();
-
-            Bukkit.getLogger().info(playerName + ": " + message);
-
-            // Kiểm tra nếu người chơi là OP
-            if (player.isOp()) {
-                // Nếu là OP, gửi tin nhắn cho tất cả người chơi online
-                playerName = "§9" + playerName; // Màu đỏ cho tên người chơi nếu có quyền OP
-                int playerLV = playerData.getLEVEL();
-                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
-                for (Player recipient : Bukkit.getOnlinePlayers()) {
-                    recipient.sendMessage(PlayerDataManager.formatChat(playerName, colorLevel, PlayerDataManager.displayClass(playerData.getCLASS()), message));
-                }
-            } else {
-                playerName = "§7" + playerName; // Màu trắng cho tên người chơi nếu không có quyền OP
-                int playerLV = playerData.getLEVEL();
-                String colorLevel = PlayerDataManager.ColorLevel(playerLV);
-                String chatInfo = PlayerDataManager.formatChat(playerName, colorLevel, PlayerDataManager.displayClass(playerData.getCLASS()), message);
-                String formattedMessage = chatInfo;
-                double range = 30;
-                for (Player recipient : Bukkit.getOnlinePlayers()) {
-                    if (player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
-                        recipient.sendMessage(formattedMessage);
-                    }
-                }
-            }
-
-            event.setCancelled(true); // Hủy tin nhắn gốc
         }
     }
 

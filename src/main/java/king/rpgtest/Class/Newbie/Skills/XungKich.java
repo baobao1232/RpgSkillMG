@@ -68,7 +68,7 @@ public class XungKich extends Skill {
 
         // Lướt theo hướng mục tiêu
         caster.setVelocity(direction.multiply(1.7)); // Đẩy player với tốc độ lướt (có thể điều chỉnh)
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2109, 2112, 2, 0,90,0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2109, 2112, 2, 90,0,90,0);
         // Sử dụng BukkitRunnable để liên tục kiểm tra khoảng cách và dừng khi gần tới mục tiêu
         new BukkitRunnable() {
             @Override

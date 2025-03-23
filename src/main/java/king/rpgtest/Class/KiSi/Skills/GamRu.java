@@ -59,7 +59,7 @@ public class GamRu extends Skill {
                 .filter(entity -> entity instanceof LivingEntity)
                 .map(entity -> (LivingEntity) entity)
                 .toList();
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
         // Tạo task cưỡng chế di chuyển trong 3 giây
         new BukkitRunnable() {
             long endTime = System.currentTimeMillis() + (cuongcheTime * 1000); // 3 giây

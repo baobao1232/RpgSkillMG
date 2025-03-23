@@ -1566,25 +1566,40 @@ public class ItemListener implements Listener {
             Player player = (Player) event.getWhoClicked();
             ItemStack cursorItem = event.getCursor(); // Item đang kéo
             ItemStack clickedItem = event.getCurrentItem(); // Item đang được kéo thả vào
-
             // Kiểm tra nếu item đang kéo có metadata là "repair"
             if (cursorItem != null && cursorItem.getType() != Material.AIR &&
                     cursorItem.hasItemMeta() && cursorItem.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING) &&
                     cursorItem.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING).equals("repair")) {
-
                 // Kiểm tra nếu item đang được kéo thả vào là loại giáp hoặc vũ khí
                 if (clickedItem != null && clickedItem.getType() != Material.AIR &&
                         (itemManager.isArmor(clickedItem) || itemManager.isWeapon(clickedItem))) {
+                    // Lấy độ bền tối đa và độ bền hiện tại từ metadata
+                    PersistentDataContainer data = clickedItem.getItemMeta().getPersistentDataContainer();
+                    if (data.has(new NamespacedKey(Main.getPlugin(), "max_durability"), PersistentDataType.INTEGER) &&
+                            data.has(new NamespacedKey(Main.getPlugin(), "durability"), PersistentDataType.INTEGER)) {
+                        int maxDurability = data.get(new NamespacedKey(Main.getPlugin(), "max_durability"), PersistentDataType.INTEGER);
+                        int currentDurability = data.get(new NamespacedKey(Main.getPlugin(), "durability"), PersistentDataType.INTEGER);
+
+                        // Kiểm tra nếu item đã đạt độ bền tối đa
+                        if (currentDurability >= maxDurability) {
+                            //player.sendMessage("current: " + currentDurability + ", max : " + maxDurability);
+                            player.sendMessage("Vật phẩm không cần sữa chữa!");
+                            return;
+                        }
+                    }
 
                     // Sửa chữa item được kéo thả vào
                     itemManager.repairItem(clickedItem);
 
-                    // Xóa item đang kéo sau khi sử dụng
-                    cursorItem.setAmount(cursorItem.getAmount() - 1);
-                    if (cursorItem.getAmount() == 0) {
-                        player.getInventory().setItem(event.getHotbarButton(), null);
+                    // Kiểm tra và xử lý trường hợp giảm số lượng của cursorItem
+                    if (cursorItem.getAmount() > 1) {
+                        cursorItem.setAmount(cursorItem.getAmount() - 1);
+                        player.getInventory().setItem(event.getHotbarButton(), cursorItem);
+                    } else {
+                        player.setItemOnCursor(null);
                     }
 
+                    // Gửi thông báo sửa chữa thành công
                     player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_repair_success", null));
                 }
             }

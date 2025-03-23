@@ -52,7 +52,7 @@ public class ThuanPhan extends Skill {
 
         PlayerDataListener.phanDmg.add(player.getUniqueId());
 //        SkillManager.itemdisplaySkillbuff(player, Material.PAPER, 2216, 2219, 1, 0,0,0);
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 2191, 2194, 1, 0,0,0, timePhan);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2191, 2194, 1, 0,0,0, timePhan);
         // Sau 10s sẽ xóa caster khỏi hash phanDmg
         new BukkitRunnable() {
             @Override

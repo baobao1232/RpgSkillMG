@@ -62,7 +62,7 @@ public class LacPhuongKich extends Skill {
 
         // Tạo hiệu ứng khi người chơi thực hiện động tác swing
         player.swingMainHand();
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 191100, 191107, 2, 0, -90, 0, 0);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 191100, 191107, 2, 0, -90, 0, 0);
         // Gọi hàm để tạo hiệu ứng động đất
         createEarthquakeEffect(player.getLocation(), radius, blockCount, player);
     }

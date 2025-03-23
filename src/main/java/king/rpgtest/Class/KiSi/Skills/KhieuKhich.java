@@ -61,7 +61,7 @@ public class KhieuKhich extends Skill {
             }
 
             // Kéo đối tượng về phía người chơi
-            SkillManager.itemdisplaySkill(player, Material.PAPER, 2177, 2181, 1, 0, 180,0, 0);
+            SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2177, 2181, 1, 0, 180,0, 0);
             pullEntity(target, player);
         }
 

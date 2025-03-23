@@ -1,6 +1,6 @@
 package king.rpgtest.SkillSystem;
 
-import king.rpgtest.Class.BacThayPhaoSung.BacThayPhaoSungSkills;
+import king.rpgtest.Class.XaThu.XaThuSkills;
 import king.rpgtest.Class.KiSi.KiSiSkills;
 import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
 import king.rpgtest.Class.MucSu.MucSuSkills;
@@ -12,7 +12,6 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -29,7 +28,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
-import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -59,7 +57,7 @@ public class SkillManager {
         String kiemkhach = "KIEMKHACH";
         String phapsunguyento = "PHAPSUNGUYENTO";
         String thuatsi = "THUATSI";
-        String bacthayphaosung = "BACTHAYPHAOSUNG";
+        String xathu = "XATHU";
         String mucsu = "MUCSU";
         String trieuhoisu = "TRIEUHOISU";
         String kisi = "KISI";
@@ -90,18 +88,18 @@ public class SkillManager {
         skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, "LLRLR"));
         skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123, "LRRRL"));
         skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, "RRLRL"));
-        //bacthayphaosung
-        skillsList.add(new BacThayPhaoSungSkills("Bạt Kích", 10, 5, 5, 3, bacthayphaosung, 1, 7, 123, "LLL"));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Chống Tank", 15, 3, 7, 3, bacthayphaosung, 1, 5, 123, "LRL"));
-        skillsList.add(new BacThayPhaoSungSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, bacthayphaosung, 1, 3, 123, "LLR"));
-        skillsList.add(new BacThayPhaoSungSkills("Đạn Liên Hoàn", 25, 3, 13, 8, bacthayphaosung, 1, 5, 123, "LRLL"));
-        skillsList.add(new BacThayPhaoSungSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, bacthayphaosung, 1, 4, 123, "LRRLL"));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Canon", 33, 5, 10, 5, bacthayphaosung, 1, 3, 123, "LLRR"));
-        skillsList.add(new BacThayPhaoSungSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, bacthayphaosung, 1, 5, 123, ""));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Đóng Băng", 38, 0, 15, 10, bacthayphaosung, 1, 5, 123, "LRRR"));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Hoả Tiễn", 40, 5, 30, 12, bacthayphaosung, 1, 5, 123, "LRRL"));
-        skillsList.add(new BacThayPhaoSungSkills("Pháo Trọng Lực", 43, 2, 35, 1, bacthayphaosung, 1, 5, 123, "LLRL"));
-        skillsList.add(new BacThayPhaoSungSkills("Nhiệt Cảm Phi Đạn", 45, 7, 45, 15, bacthayphaosung, 1, 5, 123, "LLRRLR"));
+        //xathu
+        skillsList.add(new XaThuSkills("Liệt Hoả Tiễn", 10, 5, 5, 3, xathu, 1, 7, 123, "LLL"));
+        skillsList.add(new XaThuSkills("Loạn Kích Tiễn", 15, 3, 7, 3, xathu, 1, 5, 123, "LRL"));
+        skillsList.add(new XaThuSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, xathu, 1, 3, 123, "LLR"));
+        skillsList.add(new XaThuSkills("Liên Hoàn Tiễn", 25, 3, 13, 8, xathu, 1, 5, 123, "LRLL"));
+        skillsList.add(new XaThuSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, xathu, 1, 4, 123, "LRRLL"));
+        skillsList.add(new XaThuSkills("Bộc Phá", 33, 5, 10, 5, xathu, 1, 3, 123, "LLRR"));
+        skillsList.add(new XaThuSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, xathu, 1, 5, 123, ""));
+        skillsList.add(new XaThuSkills("Huyền Băng Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR"));
+        skillsList.add(new XaThuSkills("Viêm Tiễn Truy Tung", 40, 5, 30, 12, xathu, 1, 5, 123, "LRRL"));
+        skillsList.add(new XaThuSkills("Trọng Lực Tiẽn", 43, 2, 35, 1, xathu, 1, 5, 123, "LLRL"));
+        skillsList.add(new XaThuSkills("Thiên Hoả Loạn Tiễn", 45, 7, 45, 15, xathu, 1, 5, 123, "LLRRLR"));
 
         //mucsu
         skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, "LRL"));
@@ -999,7 +997,7 @@ public class SkillManager {
         return (int) (originalDamage * 0.5);
     }
 
-    public static void itemdisplaySkill(LivingEntity entity, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {
+    public static void itemdisplaySkill(LivingEntity entity, Location targetLocation, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {
         // Tạo ItemStack với Material và startModelID
         ItemStack itemstack = new ItemStack(material);
         ItemMeta meta = itemstack.getItemMeta();
@@ -1008,8 +1006,8 @@ public class SkillManager {
             itemstack.setItemMeta(meta);
         }
 
-        // Lấy vị trí của entity
-        Location location = entity.getLocation();
+        // Xác định vị trí hiển thị (mặc định là entity, nếu có target thì dùng target)
+        Location location = (targetLocation != null) ? targetLocation.clone() : entity.getLocation();
         location.setPitch(0); // Đặt pitch về 0 (góc nhìn lên/xuống)
 
         // Tạo ItemDisplay
@@ -1036,16 +1034,16 @@ public class SkillManager {
         // Chạy Runnable để cập nhật model ID từ startModelID -> endModelID
         new BukkitRunnable() {
             int currentModelID = startModelID;
+            int ticksElapsed = 0; // Đếm số ticks đã chạy
 
             @Override
             public void run() {
                 // Dừng khi đạt đến model ID cuối
                 if (currentModelID > endModelID) {
-                    // Kiểm tra nếu duration > 0, duy trì endModelID
                     if (duration > 0) {
                         maintainItemDisplay(entity, itemDisplay, endModelID, duration);
                     } else {
-                        itemDisplay.remove(); // Xóa ItemDisplay nếu không có duration
+                        itemDisplay.remove();
                     }
                     cancel();
                     return;
@@ -1062,11 +1060,18 @@ public class SkillManager {
                 currentModelID++;
 
                 // Di chuyển ItemDisplay (nếu cần)
-                Location newLocation = entity.getLocation().add(0, 1.0, 0); // Đặt ItemDisplay trên đầu entity
+                Location newLocation = (targetLocation != null) ? targetLocation.clone() : entity.getLocation().add(0, 1.0, 0);
                 newLocation.setPitch(0);
                 itemDisplay.teleport(newLocation);
+
+                // 🎇 Tạo particles màu đỏ đi theo itemDisplay
+                if (ticksElapsed % 2 == 0) { // Chỉ tạo particles mỗi 2 ticks để tối ưu hiệu suất
+                    newLocation.getWorld().spawnParticle(Particle.REDSTONE, newLocation, 5, 0.1, 0.1, 0.1, new Particle.DustOptions(Color.RED, 1));
+                }
+
+                ticksElapsed++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 3L); // Cập nhật mỗi 2 ticks (0.1 giây)
+        }.runTaskTimer(Main.getPlugin(), 0L, 3L); // Cập nhật mỗi 3 ticks (~0.15 giây)
     }
 
     // Hàm duy trì endModelID theo player và thời gian duration

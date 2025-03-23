@@ -72,7 +72,7 @@ public class NganQuangLacNhan extends Skill {
         double radius = 2 * levelskill;
         int basedmg = damage + levelskill * 3;
         player.swingMainHand();
-        SkillManager.itemdisplaySkill(player, Material.PAPER, 2208, 2212, (int) radius, 90, 0, 0, 0);
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2208, 2212, (int) radius, 90, 0, 0, 0);
 
         // Lấy danh sách các thực thể xung quanh người chơi trong phạm vi
         List<Entity> nearbyEntities = player.getNearbyEntities(radius, radius, radius);

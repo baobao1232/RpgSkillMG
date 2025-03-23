@@ -53,7 +53,8 @@ public class XienLien extends Skill {
         int baseDamage = damage + levelskill * 3;
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
         caster.swingMainHand();
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 100, -45, 0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 2, 100, -45, 0, 0);
         if(target != null){
             int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
             caster.swingMainHand();
@@ -66,7 +67,7 @@ public class XienLien extends Skill {
             }
 
             SkillManager.gaydmgSkill(caster, target, finaldmg);
-            target.setVelocity(target.getVelocity().setY(0.9));
+            //target.setVelocity(target.getVelocity().setY(0.9));
         }
         deactivateSkill(caster);
     }

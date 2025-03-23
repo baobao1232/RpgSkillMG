@@ -65,7 +65,7 @@ public class BongLua extends Skill {
         int duration = timedot * 20; // Thời gian hiệu ứng (5 giây)
 
         // Thực hiện hiệu ứng kỹ năng
-        SkillManager.itemdisplaySkill(caster, Material.PAPER,167801, 167806, scale, 90,0,0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER,167801, 167806, scale, 90,0,0,0);
         Buff BongLuaDeBuff = new Buff(name, "None", 0, duration, Buff.BuffType.DEBUFF);
 
         for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), radius, radius, radius)) {

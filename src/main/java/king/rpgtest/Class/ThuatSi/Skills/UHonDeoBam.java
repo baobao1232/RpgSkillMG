@@ -45,7 +45,7 @@ public class UHonDeoBam extends Skill {
                 .collect(Collectors.toList());
         Buff UHonDeoBam = new Buff(name, "none", 0, duration, Buff.BuffType.DEBUFF);
         // Kích hoạt hàm VongTronBungRa
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 167801, 167804, (int) radius, 90, 0, 0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 167801, 167804, (int) radius, 90, 0, 0,0);
 
         // Tạo ArmorStand cho mỗi LivingEntity
         for (LivingEntity entity : entitiesInRange) {

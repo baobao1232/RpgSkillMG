@@ -61,7 +61,7 @@ public class RutDaoTram extends Skill {
         int basedmg = damage + levelSkill * 3;
         int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.6, target);
         // Hất tung mục tiêu lên không (khoảng cách 4m)
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
         caster.swingMainHand();
         target.setVelocity(new Vector(0, 1.5, 0));  // Thực thể sẽ bị hất lên cao
 
@@ -81,7 +81,7 @@ public class RutDaoTram extends Skill {
                     caster.teleport(targetBehind);
 
                     // Gây sát thương khi chém vào mục tiêu
-                    SkillManager.itemdisplaySkill(caster, Material.PAPER, 2201, 2207, 3, 90, 0, 0, 0);
+                    SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 0, 0, 0);
                     SkillManager.gaydmgSkill(caster, target, finaldmg / 2); // Gây sát thương khi tiếp cận
                     caster.swingMainHand();
                     // Tính toán hướng văng theo mặt của caster (xéo xuống đất)

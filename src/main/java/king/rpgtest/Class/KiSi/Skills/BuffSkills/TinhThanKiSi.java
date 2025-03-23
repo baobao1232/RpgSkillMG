@@ -71,7 +71,7 @@ public class TinhThanKiSi extends Skill {
         }
 
         caster.swingMainHand();
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2216, 2219,2,0,0,0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2216, 2219,2,0,0,0, 0);
 
         caster.getWorld().playSound(caster.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
         // Tạo buff

@@ -26,6 +26,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -73,7 +74,6 @@ public class ItemUpdateListener implements Listener {
             }
 
             if (cuongHoaTask != null && !cuongHoaTask.isCancelled()) {
-                // Hiển thị thông báo "Vui lòng đợi" ở subtitle
                 player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_waiting", null));
                 event.setCancelled(true); // Hủy sự kiện để ngăn chặn thao tác click vào GUI
                 return; // Kết thúc xử lý sự kiện
@@ -136,14 +136,11 @@ public class ItemUpdateListener implements Listener {
             }
             // Kiểm tra xem slot 12 có trống không
             if (itemInSlot4 == null || itemInSlot4.getType() == Material.AIR) {
-                // Nếu slot 12 trống và item vừa click có tên là "Bùa abc"
-                if (clickedItem != null && clickedItem.hasItemMeta()) {
-                    ItemMeta clickedItemMeta = clickedItem.getItemMeta();
-                    if (clickedItemMeta != null && clickedItemMeta.hasDisplayName() && clickedItemMeta.getDisplayName().contains("Guardian Angel Tear")) {
-                        // Đặt item vào slot 4
-                        player.getOpenInventory().setItem(13, clickedItem);
-                        event.setCurrentItem(null);
-                    }
+                // Nếu item vừa click không null và là item bảo hộ
+                if (clickedItem != null && itemManager.isBaoHoItem(clickedItem)) {
+                    // Đặt item vào slot 4 (index 13)
+                    player.getOpenInventory().setItem(13, clickedItem);
+                    event.setCurrentItem(null);
                 }
             }
 
@@ -261,7 +258,7 @@ public class ItemUpdateListener implements Listener {
         return false;
     }
 
-    // Phương thức tiếp tục quá trình cường hoá với đá cường hoá đã chọn
+    // Phương thức tiếp tfục quá trình cường hoá với đá cường hoá đã chọn
     private void continueCuongHoaProcess(Player player, ItemStack itemToUpgrade, ItemStack cuongHoaStone, ItemStack buaBaoHo, ItemStack itemInSlot6) {
         // Lấy danh sách các stats có trong item
         HashMap<String, Integer> itemStats = itemManager.getItemStats(itemToUpgrade);
@@ -383,7 +380,16 @@ public class ItemUpdateListener implements Listener {
                     player.getOpenInventory().setItem(20, null);
                     player.getOpenInventory().setItem(13, null);
                     player.getOpenInventory().setItem(31, null);
-                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail",null));
+
+                    String itemName = getItemName(itemToUpgrade);
+                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
+
+                    String broadcastMessage = String.format(
+                            Main.getPlugin().getConfig().getString("messages.items.admin.item_update_fail_broadcast"),
+                            player.getName(), itemName, cuongHoaLevel
+                    );
+
+                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', broadcastMessage));
                 }
             } else {
                 // Nếu cường hóa ở cấp độ dưới +4, thông báo cường hoá thất bại
@@ -397,49 +403,82 @@ public class ItemUpdateListener implements Listener {
         }
     }
 
+    private String getItemName(ItemStack item) {
+        if (item != null && item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
+            return ChatColor.stripColor(item.getItemMeta().getDisplayName());
+        }
+        return ChatColor.stripColor(item.getType().name());
+    }
+
     private void updateItemLore(Player player, ItemStack itemStack, String statName, int newValue) {
         ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null) return;
+
         String newStatName = convertStatname(statName);
-        if (meta != null) {
-            PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
-            NamespacedKey upkey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
-            NamespacedKey key = new NamespacedKey(Main.getPlugin(), statName);
-            int oldUpValue = dataContainer.get(upkey, PersistentDataType.INTEGER);
-            int oldValue = dataContainer.get(key, PersistentDataType.INTEGER);
-            List<String> lore = meta.getLore();
-            if (lore != null) {
-                for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
-                    // Kiểm tra nếu dòng lore chứa tên stats đã nâng cấp
-                    if (line.contains(newStatName)) {
-                        if (statName.equals("DEX")) {
-                            String formattedPercentValue = convertDexToPercentage(oldUpValue);
-                            String formattedOldValue = convertDexToPercentage(oldValue);
-                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + formattedOldValue + " &f(&a+" + formattedPercentValue + "&f)"));
-                        } else {
-                            // Đè lên dòng lore cũ với giá trị mới cho các stat khác
-                            lore.set(i, ChatColor.translateAlternateColorCodes('&', "&a\uEA6E 뀁 \uEA72\uEA6F\uEA6E\uEA6C&fᎈ &3" + newStatName + " &f" + oldValue + " &f(&a+" + oldUpValue + "&f)"));
-                        }
-                        break; // Thoát khỏi vòng lặp sau khi cập nhật dòng lore
-                    }
+        PersistentDataContainer dataContainer = meta.getPersistentDataContainer();
+
+        NamespacedKey upkey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
+        NamespacedKey key = new NamespacedKey(Main.getPlugin(), statName);
+
+        int oldUpValue = dataContainer.getOrDefault(upkey, PersistentDataType.INTEGER, 0);
+        int oldValue = dataContainer.getOrDefault(key, PersistentDataType.INTEGER, 0);
+
+        System.out.println("Updating stat: " + statName);
+        System.out.println("Old Value: " + oldValue);
+        System.out.println("Old Up Value: " + oldUpValue);
+
+        List<String> lore = meta.getLore();
+        if (lore == null) return;
+
+        boolean startUpdating = false;
+
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i);
+            System.out.println("Checking lore line: " + ChatColor.stripColor(line));
+
+            // Kiểm tra nếu đến phần "Thông tin"
+            if (ChatColor.stripColor(line).contains("Thông tin")) {
+                startUpdating = true;
+                continue;
+            }
+
+            if (!startUpdating) continue;
+
+            if (ChatColor.stripColor(line).contains(newStatName)) {
+                System.out.println("Found stat in lore: " + newStatName);
+
+                // Giữ nguyên icon nếu có
+                String prefix = line.substring(0, line.indexOf(newStatName)).trim();
+                String updatedStat;
+
+                if (statName.equals("DEX")) {
+                    String formattedPercentValue = convertDexToPercentage(oldUpValue);
+                    String formattedOldValue = convertDexToPercentage(oldValue);
+                    updatedStat = "   " + prefix + "&3" + newStatName + " &f" + formattedOldValue + " &f(&a+" + formattedPercentValue + "&f)";
+                } else {
+                    updatedStat = "   " + prefix + "&3" + newStatName + " &f" + oldValue + " &f(&a+" + oldUpValue + "&f)";
                 }
-                // Cập nhật lại lore của item
-                meta.setLore(lore);
-                itemStack.setItemMeta(meta);
+
+                lore.set(i, ChatColor.translateAlternateColorCodes('&', updatedStat));
             }
         }
+
+        meta.setLore(lore);
+        itemStack.setItemMeta(meta);
     }
 
     private void addOrUpdateItemStat(ItemStack itemStack, String statName, int newValue) {
+        if (itemStack == null || itemStack.getItemMeta() == null) return;
+
         ItemMeta meta = itemStack.getItemMeta();
-        if (meta != null) {
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey statKey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
-            int oldValue = container.get(statKey, PersistentDataType.INTEGER);
-            int allvalue =  newValue + oldValue;
-            container.set(statKey, PersistentDataType.INTEGER, allvalue);
-            itemStack.setItemMeta(meta);
-        }
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey statKey = new NamespacedKey(Main.getPlugin(), statName + "_UP");
+
+        int oldValue = container.getOrDefault(statKey, PersistentDataType.INTEGER, 0);
+        int allvalue = newValue + oldValue;
+
+        container.set(statKey, PersistentDataType.INTEGER, allvalue);
+        itemStack.setItemMeta(meta);
     }
 
     private String updateItemName(String oldName, int level) {
@@ -504,24 +543,22 @@ public class ItemUpdateListener implements Listener {
     private void weapconchance(double chance, ItemStack itemInSlot19) {
         ItemMeta meta = itemInSlot19.getItemMeta();
         if (meta != null) {
-            // Lấy danh sách lore hiện tại
             List<String> lore = meta.getLore();
             if (lore != null) {
-                // Vị trí của dòng lore tỉ lệ cường hóa trong danh sách lore
                 int index = -1;
                 for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
-                    if (line.contains("Tỉ lệ cường hoá:")) {
+                    if (lore.get(i).contains("Tỉ lệ cường hoá:")) {
                         index = i;
                         break;
                     }
                 }
-                // Nếu tìm thấy dòng lore tỉ lệ cường hóa, cập nhật giá trị
                 if (index != -1) {
-                    lore.set(index, ChatColor.GRAY + "Tỉ lệ cường hoá: " + (chance * 100) + "%");
-                    // Cập nhật lại lore của item
+                    // Format số với 1 chữ số thập phân
+                    DecimalFormat df = new DecimalFormat("#.#");
+                    String formattedChance = df.format(chance * 100);
+
+                    lore.set(index, ChatColor.GRAY + "Tỉ lệ cường hoá: " + formattedChance + "%");
                     meta.setLore(lore);
-                    // Áp dụng thay đổi vào ItemStack
                     itemInSlot19.setItemMeta(meta);
                 }
             }
@@ -591,16 +628,21 @@ public class ItemUpdateListener implements Listener {
         }
     }
 
-    private String convertStatname(String statName){
-        switch (statName){
-            case "STR":
-                return "Sát thương";
-            case "DEX":
-                return "Chí mạng";
-            default:
-                return "N/A";
+    private String convertStatname(String statName) {
+        switch (statName) {
+            case "STR": return "Sát thương vật lý";
+            case "DEX": return "Chí mạng";
+            case "AP": return "Sức mạnh phép thuật";
+            case "ATKSPD": return "Tốc độ đánh";
+            case "DEF": return "Giáp";
+            case "MP": return "Năng lượng";
+            case "HP": return "Sinh lực";
+            case "SPD": return "Tốc độ di chuyển";
+            case "XPBONUS": return "Kinh nghiệm cộng thêm";
+            default: return "N/A";
         }
     }
+
 
     private String convertDexToPercentage(int oldUpValue) {
         double percentValue = oldUpValue * 0.30;

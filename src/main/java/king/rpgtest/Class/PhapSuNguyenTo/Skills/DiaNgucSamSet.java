@@ -66,7 +66,7 @@ public class DiaNgucSamSet extends Skill {
         final Location center = caster.getLocation();
 
         deactivateSkill(caster);
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
         // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
         VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 3,252,169, timecast);
         new BukkitRunnable() {
@@ -86,7 +86,7 @@ public class DiaNgucSamSet extends Skill {
 
                         // Kiểm tra nếu entity không phải là caster
                         if (livingEntity != caster) {
-                            SkillManager.itemdisplaySkill(livingEntity, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
+                            SkillManager.itemdisplaySkill(livingEntity,null, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
                             // Gây sát thương
                             SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
                             // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity

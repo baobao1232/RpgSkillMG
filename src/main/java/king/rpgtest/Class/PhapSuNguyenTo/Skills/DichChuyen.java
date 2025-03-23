@@ -26,7 +26,7 @@ public class DichChuyen extends Skill {
         int khoangcach = (levelSkill >= 1 && levelSkill <= 9) ? distanceTable[levelSkill] : 1;
 
         // Lấy hướng nhìn và vị trí ban đầu
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2679, 2685, 2, 0, 0, 0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2679, 2685, 2, 0, 0, 0, 0);
         Location currentLocation = caster.getLocation();
         Vector direction = currentLocation.getDirection().normalize();
         World world = caster.getWorld();
@@ -50,7 +50,7 @@ public class DichChuyen extends Skill {
 
         // Dịch chuyển người chơi đến vị trí đã tính
         caster.teleport(destination);
-        SkillManager.itemdisplaySkill(caster, Material.PAPER, 2679, 2685, 2, 0, 0, 0, 0);
+        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2679, 2685, 2, 0, 0, 0, 0);
 
         // Gửi tin nhắn dựa trên kết quả
         if (hasObstacle) {

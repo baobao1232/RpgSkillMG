@@ -157,7 +157,7 @@ public class MuiTenNguyenRua extends Skill {
     }
 
     private void explodeAndKnockback(LivingEntity target, double radius) {
-        SkillManager.itemdisplaySkill(target, Material.PAPER,2726,2731,1,0,0,0,0);
+        SkillManager.itemdisplaySkill(target,null, Material.PAPER,2726,2731,1,0,0,0,0);
         for (Entity entity : target.getWorld().getNearbyEntities(target.getLocation(), radius, radius, radius)) {
             if (entity instanceof LivingEntity) {
                 Vector knockback = entity.getLocation().toVector().subtract(target.getLocation().toVector()).normalize().multiply(1.0);

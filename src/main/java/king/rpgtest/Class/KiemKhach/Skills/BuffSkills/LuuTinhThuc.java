@@ -83,7 +83,7 @@ public class LuuTinhThuc extends Skill {
             PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), true);
             PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), true);
             member.sendMessage("Bạn nhận được buff tăng 20% " + buffHPamout + " máu và "+ buffDEFamout +" phòng thủ!");
-            SkillManager.itemdisplaySkill(member, Material.PAPER,2191, 2194, 1, 0, 0, 0, time);
+            SkillManager.itemdisplaySkill(member,null, Material.PAPER,2191, 2194, 1, 0, 0, 0, time);
             new BukkitRunnable() {
                 @Override
                 public void run() {
