@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.SoulSystem.SoulManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
@@ -88,6 +89,14 @@ public class PlayerDeathListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onClickDeath(PlayerInteractEvent event){
+        Player player = event.getPlayer();
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+            event.setCancelled(true);
+        }
+    }
+
     private void handlePlayerDeath(Player player, Player killer, PlayerData playerData) {
         // Xóa buff khi chết
         if (Buff.hasAnyBuff(player)) {
@@ -154,12 +163,15 @@ public class PlayerDeathListener implements Listener {
 
     // Xử lý hồi sinh người chơi
     private void respawnPlayer(Player player, Player killer) {
+        int currentSoul = SoulManager.currentSoul(player);
+        int newSoul = SoulManager.deductRandomSoulPoints(currentSoul);
         PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
         Location safeLocation = new Location(Bukkit.getWorld("maprework"), 932, 67, -1216  );
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);
         TakePlayerExp(player, killer);
+        SoulManager.setSoul(player, newSoul);
         player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
         ArmorStand stand = armorStandMap.remove(player.getUniqueId());
         if (stand != null) {

@@ -36,6 +36,7 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
+import king.rpgtest.PlayerDeathSystem.SoulSystem.SoulListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
 import king.rpgtest.SelectCharacter.CharacterCommands;
@@ -237,6 +238,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new Test(), this);
         getServer().getPluginManager().registerEvents(new CharacterListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
+        getServer().getPluginManager().registerEvents(new SoulListener(), this);
     }
 
     private void updatePlayerData() {

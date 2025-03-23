@@ -14,8 +14,9 @@ public class KiemKhachListener implements Listener {
     // HashMap để lưu thời gian đánh cuối cùng của mỗi người chơi
     private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
     private final double baseCooldown = 3.0; // Thời gian cooldown
-    public static Color kiemkhach_Color = Color.fromRGB(255, 105, 31);
-    public static net.md_5.bungee.api.ChatColor kiemkhach_Color_chat = net.md_5.bungee.api.ChatColor.of("#ff691f");
+    public static Color kiemkhach_Color = Color.fromRGB(184, 53, 44);
+//    public static net.md_5.bungee.api.ChatColor kiemkhach_Color_chat = net.md_5.bungee.api.ChatColor.of("#ff691f");
+    public static net.md_5.bungee.api.ChatColor kiemkhach_Color_chat = net.md_5.bungee.api.ChatColor.of("#b8352c");
 
     @EventHandler
     public void onKiemKhachAtk(EntityDamageByEntityEvent event) {

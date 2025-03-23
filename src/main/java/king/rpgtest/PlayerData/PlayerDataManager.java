@@ -97,7 +97,7 @@ public class PlayerDataManager {
 
                 CharacterData characterData = new CharacterData(
                         player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                        new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0,
+                        new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0, 100,
                         spawnLocation, defaultInvBase64
                 );
 
@@ -988,62 +988,65 @@ public class PlayerDataManager {
         // Lấy UUID của người chơi
         UUID playerUUID = player.getUniqueId();
 
-        // Lấy dữ liệu người chơi từ PlayerDataManager hoặc phương thức bạn có
+        // Lấy dữ liệu người chơi từ PlayerDataManager
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-
-        // Kiểm tra nếu playerData không phải là null
         if (playerData == null) {
-            return baseDmg;  // Nếu không có dữ liệu người chơi, trả về sát thương cơ bản
+            return baseDmg; // Không có dữ liệu, trả về sát thương gốc
         }
 
-        // Lấy ID của nhân vật đã chọn
+        // Lấy ID nhân vật đã chọn
         int characterId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(characterId);
-
-        // Kiểm tra nếu characterData không phải là null
         if (characterData == null) {
-            return baseDmg;  // Nếu không có dữ liệu nhân vật, trả về sát thương cơ bản
+            return baseDmg; // Không có dữ liệu nhân vật, trả về sát thương gốc
         }
 
-        // Kiểm tra nếu người chơi đang thực hiện casting (phép thuật)
+        // Lấy lượng Soul hiện tại
+        int currentSoul = characterData.getSOUL();
+
+        // Nếu đang casting, không gây sát thương
         if (CastManager.isCasting(player.getName())) {
-            return 0;  // Không gây sát thương nếu đang casting
+            return 0;
         }
 
         // Lấy lớp của người chơi
         String playerClass = characterData.getCLASS();
         ItemStack weapon = player.getInventory().getItemInMainHand();
 
-        // Kiểm tra nếu vũ khí trong tay người chơi không phải là vũ khí hợp lệ
+        // Kiểm tra nếu không cầm vũ khí hợp lệ
         if (!itemManager.isWeapon(weapon)) {
-            return baseDmg;  // Trả về sát thương cơ bản nếu không phải vũ khí
+            return baseDmg;
         }
 
-        // Kiểm tra nếu lớp người chơi không khớp với loại vũ khí đang sử dụng
+        // Kiểm tra nếu lớp nhân vật không phù hợp với vũ khí
         if (!isWeaponClass(playerClass, weapon)) {
-            return baseDmg;  // Trả về sát thương cơ bản nếu lớp không khớp với vũ khí
+            return baseDmg;
         }
 
-        // Khai báo biến stats, sử dụng AP hoặc STR tùy vào lớp người chơi
+        // Chọn chỉ số dựa trên lớp nhân vật
         int stats;
         if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass) || "THUATSI".equals(playerClass)) {
-            // Nếu lớp là PHAPSUNGUYENTO, MUCSU, hoặc THUATSI, sử dụng điểm AP
-            stats = characterData.getSTATS().getAP();
+            stats = characterData.getSTATS().getAP(); // Dùng AP nếu là pháp sư
         } else {
-            // Nếu lớp không phải PHAPSUNGUYENTO, MUCSU hoặc THUATSI, sử dụng điểm STR
-            stats = characterData.getSTATS().getSTR();
+            stats = characterData.getSTATS().getSTR(); // Dùng STR nếu là chiến binh
         }
 
-        // Chuyển đổi baseDmg thành int để tính toán sát thương
+        // Chuyển đổi baseDmg thành int để tính toán
         int intBaseDmg = (int) baseDmg;
 
-        // Tính sát thương cuối cùng với khả năng chí mạng
+        // Tính sát thương cơ bản (bao gồm crit)
         double finalDamage = PlayerUntil.crit(stats, characterData.getSTATS().getDEX(), intBaseDmg, entity, "attack");
 
-        // Optional: Hiển thị thông báo về sát thương cho người chơi (Có thể tắt khi cần)
+        // 🔥 Giảm sát thương nếu Soul thấp
+        if (currentSoul < 20) {
+            finalDamage *= 0.1; // Giảm 90%
+        } else if (currentSoul < 50) {
+            finalDamage *= 0.5; // Giảm 50%
+        }
+
+        // Gửi thông tin sát thương cho người chơi
         player.sendMessage("Calculated Damage: " + finalDamage);
 
-        // Trả về lượng sát thương cuối cùng
         return finalDamage;
     }
 

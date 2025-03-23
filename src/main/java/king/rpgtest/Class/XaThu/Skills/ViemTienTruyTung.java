@@ -83,7 +83,7 @@ public class ViemTienTruyTung extends Skill {
             activeDisplays.add(fireworkDisplay);
 
             int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.8, target);
-            SkillManager.itemdisplaySkill(target, null,Material.PAPER, 2782, 2788, 2,0,0,0,0);
+            SkillManager.itemdisplaySkill(target, null,Material.PAPER, 2782, 2788, 1,0,0,0,0);
             new BukkitRunnable() {
                 boolean isRising = true;
                 double riseHeight = 5.0;
@@ -146,7 +146,7 @@ public class ViemTienTruyTung extends Skill {
                                 }
                                 return;
                             }
-
+                            SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
                             target.damage(finaldmg, caster);
                             target.getWorld().createExplosion(target.getLocation(), 0, false, false);
                             fireworkDisplay.remove();

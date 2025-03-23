@@ -64,6 +64,8 @@ public class ManaPlaceholderExpansion extends PlaceholderExpansion {
                 return String.valueOf(data.getEXP());
             case "exp_next_level":
                 return String.valueOf(data.getExpRequirementForLevel());
+            case "soul":
+                return String.valueOf(data.getSOUL());
             default:
                 return null;
         }

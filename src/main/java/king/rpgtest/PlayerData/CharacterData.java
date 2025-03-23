@@ -26,13 +26,14 @@ public class CharacterData {
     private Map<String, Integer> ELEMENTS;
     private Map<String, Integer> SKILLS;
     private int KILL;
+    private int SOUL;
     private SerializableLocation location; // Sử dụng class mới
     private String inventoryBase64; // 🔥 Lưu Inventory dưới dạng Base64
 
     // Constructor
     public CharacterData(String NAME, String CLASS, List<String> SUBCLASS, int LEVEL, int EXP, int EXP_REQUIRED_FOR_NEXT_LEVEL,
                          Stats STATS, Map<Integer, String> SLOTSKILL, int CURRENTHP, int CURRENTMP, int MAXHP, int MAXMP,
-                         Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int KILL, Location location, String inventory) {
+                         Map<String, Integer> ELEMENTS, Map<String, Integer> SKILLS, int KILL, int SOUL, Location location, String inventory) {
         this.NAME = NAME;
         this.CLASS = CLASS;
         this.SUBCLASS = SUBCLASS;
@@ -48,6 +49,7 @@ public class CharacterData {
         this.ELEMENTS = ELEMENTS;
         this.SKILLS = SKILLS;
         this.KILL = KILL;
+        this.SOUL = SOUL;
         this.location = SerializableLocation.fromLocation(location);
         this.inventoryBase64 = inventoryBase64; //
     }
@@ -185,6 +187,10 @@ public class CharacterData {
         this.KILL = KILL;
     }
 
+    public int getSOUL(){ return SOUL; }
+
+    public void setSOUL(int SOUL) { this.SOUL = SOUL; }
+
     public Map<Integer, String> getSLOTSKILL() {
         return SLOTSKILL;
     }
@@ -230,6 +236,7 @@ public class CharacterData {
     public void restoreMP(int mpRestoreAmount, Player player) {
         int currentMP = getCURRENTMP();
         int maxMP = getMAXMP();
+        int currentSoul = getSOUL(); // Lấy Soul hiện tại của nhân vật
 
         if (currentMP < maxMP) {
             int newMP = currentMP + mpRestoreAmount;
@@ -243,7 +250,13 @@ public class CharacterData {
 
             setCURRENTMP(newMP);
         }
+
+        // Nếu Soul ≤ 20, trừ 1 MP ngay lập tức
+        if (currentSoul <= 20 && getCURRENTMP() > 0) {
+            setCURRENTMP(getCURRENTMP() - 1);
+        }
     }
+
     // Getter và Setter cho Location
     public Location getLocation() {
         return location.toBukkitLocation();

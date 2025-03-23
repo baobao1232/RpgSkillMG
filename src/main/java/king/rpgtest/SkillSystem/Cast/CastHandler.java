@@ -3,7 +3,6 @@ package king.rpgtest.SkillSystem.Cast;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.ActionBarManager;
 import king.rpgtest.PlayerData.CharacterData;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -34,13 +33,11 @@ public class CastHandler {
     }
 
     private void applySlowEffect(Player player, int durationTicks, int amplifier) {
-        // Ghi nhận hiệu ứng slow vào slowEffectMap
         slowEffectMap.put(player.getUniqueId(), System.currentTimeMillis() + (durationTicks * 50L));
         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, durationTicks, amplifier));
     }
 
     private void removeSlowEffect(Player player) {
-        // Kiểm tra xem hiệu ứng slow này có phải của CastHandler hay không
         Long expirationTime = slowEffectMap.get(player.getUniqueId());
         if (expirationTime != null && expirationTime > System.currentTimeMillis()) {
             player.removePotionEffect(PotionEffectType.SLOW);
@@ -51,74 +48,78 @@ public class CastHandler {
     public void start() {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
 
+        // Nếu có buff đặc biệt -> bỏ qua cast
         if (Buff.hasBuff(caster, "Tâm Thức Siêu Việt")) {
-//            caster.sendMessage(ChatColor.GREEN + "Bạn đang ở trạng thái 'Tâm Thức Siêu Việt', cast được bỏ qua!");
             Buff.getActiveBuffForPlayer(caster).get("Tâm Thức Siêu Việt").remove(caster);
             onSuccess.run();
             return;
         }
-
         if (Buff.hasBuff(caster, "Chuyên Tâm Toàn Phần")) {
             Buff.getActiveBuffForPlayer(caster).get("Chuyên Tâm Toàn Phần").remove(caster);
             onSuccess.run();
             return;
         }
 
+        // Nếu không phải pháp sư nguyên tố & không có skill "Di Chuyển Ngâm Phép" -> bị slow khi cast
         if (playerData != null && !playerData.getCLASS().equals("PHAPSUNGUYENTO")) {
             if (!playerData.hasSkill("Di Chuyển Ngâm Phép")) {
-                applySlowEffect(caster, (int) timeout / 10, 5); // Áp dụng hiệu ứng chậm riêng
+                applySlowEffect(caster, (int) timeout / 20, 3); // Slow cấp 3 khi cast
             }
         }
 
         CastManager.setCastingStatus(caster.getName(), true);
         long startTime = System.currentTimeMillis();
 
+        // Kiểm tra tiến trình cast
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (System.currentTimeMillis() - startTime > timeout) {
                     caster.sendMessage(ChatColor.RED + "Cast thất bại do hết thời gian!");
-                    CastManager.clearCastEvent(caster.getName());
-                    CastManager.setCastingStatus(caster.getName(), false);
-
-                    removeSlowEffect(caster); // Xóa hiệu ứng chậm riêng
+                    stopCasting();
                     onTimeout.run();
                     cancel();
                     return;
                 }
 
-                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())){
-                    CastManager.clearCastEvent(caster.getName());
-                    CastManager.setCastingStatus(caster.getName(), false);
-
-                    removeSlowEffect(caster); // Xóa hiệu ứng chậm riêng
+                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())) {
+                    stopCasting();
                     cancel();
                     return;
                 }
 
                 StringBuilder currentCast = CastManager.castMap.getOrDefault(caster.getName(), new StringBuilder());
                 if (currentCast.length() > requiredCast.length()) {
-                    caster.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_cast_cancel",null));
-                    CastManager.clearCastEvent(caster.getName());
-                    CastManager.setCastingStatus(caster.getName(), false);
-
-                    removeSlowEffect(caster); // Xóa hiệu ứng chậm riêng
+                    caster.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_cast_cancel", null));
+                    stopCasting();
                     onTimeout.run();
                     cancel();
                     return;
                 }
 
                 if (CastManager.checkCast(caster.getName(), requiredCast)) {
-                    //caster.sendMessage(ChatColor.GREEN + "Cast thành công!");
-                    CastManager.clearCastEvent(caster.getName());
-                    CastManager.setCastingStatus(caster.getName(), false);
-
-                    removeSlowEffect(caster); // Xóa hiệu ứng chậm riêng
+                    stopCasting();
                     onSuccess.run();
                     cancel();
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+
+        // Kiểm tra liên tục để giữ slow trong thời gian cast
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!CastManager.isCasting(caster.getName())) {
+                    removeSlowEffect(caster);
+                    cancel();
+                    return;
+                }
+
+                if (!caster.hasPotionEffect(PotionEffectType.SLOW)) {
+                    applySlowEffect(caster, (int) timeout / 20, 255);
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Kiểm tra mỗi giây
 
         showActionBar(startTime);
     }
@@ -148,4 +149,9 @@ public class CastHandler {
         }.runTaskTimer(Main.getPlugin(), 0L, 20L);
     }
 
+    private void stopCasting() {
+        CastManager.clearCastEvent(caster.getName());
+        CastManager.setCastingStatus(caster.getName(), false);
+        removeSlowEffect(caster);
+    }
 }

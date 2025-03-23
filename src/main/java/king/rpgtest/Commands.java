@@ -296,6 +296,7 @@ public class Commands implements CommandExecutor {
                         // Cập nhật máu và mana cho Player
                         target.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(playerData.getMAXHP());
                         target.setHealth(playerData.getMAXHP()); // Giới hạn không vượt quá MAXHP
+                        playerData.setSOUL(100);
                         playerData.setCURRENTMP(playerData.getMAXMP());
                         target.setFoodLevel(20);
 

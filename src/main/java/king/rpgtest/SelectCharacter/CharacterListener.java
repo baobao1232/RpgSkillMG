@@ -81,7 +81,7 @@ public class CharacterListener implements Listener {
 
         CharacterData newCharacter = new CharacterData(
                 player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0, spawnLocation, defaultInvBase64
+                new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0, 100, spawnLocation, defaultInvBase64
         );
 
         playerData.getCharacters().put(newId, newCharacter);

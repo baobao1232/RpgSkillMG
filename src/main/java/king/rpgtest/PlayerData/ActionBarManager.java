@@ -10,7 +10,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 public class ActionBarManager {
     private static String castText = ChatColor.YELLOW + "Cast: Không có"; // Mặc định không có cast
-    private static String titleText = "§6ABC GÌ ĐÓ"; // Tiêu đề mặc định
+    private static String titleText = ""; // Tiêu đề mặc định
     private static String hpMpText = "";
 
     public static void updateHPMP(Player player) {
@@ -24,6 +24,8 @@ public class ActionBarManager {
 
         hpMpText = ChatColor.RED + "❤ HP: " + ChatColor.WHITE + currentHP + "/" + maxHP +
                 ChatColor.BLUE + " ❈ MP: " + ChatColor.WHITE + currentMP + "/" + maxMP;
+
+        titleText = "Soul: " + playerData.getSOUL();
     }
 
 
