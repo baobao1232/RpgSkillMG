@@ -33,6 +33,8 @@ import org.bukkit.metadata.MetadataValue;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 import org.bukkit.util.Vector;
 import net.md_5.bungee.api.ChatColor;
 
@@ -61,6 +63,7 @@ public class PlayerDataManager {
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
     private static final Set<String> activeHolograms = new HashSet<>();
+    private static final Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard(); // Scoreboard dùng chung cho toàn server
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
@@ -107,7 +110,7 @@ public class PlayerDataManager {
                 playerData = new PlayerData(
                         playerUUID, player.getName(), formattedTime, characters,
                         new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                        0, 0, new HashMap<>(), 1
+                        0, 0, new HashMap<>(), 1, 0
                 );
 
                 player.teleport(spawnLocation);
@@ -583,7 +586,13 @@ public class PlayerDataManager {
                         player.setLevel(newLevel);
                     }
                     break;
-
+                case "soul":
+                    if (isAddition) {
+                        int currentSoul = characterData.getSOUL();
+                        int newSoul = Math.min(currentSoul + value, 100); // Giới hạn tối đa 100
+                        characterData.setSOUL(newSoul);
+                    }
+                    break;
                 default:
                     Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
                     return;
@@ -1271,4 +1280,45 @@ public class PlayerDataManager {
         return playerData.getCharacters().get(characterId);  // Trả về dữ liệu của nhân vật
     }
 
+    public static void setPlayerSuffix(Player player, String suffix) {
+        Team team = scoreboard.getTeam(player.getName());
+        if (team == null) {
+            team = scoreboard.registerNewTeam(player.getName());
+        }
+
+        String formattedSuffix = ChatColor.translateAlternateColorCodes('&', " " + suffix);
+        team.setSuffix(formattedSuffix);
+        team.addEntry(player.getName()); // Thêm player vào team
+
+        // Cập nhật tên trong TAB
+        player.setPlayerListName(player.getName() + formattedSuffix);
+
+        // Cập nhật Scoreboard cho tất cả người chơi
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.setScoreboard(scoreboard);
+        }
+    }
+
+    public static void removePlayerSuffix(Player player) {
+        Team team = scoreboard.getTeam(player.getName());
+        if (team != null) {
+            team.removeEntry(player.getName());
+            team.unregister();
+        }
+
+        // Xóa suffix trong TAB
+        player.setPlayerListName(player.getName());
+
+        // Cập nhật Scoreboard cho tất cả người chơi
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            onlinePlayer.setScoreboard(scoreboard);
+        }
+    }
+
+    public static int getPlayerKiller(Player player){
+        PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
+        int currentKiller = playerData.getKILLER();
+
+        return currentKiller;
+    }
 }

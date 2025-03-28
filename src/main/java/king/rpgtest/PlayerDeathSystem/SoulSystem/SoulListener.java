@@ -50,8 +50,16 @@ public class SoulListener implements Listener {
                     if (elapsedSeconds >= SOUL_REWARD_INTERVAL) {
                         CharacterData characterData = PlayerDataManager.getCharacterData(player);
                         if (characterData != null) {
-                            characterData.setSOUL(characterData.getSOUL() + SOUL_REWARD_AMOUNT);
-                            player.sendMessage("§aBạn đã nhận " + SOUL_REWARD_AMOUNT + " Soul vì online 5 phút!");
+                            int currentSoul = characterData.getSOUL();
+                            if (currentSoul < 100) {
+                                int newSoul = Math.min(currentSoul + SOUL_REWARD_AMOUNT, 100); // Không vượt quá 100
+                                characterData.setSOUL(newSoul);
+
+                                int addedSoul = newSoul - currentSoul;
+                                if (addedSoul > 0) {
+                                    player.sendMessage("§aBạn đã nhận " + addedSoul + " Soul vì online 5 phút!");
+                                }
+                            }
                         }
                         onlineTimeMap.put(uuid, currentTime); // Reset lại thời gian
                     }

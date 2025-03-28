@@ -14,6 +14,8 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -26,6 +28,7 @@ public class XaThuListener implements Listener {
     private HashMap<UUID, Boolean> canShoot = new HashMap<>();
     public static Color xathu_Color = Color.fromRGB(46, 255, 102);
     public static net.md_5.bungee.api.ChatColor xathu_Color_chat = net.md_5.bungee.api.ChatColor.of("#2eff66");
+    private static final NamespacedKey SHOOTER_KEY = new NamespacedKey(Main.getPlugin(), "shooter_uuid");
 
     @EventHandler
     public void onPlayerInteract(PlayerInteractEvent event) {
@@ -55,6 +58,10 @@ public class XaThuListener implements Listener {
                     Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
                     ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
                     itemDisplay.setItemStack(displayItem);
+
+                    // **Lưu UUID của người bắn vào PDC**
+                    PersistentDataContainer container = itemDisplay.getPersistentDataContainer();
+                    container.set(SHOOTER_KEY, PersistentDataType.STRING, player.getUniqueId().toString());
 
                     // Hiệu ứng khói lửa
                     player.getWorld().spawnParticle(Particle.FLAME, spawnLocation, 1);
@@ -103,7 +110,6 @@ public class XaThuListener implements Listener {
                                     double finalDmg = PlayerDataManager.getPlayerDamage(player, 1, target);
                                     SkillManager.gaydmgSkill(player, target, (int) finalDmg);
                                 }
-
 
                                 itemDisplay.remove();
                                 this.cancel();

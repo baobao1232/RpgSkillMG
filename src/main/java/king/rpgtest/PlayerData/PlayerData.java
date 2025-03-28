@@ -19,11 +19,12 @@ public class PlayerData {
     private int currentDeathId;
     private Map<Integer, String> deathInventory;
     private int lastCharacterSelect; // ID nhân vật đã chọn gần nhất
+    private int KILLER;
 
     // Constructor
     public PlayerData(UUID UUID, String NAME, String REG_DATE, Map<Integer, CharacterData> characters,
                       List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
-                      int currentFriendPage, int currentDeathId, Map<Integer, String> deathInventory, int lastCharacterSelect) {
+                      int currentFriendPage, int currentDeathId, Map<Integer, String> deathInventory, int lastCharacterSelect, int KILLER) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.REG_DATE = REG_DATE;
@@ -36,6 +37,7 @@ public class PlayerData {
         this.currentDeathId = currentDeathId;
         this.deathInventory = deathInventory;
         this.lastCharacterSelect = lastCharacterSelect;
+        this.KILLER = KILLER;
     }
 
     // Getters and setters
@@ -159,6 +161,11 @@ public class PlayerData {
     public boolean isEnemy(String playerName) {
         return ENEMIESLIST.contains(playerName);
     }
+
+    public int getKILLER() { return KILLER; }
+
+    public void setKILLER(int KILLER) { this.KILLER = KILLER; }
+
 
     // Convert PlayerData to JSON string
     public static PlayerData fromJson(String json) {

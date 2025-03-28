@@ -963,7 +963,6 @@ public class ItemManager {
                 type == Material.TURTLE_HELMET;
     }
 
-
     public static boolean isWeapon(ItemStack item) {
         Material itemType = item.getType();
         return itemType == Material.WOODEN_SWORD ||

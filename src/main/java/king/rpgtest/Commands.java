@@ -8,10 +8,6 @@ import king.rpgtest.PlayerDeathSystem.PlayerDeathGUI;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
-import king.rpgtest.effect.HinhChuX;
-import king.rpgtest.effect.HinhThoi;
-import king.rpgtest.effect.HinhVuong;
-import king.rpgtest.effect.VongTronBungRa;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -310,9 +306,21 @@ public class Commands implements CommandExecutor {
             }
 
             if(args[0].equalsIgnoreCase("test")){
-                Test.openGUI(player);
-                //VongTronBungRa.VongTronBungRa(player, 5.0,0.5,100, 255, 100, 50); // Đây là giá trị hợp lệ
-                //startParticles2(player, 3);
+                if (args.length < 2) {
+                    player.sendMessage(ChatColor.RED + "Sử dụng: /cmd test <player>");
+                    return true;
+                }
+
+                Player target = Bukkit.getPlayer(args[1]);
+
+                if (target == null) {
+                    player.sendMessage(ChatColor.RED + "Người chơi không tồn tại hoặc đang offline!");
+                    return true;
+                }
+
+                // Xóa Below Name của người chơi chỉ định
+                PlayerDataManager.removePlayerSuffix(target);
+                //player.sendMessage(ChatColor.GREEN + "Đã xóa Below Name của " + target.getName());
                 return true;
             }
 

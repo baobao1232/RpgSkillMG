@@ -1,6 +1,7 @@
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$2.class
 king\rpgtest\Class\KiemKhach\Skills\LuoiKiemBaoTap$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich$1.class
+king\rpgtest\SkillSystem\Cast\CastHandler$3.class
 king\rpgtest\SkillSystem\Cast\CastHandler.class
 king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat.class
@@ -19,6 +20,7 @@ king\rpgtest\PlayerData\Stats.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$3.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$2.class
 king\rpgtest\effect\HinhThoi.class
+king\rpgtest\PlayerDeathSystem\SoulSystem\SoulManager.class
 king\rpgtest\MarketPlaceSystem\ShopGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$2.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener$1.class
@@ -69,6 +71,7 @@ king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhNhuNuocDong$1.class
 king\rpgtest\SkillSystem\Cast\CastHandler$2.class
 king\rpgtest\effect\MagicEffect.class
+king\rpgtest\PlayerDeathSystem\SoulSystem\SoulListener$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\KhucHatRuNuThan$1.class
 king\rpgtest\ChatSystem\ChatManager.class
 king\rpgtest\SelectCharacter\CharacterListener.class
@@ -223,6 +226,7 @@ king\rpgtest\effect\HinhThoi$1.class
 king\rpgtest\effect\SlashEffect.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\PhanCongBaoTap$1.class
 king\rpgtest\Class\ThuatSi\Skills\TuTinhQuangLao.class
+king\rpgtest\PlayerDeathSystem\SoulSystem\SoulListener.class
 king\rpgtest\Class\Newbie\Skills\XungKich.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\SkillSystem\Buff\Buff$1.class
@@ -243,6 +247,7 @@ king\rpgtest\Class\KiemKhach\Skills\BuffSkills\KiemDinhThienHa$1.class
 king\rpgtest\effect\CastSkillParticles.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien.class
 king\rpgtest\PlayerData\PlayerDataManager.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$2.class
 king\rpgtest\SkillSystem\SkillManager$8.class
 king\rpgtest\Main.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathGUI.class

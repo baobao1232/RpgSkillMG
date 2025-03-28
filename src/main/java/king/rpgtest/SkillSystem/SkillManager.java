@@ -980,7 +980,7 @@ public class SkillManager {
         }
 
         // Nếu không có phản damage, tiến hành gây sát thương cho target
-        target.damage(finaldmg);
+        target.damage(finaldmg, player);
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         // Giảm độ bền của vũ khí
         ItemManager.setDurabilityItem(player, player.getItemInHand());
