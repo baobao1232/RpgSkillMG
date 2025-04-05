@@ -229,31 +229,32 @@ public class CharacterData {
         }
 
         if (mpRestoreAmount > 0) {
-            restoreMP(mpRestoreAmount, player);
+            restoreMP(mpRestoreAmount, player, foodLevel);
         }
     }
 
-    public void restoreMP(int mpRestoreAmount, Player player) {
+    public void restoreMP(int mpRestoreAmount, Player player, int foodLevel) {
         int currentMP = getCURRENTMP();
         int maxMP = getMAXMP();
-        int currentSoul = getSOUL(); // Lấy Soul hiện tại của nhân vật
 
+        // Nếu foodLevel dưới 10, trừ 1 MP
+        if (foodLevel < 10) {
+            if (currentMP > 0) {
+                setCURRENTMP(currentMP - 1); // Giảm MP
+                PlayerDataManager.showHologram(player, "mp", -1); // Hiện thông báo giảm MP
+            }
+            return; // Kết thúc hàm nếu foodLevel dưới 10
+        }
+        // Nếu foodLevel >= 10, thực hiện hồi phục MP
         if (currentMP < maxMP) {
             int newMP = currentMP + mpRestoreAmount;
             if (newMP > maxMP) {
                 newMP = maxMP;
             }
-
             if (mpRestoreAmount > 0) {
                 PlayerDataManager.showHologram(player, "mp", mpRestoreAmount);
             }
-
             setCURRENTMP(newMP);
-        }
-
-        // Nếu Soul ≤ 20, trừ 1 MP ngay lập tức
-        if (currentSoul <= 20 && getCURRENTMP() > 0) {
-            setCURRENTMP(getCURRENTMP() - 1);
         }
     }
 

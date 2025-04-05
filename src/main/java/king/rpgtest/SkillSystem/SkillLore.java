@@ -35,7 +35,7 @@ public class SkillLore {
         skillInfoMap.put("Bộc Phá", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Thiên Hoả Loạn Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Viêm Tiễn Truy Tung", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Huyền Băng Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        skillInfoMap.put("Xuyên Vân Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Trọng Lực Tiẽn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Khống Chế Hoả Lực", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Khí Thế Bùng Nổ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
@@ -269,7 +269,7 @@ public class SkillLore {
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
-                        case "Huyền Băng Tiễn":
+                        case "Xuyên Vân Tiễn":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bắn một mũi tên huyền băng về phía trước");
@@ -900,7 +900,7 @@ public class SkillLore {
                             lore.add("&7 trong bán kính xung quanh.");
                             lore.add("");
                             break;
-                        case "Huyền Băng Tiễn":
+                        case "Xuyên Vân Tiễn":
                             lore.add("");
                             lore.add("&7 Bắn một mũi tên huyền băng về phía trước");
                             lore.add("&7 Khi đụng &emục tiêu&7 hoặc xuống đất");

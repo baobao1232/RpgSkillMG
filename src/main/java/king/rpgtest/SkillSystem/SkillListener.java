@@ -38,6 +38,8 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static king.rpgtest.SkillSystem.SkillGui.createSkillGui;
+
 public class SkillListener implements Listener {
 
     private final SkillManager skillManager;
@@ -128,6 +130,7 @@ public class SkillListener implements Listener {
 //                                                        player.sendMessage(ChatColor.GREEN + "Skill: " + itemName + ", Số lần click: " + clickCount);
                                                         applySkillPassive(player, itemName, newLevel); // Call passive skill
                                                         player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
+
                                                     } else {
 //                                                        player.sendMessage(ChatColor.RED + "Không tìm thấy số lần click hợp lệ trong dòng lore!");
                                                     }
@@ -149,7 +152,7 @@ public class SkillListener implements Listener {
                             PlayerDataManager.savePlayerData(playerData2, currentCharacterId);
 
                             player.sendMessage(ChatColor.GREEN + "Các skill của bạn đã được cập nhật thành công!");
-                            player.closeInventory();
+                            player.openInventory(SkillGui.createSkillGui(player, "Kỹ năng"));
                         } else {
                             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.playerdata_notfound", null));
                         }

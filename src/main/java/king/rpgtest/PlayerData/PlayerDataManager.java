@@ -94,7 +94,7 @@ public class PlayerDataManager {
             } else {
                 Bukkit.getLogger().info("📂 Không tìm thấy dữ liệu, tạo nhân vật mới...");
 
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0);
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0,0, 0);
                 Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
@@ -106,11 +106,12 @@ public class PlayerDataManager {
 
                 Map<Integer, CharacterData> characters = new HashMap<>();
                 characters.put(1, characterData);
-
+                Map<Integer, String> deathInventory = new HashMap<>();
+                deathInventory.put(0, "1000000");
                 playerData = new PlayerData(
                         playerUUID, player.getName(), formattedTime, characters,
                         new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                        0, 0, new HashMap<>(), 1, 0
+                        0, 1000000, deathInventory, 1, 0
                 );
 
                 player.teleport(spawnLocation);
@@ -249,7 +250,7 @@ public class PlayerDataManager {
 
             // Tăng điểm kỹ năng
             characterData.getSTATS().setSkillPoints(characterData.getSTATS().getSkillPoints() + 1);
-
+            player.setLevel(characterData.getLEVEL());
             player.sendMessage("Chúc mừng bạn đã lên cấp độ mới! Cấp độ hiện tại: " + characterData.getLEVEL());
             player.sendMessage("Exp: " + characterData.getEXP());
             player.sendMessage("Cần Exp tiếp theo: " + characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL());
@@ -593,6 +594,15 @@ public class PlayerDataManager {
                         characterData.setSOUL(newSoul);
                     }
                     break;
+                case "id":
+                    int currentID = stats.getID();
+
+                    if (isAddition) {
+                        stats.setID(currentID + value);
+                    }else{
+                        stats.setID(Math.max(currentID - value, 0));
+                    }
+                    break;
                 default:
                     Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
                     return;
@@ -642,7 +652,7 @@ public class PlayerDataManager {
                 characterData.setCLASS("NEWBIE");  // Lớp mặc định
                 characterData.setSUBCLASS(new ArrayList<>());
                 characterData.setSTATS(new Stats( // Reset tất cả stats về mặc định
-                        1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 0
+                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0
                 ));
                 characterData.setMAXHP(10);
                 characterData.setMAXMP(5);      // Max MP
@@ -856,11 +866,19 @@ public class PlayerDataManager {
 
     public static void showHologram(Entity entity, String type, int amount) {
         Location entityLocation = entity.getLocation();
-        double yOffset = 1.5;
-        double distanceOffset = 1.0;
-        Vector direction = entityLocation.getDirection().normalize();
-        Vector offset = direction.multiply(distanceOffset);
-        Location location = entityLocation.clone().add(offset).add(0, yOffset, 0);
+        double yOffset = 1.0; // Độ cao của hologram
+        double distanceOffset = 1.0; // Khoảng cách sau lưng entity
+
+        // Lấy hướng của entity và đảo ngược lại để đặt hologram sau lưng
+        Vector direction = entityLocation.getDirection().normalize().multiply(-distanceOffset);
+
+        // Thêm yếu tố random để không xuất hiện cố định một chỗ
+        double randomOffsetX = (Math.random() * 0.6) - 0.3; // Ngẫu nhiên trong khoảng [-0.3, 0.3]
+        double randomOffsetZ = (Math.random() * 0.6) - 0.3;
+
+        Location location = entityLocation.clone()
+                .add(direction) // Đưa ra sau lưng
+                .add(randomOffsetX, yOffset, randomOffsetZ); // Thêm độ lệch ngẫu nhiên và chiều cao
 
         // Tạo thông điệp hologram dựa trên type
         String message;
@@ -888,8 +906,6 @@ public class PlayerDataManager {
         try {
             Hologram hologram = DHAPI.createHologram(hologramName, location);
             DHAPI.addHologramLine(hologram, message);
-
-            // Lưu tên hologram để xóa khi reload plugin
             activeHolograms.add(hologramName);
 
             // Xóa hologram sau 2 giây
@@ -905,6 +921,7 @@ public class PlayerDataManager {
             e.printStackTrace();
         }
     }
+
 
     public static void removeAllHolograms() {
         for (String holoName : new HashSet<>(activeHolograms)) {
@@ -1044,7 +1061,7 @@ public class PlayerDataManager {
         int intBaseDmg = (int) baseDmg;
 
         // Tính sát thương cơ bản (bao gồm crit)
-        double finalDamage = PlayerUntil.crit(stats, characterData.getSTATS().getDEX(), intBaseDmg, entity, "attack");
+        double finalDamage = PlayerUntil.crit(stats, characterData.getSTATS().getDEX(), characterData.getSTATS().getID(), intBaseDmg, entity, "attack");
 
         // 🔥 Giảm sát thương nếu Soul thấp
         if (currentSoul < 20) {
@@ -1057,59 +1074,6 @@ public class PlayerDataManager {
         player.sendMessage("Calculated Damage: " + finalDamage);
 
         return finalDamage;
-    }
-
-    public static void sendCountdownTitle(Player player, int countdownTime) {
-        // Tạo chuỗi tiêu đề ban đầu với các ký tự '=' màu xám
-        String initialSubtitle = ChatColor.GRAY + "=".repeat(countdownTime);
-
-        // Gửi subtitle ban đầu
-        player.sendTitle("§r", initialSubtitle, 10, 70, 20);
-        if (Buff.hasBuff(player, "Chuyên Tâm Toàn Phần") || Buff.hasBuff(player, "Tâm Thức Siêu Việt")) {
-            if (Buff.hasBuff(player, "Chuyên Tâm Toàn Phần")) {
-//                Buff.getActiveBuffForPlayer(player).get("Chuyên Tâm Toàn Phần").remove(player);
-            } else if (Buff.hasBuff(player, "Tâm Thức Siêu Việt")) {
-//                Buff.getActiveBuffForPlayer(player).get("Tâm Thức Siêu Việt").remove(player);
-            }
-        } else {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, countdownTime * 20, 5));
-        }
-
-        // Tạo một BukkitRunnable để gửi subtitle cập nhật và hiển thị particle
-        new BukkitRunnable() {
-            int secondsLeft = countdownTime;
-
-            @Override
-            public void run() {
-                if (secondsLeft <= 0) {
-                    // Hủy công việc và loại bỏ hiệu ứng Slow khi kết thúc đếm ngược
-                    cancel();
-                    return;
-                }
-
-                if(PlayerDeathManager.isPlayerDead(player.getUniqueId())){
-                    cancel();
-                    return;
-                }
-
-                // Tạo chuỗi subtitle với các ký tự '=' có màu xanh và xám
-                StringBuilder subtitle = new StringBuilder();
-                for (int i = 0; i < countdownTime; i++) {
-                    if (i < countdownTime - secondsLeft + 1) {
-                        subtitle.append(ChatColor.BLUE).append("=");
-                    } else {
-                        subtitle.append(ChatColor.GRAY).append("=");
-                    }
-                }
-
-                // Gửi subtitle cập nhật
-                player.sendTitle("§r", subtitle.toString(), 10, 70, 20);
-
-                // Hiển thị particles quanh player
-                CastSkillParticles.createCastSkill(player, countdownTime);
-                secondsLeft--;
-            }
-        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20L tương ứng với 1 giây
     }
 
     private static boolean isWeaponClass(String playerClass, ItemStack weapon) {

@@ -8,10 +8,13 @@ import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -20,6 +23,7 @@ import org.bukkit.util.Vector;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
 import java.util.Random;
 
 public class PhapSuNguyenToListener implements Listener {
@@ -28,13 +32,37 @@ public class PhapSuNguyenToListener implements Listener {
     public static Color phapsu_Color = Color.fromRGB(3, 252, 169);
     public static net.md_5.bungee.api.ChatColor phapsu_color_chat = net.md_5.bungee.api.ChatColor.of("#03fca9");
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLeftClick(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player)) return;
+        if (!(event.getEntity() instanceof LivingEntity)) return;
+
+        Player player = (Player) event.getDamager();
+        LivingEntity target = (LivingEntity) event.getEntity();
+        ItemStack itemInHand = player.getInventory().getItemInMainHand();
+        String playerClass = PlayerDataManager.getPlayerClass(player);
+        // Kiểm tra nếu đang cầm WOODEN_HOE
+        if (itemInHand.getType() == Material.WOODEN_HOE && playerClass.equals("PHAPSUNGUYENTO")) {
+            double distance = player.getLocation().distance(target.getLocation());
+            if (distance <= 5) {
+                event.setCancelled(true);
+               // player.sendMessage(ChatColor.RED + "Bạn không thể đánh cận chiến bằng gậy phép!");
+            }
+        }
+    }
+
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
-        if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.LEFT_CLICK_AIR) {
+        if (itemInHand.getType() == Material.WOODEN_HOE &&event.getAction().isLeftClick()){
+            event.setCancelled(true);
+            return;
+        }
+
+        if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.RIGHT_CLICK_AIR) {
 
             if (!playerCLASS.equals("PHAPSUNGUYENTO")) {
                 player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng vật phẩm này.");
@@ -48,6 +76,7 @@ public class PhapSuNguyenToListener implements Listener {
 
             if (canShoot) {
                 AttackMage(player);
+                player.swingMainHand();
                 canShoot = false;
 
                 new BukkitRunnable() {
@@ -59,38 +88,6 @@ public class PhapSuNguyenToListener implements Listener {
             }
         }
     }
-
-    @EventHandler
-    public void onMageDanhThuong(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player player) {
-            String playerCLASS = PlayerDataManager.getPlayerClass(player);
-
-            if (playerCLASS.equals("PHAPSUNGUYENTO")) {
-                if (player.getInventory().getItemInMainHand().getType() == Material.WOODEN_HOE) {
-
-                    if (CastManager.isCasting(player.getName())) {
-                        event.setCancelled(true);
-                        return;
-                    }
-
-                    event.setCancelled(true); // Hủy sát thương mặc định
-
-                    // Kiểm tra xem mục tiêu có phải là LivingEntity không
-                    if (event.getEntity() instanceof LivingEntity target) {
-                        // Hất tung đối phương
-                        Vector knockback = target.getLocation().toVector()
-                                .subtract(player.getLocation().toVector())
-                                .normalize()
-                                .multiply(0.5); // Điều chỉnh lực hất
-                        knockback.setY(0.5); // Tăng chiều cao hất tung
-                        target.setVelocity(knockback);
-                        ItemManager.setDurabilityItem(player, player.getItemInHand());
-                    }
-                }
-            }
-        }
-    }
-
 
     private void AttackMage(Player player) {
         Location location = player.getEyeLocation();
@@ -160,28 +157,4 @@ public class PhapSuNguyenToListener implements Listener {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
-
-
-    //    @EventHandler
-    //    public void onProjectileHit(ProjectileHitEvent event) {
-    //        Projectile projectile = event.getEntity();
-    //        if (projectile instanceof Fireball) {
-    //            // Loại bỏ cục lửa khi va chạm với block hoặc entity
-    //            projectile.remove();
-    //        }
-    //    }
-    //
-    //    @EventHandler
-    //    public void onEntityDamage(EntityDamageByEntityEvent event) {
-    //        Entity damager = event.getDamager();
-    //        if (damager instanceof Fireball && damager.hasMetadata("customDamage")) {
-    //            // Lấy sát thương tùy chỉnh từ metadata
-    //            int damage = damager.getMetadata("customDamage").get(0).asInt();
-    //            // Áp dụng sát thương tùy chỉnh vào entity
-    //            if (event.getEntity() instanceof LivingEntity) {
-    //                LivingEntity target = (LivingEntity) event.getEntity();
-    //                target.damage(damage);
-    //            }
-    //        }
-    //    }
 }

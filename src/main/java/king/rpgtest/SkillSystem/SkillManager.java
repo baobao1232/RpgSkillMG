@@ -96,7 +96,7 @@ public class SkillManager {
         skillsList.add(new XaThuSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, xathu, 1, 4, 123, "LRRLL"));
         skillsList.add(new XaThuSkills("Bộc Phá", 33, 5, 10, 5, xathu, 1, 3, 123, "LLRR"));
         skillsList.add(new XaThuSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, xathu, 1, 5, 123, ""));
-        skillsList.add(new XaThuSkills("Huyền Băng Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR"));
+        skillsList.add(new XaThuSkills("Xuyên Vân Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR"));
         skillsList.add(new XaThuSkills("Viêm Tiễn Truy Tung", 40, 5, 30, 12, xathu, 1, 5, 123, "LRRL"));
         skillsList.add(new XaThuSkills("Trọng Lực Tiẽn", 43, 2, 35, 1, xathu, 1, 5, 123, "LLRL"));
         skillsList.add(new XaThuSkills("Thiên Hoả Loạn Tiễn", 45, 7, 45, 15, xathu, 1, 5, 123, "LLRRLR"));
@@ -896,9 +896,10 @@ public class SkillManager {
             power = playerData.getSTATS().getSTR();
         }
         int dex = playerData.getSTATS().getDEX();
+        int id = playerData.getSTATS().getID();
         // Tính toán sát thương
         double damage = baseDamage + power + (skillLevel * heSoLevel);
-        int finaldmg = PlayerUntil.crit(power, dex, (int) damage, target, "skill");
+        int finaldmg = PlayerUntil.crit(power, dex, id, (int) damage, target, "skill");
         // Trả về kết quả, ép kiểu về int
         return finaldmg;
     }
@@ -978,9 +979,11 @@ public class SkillManager {
                 return; // Dừng lại, không gây sát thương cho target nữa
             }
         }
-
         // Nếu không có phản damage, tiến hành gây sát thương cho target
-        target.damage(finaldmg, player);
+        //target.damage(finaldmg, player);
+        target.damage(finaldmg);
+        target.setKiller(player);
+
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         // Giảm độ bền của vũ khí
         ItemManager.setDurabilityItem(player, player.getItemInHand());

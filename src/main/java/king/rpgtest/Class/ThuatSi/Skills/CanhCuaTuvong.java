@@ -37,6 +37,7 @@ public class CanhCuaTuvong extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),

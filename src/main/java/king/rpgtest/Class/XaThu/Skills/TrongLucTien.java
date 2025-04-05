@@ -38,6 +38,7 @@ public class TrongLucTien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -109,7 +110,7 @@ public class TrongLucTien extends Skill {
         ItemStack item = new ItemStack(Material.FIREWORK_STAR);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(151519);
+            meta.setCustomModelData(90106);
             item.setItemMeta(meta);
         }
         return item;

@@ -60,6 +60,7 @@ public abstract class Skill {
     public int getmaxLevel() { return maxlevel; }
 
     public int getmodelId() { return modelId; }
+
     protected boolean canActiveSkill(Player player){
         for(Skill skill : SkillManager.getSkillsList()){
             if(skill != this && SkillManager.isSkillActive(SkillManager.extractName(skill.getName()))){
@@ -79,7 +80,7 @@ public abstract class Skill {
     }
 
 
-    protected void deactivateSkill(Player player) {
+    public void deactivateSkill(Player player) {
         SkillManager.setSkillActive(this.getName(), false);
     }
 

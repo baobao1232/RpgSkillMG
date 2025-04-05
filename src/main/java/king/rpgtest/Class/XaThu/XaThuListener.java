@@ -50,7 +50,7 @@ public class XaThuListener implements Listener {
                     ItemStack displayItem = new ItemStack(Material.PAPER);
                     ItemMeta meta = displayItem.getItemMeta();
                     if (meta != null) {
-                        meta.setCustomModelData(151519);
+                        meta.setCustomModelData(90106);
                         displayItem.setItemMeta(meta);
                     }
 
@@ -72,7 +72,7 @@ public class XaThuListener implements Listener {
                     new BukkitRunnable() {
                         double distanceTravelled = 0;
                         final double maxDistance = 10;
-                        final double explosionRadius = 0.2;
+                        final double explosionRadius = 0.5;
                         LivingEntity target = null;
 
                         @Override

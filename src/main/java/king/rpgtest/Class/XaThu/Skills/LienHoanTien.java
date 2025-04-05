@@ -38,6 +38,7 @@ public class LienHoanTien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -57,7 +58,7 @@ public class LienHoanTien extends Skill {
         ItemStack bulletItem = new ItemStack(Material.PAPER);
         ItemMeta meta = bulletItem.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(151519);
+            meta.setCustomModelData(90106);
             bulletItem.setItemMeta(meta);
         }
 

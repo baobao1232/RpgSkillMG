@@ -6,6 +6,8 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.SoulSystem.SoulManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
@@ -55,7 +57,8 @@ public class PlayerDeathListener implements Listener {
         // Xử lý khi người chơi chết
         handlePlayerDeath(player, killer);
         dropItemsOnDeath(player);
-
+        CastManager.clearCastEvent(player.getName());
+        CastManager.setCastingStatus(player.getName(), false);
         // Tăng số kill cho kẻ giết
         if (killer != null) {
             PlayerData killerData = PlayerDataManager.getPlayerDataCache().get(killer.getUniqueId());
@@ -358,7 +361,9 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void onSpectatorTeleport(PlayerTeleportEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+        GameMode gameMode = player.getGameMode(); // Lưu trữ GameMode vào biến
+        UUID playerId = player.getUniqueId(); // Lưu trữ UniqueId vào biến
+        if (gameMode == GameMode.SPECTATOR && PlayerDeathManager.isPlayerDead(playerId)) {
             event.setCancelled(true);
             player.sendMessage(ChatColor.RED + "❌ Bạn không thể dịch chuyển khi đã chết!");
         }
@@ -406,7 +411,7 @@ public class PlayerDeathListener implements Listener {
                 Map<Integer, ItemStack> droppableItemsMap = new HashMap<>();
 
                 // Kiểm tra 4 slot đầu tiên bên trái (0 - 3)
-                for (int i = 0; i < 4; i++) {
+                for (int i = 9; i <= 12; i++) {
                     ItemStack item = inventory.getItem(i);
                     if (item != null && !item.getType().isAir()) {
                         droppableItemsMap.put(i, item);
@@ -414,7 +419,7 @@ public class PlayerDeathListener implements Listener {
                 }
 
                 // Kiểm tra 3 slot đầu hotbar (36 - 38)
-                for (int i = 36; i < 39; i++) {
+                for (int i = 0; i < 3; i++) {
                     ItemStack item = inventory.getItem(i);
                     if (item != null && !item.getType().isAir()) {
                         droppableItemsMap.put(i, item);
@@ -481,7 +486,6 @@ public class PlayerDeathListener implements Listener {
         }
         return money;
     }
-
 
     @EventHandler
     public void onPickupMoney(PlayerPickupItemEvent event) {

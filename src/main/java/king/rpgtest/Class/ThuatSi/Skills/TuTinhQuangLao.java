@@ -35,6 +35,7 @@ public class TuTinhQuangLao extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),

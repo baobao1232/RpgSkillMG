@@ -40,13 +40,13 @@ public class SoulListener implements Listener {
             @Override
             public void run() {
                 long currentTime = System.currentTimeMillis();
-
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     UUID uuid = player.getUniqueId();
-                    if (!onlineTimeMap.containsKey(uuid)) continue;
 
-                    long elapsedSeconds = (currentTime - onlineTimeMap.get(uuid)) / 1000;
-
+                    // Kiểm tra nếu uuid không có trong onlineTimeMap
+                    Long lastOnlineTime = onlineTimeMap.get(uuid);
+                    if (lastOnlineTime == null) continue;
+                    long elapsedSeconds = (currentTime - lastOnlineTime) / 1000;
                     if (elapsedSeconds >= SOUL_REWARD_INTERVAL) {
                         CharacterData characterData = PlayerDataManager.getCharacterData(player);
                         if (characterData != null) {
@@ -54,7 +54,6 @@ public class SoulListener implements Listener {
                             if (currentSoul < 100) {
                                 int newSoul = Math.min(currentSoul + SOUL_REWARD_AMOUNT, 100); // Không vượt quá 100
                                 characterData.setSOUL(newSoul);
-
                                 int addedSoul = newSoul - currentSoul;
                                 if (addedSoul > 0) {
                                     player.sendMessage("§aBạn đã nhận " + addedSoul + " Soul vì online 5 phút!");

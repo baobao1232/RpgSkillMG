@@ -20,26 +20,25 @@ public class KiemKhachListener implements Listener {
 
     @EventHandler
     public void onKiemKhachAtk(EntityDamageByEntityEvent event) {
-        if(event.getDamager() instanceof Player){
-
+        if(event.getDamager() instanceof Player) {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
-
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
 
-            if(playerCLASS.equals("KIEMKHACH")){
+            if(playerCLASS.equals("KIEMKHACH")) {
                 long currentTime = System.currentTimeMillis();
-                double atkCooldown = PlayerDataManager.getAttackCooldown(player,baseCooldown);
+                double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 
-                if(attackTimestamps.containsKey(playerUUID)){
+                // Kiểm tra thời gian tấn công
+                if(attackTimestamps.containsKey(playerUUID)) {
                     long lastATK = attackTimestamps.get(playerUUID);
-                    if (currentTime - lastATK < atkCooldown * 1000){
+                    if (currentTime - lastATK < atkCooldown * 1000) {
                         event.setCancelled(true);
                         //player.sendMessage("Vui lòng đợi");
                         return;
                     }
                 }
-
+                // Cập nhật thời gian tấn công
                 attackTimestamps.put(playerUUID, currentTime);
                 //player.sendMessage("Bạn đã tấn công");
             }

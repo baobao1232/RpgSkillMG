@@ -8,6 +8,8 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 
+import java.text.DecimalFormat;
+
 public class ManaPlaceholderExpansion extends PlaceholderExpansion {
     @Override
     public @NotNull String getIdentifier() {
@@ -40,6 +42,13 @@ public class ManaPlaceholderExpansion extends PlaceholderExpansion {
         if (data == null) return null;
 
         switch (identifier) {
+            case "currenthp":
+                double health = onlinePlayer.getHealth();
+                DecimalFormat df = new DecimalFormat("#");
+                String healthString = df.format(health);
+                return healthString;
+            case "maxhp":
+                return String.valueOf(data.getMAXHP());
             case "currentmana":
                 return String.valueOf(data.getCURRENTMP());
             case "maxmana":
@@ -66,6 +75,8 @@ public class ManaPlaceholderExpansion extends PlaceholderExpansion {
                 return String.valueOf(data.getExpRequirementForLevel());
             case "soul":
                 return String.valueOf(data.getSOUL());
+            case "class":
+                return String.valueOf(data.getCLASS());
             default:
                 return null;
         }

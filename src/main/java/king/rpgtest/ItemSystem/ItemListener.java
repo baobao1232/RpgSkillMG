@@ -47,6 +47,8 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static king.rpgtest.ItemSystem.ItemManager.isWeaponItem;
 
@@ -1441,24 +1443,34 @@ public class ItemListener implements Listener {
             lore = new ArrayList<>();
         }
 
-        // Tìm dòng lore chứa "<> rune slot"
-        int lowestIndex = -1;
+        boolean updated = false;
+
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i);
-            if (line.contains("<Rune Slot>")) {
-                lowestIndex = i;
-                Bukkit.getLogger().info("Co slot");
+
+            // Kiểm tra xem dòng có chứa "Ô trống" không
+            if (line.contains("Ô trống")) {
+                Bukkit.getLogger().info("Thay thế dòng: " + line);
+
+                // Thay thế "Ô trống" bằng runeType
+                String newLore = itemManager.convertStatString(runeType);
+                String updatedLore = line.replace("Ô trống", newLore);
+
+                // Cập nhật lại lore
+                lore.set(i, ChatColor.translateAlternateColorCodes('&', updatedLore));
+                updated = true;
+                break; // ❗ Dừng ngay sau khi thay thế dòng đầu tiên
             }
         }
 
-        // Cập nhật dòng lore thấp nhất nếu tìm thấy
-        if (lowestIndex != -1) {
-            String newlore = itemManager.convertStatString(runeType);
-            lore.set(lowestIndex, ChatColor.translateAlternateColorCodes('&', lore.get(lowestIndex).replace("<Rune Slot>", newlore)));
+        // Cập nhật lore nếu có thay đổi
+        if (updated) {
             meta.setLore(lore);
             item.setItemMeta(meta);
         }
     }
+
+
 
     //seller gui
     @EventHandler
@@ -1472,62 +1484,72 @@ public class ItemListener implements Listener {
         InventoryView view = e.getView();
         String title = view.getOriginalTitle();
 
-        // Debug: Xác minh inventory và tiêu đề
-        //player.sendMessage("Inventory Title: " + title);
-
         if (clickedInventory != null && title.contains("Seller")) {
             int clickedSlot = e.getSlot();
             e.setCancelled(true);
             ItemStack clickedItem = e.getCurrentItem();
             int[] SLOT_ORDER = {10,11,12,13,14,15,16,19,20,21,22,23,24,25,28,29,30,31,32,33,34,37,38,39,40,41,42,43};
-            //player.sendMessage("Item Clicked: " + (clickedItem != null ? clickedItem.getType() : "null"));
+
             if (clickedItem != null && clickedItem.getType() != Material.AIR) {
-
-                //player.sendMessage("Item Type: " + clickedItem.getType());
-                // Kiểm tra nếu item có phải là vũ khí, áo giáp hoặc trang sức
                 if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem) || itemManager.isTrangSuc(clickedItem)) {
-                    //player.sendMessage("Item is valid weapon/armor/jewelry");
 
-                    boolean itemPlaced = false; // Cờ để kiểm tra xem item đã được đặt chưa
-
+                    // Nếu nhấn vào slot trong SLOT_ORDER và slot đó đã có item -> Trả lại item cũ trước
                     if (Arrays.stream(SLOT_ORDER).anyMatch(slot -> slot == clickedSlot)) {
                         ItemStack currentItemInSlot = clickedInventory.getItem(clickedSlot);
-
                         if (currentItemInSlot != null && currentItemInSlot.getType() != Material.AIR) {
-                            // Gọi hàm moveItem nếu slot có item
                             itemManager.moveItemToPlayerInventory(player, currentItemInSlot);
                             e.setCurrentItem(null);
+
+                            // Cập nhật tiêu đề GUI
+                            updateGUITitle(player, clickedInventory, SLOT_ORDER, Main.getPlugin());
                             return;
                         }
                     }
 
+                    // Tìm slot trống để đặt item
                     for (int slot : SLOT_ORDER) {
-                        ItemStack currentItem = clickedInventory.getItem(slot);
-                        //player.sendMessage("Checking slot: " + slot + ", Current Item: " + (currentItem != null ? currentItem.getType() : "null"));
-
-                        if (currentItem == null || currentItem.getType() == Material.AIR) {
-                            // Nếu slot trống, đặt item vào slot và đánh dấu item đã được đặt
+                        if (clickedInventory.getItem(slot) == null || clickedInventory.getItem(slot).getType() == Material.AIR) {
                             clickedInventory.setItem(slot, clickedItem);
                             e.setCurrentItem(null);
-                            itemPlaced = true;
-                            //player.sendMessage("Item placed in slot: " + slot);
-                            break;
+                            player.getInventory().removeItem(clickedItem);
+
+                            // Cập nhật tiêu đề GUI
+                            updateGUITitle(player, clickedInventory, SLOT_ORDER, Main.getPlugin());
+                            return;
                         }
                     }
 
-                    if (!itemPlaced) {
-                        player.sendMessage("Không có slot trống để đặt item.");
-                    }
+                    player.sendMessage("Không có slot trống để đặt item.");
                 } else {
                     player.sendMessage("Item is not a valid weapon/armor/jewelry");
                 }
             }
 
-            if (clickedSlot == 49){
+            if (clickedSlot == 49) {
                 player.closeInventory();
-                return;
             }
         }
+    }
+
+    private double calculateTotalValue(Inventory inventory, int[] SLOT_ORDER, JavaPlugin plugin) {
+        double totalValue = 0;
+        for (int slot : SLOT_ORDER) {
+            ItemStack item = inventory.getItem(slot);
+            if (item != null && item.getType() != Material.AIR) {
+                totalValue += itemManager.calculateItemValue(item, plugin);
+            }
+        }
+        return totalValue; // Không ép kiểu int nữa
+    }
+
+    private void updateGUITitle(Player player, Inventory inventory, int[] SLOT_ORDER, JavaPlugin plugin) {
+        double totalValue = calculateTotalValue(inventory, SLOT_ORDER, plugin);
+        String newTitle = String.format("Seller - Tổng giá: %.2f Coins", totalValue); // Giữ 2 số thập phân
+
+        Inventory newInventory = Bukkit.createInventory(player, inventory.getSize(), newTitle);
+        newInventory.setContents(inventory.getContents());
+
+        player.openInventory(newInventory);
     }
 
     @EventHandler

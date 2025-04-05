@@ -2,10 +2,10 @@ package king.rpgtest.PlayerData;
 
 public class Stats {
 
-    private int HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, ATKSPD, totalPoints, skillPoints;
+    private int HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, ATKSPD, ID, totalPoints, skillPoints;
 
     // Constructor
-    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int ATKSPD, int totalPoints, int skillPoints) {
+    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int ATKSPD, int ID, int totalPoints, int skillPoints) {
         this.HP = HP;
         this.MP = MP;
         this.STR = STR;
@@ -15,6 +15,7 @@ public class Stats {
         this.DEF = DEF;
         this.XPBONUS = XPBONUS;
         this.ATKSPD = ATKSPD;
+        this.ID = ID;
         this.totalPoints = totalPoints;
         this.skillPoints = skillPoints;
     }
@@ -46,6 +47,9 @@ public class Stats {
 
     public int getATKSPD() { return ATKSPD; }
     public void setATKSPD(int ATKSPD) { this.ATKSPD = ATKSPD; }
+
+    public int getID() { return ID; }
+    public void setID(int ID) {this.ID = ID; }
 
     public int gettotalPoints() { return totalPoints; }
     public void settotalPoints(int totalPoints) { this.totalPoints = totalPoints; }

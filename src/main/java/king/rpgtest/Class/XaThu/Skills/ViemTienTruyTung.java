@@ -42,6 +42,7 @@ public class ViemTienTruyTung extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -71,7 +72,7 @@ public class ViemTienTruyTung extends Skill {
         ItemMeta meta = fireworkItem.getItemMeta();
         if (meta != null) {
             meta.setDisplayName("PhaoHoaTien");
-            meta.setCustomModelData(151519);
+            meta.setCustomModelData(90106);
             fireworkItem.setItemMeta(meta);
         }
 

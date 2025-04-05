@@ -15,32 +15,39 @@ import java.util.Map;
 public class PlayerDeathGUI {
 
     public static void openDeathInventory(Player player) {
-        Inventory deathInventory = Bukkit.createInventory(null, 9, "Kho bia mộ"); // Thay đổi số slot theo ý muốn
+        Inventory deathInventory = Bukkit.createInventory(null, 9, "Kho bia mộ"); // Số slot theo ý muốn
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         Map<Integer, String> deathItems = playerData.getDeathInventory();
 
-        // Duyệt qua các item trong deathInventory và thêm chúng vào GUI
+        // Duyệt qua các item trong deathInventory và thêm vào GUI
         for (Map.Entry<Integer, String> entry : deathItems.entrySet()) {
-            int modelDataId = entry.getKey(); // Model data ID
-            String itemName = entry.getValue(); // Tên item
+            int slot = entry.getKey(); // Vị trí của item trong inventory
+            String modelIdStr = entry.getValue(); // Model ID lưu dưới dạng String
 
-            ItemStack item = new ItemStack(Material.PAPER); // Sử dụng PAPER làm mặc định
-            ItemMeta itemMeta = item.getItemMeta();
+            try {
+                int modelId = Integer.parseInt(modelIdStr); // Chuyển modelId từ String sang int
 
-            if (itemMeta != null) {
-                itemMeta.setDisplayName(itemName); // Thiết lập tên item
-                itemMeta.setCustomModelData(modelDataId); // Thiết lập model data ID
-                item.setItemMeta(itemMeta);
-            }
+                ItemStack item = new ItemStack(Material.PAPER); // Sử dụng PAPER làm item hiển thị
+                ItemMeta itemMeta = item.getItemMeta();
 
-            // Thêm item vào inventory (chỉ thêm vào slot hợp lệ)
-            if (deathInventory.firstEmpty() != -1) {
-                deathInventory.addItem(item);
+                if (itemMeta != null) {
+                    itemMeta.setDisplayName("Costume #" + modelId); // Đặt tên item
+                    itemMeta.setCustomModelData(modelId); // Đặt model ID
+                    item.setItemMeta(itemMeta);
+                }
+
+                // Đặt item vào vị trí chính xác
+                if (slot >= 0 && slot < deathInventory.getSize()) {
+                    deathInventory.setItem(slot, item);
+                }
+            } catch (NumberFormatException e) {
+                player.sendMessage("Lỗi: ModelID không hợp lệ (" + modelIdStr + ")");
             }
         }
 
-        player.openInventory(deathInventory); // Mở GUI cho người chơi
+        player.openInventory(deathInventory); // Mở GUI
     }
+
 
 }

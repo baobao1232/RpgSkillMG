@@ -39,6 +39,7 @@ public class XienLien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -57,16 +58,14 @@ public class XienLien extends Skill {
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 2, 100, -45, 0, 0);
         if(target != null){
             int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
+
             caster.swingMainHand();
             target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
-            if (target instanceof Player) {
-                if (SkillManager.isTargetInParty(caster, target)) {
-                    return;
-                }
-            }
 
             SkillManager.gaydmgSkill(caster, target, finaldmg);
+            caster.sendMessage("Caster la: " + caster.getName());
+            caster.sendMessage("Target la: " + target.getName());
             //target.setVelocity(target.getVelocity().setY(0.9));
         }
         deactivateSkill(caster);

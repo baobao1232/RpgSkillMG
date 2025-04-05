@@ -46,8 +46,8 @@ public class XaThuSkills extends Skill {
             case "Viêm Tiễn Truy Tung":
                 new ViemTienTruyTung(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
-            case "Huyền Băng Tiễn":
-                new HuyenBangTien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
+            case "Xuyên Vân Tiễn":
+                new XuyenVanTien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
                 break;
             case "Trọng Lực Tiẽn":
                 new TrongLucTien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);

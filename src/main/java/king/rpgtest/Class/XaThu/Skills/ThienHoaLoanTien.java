@@ -11,6 +11,7 @@ import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.EulerAngle;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -37,6 +38,7 @@ public class ThienHoaLoanTien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -79,7 +81,7 @@ public class ThienHoaLoanTien extends Skill {
         ItemStack paper = new ItemStack(Material.PAPER);
         ItemMeta meta = paper.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(151519); // CustomModelData cho giấy
+            meta.setCustomModelData(181001); // CustomModelData cho giấy
             paper.setItemMeta(meta);
         }
         armorStand.getEquipment().setHelmet(paper); // Đặt item lên đầu ArmorStand
@@ -154,12 +156,17 @@ public class ThienHoaLoanTien extends Skill {
         ItemStack itemStack = new ItemStack(Material.PAPER); // Tạo item
         ItemMeta meta = itemStack.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(123); // CustomModelData cho đạn
+            meta.setCustomModelData(90106); // CustomModelData cho đạn
             itemStack.setItemMeta(meta);
         }
 
         ItemDisplay bullet = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
         bullet.setItemStack(itemStack); // Đặt item cho ItemDisplay
+
+        // Thêm xoay ItemDisplay theo XYZ
+        EulerAngle rotation = new EulerAngle(Math.toRadians(0), Math.toRadians(90), Math.toRadians(0));
+        bullet.setRotation((float) Math.toDegrees(rotation.getX()), (float) Math.toDegrees(rotation.getY()));
+
         return bullet;
     }
 

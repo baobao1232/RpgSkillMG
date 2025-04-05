@@ -9,7 +9,7 @@ import org.bukkit.entity.Player;
 
 public class PlayerUntil {
 
-    public static int crit(int stats, int dex, int baseDamage, LivingEntity entity, String type) {
+    public static int crit(int stats, int dex, int id, int baseDamage, LivingEntity entity, String type) {
         // Tính xác suất chí mạng từ DEX
         double critChance = Math.min(dex * 0.005, 1.0); // Tối đa 100%
         int totalDamage;
@@ -48,7 +48,7 @@ public class PlayerUntil {
         if (Math.random() <= critChance) {
             totalDamage *= 2; // Nhân đôi sát thương nếu crit
         }
-
+        totalDamage += id;
         return totalDamage; // Trả về tổng sát thương
     }
 

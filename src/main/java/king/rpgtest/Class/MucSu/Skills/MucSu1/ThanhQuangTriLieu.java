@@ -29,6 +29,7 @@ public class ThanhQuangTriLieu extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),

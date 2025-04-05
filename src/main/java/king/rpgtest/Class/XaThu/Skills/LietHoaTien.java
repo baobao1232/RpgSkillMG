@@ -37,6 +37,7 @@ public class LietHoaTien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -48,7 +49,7 @@ public class LietHoaTien extends Skill {
     private void ThucHienSkill(Player player){
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
-        ItemStack displayItem = createCustomItem(Material.PAPER, 151519);
+        ItemStack displayItem = createCustomItem(Material.PAPER, 90106);
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
         itemDisplay.setItemStack(displayItem);

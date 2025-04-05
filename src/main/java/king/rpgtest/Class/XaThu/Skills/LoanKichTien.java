@@ -38,6 +38,7 @@ public class LoanKichTien extends Skill {
         activateSkill(caster);
 
         new CastHandler(
+                this,
                 getCast(),
                 caster,
                 () -> ThucHienSkill(caster),
@@ -52,7 +53,7 @@ public class LoanKichTien extends Skill {
         ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR); // Chọn item để hiển thị
         ItemMeta meta = displayItem.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(151519); // CustomModelData của item
+            meta.setCustomModelData(90106); // CustomModelData của item
             displayItem.setItemMeta(meta);
         }
 

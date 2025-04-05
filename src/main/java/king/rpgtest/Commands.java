@@ -15,10 +15,14 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
@@ -107,8 +111,6 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
             }
-
-
 
             if (args[0].equalsIgnoreCase("class")) {
                 if(player.hasPermission("rpgtest.rpg.admin")) {
@@ -221,7 +223,6 @@ public class Commands implements CommandExecutor {
                 }
             }
 
-
             if (args[0].equalsIgnoreCase("load")) {
                 if(player.hasPermission("rpgtest.rpg.admin")){
                     if (args.length < 2) {
@@ -240,7 +241,6 @@ public class Commands implements CommandExecutor {
                     return true;
                 }
             }
-
 
             if (args[0].equalsIgnoreCase("updatecache")) {
                 if(player.hasPermission("rpgtest.rpg.admin")) {
@@ -340,12 +340,55 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
-            if(args[0].equalsIgnoreCase("costume")){
-                PlayerDeathGUI.openDeathInventory(player);
-                return true;
+            if (args[0].equalsIgnoreCase("show")) {
+                ItemStack itemInHand = player.getInventory().getItemInMainHand(); // Lấy item trong tay
+                if (itemInHand != null && itemInHand.getType() != Material.AIR) {
+                    // Giả sử bạn có một phương thức để lấy ID model từ item
+                    int modelId = getModelIdFromItem(itemInHand); // Phương thức tùy chỉnh để lấy ID model
+
+                    player.sendMessage("Model ID của item đang cầm là: " + modelId);
+                } else {
+                    player.sendMessage("Bạn không cầm item nào.");
+                }
             }
 
+            if (args[0].equalsIgnoreCase("costume")) {
+                if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
+                    String playerName = args[2];
+                    String modelId = args[3];
 
+                    // Tìm kiếm người chơi theo tên
+                    Player targetPlayer = Bukkit.getPlayer(playerName);
+                    if (targetPlayer != null && targetPlayer.isOnline()) {
+                        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(targetPlayer.getUniqueId());
+
+                        if (playerData != null) {
+                            // Lấy deathInventory hiện tại
+                            Map<Integer, String> deathInventory = playerData.getDeathInventory();
+
+                            // Thêm modelId vào danh sách
+                            int newSlot = deathInventory.size(); // Lấy vị trí tiếp theo
+                            deathInventory.put(newSlot, modelId);
+
+                            // Cập nhật lại deathInventory
+                            playerData.setDeathInventory(deathInventory);
+
+                            // Thông báo thành công
+                            targetPlayer.sendMessage("Bạn đã nhận được costume: " + modelId);
+                            player.sendMessage("Bạn đã cho " + playerName + " costume: " + modelId);
+                        } else {
+                            player.sendMessage("Không tìm thấy dữ liệu người chơi.");
+                        }
+                    } else {
+                        player.sendMessage("Người chơi không trực tuyến hoặc không tồn tại.");
+                    }
+                    return true;
+                } else {
+                    // Nếu không có tham số "give", mở GUI
+                    PlayerDeathGUI.openDeathInventory(player);
+                    return true;
+                }
+            }
 
             if (args.length == 8 && args[0].equalsIgnoreCase("model")) {
                 try {
@@ -417,7 +460,20 @@ public class Commands implements CommandExecutor {
 
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
-        return true;
+        return false;
+    }
+
+    private int getModelIdFromItem(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) {
+            return -1; // Trả về -1 nếu item không hợp lệ
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta.hasCustomModelData()) {
+            return meta.getCustomModelData();
+        }
+
+        return -1; // Trả về -1 nếu item không có CustomModelData
     }
 
     private void launchFireworks(Player player, int totalCount, int rounds) {
