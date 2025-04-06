@@ -151,6 +151,18 @@ public class CharacterData {
         this.ELEMENTS = ELEMENTS;
     }
 
+    public void setElementValue(String elementName, int value) {
+        this.ELEMENTS.put(elementName, value);
+    }
+    // Phương thức để lấy giá trị của một yếu tố
+    public int getElementValue(String elementName) {
+        return this.ELEMENTS.getOrDefault(elementName, 0); // Trả về 0 nếu yếu tố không tồn tại
+    }
+    // Phương thức để xóa một yếu tố
+    public void removeElement(String elementName) {
+        this.ELEMENTS.remove(elementName);
+    }
+
     public void setSkillLevel(String skillName, int level) {
         this.SKILLS.put(skillName, level);
     }

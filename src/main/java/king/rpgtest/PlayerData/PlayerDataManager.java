@@ -70,40 +70,38 @@ public class PlayerDataManager {
         LocalDateTime currentTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = currentTime.format(formatter);
-
-        Bukkit.getLogger().info("🔍 Player folder path: " + playerFolder.getAbsolutePath());
-
+        //Bukkit.getLogger().info("������ Player folder path: " + playerFolder.getAbsolutePath());
         PlayerData playerData;
-
         if (playerDataCache.containsKey(playerUUID)) {
             playerData = playerDataCache.get(playerUUID);
         } else {
             File playerFile = new File(playerFolder, playerUUID + ".json");
-
             if (playerFile.exists()) {
                 try {
                     String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
                     playerData = PlayerData.fromJson(jsonData);
                     playerDataCache.put(playerUUID, playerData);
                 } catch (IOException e) {
-                    Bukkit.getLogger().severe("❌ Lỗi khi đọc dữ liệu từ file JSON!");
+                    //Bukkit.getLogger().severe("❌ Lỗi khi đọc dữ liệu từ file JSON!");
                     e.printStackTrace();
                     player.sendMessage(ChatColor.RED + "Đã xảy ra lỗi khi tải dữ liệu của bạn.");
                     return;
                 }
             } else {
-                Bukkit.getLogger().info("📂 Không tìm thấy dữ liệu, tạo nhân vật mới...");
-
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0,0, 0);
+                //Bukkit.getLogger().info("������ Không tìm thấy dữ liệu, tạo nhân vật mới...");
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0);
                 Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
-
+                Map<String, Integer> defaultElements = new HashMap<>();
+                defaultElements.put("FIRE", 0);
+                defaultElements.put("POISON", 0);
+                defaultElements.put("WILTED", 0);
+                defaultElements.put("ICE", 0);
                 CharacterData characterData = new CharacterData(
                         player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                        new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0, 100,
+                        new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
                         spawnLocation, defaultInvBase64
                 );
-
                 Map<Integer, CharacterData> characters = new HashMap<>();
                 characters.put(1, characterData);
                 Map<Integer, String> deathInventory = new HashMap<>();
@@ -113,40 +111,46 @@ public class PlayerDataManager {
                         new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
                         0, 1000000, deathInventory, 1, 0
                 );
-
                 player.teleport(spawnLocation);
                 playerDataCache.put(playerUUID, playerData);
-
-                // 🟢 Gọi savePlayerData với ID nhân vật hiện tại
+                // Gọi savePlayerData với ID nhân vật hiện tại
                 savePlayerData(playerData, 1);
             }
         }
-
         int lastCharacterSelectId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
-
         if (characterData == null) {
             player.sendMessage(ChatColor.RED + "❌ Lỗi: Không tìm thấy nhân vật được chọn.");
             return;
         }
-
-        Bukkit.getLogger().info("🛠️ Loading inventory for character ID " + lastCharacterSelectId + " -> " + characterData.getNAME());
+        //Bukkit.getLogger().info("������️ Loading inventory for character ID " + lastCharacterSelectId + " -> " + characterData.getNAME());
         player.getInventory().clear();
-
         if (characterData.getInventoryBase64() != null) {
             InventoryUtils.fromBase64(player.getInventory(), characterData.getInventoryBase64());
-            Bukkit.getLogger().info("✅ Inventory loaded for character ID " + lastCharacterSelectId);
+            //Bukkit.getLogger().info("✅ Inventory loaded for character ID " + lastCharacterSelectId);
         } else {
-            Bukkit.getLogger().warning("⚠️ Không tìm thấy inventoryBase64 cho nhân vật ID: " + lastCharacterSelectId);
+            //Bukkit.getLogger().warning("⚠️ Không tìm thấy inventoryBase64 cho nhân vật ID: " + lastCharacterSelectId);
+        }
+        // Kiểm tra và điều chỉnh CURRENTHP không vượt quá MAXHP
+        int maxHP = characterData.getMAXHP();
+        if (characterData.getCURRENTHP() > maxHP) {
+            characterData.setCURRENTHP(maxHP); // Điều chỉnh CURRENTHP về MAXHP
+            player.setHealth(maxHP);
+            player.setMaxHealth(maxHP);
+            //Bukkit.getLogger().info("⚠️ CURRENTHP đã được điều chỉnh về MAXHP cho nhân vật ID: " + lastCharacterSelectId);
         }
 
+        int maxMP = characterData.getMAXMP();
+        if (characterData.getCURRENTMP() > maxMP) {
+            characterData.setCURRENTMP(maxMP); // Điều chỉnh CURRENTMP về MAXMP
+            //Bukkit.getLogger().info("⚠️ CURRENTMP đã được điều chỉnh về MAX
+        }
         if (characterData.getLocation() != null) {
             player.teleport(characterData.getLocation());
-            Bukkit.getLogger().info("🚀 Teleported player to saved location of character ID " + lastCharacterSelectId);
         } else {
-            Bukkit.getLogger().warning("⚠️ Không tìm thấy vị trí lưu của nhân vật ID: " + lastCharacterSelectId);
+//            Bukkit.getLogger().warning("⚠️ Không tìm thấy vị trí lưu của nhân vật ID: " + lastCharacterSelectId);
         }
-
+        player.setLevel(characterData.getLEVEL());
         displaySkills(player);
     }
 
@@ -455,7 +459,7 @@ public class PlayerDataManager {
             int selectedCharacterId = playerData.getLastCharacterSelect();
             CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
             Stats stats = characterData.getSTATS(); // Lấy Stats từ CharacterData
-
+            Map<String, Integer> elements = characterData.getELEMENTS(); // Lấy ELEMENTS từ CharacterData
             switch (statType.toLowerCase()) {
                 case "hp":
                     int currentHP = stats.getHP();
@@ -601,6 +605,42 @@ public class PlayerDataManager {
                         stats.setID(currentID + value);
                     }else{
                         stats.setID(Math.max(currentID - value, 0));
+                    }
+                    break;
+                case "fire":
+                    // Xử lý yếu tố Lửa
+                    int currentFire = elements.getOrDefault("FIRE", 0);
+                    if (isAddition) {
+                        elements.put("FIRE", currentFire + value);
+                    } else {
+                        elements.put("FIRE", Math.max(0, currentFire - value)); // Đảm bảo không âm
+                    }
+                    break;
+                case "poison":
+                    // Xử lý yếu tố Độc
+                    int currentPoison = elements.getOrDefault("POISON", 0);
+                    if (isAddition) {
+                        elements.put("POISON", currentPoison + value);
+                    } else {
+                        elements.put("POISON", Math.max(0, currentPoison - value)); // Đảm bảo không âm
+                    }
+                    break;
+                case "wilted":
+                    // Xử lý yếu tố Khô héo
+                    int currentWilted = elements.getOrDefault("WILTED", 0);
+                    if (isAddition) {
+                        elements.put("WILTED", currentWilted + value);
+                    } else {
+                        elements.put("WILTED", Math.max(0, currentWilted - value)); // Đảm bảo không âm
+                    }
+                    break;
+                case "ice":
+                    // Xử lý yếu tố Băng
+                    int currentIce = elements.getOrDefault("ICE", 0);
+                    if (isAddition) {
+                        elements.put("ICE", currentIce + value);
+                    } else {
+                        elements.put("ICE", Math.max(0, currentIce - value)); // Đảm bảo không âm
                     }
                     break;
                 default:

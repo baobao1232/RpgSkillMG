@@ -43,6 +43,7 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
+import javax.xml.stream.events.Namespace;
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -273,7 +274,7 @@ public class ItemListener implements Listener {
             player.sendMessage(Main.getPlugin().getMessage("message.player_data_notfound", null));
             return false;
         }
-
+        String requiredClass = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "class_required"), PersistentDataType.STRING, null);
         int requiredlv = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "level_required"), PersistentDataType.INTEGER, 0);
         int requiredSTR = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER, 0);
         int requiredDEF = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_def"), PersistentDataType.INTEGER, 0);
@@ -287,6 +288,13 @@ public class ItemListener implements Listener {
         int playerDEX = playerData.getSTATS().getDEX();
         int playerAP = playerData.getSTATS().getAP();
         int playerMP = playerData.getSTATS().getMP();
+        String playerClass = playerData.getCLASS();
+
+
+
+        if(!playerClass.equals(requiredClass)){
+            return false;
+        }
 
         if(playerLV < requiredlv){
             return false;
@@ -312,6 +320,12 @@ public class ItemListener implements Listener {
 
     private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
         UUID playerUUID = player.getUniqueId();
+
+        // Lấy elements từ item
+        int fire = itemManager.getStatsFromWeap(weapon, "FIRE");
+        int poison = itemManager.getStatsFromWeap(weapon, "POISON");
+        int wilted = itemManager.getStatsFromWeap(weapon, "WILTED");
+        int ice = itemManager.getStatsFromWeap(weapon, "ICE");
 
         // Lấy stats từ item
         int str = itemManager.getStatsFromWeap(weapon, "STR");
@@ -341,15 +355,20 @@ public class ItemListener implements Listener {
         ItemMeta meta = weapon.getItemMeta();
         if (meta != null) {
             PersistentDataContainer container = meta.getPersistentDataContainer();
-
+            // Lấy số lượng slot rune từ PDC
+            NamespacedKey slotRuneKey = new NamespacedKey(Main.getPlugin(), "runeslot");
+            int slotRuneCount = 0;
+            if (container.has(slotRuneKey, PersistentDataType.INTEGER)) {
+                slotRuneCount = container.get(slotRuneKey, PersistentDataType.INTEGER);
+            }
             int totalStrRune = 0;
             int totalDefRune = 0;
             int totalDexRune = 0;
             int totalApRune = 0;
             int totalMprune = 0;
             int totalHpRune = 0;
-
-            for (int i = 1; i <= 3; i++) {
+            // Lặp qua số lượng slot rune đã được chỉ định
+            for (int i = 1; i <= slotRuneCount; i++) {
                 NamespacedKey key = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
                 if (container.has(key, PersistentDataType.STRING)) {
                     String runeData = container.get(key, PersistentDataType.STRING);
@@ -363,7 +382,6 @@ public class ItemListener implements Listener {
                     totalDefRune += runeValues[5];
                 }
             }
-
             // Cộng các stats từ rune vào stats chính
             str += totalStrRune;
             def += totalDefRune;
@@ -380,6 +398,11 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
+        PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, true);
+        PlayerDataManager.modifyStat(playerUUID, "POISON", poison, true);
+        PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, true);
+        PlayerDataManager.modifyStat(playerUUID, "ICE", ice, true);
+
         HieuUngTest.StopHieuUng();
     }
 
@@ -393,6 +416,10 @@ public class ItemListener implements Listener {
         int ap = previousItemStats.getOrDefault("AP", 0);
         int mp = previousItemStats.getOrDefault("MP", 0);
         int hp = previousItemStats.getOrDefault("HP", 0);
+        int fire = previousItemStats.getOrDefault("FIRE", 0);
+        int poison = previousItemStats.getOrDefault("POISON", 0);
+        int wilted = previousItemStats.getOrDefault("WILTED", 0);
+        int ice = previousItemStats.getOrDefault("ICE", 0);
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
         PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
@@ -400,6 +427,12 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, false);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
+        PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, false);
+        PlayerDataManager.modifyStat(playerUUID, "POISON", poison, false);
+        PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, false);
+        PlayerDataManager.modifyStat(playerUUID, "ICE", ice, false);
+
+
     }
 
     public static void removePlayerStats(UUID playerUUID) {
@@ -1383,16 +1416,24 @@ public class ItemListener implements Listener {
     }
 
     public ItemStack transferRuneMetadata(ItemStack itemRune, ItemStack itemInSlot19) {
-        // Định nghĩa các key metadata cho các slot rune
-        NamespacedKey key1 = new NamespacedKey(Main.getPlugin(), "slot_rune_1");
-        NamespacedKey key2 = new NamespacedKey(Main.getPlugin(), "slot_rune_2");
-        NamespacedKey key3 = new NamespacedKey(Main.getPlugin(), "slot_rune_3");
+        // Lấy PDC từ itemRune
+        PersistentDataContainer container = itemInSlot19.getItemMeta().getPersistentDataContainer();
+        Bukkit.getLogger().info("1");
+        // Lấy số lượng slot rune từ PDC
+        Integer numberOfSlots = container.get(new NamespacedKey(Main.getPlugin(), "runeslot"), PersistentDataType.INTEGER);
+        Bukkit.getLogger().info("So slot la: " + numberOfSlots);
+        // Kiểm tra xem số lượng slot có hợp lệ không
+        if (numberOfSlots == null || numberOfSlots <= 0) {
+            return itemInSlot19; // Nếu không có slot nào, trả về itemInSlot19 không thay đổi
+        }
 
+        Bukkit.getLogger().info("2");
         // Lấy PersistentDataContainer của itemRune
         ItemMeta metaRune = itemRune.getItemMeta();
         if (metaRune == null) {
             return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
         }
+        Bukkit.getLogger().info("3");
         var containerRune = metaRune.getPersistentDataContainer();
 
         // Lấy giá trị từ metadata của itemRune
@@ -1403,19 +1444,25 @@ public class ItemListener implements Listener {
                 break;
             }
         }
-
+        Bukkit.getLogger().info("4");
         if (runeType == null) {
             return itemInSlot19; // Không tìm thấy metadata rune nào trong itemRune, trả về itemInSlot19 không thay đổi
         }
-
+        Bukkit.getLogger().info("5");
         ItemMeta metaSlot19 = itemInSlot19.getItemMeta();
         if (metaSlot19 == null) {
             return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
         }
+        Bukkit.getLogger().info("6");
         var containerSlot19 = metaSlot19.getPersistentDataContainer();
 
-        // Tìm slot trống đầu tiên từ 1 đến 3 và thêm metadata rune vào slot đó
-        NamespacedKey[] keys = {key1, key2, key3};
+        // Định nghĩa các key metadata cho các slot rune
+        NamespacedKey[] keys = new NamespacedKey[numberOfSlots];
+        for (int i = 0; i < numberOfSlots; i++) {
+            keys[i] = new NamespacedKey(Main.getPlugin(), "slot_rune_" + (i + 1));
+        }
+        Bukkit.getLogger().info("7");
+        // Tìm slot trống đầu tiên từ 1 đến numberOfSlots và thêm metadata rune vào slot đó
         for (NamespacedKey key : keys) {
             if (!containerSlot19.has(key, PersistentDataType.STRING) || "NONE".equals(containerSlot19.get(key, PersistentDataType.STRING))) {
                 // Thêm metadata rune vào slot trống
@@ -1423,11 +1470,10 @@ public class ItemListener implements Listener {
                 break; // Đã thêm metadata vào slot trống đầu tiên, không cần kiểm tra tiếp
             }
         }
-
+        Bukkit.getLogger().info("8");
         // Cập nhật itemInSlot19 với metadata mới
         itemInSlot19.setItemMeta(metaSlot19); // Cập nhật ItemMeta cho ItemStack
-        updateLore(itemInSlot19, runeType);
-
+        updateLore(itemInSlot19, runeType); // Cập nhật lore nếu cần
         return itemInSlot19; // Trả về itemInSlot19 với metadata đã được cập nhật
     }
 
@@ -1469,8 +1515,6 @@ public class ItemListener implements Listener {
             item.setItemMeta(meta);
         }
     }
-
-
 
     //seller gui
     @EventHandler

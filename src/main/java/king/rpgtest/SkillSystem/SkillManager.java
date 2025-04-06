@@ -878,14 +878,12 @@ public class SkillManager {
             Bukkit.getLogger().info("PlayerData is null. Cannot calculate skill damage.");
             return 0; // Trả về 0 nếu playerData là null
         }
-
         // Lấy cấp độ kỹ năng
         int skillLevel = playerData.getSkillLevel(SkillManager.extractName(nameSkill));
         if (skillLevel == 0) {
             Bukkit.getLogger().info("Skill level is 0. No skill level data found.");
             return 0; // Trả về 0 nếu không tìm thấy cấp độ kỹ năng
         }
-
         String playerClass = playerData.getCLASS();
         int power;
         if (playerClass.equalsIgnoreCase("MUCSU") ||
@@ -895,13 +893,58 @@ public class SkillManager {
         } else {
             power = playerData.getSTATS().getSTR();
         }
+
         int dex = playerData.getSTATS().getDEX();
         int id = playerData.getSTATS().getID();
-        // Tính toán sát thương
+        // Tính toán sát thương cơ bản
         double damage = baseDamage + power + (skillLevel * heSoLevel);
+        // Lấy elements từ playerData
+        // Lấy điểm từ các nguyên tố
+        int firePoints = playerData.getElementValue("FIRE");
+        int wiltedPoints = playerData.getElementValue("WILTED");
+        int poisonPoints = playerData.getElementValue("POISON");
+        int icePoints = playerData.getElementValue("ICE");
+        // Tính toán sát thương từ các nguyên tố
+        if (firePoints > 0) {
+            damage += firePoints * 2; // Mỗi điểm FIRE tăng thêm 2 sát thương
+            player.sendMessage("diem FIRE la: " + firePoints);
+            applyBurnEffect(target, 1); // 1 giây đốt lửa
+        }
+        if (wiltedPoints > 0) {
+            damage += wiltedPoints * 2; // Mỗi điểm WILTED tăng thêm 2 sát thương
+            player.sendMessage("diem WILTED la: " + wiltedPoints);
+            applyWiltedEffect(target, 1); // Áp dụng hiệu ứng khô héo
+        }
+        if (poisonPoints > 0) {
+            damage += poisonPoints * 2; // Mỗi điểm POISON tăng thêm 2 sát thương
+            player.sendMessage("diem POISON la: " + poisonPoints);
+            applyPoisonEffect(target, 1); // Áp dụng hiệu ứng độc
+        }
+        if (icePoints > 0) {
+            damage += icePoints * 2; // Mỗi điểm ICE tăng thêm 2 sát thương
+            player.sendMessage("diem ICE la: " + icePoints);
+            applyIceEffect(target, 1); // Áp dụng hiệu ứng chậm
+        }
+        // Tính toán sát thương cuối cùng với chỉ số crit
         int finaldmg = PlayerUntil.crit(power, dex, id, (int) damage, target, "skill");
         // Trả về kết quả, ép kiểu về int
         return finaldmg;
+    }
+    private static void applyBurnEffect(LivingEntity target, int durationInSeconds) {
+        // Tạo hiệu ứng đốt lửa
+        target.setFireTicks(durationInSeconds * 20); // 20 ticks = 1 giây
+    }
+    private static void applyWiltedEffect(LivingEntity target, int durationInSeconds) {
+        // Tạo hiệu ứng khô héo (ví dụ: giảm tốc độ di chuyển)
+        target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, durationInSeconds * 20, 0)); // 1 giây khô héo
+    }
+    private static void applyPoisonEffect(LivingEntity target, int durationInSeconds) {
+        // Tạo hiệu ứng độc
+        target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, durationInSeconds * 20, 0)); // 1 giây độc
+    }
+    private static void applyIceEffect(LivingEntity target, int durationInSeconds) {
+        // Tạo hiệu ứng chậm
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, durationInSeconds * 20, 0)); // 1 giây chậm
     }
 
     public static Set<Material> passThroughBlocks = new HashSet<>(Arrays.asList(

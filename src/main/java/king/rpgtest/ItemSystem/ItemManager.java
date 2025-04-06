@@ -576,9 +576,20 @@ public class ItemManager {
 
         if (config.contains("slot_rune")) {
             int slotRuneCount = config.getInt("slot_rune");
-            for (int i = 1; i <= slotRuneCount; i++) {
-                NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
-                meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Hoặc sử dụng giá trị hợp lệ khác
+
+            // Kiểm tra số lượng slot rune có hợp lệ không
+            if (slotRuneCount > 0) {
+                // Thêm PDC để lưu số lượng slot rune với key là "runeslot"
+                NamespacedKey runeLotKey = new NamespacedKey(plugin, "runeslot");
+                meta.getPersistentDataContainer().set(runeLotKey, PersistentDataType.INTEGER, slotRuneCount); // Lưu số lượng slot rune
+
+                // Thêm các slot rune vào PDC
+                for (int i = 1; i <= slotRuneCount; i++) {
+                    NamespacedKey runeKey = new NamespacedKey(plugin, "slot_rune_" + i);
+                    meta.getPersistentDataContainer().set(runeKey, PersistentDataType.STRING, "NONE"); // Giá trị mặc định cho mỗi slot rune
+                }
+            } else {
+                Bukkit.getLogger().warning("Số lượng slot rune không hợp lệ: " + slotRuneCount);
             }
         }
 
@@ -611,6 +622,35 @@ public class ItemManager {
                         }
                     } else {
                         plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                    }
+                }
+            }
+        }
+
+        ConfigurationSection elementsSection = config.getConfigurationSection("elements");
+        if (elementsSection != null) {
+            for (String key : elementsSection.getKeys(false)) {
+                if (elementsSection.isInt(key)) {
+                    int elementValue = elementsSection.getInt(key);
+                    // Nếu giá trị là một con số nguyên, sử dụng giá trị từ file YAML
+                    plugin.getLogger().info("Loaded element '" + key + "' with value: " + elementValue);
+                    container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, elementValue);
+                } else if (elementsSection.isString(key)) {
+                    // Nếu giá trị là một chuỗi, giả sử đó là một phạm vi để random
+                    String elementRange = elementsSection.getString(key);
+                    String[] range = elementRange.split("-");
+                    if (range.length == 2) {
+                        try {
+                            int min = Integer.parseInt(range[0]);
+                            int max = Integer.parseInt(range[1]);
+                            int randomValue = randomInRange(min, max);
+                            plugin.getLogger().info("Randomly generated element '" + key + "' with value: " + randomValue);
+                            container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
+                        } catch (NumberFormatException e) {
+                            plugin.getLogger().warning("Invalid element range format for '" + key + "' in file: " + file.getName());
+                        }
+                    } else {
+                        plugin.getLogger().warning("Invalid element range format for '" + key + "' in file: " + file.getName());
                     }
                 }
             }
@@ -695,6 +735,12 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%required_stats_hp%", container, new NamespacedKey(plugin, "required_HP"), PersistentDataType.INTEGER, "N/A", "Required HP value not found");
                 line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found");
                 line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found");
+
+                line = replacePlaceholder(line, "%element_fire%", container, new NamespacedKey(plugin, "FIRE"), PersistentDataType.INTEGER, "N/A", "FIRE value not found.");
+                line = replacePlaceholder(line, "%element_poison%", container, new NamespacedKey(plugin, "POISON"), PersistentDataType.INTEGER, "N/A", "POISON value not found.");
+                line = replacePlaceholder(line, "%element_wilted%", container, new NamespacedKey(plugin, "WILTED"), PersistentDataType.INTEGER, "N/A", "WILTED value not found.");
+                line = replacePlaceholder(line, "%element_ice%", container, new NamespacedKey(plugin, "ICE"), PersistentDataType.INTEGER, "N/A", "ICE value not found.");
+
 
                 line = ChatColor.translateAlternateColorCodes('&', line);
                 coloredLore.set(i, line);
@@ -1171,131 +1217,54 @@ public class ItemManager {
 
     public HashMap<String, Integer> getWeaponStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            if (isWeapon(item)) {
-                PersistentDataContainer container = meta.getPersistentDataContainer();
-                NamespacedKey strKey = new NamespacedKey(Main.getPlugin(), "STR");
-                NamespacedKey defKey = new NamespacedKey(Main.getPlugin(), "DEF");
-                NamespacedKey dexKey = new NamespacedKey(Main.getPlugin(), "DEX");
-                NamespacedKey apKey = new NamespacedKey(Main.getPlugin(), "AP");
-                NamespacedKey mpKey = new NamespacedKey(Main.getPlugin(), "MP");
-                NamespacedKey hpKey = new NamespacedKey(Main.getPlugin(), "HP");
-                NamespacedKey atkspdKey = new NamespacedKey(Main.getPlugin(), "ATKSPD");
-                NamespacedKey idKey = new NamespacedKey(plugin, "ID");
-
-                NamespacedKey strKey_up = new NamespacedKey(Main.getPlugin(), "STR_UP");
-                NamespacedKey defKey_up = new NamespacedKey(Main.getPlugin(), "DEF_UP");
-                NamespacedKey dexKey_up = new NamespacedKey(Main.getPlugin(), "DEX_UP");
-                NamespacedKey apKey_up = new NamespacedKey(Main.getPlugin(), "AP_UP");
-                NamespacedKey mpKey_up = new NamespacedKey(Main.getPlugin(), "MP_UP");
-                NamespacedKey hpKey_up = new NamespacedKey(Main.getPlugin(), "HP_UP");
-                NamespacedKey atkspdKey_up = new NamespacedKey(Main.getPlugin(), "AKTSPD_UP");
-                NamespacedKey idKey_up = new NamespacedKey(plugin, "ID_UP");
-
-                HashMap<String, Integer> itemStats = new HashMap<>();
-                int totalStr = 0;
-                int totalDef = 0;
-                int totalDex = 0;
-                int totalAp = 0;
-                int totalMp = 0;
-                int totalHp = 0;
-                int totalAtkspd = 0;
-                int totalId = 0;
-
-                if (container.has(strKey, PersistentDataType.INTEGER)) {
-                    totalStr = container.get(strKey, PersistentDataType.INTEGER);
-                    if (container.has(strKey_up, PersistentDataType.INTEGER)) {
-                        int str_up = container.get(strKey_up, PersistentDataType.INTEGER);
-                        totalStr += str_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
-                    }
-                }
-                if (container.has(defKey, PersistentDataType.INTEGER)) {
-                    totalDef = container.get(defKey, PersistentDataType.INTEGER);
-                    if (container.has(defKey_up, PersistentDataType.INTEGER)) {
-                        int def_up = container.get(defKey_up, PersistentDataType.INTEGER);
-                        totalDef += def_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
-                    }
-                }
-                if (container.has(dexKey, PersistentDataType.INTEGER)) {
-                    totalDex = container.get(dexKey, PersistentDataType.INTEGER);
-                    if (container.has(dexKey_up, PersistentDataType.INTEGER)) {
-                        int dex_up = container.get(dexKey_up, PersistentDataType.INTEGER);
-                        totalDex += dex_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
-                    }
-                }
-                if (container.has(apKey, PersistentDataType.INTEGER)) {
-                    totalAp = container.get(apKey, PersistentDataType.INTEGER);
-                    if (container.has(apKey_up, PersistentDataType.INTEGER)) {
-                        int ap_up = container.get(apKey_up, PersistentDataType.INTEGER);
-                        totalAp += ap_up; // Cộng giá trị thuộc tính tăng cường vào giá trị chính
-                    }
-                }
-                if (container.has(mpKey, PersistentDataType.INTEGER)) {
-                    totalMp = container.get(mpKey, PersistentDataType.INTEGER);
-                    if (container.has(mpKey_up, PersistentDataType.INTEGER)) {
-                        int mp_up = container.get(mpKey_up, PersistentDataType.INTEGER);
-                        totalMp += mp_up;
-                    }
-                }
-                if (container.has(hpKey, PersistentDataType.INTEGER)) {
-                    totalHp = container.get(hpKey, PersistentDataType.INTEGER);
-                    if (container.has(hpKey_up, PersistentDataType.INTEGER)) {
-                        int hp_up = container.get(hpKey_up, PersistentDataType.INTEGER);
-                        totalHp += hp_up;
-                    }
-                }
-
-                if (container.has(atkspdKey, PersistentDataType.INTEGER)){
-                    totalAtkspd = container.get(atkspdKey, PersistentDataType.INTEGER);
-                    if (container.has(atkspdKey_up, PersistentDataType.INTEGER)){
-                        int atkspd_up = container.get(atkspdKey_up, PersistentDataType.INTEGER);
-                        totalAtkspd += atkspd_up;
-                    }
-                }
-
-                if (container.has(idKey, PersistentDataType.INTEGER)) {
-                    totalId = container.get(idKey, PersistentDataType.INTEGER);
-                    if (container.has(idKey_up, PersistentDataType.INTEGER)) {
-                        int id_up = container.get(idKey_up, PersistentDataType.INTEGER);
-                        totalId += id_up;
-                    }
-                }
-
-                // Xử lý rune
-                for (int i = 1; i <= 3; i++) {
-                    NamespacedKey runeKey = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
-                    if (container.has(runeKey, PersistentDataType.STRING)) {
-                        String runeData = container.get(runeKey, PersistentDataType.STRING);
-                        int[] runeValues = processRuneData(runeData);
-                        // Kiểm tra chiều dài của mảng trước khi truy cập
-                        if (runeValues.length >= 8) {
-                            totalStr += runeValues[0];
-                            totalDex += runeValues[1];
-                            totalAp += runeValues[2];
-                            totalHp += runeValues[3];
-                            totalMp += runeValues[4];
-                            totalDef += runeValues[5];
-                            totalAtkspd += runeValues[6];
-                            totalId += runeValues[7];
-                        } else {
-                            System.err.println("Mảng runeValues không đủ phần tử: " + runeValues.length);
-                        }
-                    }
-                }
-
-                itemStats.put("STR", totalStr);
-                itemStats.put("DEF", totalDef);
-                itemStats.put("DEX", totalDex);
-                itemStats.put("AP", totalAp);
-                itemStats.put("MP", totalMp);
-                itemStats.put("HP", totalHp);
-                itemStats.put ("ATKSPD", totalAtkspd);
-                itemStats.put("ID", totalId);
-
-                return itemStats;
+        if (meta != null && isWeapon(item)) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            // Danh sách các thuộc tính và khóa tương ứng
+            String[] attributes = {"STR", "DEF", "DEX", "AP", "MP", "HP", "ATKSPD", "ID", "FIRE", "POISON", "WELTED", "ICE"};
+            HashMap<String, Integer> itemStats = new HashMap<>();
+            // Lấy số lượng slot rune từ PDC
+            NamespacedKey slotRuneKey = new NamespacedKey(Main.getPlugin(), "slotrune");
+            int slotRuneCount = 0;
+            if (container.has(slotRuneKey, PersistentDataType.INTEGER)) {
+                slotRuneCount = container.get(slotRuneKey, PersistentDataType.INTEGER);
             }
+            // Lấy giá trị thuộc tính
+            for (String attribute : attributes) {
+                int totalValue = getAttributeValue(container, attribute);
+                itemStats.put(attribute, totalValue);
+            }
+            // Xử lý rune dựa trên số lượng slot rune
+            for (int i = 1; i <= slotRuneCount; i++) {
+                NamespacedKey runeKey = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
+                if (container.has(runeKey, PersistentDataType.STRING)) {
+                    String runeData = container.get(runeKey, PersistentDataType.STRING);
+                    int[] runeValues = processRuneData(runeData);
+                    if (runeValues.length >= 8) {
+                        for (int j = 0; j < attributes.length; j++) {
+                            itemStats.put(attributes[j], itemStats.get(attributes[j]) + runeValues[j]);
+                        }
+                    } else {
+                        System.err.println("Mảng runeValues không đủ phần tử: " + runeValues.length);
+                    }
+                }
+            }
+            return itemStats;
         }
         return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
+    }
+
+    private int getAttributeValue(PersistentDataContainer container, String attribute) {
+        NamespacedKey key = new NamespacedKey(Main.getPlugin(), attribute);
+        NamespacedKey key_up = new NamespacedKey(Main.getPlugin(), attribute + "_UP");
+
+        int totalValue = 0;
+        if (container.has(key, PersistentDataType.INTEGER)) {
+            totalValue = container.get(key, PersistentDataType.INTEGER);
+            if (container.has(key_up, PersistentDataType.INTEGER)) {
+                totalValue += container.get(key_up, PersistentDataType.INTEGER);
+            }
+        }
+        return totalValue;
     }
 
     public HashMap<String, Integer> getItemStats(ItemStack item) {
@@ -1308,7 +1277,7 @@ public class ItemManager {
         // Xác định danh sách stats dựa trên loại item
         List<String> validStats;
         if (isWeapon(item)) {
-            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD", "ID");
+            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD", "ID", "FIRE", "WILTED", "POISON", "ICE");
         } else if (isArmor(item)) {
             validStats = Arrays.asList("STR", "DEX", "AP", "DEF", "MP", "HP", "SPD", "XPBONUS", "ATKSPD");
         } else if (isTrangSuc(item)) {
@@ -1867,6 +1836,9 @@ public class ItemManager {
         // Chuyển đổi phần loại thành từ tương ứng
         String typeTranslated;
         switch (typePart) {
+            case "STR":
+                typeTranslated = "Sát thương vật ký &f+";
+                break;
             case "HP":
                 typeTranslated = "&fᎏ &3Sinh lực &f+";
                 break;
