@@ -311,29 +311,47 @@ public class ItemListener implements Listener {
     private static void DeoThoiTrang(Player player, ItemStack item, ItemManager itemManager){
         UUID playerUUID = player.getUniqueId();
 
+        // Lấy các chỉ số từ món đồ
         int str = itemManager.getStatFromRings(item, "STR");
         int xp = itemManager.getStatFromRings(item, "XPBONUS");
-
+        int def = itemManager.getStatFromRings(item, "DEF"); // Chỉ số Defense
+        int dex = itemManager.getStatFromRings(item, "DEX"); // Chỉ số Dexterity
+        int ap = itemManager.getStatFromRings(item, "AP"); // Chỉ số Attack Power
+        int hp = itemManager.getStatFromRings(item, "HP"); // Chỉ số Health Points
+        int mp = itemManager.getStatFromRings(item, "MP"); // Chỉ số Mana Points
+        int spd = itemManager.getStatFromRings(item, "SPD"); // Chỉ số Speed
+        int atkSpd = itemManager.getStatFromRings(item, "ATKSPD"); // Chỉ số Attack Speed
+        int id = itemManager.getStatFromRings(item, "ID"); // Chỉ số ID (nếu cần thiết)
+        int ba = itemManager.getStatFromRings(item, "BA"); // Chỉ số Battle Ability (nếu cần thiết)
+        // Cập nhật các chỉ số cho người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
         PlayerDataManager.modifyStat(playerUUID, "XPBONUS", xp, true);
+        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true); // Cập nhật Dexterity
+        PlayerDataManager.modifyStat(playerUUID, "AP", ap, true); // Cập nhật Attack Power
+        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true); // Cập nhật Health Points
+        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true); // Cập nhật Mana Points
+        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true); // Cập nhật Speed
+        PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkSpd, true); // Cập nhật Attack Speed
+        PlayerDataManager.modifyStat(playerUUID, "ID", id, true); // Cập nhật ID
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba, true); // Cập nhật Battle Ability
     }
 
     private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
         UUID playerUUID = player.getUniqueId();
 
-        // Lấy elements từ item
         int fire = itemManager.getStatsFromWeap(weapon, "FIRE");
         int poison = itemManager.getStatsFromWeap(weapon, "POISON");
         int wilted = itemManager.getStatsFromWeap(weapon, "WILTED");
         int ice = itemManager.getStatsFromWeap(weapon, "ICE");
 
-        // Lấy stats từ item
         int str = itemManager.getStatsFromWeap(weapon, "STR");
         int def = itemManager.getStatsFromWeap(weapon, "DEF");
         int dex = itemManager.getStatsFromWeap(weapon, "DEX");
         int ap = itemManager.getStatsFromWeap(weapon, "AP");
         int mp = itemManager.getStatsFromWeap(weapon, "MP");
         int hp = itemManager.getStatsFromWeap(weapon, "HP");
+        int ba = itemManager.getStatsFromWeap(weapon, "BA");
 
         // Lấy stats UP từ item
         int strUp = itemManager.getStatsFromWeap(weapon, "STR_UP");
@@ -342,6 +360,7 @@ public class ItemListener implements Listener {
         int apUp = itemManager.getStatsFromWeap(weapon, "AP_UP");
         int mpUp = itemManager.getStatsFromWeap(weapon, "MP_UP");
         int hpUp = itemManager.getStatsFromWeap(weapon, "HP_UP");
+        int baUp = itemManager.getStatsFromWeap(weapon, "BA_UP");
 
         // Cộng các stats UP vào stats chính
         str += strUp;
@@ -350,6 +369,7 @@ public class ItemListener implements Listener {
         ap += apUp;
         mp += mpUp;
         hp += hpUp;
+        ba += baUp;
 
         // Xử lý metadata rune
         ItemMeta meta = weapon.getItemMeta();
@@ -398,6 +418,7 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba, true);
         PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, true);
         PlayerDataManager.modifyStat(playerUUID, "POISON", poison, true);
         PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, true);
@@ -416,6 +437,7 @@ public class ItemListener implements Listener {
         int ap = previousItemStats.getOrDefault("AP", 0);
         int mp = previousItemStats.getOrDefault("MP", 0);
         int hp = previousItemStats.getOrDefault("HP", 0);
+        int ba = previousItemStats.getOrDefault("BA", 0);
         int fire = previousItemStats.getOrDefault("FIRE", 0);
         int poison = previousItemStats.getOrDefault("POISON", 0);
         int wilted = previousItemStats.getOrDefault("WILTED", 0);
@@ -427,6 +449,7 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "AP", ap, false);
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba,false);
         PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, false);
         PlayerDataManager.modifyStat(playerUUID, "POISON", poison, false);
         PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, false);

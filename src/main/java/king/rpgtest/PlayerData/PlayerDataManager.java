@@ -89,7 +89,7 @@ public class PlayerDataManager {
                 }
             } else {
                 //Bukkit.getLogger().info("������ Không tìm thấy dữ liệu, tạo nhân vật mới...");
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0);
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,0, 0);
                 Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
                 Map<String, Integer> defaultElements = new HashMap<>();
@@ -692,7 +692,7 @@ public class PlayerDataManager {
                 characterData.setCLASS("NEWBIE");  // Lớp mặc định
                 characterData.setSUBCLASS(new ArrayList<>());
                 characterData.setSTATS(new Stats( // Reset tất cả stats về mặc định
-                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0
+                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0
                 ));
                 characterData.setMAXHP(10);
                 characterData.setMAXMP(5);      // Max MP

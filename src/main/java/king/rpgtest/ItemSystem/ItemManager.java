@@ -724,10 +724,10 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%stats_xp%", container, new NamespacedKey(plugin, "XPBONUS"), PersistentDataType.INTEGER, "N/A", "XPBONUS value not found");
                 line = replacePlaceholder(line, "%stats_atkspd%", container, new NamespacedKey(plugin, "ATKSPD"), PersistentDataType.INTEGER, "N/A", "ATK value not found");
                 line = replacePlaceholder(line, "%stats_id%", container, new NamespacedKey(plugin, "ID"), PersistentDataType.INTEGER, "N/A", "ID value not found");
+                line = replacePlaceholder(line, "%stats_ba%", container, new NamespacedKey(plugin, "BA"), PersistentDataType.INTEGER, "N/A", "BA value not found.");
                 line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found");
                 line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found.");
                 line = replacePlaceholder(line, "%class_required%", container, new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, "N/A", "Required level value not found.");
-
 
                 line = replacePlaceholder(line, "%required_stats_str%", container, new NamespacedKey(plugin, "required_STR"), PersistentDataType.INTEGER, "N/A", "Required STR value not found");
                 line = replacePlaceholder(line, "%required_stats_def%", container, new NamespacedKey(plugin, "required_DEF"), PersistentDataType.INTEGER, "N/A", "Required DEF value not found");
@@ -786,6 +786,8 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "ID_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "CRIT_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "BA_UP"), PersistentDataType.INTEGER, 0);
             }
             // Thiết lập dữ liệu metadata cho giáp
             else if (isArmor(itemStack)) {
@@ -796,12 +798,14 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "MP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "SPD_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "BA_UP"), PersistentDataType.INTEGER, 0);
             } else if (itemStack.getType() == Material.FLINT_AND_STEEL) {
                 container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "STR_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "ID_UP"), PersistentDataType.INTEGER, 0);
+                container.set(new NamespacedKey(plugin, "BA_UP"), PersistentDataType.INTEGER, 0);
             }
         }
         meta.setUnbreakable(true);
@@ -824,7 +828,6 @@ public class ItemManager {
             }
         }
 
-        // Fallback, should never reach here if rates are set up correctly
         return itemEntries.get(0).getKey();
     }
 
@@ -1994,6 +1997,7 @@ public class ItemManager {
         int mp = getStatFromItem(armor, "MP");
         int spd = getStatFromItem(armor, "SPD");
         int atkspd = getStatFromItem(armor, "ATKSPD");
+        int ba = getStatFromItem(armor, "BA");
 
         int str_up = getStatFromItem(armor, "STR_UP");
         int hp_up = getStatFromItem(armor, "HP_UP");
@@ -2002,6 +2006,7 @@ public class ItemManager {
         int mp_up = getStatFromItem(armor, "MP_UP");
         int spd_up = getStatFromItem(armor, "SPD_UP");
         int atkspd_up = getStatFromItem(armor, "ATKSPD_UP");
+        int ba_up = getStatFromItem(armor, "BA_UP");
 
         str += str_up;
         hp += hp_up;
@@ -2010,6 +2015,7 @@ public class ItemManager {
         mp += mp_up;
         spd += spd_up;
         atkspd += atkspd_up;
+        ba += ba_up;
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
@@ -2018,6 +2024,7 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
     }
 
     public static void MacGiap(Player player, ItemStack armor) {
@@ -2031,6 +2038,7 @@ public class ItemManager {
         int mp = getStatFromItem(armor, "MP");
         int spd = getStatFromItem(armor, "SPD");
         int atkspd = getStatFromItem(armor, "ATKSPD");
+        int ba = getStatFromItem(armor, "BA");
 
         int str_up = getStatFromItem(armor, "STR_UP");
         int hp_up = getStatFromItem(armor, "HP_UP");
@@ -2039,6 +2047,7 @@ public class ItemManager {
         int mp_up = getStatFromItem(armor, "MP_UP");
         int spd_up = getStatFromItem(armor, "SPD_UP");
         int atkspd_up = getStatFromItem(armor, "ATKSPD_UP");
+        int ba_up = getStatFromItem(armor, "BA_UP");
 
         str += str_up;
         hp += hp_up;
@@ -2047,6 +2056,7 @@ public class ItemManager {
         mp += mp_up;
         spd += spd_up;
         atkspd += atkspd_up;
+        ba += ba_up;
 
         // Cập nhật các stats từ item giáp vào stats của người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
@@ -2056,6 +2066,7 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
 
     }
 

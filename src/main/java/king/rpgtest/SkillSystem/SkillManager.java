@@ -796,16 +796,17 @@ public class SkillManager {
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
 
-    public static int healAmout(Player player, int baseHeal, double Factor, String name) {
+    public static int healAmout(Player player, int baseHeal, double factor, String name) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int playerAP = playerData.getSTATS().getAP();
+        int playerBA = playerData.getSTATS().getBA(); // Lấy chỉ số BA
         int baseUP = playerData.getSkillLevel(name) + baseHeal;
         double sqrtAP = Math.sqrt(playerAP);
-        double additionalHeal = sqrtAP * Factor;
-
-        int addiotionalHealInt = (int) Math.floor(additionalHeal);
-        int totalHeal = baseHeal + addiotionalHealInt;
-
+        double additionalHealFromAP = sqrtAP * factor;
+        // Tính thêm lượng hồi phục dựa trên BA
+        int additionalHealFromBA = playerBA * 5; // Mỗi điểm BA tăng 5 điểm hồi phục
+        int additionalHealInt = (int) Math.floor(additionalHealFromAP) + additionalHealFromBA;
+        int totalHeal = baseHeal + additionalHealInt;
         return totalHeal;
     }
 

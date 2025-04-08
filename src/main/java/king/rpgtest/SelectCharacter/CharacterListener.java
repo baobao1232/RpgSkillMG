@@ -75,7 +75,7 @@ public class CharacterListener implements Listener {
         }
 
         int newId = playerData.getCharacters().size() + 1;
-        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0);
+        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0);
         Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
         String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
