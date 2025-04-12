@@ -139,17 +139,17 @@ public class PlayerDeathListener implements Listener {
     }
 
     @EventHandler
-    public void onUseCMD(PlayerCommandPreprocessEvent event){
+    public void onUseCMD(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
-    public void onClickDeath(PlayerInteractEvent event){
+    public void onClickDeath(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
             event.setCancelled(true);
         }
     }
@@ -224,7 +224,7 @@ public class PlayerDeathListener implements Listener {
         int currentSoul = SoulManager.currentSoul(player);
         int newSoul = SoulManager.deductRandomSoulPoints(currentSoul);
         PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-        Location safeLocation = new Location(Bukkit.getWorld("maprework"), 932, 67, -1216  );
+        Location safeLocation = new Location(Bukkit.getWorld("maprework"), 932, 67, -1216);
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);
@@ -254,6 +254,7 @@ public class PlayerDeathListener implements Listener {
             }
         }
     }
+
     public static void setArmorStandPlayerHead(ArmorStand armorStand, Player player) {
         ItemStack playerHead = getPlayerHead(player);
         armorStand.getEquipment().setHelmet(playerHead);
@@ -269,12 +270,12 @@ public class PlayerDeathListener implements Listener {
         return head;
     }
 
-    private static void TakePlayerExp(Player player, Player killer){
+    private static void TakePlayerExp(Player player, Player killer) {
         UUID playerUUID = player.getUniqueId();
         if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             CharacterData charData = PlayerDataManager.getCharacterData(player);
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-            if(killer instanceof Player){
+            if (killer instanceof Player) {
                 if (killer != null) {
                     // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
                     playerData.addEnemy(killer.getName());
@@ -303,6 +304,26 @@ public class PlayerDeathListener implements Listener {
         } else {
             // Người chơi không có trong cache
             Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi trong cache.");
+        }
+    }
+
+    @EventHandler
+    public void onPlayerQuitonDeath(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+
+        // Kiểm tra nếu người chơi đang chết
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            respawnPlayer(player, null);
+//            // Làm bất cứ điều gì cần thiết khi player chết và rời khỏi
+//            // Ví dụ: loại bỏ ArmorStand, dọn dẹp dữ liệu liên quan đến cái chết
+//
+//            ArmorStand stand = armorStandMap.remove(player.getUniqueId());
+//            if (stand != null && stand.isValid()) {
+//                stand.remove(); // Gỡ bỏ ArmorStand đại diện cho người chết
+//            }
+//
+//            // Xóa dữ liệu về cái chết của player
+//            PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
         }
     }
 

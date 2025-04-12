@@ -25,6 +25,7 @@ import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -97,6 +98,7 @@ public class PlayerDataManager {
                 defaultElements.put("POISON", 0);
                 defaultElements.put("WILTED", 0);
                 defaultElements.put("ICE", 0);
+                player.setHealth(10);
                 CharacterData characterData = new CharacterData(
                         player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
                         new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
@@ -109,7 +111,7 @@ public class PlayerDataManager {
                 playerData = new PlayerData(
                         playerUUID, player.getName(), formattedTime, characters,
                         new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                        0, 1000000, deathInventory, 1, 0
+                        0, 1000000, deathInventory, new ArrayList<>(), 1, 0
                 );
                 player.teleport(spawnLocation);
                 playerDataCache.put(playerUUID, playerData);
@@ -133,11 +135,18 @@ public class PlayerDataManager {
         }
         // Kiểm tra và điều chỉnh CURRENTHP không vượt quá MAXHP
         int maxHP = characterData.getMAXHP();
+        player.sendMessage("CurrentHP cua ban la : " + characterData.getCURRENTHP());
+        player.sendMessage("max hp cua ban la : " + maxHP);
         if (characterData.getCURRENTHP() > maxHP) {
             characterData.setCURRENTHP(maxHP); // Điều chỉnh CURRENTHP về MAXHP
-            player.setHealth(maxHP);
-            player.setMaxHealth(maxHP);
-            //Bukkit.getLogger().info("⚠️ CURRENTHP đã được điều chỉnh về MAXHP cho nhân vật ID: " + lastCharacterSelectId);
+
+            AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+            if (attr != null) {
+                attr.setBaseValue(maxHP); // Set Max HP bằng attribute
+            }
+
+            player.setHealth(maxHP); // Set máu hiện tại
+            // Bukkit.getLogger().info("⚠️ CURRENTHP đã được điều chỉnh về MAXHP cho nhân vật ID: " + lastCharacterSelectId);
         }
 
         int maxMP = characterData.getMAXMP();
@@ -161,7 +170,7 @@ public class PlayerDataManager {
             PlayerData playerData = playerDataCache.get(playerUUID);
             int previousCharacterId = playerData.getLastCharacterSelect(); // 🟢 Lưu ID nhân vật cũ
 
-            Bukkit.getLogger().info("🔄 Switching character: " + previousCharacterId + " -> " + newCharacterId);
+            //Bukkit.getLogger().info("🔄 Switching character: " + previousCharacterId + " -> " + newCharacterId);
 
             // ✅ Lưu inventory của nhân vật hiện tại trước khi đổi
             savePlayerData(playerData, previousCharacterId);

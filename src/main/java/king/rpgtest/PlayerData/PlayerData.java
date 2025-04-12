@@ -18,13 +18,15 @@ public class PlayerData {
     private int currentFriendPage;
     private int currentDeathId;
     private Map<Integer, String> deathInventory;
+    private List<String> HORSEINVENTORY;
     private int lastCharacterSelect; // ID nhân vật đã chọn gần nhất
     private int KILLER;
 
     // Constructor
     public PlayerData(UUID UUID, String NAME, String REG_DATE, Map<Integer, CharacterData> characters,
                       List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
-                      int currentFriendPage, int currentDeathId, Map<Integer, String> deathInventory, int lastCharacterSelect, int KILLER) {
+                      int currentFriendPage, int currentDeathId, Map<Integer, String> deathInventory, List<String> HORSEINVENTORY,
+                      int lastCharacterSelect, int KILLER) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.REG_DATE = REG_DATE;
@@ -36,6 +38,7 @@ public class PlayerData {
         this.currentFriendPage = currentFriendPage;
         this.currentDeathId = currentDeathId;
         this.deathInventory = deathInventory;
+        this.HORSEINVENTORY = HORSEINVENTORY;
         this.lastCharacterSelect = lastCharacterSelect;
         this.KILLER = KILLER;
     }
@@ -129,6 +132,14 @@ public class PlayerData {
 
     public void setDeathInventory(Map<Integer, String> deathInventory) {
         this.deathInventory = deathInventory;
+    }
+
+    public List<String> getHorseInventory(){
+        return HORSEINVENTORY;
+    }
+
+    public void setHorseInventory(List<String> HORSEINVENTORY){
+        this.HORSEINVENTORY = HORSEINVENTORY;
     }
 
     public int getLastCharacterSelect() {

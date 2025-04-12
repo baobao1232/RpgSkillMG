@@ -87,56 +87,7 @@ public class HorseManager {
         }
     }
 
-//    public ItemStack createHorseItem(String horseKey, UUID playerUUID) {
-//        // Lấy MythicMob với horseKey
-//
-//        MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
-//
-//        if (mythicMob == null) {
-//            return null; // Nếu không tìm thấy MythicMob, trả về null
-//        }
-//
-//        // Tạo ItemStack loại SADDLE
-//        ItemStack saddle = new ItemStack(Material.SADDLE);
-//        ItemMeta meta = saddle.getItemMeta();
-//
-//        if (meta == null) {
-//            return null; // Nếu không thể lấy ItemMeta, trả về null
-//        }
-//
-//        // Lấy UUID mới cho con ngựa
-//        UUID horseUUID = UUID.randomUUID();
-//
-//        // Thiết lập PersistentDataContainer cho ItemStack
-//        PersistentDataContainer container = meta.getPersistentDataContainer();
-//        container.set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
-//        container.set(new NamespacedKey(plugin, "horseKey"), PersistentDataType.STRING, horseKey);
-//        container.set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
-//
-//        // Lấy tên của ngựa từ MythicMob
-//        String horseName = mythicMob.getDisplayName().toString();
-//        if (horseName != null) {
-//            meta.setDisplayName(horseName);
-//        }
-//
-//        // Lấy lore từ MythicMob (cần cấu hình thêm trong MythicMobs)
-//        // Ví dụ này chỉ đơn giản là sử dụng một lore mặc định
-//        List<String> lore = new ArrayList<>();
-//        lore.add("§7Đây là ngựa huyền thoại!");
-//
-//        meta.setLore(lore);
-//
-//        // Áp dụng meta cho item
-//        saddle.setItemMeta(meta);
-//
-//        // Debug messages (có thể bỏ qua hoặc giữ lại để kiểm tra)
-//        // plugin.getLogger().info("Created horse item with horseKey: " + horseKey);
-//        // plugin.getLogger().info("Generated UUID: " + horseUUID);
-//
-//        return saddle;
-//    }
-
-    public ItemStack createHorseItem(String horseKey, UUID playerUUID) {
+    public static ItemStack createHorseItem(String horseKey, UUID playerUUID) {
         // Lấy MythicMob với horseKey
         MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
 
@@ -193,9 +144,9 @@ public class HorseManager {
 
         // Thiết lập PersistentDataContainer cho ItemStack
         PersistentDataContainer container = meta.getPersistentDataContainer();
-        container.set(new NamespacedKey(plugin, "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
-        container.set(new NamespacedKey(plugin, "horseKey"), PersistentDataType.STRING, horseKey);
-        container.set(new NamespacedKey(plugin, "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
+        container.set(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING, horseUUID.toString());
+        container.set(new NamespacedKey(Main.getPlugin(), "horseKey"), PersistentDataType.STRING, horseKey);
+        container.set(new NamespacedKey(Main.getPlugin(), "horseOwner"), PersistentDataType.STRING, playerUUID.toString());
 
         // Lấy tên của ngựa từ MythicMob
         String horseName = mythicMob.getDisplayName().toString();
