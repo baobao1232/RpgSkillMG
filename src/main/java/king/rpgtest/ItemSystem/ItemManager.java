@@ -28,12 +28,15 @@ import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
 import static org.bukkit.Bukkit.getLogger;
 
 public class ItemManager {
     private final JavaPlugin plugin;
+    private static final Pattern GRADIENT_PATTERN = Pattern.compile("<gradient:((#?[A-Fa-f0-9]{6}:?)+)>(.*?)</gradient>");
 
     public ItemManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -2155,36 +2158,35 @@ public class ItemManager {
         return "baoho".equalsIgnoreCase(container.get(key, PersistentDataType.STRING));
     }
 
-    private String parseGradient(String input) {
-        // Kiểm tra cú pháp gradient
-        if (input.startsWith("<gradient:") && input.endsWith("</gradient>")) {
-            String content = input.substring(input.indexOf('>') + 1, input.lastIndexOf('<'));
-            String[] colors = input.substring(10, input.indexOf('>')).split(":");
+    public String parseGradient(String input) {
+        Matcher matcher = GRADIENT_PATTERN.matcher(input);
+        StringBuffer result = new StringBuffer();
 
-            // Kiểm tra xem có ít nhất 2 màu sắc không
-            if (colors.length >= 2) {
-                try {
-                    List<ChatColor> chatColors = new ArrayList<>();
-                    for (String colorHex : colors) {
-                        String hex = colorHex.substring(1); // Bỏ dấu '#'
-                        if (isValidHexColor(hex)) {
-                            chatColors.add(ChatColor.of("#" + hex));
-                        } else {
-                            System.err.println("Mã màu không hợp lệ: " + colorHex);
-                            return input; // Trả về chuỗi gốc nếu có màu không hợp lệ
-                        }
-                    }
-                    return createGradientName(content, chatColors);
-                } catch (Exception e) {
-                    System.err.println("Lỗi khi xử lý gradient: " + e.getMessage());
+        while (matcher.find()) {
+            String[] hexColors = matcher.group(1).split(":");
+            String content = matcher.group(3);
+            List<ChatColor> chatColors = new ArrayList<>();
+
+            for (String hex : hexColors) {
+                hex = hex.startsWith("#") ? hex : "#" + hex;
+                if (isValidHexColor(hex.substring(1))) {
+                    chatColors.add(ChatColor.of(hex));
+                } else {
+                    matcher.appendReplacement(result, Matcher.quoteReplacement(matcher.group(0)));
+                    continue;
                 }
             }
-        } else if (input.contains("&")) {
-            // Nếu không phải gradient, kiểm tra ký tự '&'
-            String translatedLine = ChatColor.translateAlternateColorCodes('&', input);
-            return translatedLine; // Trả về tên đã được dịch mã màu
+
+            String gradientApplied = createGradientName(content, chatColors);
+            matcher.appendReplacement(result, Matcher.quoteReplacement(gradientApplied));
         }
-        return input; // Trả về chuỗi gốc nếu không phải gradient và không có '&'
+
+        matcher.appendTail(result);
+        return ChatColor.translateAlternateColorCodes('&', result.toString());
+    }
+
+    private boolean isValidHexColor(String hex) {
+        return hex.matches("^[A-Fa-f0-9]{6}$");
     }
 
     private String createGradientName(String baseName, List<ChatColor> colors) {
@@ -2221,7 +2223,5 @@ public class ItemManager {
         String hexColor = String.format("#%02X%02X%02X", r, g, b);
         return ChatColor.of(hexColor); // Sử dụng mã hex để tạo màu
     }
-    private boolean isValidHexColor(String hex) {
-        return hex.matches("[0-9A-Fa-f]{6}"); // Kiểm tra mã màu hex có 6 ký tự
-    }
+
 }

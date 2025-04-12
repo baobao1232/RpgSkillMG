@@ -1028,6 +1028,7 @@ public class SkillManager {
         target.damage(finaldmg);
         target.setKiller(player);
 
+
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         // Giảm độ bền của vũ khí
         ItemManager.setDurabilityItem(player, player.getItemInHand());

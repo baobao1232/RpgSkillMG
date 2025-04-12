@@ -1,6 +1,8 @@
 package king.rpgtest.PlayerData;
 
 import eu.decentsoftware.holograms.api.holograms.Hologram;
+import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
+import io.lumine.mythic.bukkit.events.MythicMobLootDropEvent;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
@@ -19,13 +21,16 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
@@ -55,6 +60,9 @@ public class PlayerDataListener implements Listener {
     private final HashMap<UUID, Long> lastPressed = new HashMap<>(); // Lưu thời gian nhấn phím
     private final long DOUBLE_TAP_TIME = 300; // Thời gian tối đa để nhấn phím hai lần (millisecond)
     public static HashSet<UUID> phanDmg = new HashSet<>();
+    private final Map<UUID, UUID> recentKillers = new HashMap<>();       // entityId -> killerId
+    private final Map<UUID, UUID> dropOwnershipMap = new HashMap<>();    // itemId -> playerId
+
 
     public PlayerDataListener(Main plugin, PartyManager partyManager, ItemManager itemManager) {
         this.plugin = plugin;
@@ -656,6 +664,57 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         if(Buff.hasAnyBuff(player)){
             Buff.removeAllBuffs(player);
+        }
+    }
+
+    @EventHandler
+    public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
+        if (!(event.getKiller() instanceof Player killer)) return;
+
+        int exp = event.getExp();
+        event.setExp(0); // Chặn exp orb rơi
+//        killer.sendMessage("exxp: " + exp);
+        PlayerExpChangeEvent expEvent = new PlayerExpChangeEvent(killer, exp);
+        Bukkit.getPluginManager().callEvent(expEvent);
+
+        // Nếu bạn cần để xử lý phân quyền nhặt item
+        UUID entityId = event.getEntity().getUniqueId();
+        recentKillers.put(entityId, killer.getUniqueId());
+
+        // Xoá sau 5 giây
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
+                recentKillers.remove(entityId), 100L);
+    }
+
+    @EventHandler
+    public void onItemSpawn(ItemSpawnEvent event) {
+        Item item = event.getEntity();
+
+        // Get nearby dead entity whose killer we know (within 2 blocks)
+        item.getNearbyEntities(2, 2, 2).stream()
+                .filter(e -> recentKillers.containsKey(e.getUniqueId()))
+                .findFirst()
+                .ifPresent(e -> {
+                    UUID killerId = recentKillers.get(e.getUniqueId());
+                    dropOwnershipMap.put(item.getUniqueId(), killerId);
+
+                    Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
+                            dropOwnershipMap.remove(item.getUniqueId()), 20L * 60);
+                });
+    }
+
+    @EventHandler
+    public void onItemPickup(PlayerAttemptPickupItemEvent event) {
+        Player player = event.getPlayer();
+        Item item = event.getItem();
+        UUID killerId = dropOwnershipMap.get(item.getUniqueId());
+
+        if (killerId != null && !killerId.equals(player.getUniqueId())) {
+            Player killer = Bukkit.getPlayer(killerId);
+            if (killer == null || !partyManager.getPartyMembers(killer).contains(player)) {
+                event.setCancelled(true);
+                //player.sendMessage("§cBạn không được phép nhặt vật phẩm này.");
+            }
         }
     }
 

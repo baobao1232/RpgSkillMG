@@ -108,6 +108,7 @@ public class XaThuListener implements Listener {
 
                                     // Gây sát thương
                                     double finalDmg = PlayerDataManager.getPlayerDamage(player, 1, target);
+                                    target.setKiller(player);
                                     SkillManager.gaydmgSkill(player, target, (int) finalDmg);
                                 }
 

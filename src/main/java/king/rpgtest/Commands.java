@@ -8,6 +8,7 @@ import king.rpgtest.PlayerDeathSystem.PlayerDeathGUI;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
+import me.clip.placeholderapi.PlaceholderAPI;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -205,6 +206,8 @@ public class Commands implements CommandExecutor {
                     switch (resetType) {
                         case "all":
                             PlayerDataManager.resetPlayerStats(resetPlayerUUID, player);
+                            PlayerDataManager.resetPlayerSkills(resetPlayerName);
+                            PlayerDataManager.resetPlayerPoints(resetPlayerName);
                             player.sendMessage(PlayerDataManager.rpgprefix + "Đã reset mọi thông số của người chơi §e" + resetPlayerName + " §fvề mặc định.");
                             break;
                         case "skill":
@@ -339,6 +342,26 @@ public class Commands implements CommandExecutor {
                 summonThor(player);
                 return true;
             }
+
+            if (args[0].equalsIgnoreCase("test2")) {
+                if (!(sender instanceof Player)) {
+                    sender.sendMessage("Lệnh này chỉ dùng cho người chơi.");
+                    return true;
+                }
+
+                // Lấy giá trị từ placeholder
+                String papi = PlaceholderAPI.setPlaceholders(player, "%rpgtest_party_member_count%").trim();
+
+                // So sánh chuỗi với "1"
+                if (papi.compareTo("1") >= 0) {
+                    player.sendMessage(ChatColor.GREEN + "✅ ĐÚNG: count >= 1 (giá trị = '" + papi + "')");
+                } else {
+                    player.sendMessage(ChatColor.RED + "❌ SAI: count < 1 (giá trị = '" + papi + "')");
+                }
+
+                return true;
+            }
+
 
             if (args[0].equalsIgnoreCase("show")) {
                 ItemStack itemInHand = player.getInventory().getItemInMainHand(); // Lấy item trong tay

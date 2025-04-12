@@ -160,15 +160,15 @@ public class PartyManager {
         sender.sendMessage(prefix + "Bạn không có trong một nhóm.");
     }
 
-    public int getPartySize(Player player) {
+    public static int getPartySize(Player player) {
         UUID leaderUUID = getLeaderUUIDByPlayer(player);
         if (leaderUUID != null) {
             List<Player> partyMembers = parties.get(leaderUUID);
             if (partyMembers != null) {
-                return partyMembers.size() + 1; // Thêm 1 cho chính người chơi gửi exp
+                return partyMembers.size();
             }
         }
-        return 1; // Nếu không tìm thấy party hoặc không có thành viên khác
+        return 0; // Nếu không tìm thấy party hoặc không có thành viên khác
     }
 
     public static List<Player> getPartyMembers(Player player) {
