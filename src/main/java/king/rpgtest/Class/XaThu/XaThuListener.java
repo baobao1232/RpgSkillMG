@@ -1,5 +1,6 @@
 package king.rpgtest.Class.XaThu;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
@@ -38,8 +39,12 @@ public class XaThuListener implements Listener {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
         // Kiểm tra nếu người chơi đang cầm nỏ và nhấp chuột trái
-        if (item.getType() == Material.CROSSBOW && event.getAction().name().contains("LEFT_CLICK")) {
+        if (ItemManager.isWeaponItem(item) && event.getAction().name().contains("LEFT_CLICK")) {
             if (playerData != null && playerData.getCLASS().equalsIgnoreCase("XATHU")) {
+
+                if (!ItemManager.checkAndWarn(player, item)) return;
+
+
                 if (CastManager.isCasting(player.getName())) {
                     event.setCancelled(true);
                     return;
@@ -134,13 +139,15 @@ public class XaThuListener implements Listener {
 
                     // Đặt trạng thái bắn
                     canShoot.put(playerUUID, false);
+                    double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
+                    long cooldownTicks = (long) (cooldownSeconds * 20);
 
                     new BukkitRunnable() {
                         @Override
                         public void run() {
                             canShoot.put(playerUUID, true);
                         }
-                    }.runTaskLater(Main.getPlugin(), 20L);
+                    }.runTaskLater(Main.getPlugin(), cooldownTicks);
                 }
             } else {
                 event.setCancelled(true);

@@ -183,6 +183,7 @@ public class Main extends JavaPlugin {
         ActionBarManager.startGlobalActionBarTask();
         ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
+        HorseListener.startMountMonitorTask(this);
 
         new HorseTaskClear(this, horseManager).runTaskTimer(this, 0L, 20L * 60);
     }

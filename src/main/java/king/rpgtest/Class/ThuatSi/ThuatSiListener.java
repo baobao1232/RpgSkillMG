@@ -8,6 +8,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -24,32 +25,55 @@ public class ThuatSiListener implements Listener {
     public static net.md_5.bungee.api.ChatColor thuatsi_color_chat = net.md_5.bungee.api.ChatColor.of("#BA55D3");
     private boolean canShoot = true;
 
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onLeftClick(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player)) return;
+        if (!(event.getEntity() instanceof LivingEntity)) return;
+
+        Player player = (Player) event.getDamager();
+        LivingEntity target = (LivingEntity) event.getEntity();
+        ItemStack itemInHand = player.getInventory().getItemInMainHand();
+        String playerClass = PlayerDataManager.getPlayerClass(player);
+        // Kiểm tra nếu đang cầm WOODEN_HOE
+        if (itemInHand.getType() == Material.WOODEN_HOE && playerClass.equals("THUATSI")) {
+            double distance = player.getLocation().distance(target.getLocation());
+            if (distance <= 5) {
+                event.setCancelled(true);
+                // player.sendMessage(ChatColor.RED + "Bạn không thể đánh cận chiến bằng gậy phép!");
+            }
+        }
+    }
+
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
-        String playerCLASS = PlayerDataManager.getPlayerClass(player);
-        if(CastManager.isCasting(player.getName())){
-            return;
-        }
+        String playerClass = PlayerDataManager.getPlayerClass(player);
 
-        if (itemInHand.getType() == Material.WOODEN_SHOVEL && event.getAction() == Action.LEFT_CLICK_AIR) {
-            if (!playerCLASS.equals("THUATSI")) {
-                player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng vật phẩm này.");
-                return;
-            }
+        if (!playerClass.equalsIgnoreCase("THUATSI")) return;
+
+        if (CastManager.isCasting(player.getName())) return;
+
+        if (ItemManager.isWeaponItem(itemInHand) && event.getAction() == Action.RIGHT_CLICK_AIR) {
+
+            if(!ItemManager.checkAndWarn(player, itemInHand)) return;
 
             if (canShoot) {
-
                 AttackThuatSi(player);
+                player.swingMainHand();
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1, 1);
                 canShoot = false;
+
+                // Gọi hàm tính thời gian hồi chiêu tùy thuộc vào ATKSPD
+                double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
+                long cooldownTicks = (long) (cooldownSeconds * 20);
 
                 new BukkitRunnable() {
                     @Override
                     public void run() {
                         canShoot = true;
                     }
-                }.runTaskLater(Main.getPlugin(), 40L);
+                }.runTaskLater(Main.getPlugin(), cooldownTicks);
             }
         }
     }
@@ -93,6 +117,7 @@ public class ThuatSiListener implements Listener {
                 // Kiểm tra va chạm với block
                 if (itemDisplay.getLocation().getBlock().getType() != Material.AIR) {
                     itemDisplay.remove();
+                    SkillManager.itemdisplaySkill(caster, itemDisplay.getLocation(), Material.PAPER, 2726, 2731, 1,0,0,0,0);
                     this.cancel(); // Dừng khi va chạm với block
                     return;
                 }
@@ -116,6 +141,8 @@ public class ThuatSiListener implements Listener {
                         Vector knockback = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize().multiply(0.5);
                         knockback.setY(0.4); // Thêm lực nhảy nhẹ lên cao
                         target.setVelocity(knockback);
+                        target.setKiller(caster);
+                        SkillManager.itemdisplaySkill(caster, target.getLocation(), Material.PAPER, 2726, 2731, 1,0,0,0,0);
 
                         itemDisplay.remove();
                         this.cancel(); // Dừng khi đã gây sát thương

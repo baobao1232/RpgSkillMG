@@ -107,7 +107,7 @@ public class PlayerDataListener implements Listener {
             player.setExp(expPercent);
             player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
             player.setHealth(Math.min(player.getMaxHealth(), currentHP));
-            player.setHealthScale(20.0); // Đảm bảo rằng healthScale được thiết lập đúng để tránh các biểu tượng sức khỏe bị trùng lặp
+            player.setHealthScale(20.0);
 
             PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);
@@ -115,14 +115,6 @@ public class PlayerDataListener implements Listener {
 
         setNametag(player);
 //        updateActionBar(player);
-    }
-
-    @EventHandler
-    public void onItemSwitch(PlayerItemHeldEvent event) {
-        Player player = event.getPlayer();
-
-        // Xóa action bar bằng cách gửi một chuỗi rỗng
-        player.sendActionBar("");
     }
 
     @EventHandler

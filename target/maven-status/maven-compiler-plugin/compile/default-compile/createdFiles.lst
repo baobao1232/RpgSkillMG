@@ -88,6 +88,7 @@ king\rpgtest\PlayerData\CharacterData.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
+king\rpgtest\HorseSystem\HorseListener$2.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm.class
@@ -115,6 +116,7 @@ king\rpgtest\Class\KiemKhach\Skills\BuffSkills\LuuTinhThuc$1.class
 king\rpgtest\Class\KiSi\Skills\ThuanPhan$1.class
 king\rpgtest\ItemSystem\ItemCommand.class
 king\rpgtest\ItemSystem\ItemManager$1.class
+king\rpgtest\HorseSystem\HorseGui.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang.class
 king\rpgtest\effect\CircleMagicSpell$1.class
@@ -193,6 +195,7 @@ king\rpgtest\PlayerData\PlayerDataListener.class
 king\rpgtest\Class\KiemKhach\Skills\BuffSkills\LuuTinhThuc.class
 king\rpgtest\Class\Newbie\Skills\ThuatHoiMau.class
 king\rpgtest\effect\LamCham$1.class
+king\rpgtest\HorseSystem\HorseListener$1.class
 king\rpgtest\HorseSystem\HorseListener.class
 king\rpgtest\SkillSystem\SkillListener$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\DichChuyen.class

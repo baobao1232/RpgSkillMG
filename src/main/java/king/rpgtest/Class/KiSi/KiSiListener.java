@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiSi;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Color;
@@ -8,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -31,8 +33,11 @@ public class KiSiListener implements Listener {
             UUID playerUUID = player.getUniqueId();
 
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
+            ItemStack item = player.getInventory().getItemInMainHand();
 
             if(playerCLASS.equals("KISI")){
+                if (!ItemManager.checkAndWarn(player, item)) return;
+
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player,baseCooldown);
 

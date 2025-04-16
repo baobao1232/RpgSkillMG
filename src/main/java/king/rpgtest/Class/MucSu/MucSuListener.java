@@ -1,5 +1,6 @@
 package king.rpgtest.Class.MucSu;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -25,45 +26,49 @@ public class MucSuListener implements Listener {
     public static Color mucSu_Color = Color.fromRGB(218, 253, 96);
     public static net.md_5.bungee.api.ChatColor mucSu_Color_chat = net.md_5.bungee.api.ChatColor.of("#dafd60");
 
+//    @EventHandler
+//    public void onAttackMucSu(PlayerInteractEvent event){
+//        Player player = event.getPlayer();
+//        ItemStack item = player.getInventory().getItemInMainHand();
+//        UUID playerUUID = player.getUniqueId();
+//        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+//
+//        if (item.getType() == Material.IRON_HOE && event.getAction().name().contains("LEFT_CLICK")) {
+//            if (playerData != null && playerData.getCLASS().equalsIgnoreCase("MUCSU")) {
+//                if (CastManager.isCasting(player.getName())) {
+//                    event.setCancelled(true);
+//                    return;
+//                }
+//
+//                long currentTime = System.currentTimeMillis();
+//                double atkCooldown = PlayerDataManager.getAttackCooldown(player,baseCooldown);
+//
+//                if(attackTimestamps.containsKey(playerUUID)){
+//                    long lastATK = attackTimestamps.get(playerUUID);
+//                    if (currentTime - lastATK < atkCooldown * 1000){
+//                        event.setCancelled(true);
+//                        return;
+//                    }
+//                }
+//
+//            }
+//        }
+//    }
+
     @EventHandler
-    public void onAttackMucSu(PlayerInteractEvent event){
-        Player player = event.getPlayer();
-        ItemStack item = player.getInventory().getItemInMainHand();
-        UUID playerUUID = player.getUniqueId();
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-
-        if (item.getType() == Material.IRON_HOE && event.getAction().name().contains("LEFT_CLICK")) {
-            if (playerData != null && playerData.getCLASS().equalsIgnoreCase("MUCSU")) {
-                if (CastManager.isCasting(player.getName())) {
-                    event.setCancelled(true);
-                    return;
-                }
-
-                long currentTime = System.currentTimeMillis();
-                double atkCooldown = PlayerDataManager.getAttackCooldown(player,baseCooldown);
-
-                if(attackTimestamps.containsKey(playerUUID)){
-                    long lastATK = attackTimestamps.get(playerUUID);
-                    if (currentTime - lastATK < atkCooldown * 1000){
-                        event.setCancelled(true);
-                        return;
-                    }
-                }
-
-            }
-        }
-    }
-
-    @EventHandler
-    public void onKiemKhachAtk(EntityDamageByEntityEvent event) {
+    public void onMucSuAttack(EntityDamageByEntityEvent event) {
         if(event.getDamager() instanceof Player){
 
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
 
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
+            ItemStack item = player.getInventory().getItemInMainHand();
 
             if(playerCLASS.equals("MUCSU")){
+
+                if (!ItemManager.checkAndWarn(player, item)) return;
+
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player,baseCooldown);
 

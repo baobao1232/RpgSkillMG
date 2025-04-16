@@ -196,4 +196,21 @@ public class HorseManager {
     public void unregisterHorse(Player player) {
         playerHorseMap.remove(player.getUniqueId());
     }
+
+    public static Map<String, Double> extractDoubleOptions(MythicMob mob) {
+        Map<String, Double> result = new HashMap<>();
+        List<Map<?, ?>> options = mob.getConfig().getMapList("Options");
+
+        for (Map<?, ?> option : options) {
+            for (Map.Entry<?, ?> entry : option.entrySet()) {
+                String key = entry.getKey().toString();
+                Object value = entry.getValue();
+                if (value instanceof Number number) {
+                    result.put(key, number.doubleValue());
+                }
+            }
+        }
+        return result;
+    }
+
 }

@@ -1,38 +1,34 @@
 package king.rpgtest.HorseSystem;
 
+import com.ticxo.modelengine.api.ModelEngineAPI;
+import com.ticxo.modelengine.api.model.ActiveModel;
+import com.ticxo.modelengine.api.model.ModeledEntity;
+import com.ticxo.modelengine.api.model.bone.manager.BehaviorManager;
+import com.ticxo.modelengine.api.model.bone.manager.MountManager;
+import com.ticxo.modelengine.api.model.bone.type.Mount;
+import com.ticxo.modelengine.api.mount.controller.MountControllerTypes;
 import io.lumine.mythic.api.adapters.AbstractLocation;
 import io.lumine.mythic.api.mobs.MythicMob;
 import io.lumine.mythic.bukkit.BukkitAdapter;
 import io.lumine.mythic.bukkit.MythicBukkit;
-import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import king.rpgtest.Main;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Horse;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.event.player.PlayerInteractAtEntityEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataContainer;
-import org.bukkit.persistence.PersistentDataType;
-import org.spigotmc.event.entity.EntityMountEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitRunnable;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class HorseListener implements Listener {
     private HorseManager horseManager;
@@ -42,7 +38,7 @@ public class HorseListener implements Listener {
     }
 
     // Lưu mob đã spawn của từng player
-    private final Map<UUID, ActiveMob> summonedMounts = new HashMap<>();
+    public static Map<UUID, ActiveMob> summonedMounts = new HashMap<>();
 
     @EventHandler
     public void onHorseGUIClick(InventoryClickEvent event) {
@@ -51,14 +47,13 @@ public class HorseListener implements Listener {
 
         if (!event.getView().getTitle().equals("HorseInventory")) return;
 
-        event.setCancelled(true); // Không cho lấy item ra
+        event.setCancelled(true);
         ItemStack clickedItem = event.getCurrentItem();
         if (clickedItem == null || !clickedItem.hasItemMeta()) return;
 
         ItemMeta meta = clickedItem.getItemMeta();
         if (meta == null || meta.getLore() == null) return;
 
-        // Lấy horseKey từ lore
         String horseKey = null;
         for (String line : meta.getLore()) {
             if (line.startsWith("§7ID: ")) {
@@ -77,246 +72,147 @@ public class HorseListener implements Listener {
 
         MythicMob mob = optionalMob.get();
 
-        // Nếu đã có mob được triệu hồi trước đó
         if (summonedMounts.containsKey(player.getUniqueId())) {
             ActiveMob oldMob = summonedMounts.get(player.getUniqueId());
-
-            // Nếu đang click lại đúng con đang spawn → huỷ triệu hồi
             if (oldMob.getType().getInternalName().equalsIgnoreCase(horseKey)) {
                 if (oldMob.getEntity().isValid()) oldMob.getEntity().remove();
                 summonedMounts.remove(player.getUniqueId());
-                player.sendMessage("Đã huỷ triệu hồi ngựa: " + mob.getDisplayName());
+//                player.sendMessage("Đã huỷ triệu hồi ngựa: " + mob.getDisplayName());
                 player.closeInventory();
                 return;
             }
-
-            // Nếu là con khác thì xoá con cũ để spawn mới
             if (oldMob.getEntity().isValid()) oldMob.getEntity().remove();
             summonedMounts.remove(player.getUniqueId());
         }
 
-        // Spawn mob mới
         AbstractLocation mythicLocation = BukkitAdapter.adapt(player.getLocation());
         ActiveMob spawned = mob.spawn(mythicLocation, 1.0);
         if (spawned != null) {
             spawned.setOwner(player.getUniqueId());
             summonedMounts.put(player.getUniqueId(), spawned);
+            Entity entity = spawned.getEntity().getBukkitEntity();
 
-            player.sendMessage("Đã triệu hồi ngựa: " + mob.getDisplayName());
+            // Nếu là ModelEngine model
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(entity);
+                    if (modeledEntity != null) {
+                        for (ActiveModel model : modeledEntity.getModels().values()) {
+                            model.getMountManager().ifPresent(mountManager -> {
+                                if (mountManager != null) {
+                                    mountManager.mountDriver(player, MountControllerTypes.WALKING);
+                                }
+                            });
+                            break;
+                        }
+                    } else if (entity instanceof org.bukkit.entity.Horse horse) {
+                    Map<String, Double> options = HorseManager.extractDoubleOptions(mob);
+                    double speed = options.getOrDefault("Speed", 0.1);
+                    double jump = options.getOrDefault("JumpStrength", 0.1);
+                    double maxHealth = options.getOrDefault("MaxHealth", 10.0);
+
+                    horse.setTamed(true);
+                    horse.setOwner(player);
+                    horse.getInventory().setSaddle(new ItemStack(Material.SADDLE));
+
+                    horse.setJumpStrength(jump);
+                    horse.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
+                    horse.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHealth);
+                    horse.setHealth(maxHealth);
+
+                    horse.addPassenger(player);
+//                    player.sendMessage("§aĐã triệu hồi và cưỡi ngựa thuần Minecraft.");
+                } else {
+//                        player.sendMessage("⚠️ Không phải model hay ngựa thuần.");
+                    }
+                }
+            }.runTaskLater(JavaPlugin.getProvidingPlugin(getClass()), 2L);
+
+//            player.sendMessage("Đã triệu hồi ngựa: " + mob.getDisplayName());
             player.closeInventory();
         } else {
             player.sendMessage("Lỗi khi triệu hồi ngựa.");
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
-    public void onEntityInteract(PlayerInteractAtEntityEvent event) {
-        Entity entity = event.getRightClicked();
-        if (MythicBukkit.inst().getMobManager().isMythicMob(entity)) {
-            Optional<ActiveMob> optionalMob = MythicBukkit.inst().getMobManager().getActiveMob(entity.getUniqueId());
-            if (optionalMob.isPresent()) {
-                ActiveMob activeMob = optionalMob.get();
-                UUID owner = activeMob.getOwner().orElse(null);
-                if (owner != null && !event.getPlayer().getUniqueId().equals(owner)) {
-                    event.setCancelled(true);
-                    event.getPlayer().sendMessage("Bạn không phải chủ nhân của sinh vật này!");
-                    return; // Kết thúc hàm ngay sau khi hủy sự kiện
+
+    @SuppressWarnings("unchecked")
+    public static void startMountMonitorTask(JavaPlugin plugin) {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                List<UUID> toRemove = new ArrayList<>(); // Danh sách tạm thời để lưu UUID cần xóa
+                for (Map.Entry<UUID, ActiveMob> entry : summonedMounts.entrySet()) {
+                    UUID uuid = entry.getKey();
+                    ActiveMob mob = entry.getValue();
+                    Player player = Bukkit.getPlayer(uuid);
+                    // Kiểm tra xem người chơi có còn online không
+                    if (player == null || !player.isOnline()) {
+                        // Nếu người chơi offline, xoá mount
+                        Entity entity = mob.getEntity().getBukkitEntity();
+                        if (entity.isValid()) entity.remove();
+                        toRemove.add(uuid); // Thêm UUID vào danh sách cần xóa
+//                        Bukkit.getLogger().info("Removed mount for offline player: " + uuid);
+                        continue;
+                    }
+                    // Kiểm tra mount
+                    Entity entity = mob.getEntity().getBukkitEntity();
+                    ModeledEntity modeled = ModelEngineAPI.getModeledEntity(entity);
+                    if (modeled != null) {
+                        for (ActiveModel model : modeled.getModels().values()) {
+                            Optional<? extends BehaviorManager<? extends Mount>> optBehavior = model.getMountManager();
+                            if (optBehavior.isPresent()) {
+                                BehaviorManager<? extends Mount> behavior = optBehavior.get();
+                                if (behavior instanceof MountManager mountManager) {
+                                    Entity driverEntity = mountManager.getDriver();  // Lấy Entity
+                                    if (driverEntity instanceof LivingEntity driver) {  // Kiểm tra và ép kiểu
+                                        // Kiểm tra xem driver có phải là Player và UUID có khớp không
+                                        if (!(driver instanceof Player) || !driver.getUniqueId().equals(uuid)) {
+                                            // Không có ai cưỡi, hoặc không phải player, hoặc player khác → xoá mount
+                                            if (entity.isValid()) entity.remove();
+                                            toRemove.add(uuid); // Thêm UUID vào danh sách cần xóa
+//                                            Bukkit.getLogger().info("Removed mount for player " + uuid + " because of invalid driver.");
+//                                            // Gửi thông báo nếu player còn online
+//                                            if (player.isOnline()) {
+//                                                player.sendMessage("§cBạn đã xuống ngựa. Ngựa đã biến mất.");
+//                                            }
+                                        }
+                                    } else {
+                                        // Nếu driverEntity không phải là LivingEntity (có thể là null hoặc loại khác)
+                                        if (entity.isValid()) entity.remove();
+                                        toRemove.add(uuid); // Thêm UUID vào danh sách cần xóa
+                                        //Bukkit.getLogger().info("Removed mount for player " + uuid + " because driver is not a LivingEntity.");
+                                        // Gửi thông báo nếu player còn online
+//                                        if (player.isOnline()) {
+//                                            player.sendMessage("§cNgựa đã biến mất vì không có người cưỡi.");
+//                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }else if (entity instanceof Horse) {
+                        ActiveMob activeMob = MythicBukkit.inst().getMobManager().getMythicMobInstance(entity);
+                        if (activeMob != null) {
+                            // Kiểm tra xem player có đang cưỡi con mob này không
+                            if (!(entity.getPassengers().contains(player))) {
+                                // Nếu player KHÔNG cưỡi, thì xoá
+                                if (entity.isValid()) entity.remove();
+                                toRemove.add(uuid);
+//                                Bukkit.getLogger().info("Removed MythicMobs horse for player " + uuid + " (not being ridden)");
+//                                if (player != null && player.isOnline()) {
+//                                    player.sendMessage("§cNgựa MythicMobs đã biến mất vì không có người cưỡi.");
+//                                }
+                            }
+                        }
+                    }
+                }
+                // Xóa các mục đã lưu trong danh sách tạm thời
+                for (UUID uuid : toRemove) {
+                    summonedMounts.remove(uuid);
+//                    Bukkit.getLogger().info("Successfully removed player " + uuid + " from summonedMounts.");
                 }
             }
-        }
+        }.runTaskTimer(plugin, 20L, 20L);
     }
-
-    @EventHandler
-    public void onMountDeath(MythicMobDeathEvent event) {
-        ActiveMob deadMob = event.getMob();
-        UUID owner = deadMob.getOwner().orElse(null);
-
-        if (owner != null && summonedMounts.containsKey(owner)) {
-            ActiveMob current = summonedMounts.get(owner);
-
-            // Đảm bảo đó chính là mob hiện tại đang triệu hồi
-            if (current.getUniqueId().equals(deadMob.getUniqueId())) {
-                summonedMounts.remove(owner);
-
-                Player player = Bukkit.getPlayer(owner);
-                if (player != null && player.isOnline()) {
-                    player.sendMessage("Ngựa của bạn đã chết và bị xoá khỏi triệu hồi.");
-                }
-            }
-        }
-    }
-
-//    @EventHandler
-//    public void onPlayerInteract(PlayerInteractEvent event) {
-//        Player player = event.getPlayer();
-//        ItemStack item = event.getItem();
-//        if (item != null && item.getType() == Material.SADDLE) {
-//            Action action = event.getAction();
-//            if (action == Action.RIGHT_CLICK_AIR || action == Action.RIGHT_CLICK_BLOCK) {
-//                ItemMeta meta = item.getItemMeta();
-//                if (meta != null) {
-//                    PersistentDataContainer container = meta.getPersistentDataContainer();
-//                    if (container.has(new NamespacedKey(Main.getPlugin(), "horseKey"), PersistentDataType.STRING)) {
-//                        String horseKey = container.get(new NamespacedKey(Main.getPlugin(), "horseKey"), PersistentDataType.STRING);
-//                        //player.sendMessage("Item chứa horseKey: " + horseKey);
-//                        // Debug message to show the UUID
-//                        if (container.has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-//                            String horseUUID = container.get(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING);
-//                            //player.sendMessage("Item chứa horseUUID: " + horseUUID);
-//                        }
-//                        horseManager.summonHorse(player, item, horseKey);
-//                    } else {
-//                        player.sendMessage("Không tìm thấy horseKey trong item meta!");
-//                    }
-//                } else {
-//                    player.sendMessage("Item meta là null!");
-//                }
-//            }
-//        }
-//    }
-//
-//    @EventHandler
-//    public void CuoiNgua(PlayerInteractEntityEvent e) {
-//        Entity entity = e.getRightClicked();
-//        Player player = e.getPlayer();
-//
-//        // Kiểm tra nếu entity là con ngựa
-//        if (entity instanceof Horse) {
-//            Horse horse = (Horse) entity;
-//
-//            // Lấy UUID của chủ sở hữu từ PersistentDataContainer
-//            String ownerUUID = horse.getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "horseOwner"), PersistentDataType.STRING);
-//
-//            // Gửi thông tin cho player để kiểm tra
-////            player.sendMessage("OwnerUUID: " + ownerUUID);
-////            player.sendMessage("UUID của bạn: " + player.getUniqueId());
-//
-//            // Nếu UUID của chủ sở hữu không khớp với UUID của player, hủy sự kiện
-//            if (ownerUUID != null && !ownerUUID.equals(player.getUniqueId().toString())) {
-//                e.setCancelled(true);
-//                player.sendMessage("Bạn không thể cưỡi con ngựa của người khác!");
-//            } else {
-//                // Người chơi có quyền cưỡi con ngựa của chính mình
-//                if (horse.getPassenger() == null) {
-//                    horse.setPassenger(player);
-//                    //player.sendMessage("Bạn đang cưỡi con ngựa của bạn!");
-//                } else {
-//                    player.sendMessage("Con ngựa đã có người cưỡi!");
-//                }
-//            }
-//        }
-//    }
-//
-////    @EventHandler
-////    public void XoaNgua(PlayerInteractEntityEvent event) {
-////        Player player = event.getPlayer();
-////        Entity entity = event.getRightClicked();
-////        ItemStack item = player.getInventory().getItemInMainHand(); // Lấy item trong tay của người chơi
-////
-////        // Kiểm tra nếu entity là một con ngựa và item là saddle
-////        if (entity instanceof Horse && item.getType() == Material.SADDLE) {
-////            Horse horse = (Horse) entity;
-////            if (horse.getPassenger() != null) {
-////                event.setCancelled(true);
-////            }
-////            // Kiểm tra metadata của item saddle
-////            ItemMeta meta = item.getItemMeta();
-////            if (meta != null && meta.getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-////                String itemHorseUUID = meta.getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING);
-////
-////                // Kiểm tra metadata của ngựa
-////                PersistentDataContainer horseContainer = horse.getPersistentDataContainer();
-////                if (horseContainer.has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-////                    String horseUUID = horseContainer.get(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING);
-////
-////                    // Nếu UUID trùng khớp, hủy sự kiện và xóa ngựa
-////                    if (itemHorseUUID.equals(horseUUID)) {
-////                        horse.remove(); // Xóa ngựa khỏi thế giới
-////                        //player.sendMessage("Ngựa của bạn đã bị xóa!");
-////                        horseManager.unregisterHorse(player);
-////                    }
-////                }
-////            }
-////        }
-////    }
-//
-//    @EventHandler
-//    public void onMount(EntityMountEvent event) {
-//        Entity entity = event.getMount();
-//        Entity entityMount = event.getEntity();
-//
-//        // Kiểm tra nếu entity là con ngựa và entityMount là người chơi
-//        if (entity instanceof Horse && entityMount instanceof Player) {
-//            Horse horse = (Horse) entity;
-//            Player player = (Player) entityMount;
-//
-//            // Kiểm tra nếu ngựa có metadata
-//            PersistentDataContainer horseContainer = horse.getPersistentDataContainer();
-//            if (horseContainer.has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-//                String horseUUID = horseContainer.get(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING);
-//
-//                // Kiểm tra nếu item cầm trên tay người chơi là saddle
-//                ItemStack item = player.getInventory().getItemInMainHand();
-//                ItemMeta meta = item.getItemMeta();
-//                if (meta != null && meta.getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-//                    String itemHorseUUID = meta.getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING);
-//
-//                    // Nếu UUID trùng khớp, xử lý xóa ngựa
-//                    if (itemHorseUUID.equals(horseUUID)) {
-//                        event.setCancelled(true);
-//
-//                        // Xóa ngựa khỏi thế giới
-//                        horse.remove();
-//                        player.sendMessage("Ngựa của bạn đã bị xóa!");
-//                        horseManager.unregisterHorse(player);
-//                    }
-//                }
-//            }
-//        }
-//    }
-//
-//
-//
-//    @EventHandler
-//    public void onHorseDeath(EntityDeathEvent event) {
-//        if (event.getEntity() instanceof Horse) {
-//            Horse horse = (Horse) event.getEntity();
-//            PersistentDataContainer container = horse.getPersistentDataContainer();
-//
-//            // Kiểm tra metadata của ngựa
-//            if (container.has(new NamespacedKey(Main.getPlugin(), "horseUUID"), PersistentDataType.STRING)) {
-//                event.getDrops().clear();
-//                event.setDroppedExp(0);
-//                // Có thể gửi tin nhắn cho người chơi nếu cần
-//                // Player owner = (Player) horse.getOwner();
-//                // if (owner != null) {
-//                //     owner.sendMessage("Con ngựa của bạn đã bị tiêu diệt mà không rơi đồ.");
-//                // }
-//            }
-//        }
-//    }
-//
-//    @EventHandler
-//    public void onInventoryClick(InventoryClickEvent event) {
-//        // Kiểm tra nếu người chơi là người thực hiện hành động
-//        if (event.getWhoClicked() instanceof Player) {
-//            Player player = (Player) event.getWhoClicked();
-//            Inventory inventory = event.getInventory();
-//            ItemStack currentItem = event.getCurrentItem();
-//
-//            // Kiểm tra nếu inventory là của ngựa
-//            if (inventory.getHolder() instanceof Horse) {
-//                Horse horse = (Horse) inventory.getHolder();
-//
-//                // Kiểm tra nếu item hiện tại là saddle
-//                if (currentItem != null && currentItem.getType() == Material.SADDLE) {
-//                    // Ngăn không cho người chơi lấy saddle ra khỏi inventory
-//                    event.setCancelled(true);
-//                    //player.sendMessage("Bạn không thể lấy yên ngựa ra khỏi inventory!");
-//                    return;
-//                }
-//            }
-//        }
-//    }
-
 }

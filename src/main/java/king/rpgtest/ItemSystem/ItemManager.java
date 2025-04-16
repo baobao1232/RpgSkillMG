@@ -852,7 +852,7 @@ public class ItemManager {
         }
     }
 
-    public boolean isItemUnidentified(ItemStack item) {
+    public static boolean isItemUnidentified(ItemStack item) {
         if (item == null || item.getType() == Material.AIR) {
             return false;
         }
@@ -862,7 +862,7 @@ public class ItemManager {
             return false;
         }
 
-        NamespacedKey unidentifiedKey = new NamespacedKey(plugin, "unidentified");
+        NamespacedKey unidentifiedKey = new NamespacedKey(Main.getPlugin(), "unidentified");
         PersistentDataContainer container = meta.getPersistentDataContainer();
 
         // Kiểm tra giá trị của cờ "unidentified"
@@ -879,7 +879,7 @@ public class ItemManager {
         if (!excessItems.isEmpty()) {
             // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
             player.getWorld().dropItem(player.getLocation(), item);
-            player.sendMessage(Main.getPlugin().getMessage("messages.items.member.full_inventory", null));
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.full_inventory", null));
 
         } else {
             //player.sendMessage("Vật phẩm đã được trả lại vào kho chứa.");
@@ -2147,6 +2147,31 @@ public class ItemManager {
             return "true".equals(value);  // Trả về true nếu giá trị là "true"
         }
         return false;  // Trả về false nếu không tìm thấy hoặc giá trị không phải là "true"
+    }
+
+    public static boolean isItemAllowedForPlayer(Player player, ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) return true;
+
+        // Kiểm tra nếu item là "unidentified"
+        if (isItemUnidentified(item)) {
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_unidentified_use", null));  // Thông báo item chưa giám định
+            return false;
+        }
+
+        String playerClass = PlayerDataManager.getPlayerClass(player);
+        String requiredClass = PlayerDataManager.getRequiredClass(item);
+
+        if (requiredClass == null) return true;
+
+        return requiredClass.equalsIgnoreCase(playerClass);
+    }
+
+    public static boolean checkAndWarn(Player player, ItemStack item) {
+        if (!isItemAllowedForPlayer(player, item)) {
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
+            return false;
+        }
+        return true;
     }
 
     public static boolean isBaoHoItem(ItemStack itemStack) {

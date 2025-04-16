@@ -57,60 +57,29 @@ public class ClassListener implements Listener {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
-        if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
-            if (itemInHand != null) {
-                if(player.getGameMode() == GameMode.CREATIVE){
-                    return;
-                }
+        // Chỉ kiểm tra khi click trái (đánh)
+        if (event.getAction() != Action.LEFT_CLICK_AIR && event.getAction() != Action.LEFT_CLICK_BLOCK) {
+            return;
+        }
 
-                CharacterData playerData = PlayerDataManager.getCharacterData(player);
-                String className = playerData.getCLASS();
-                ItemStack itemType = itemInHand;
-                Material itemweap = itemInHand.getType();
+        if (itemInHand == null || itemInHand.getType() == Material.AIR) {
+            return;
+        }
 
-                if (className.equalsIgnoreCase("NEWBIE") && itemManager.isWeapon(itemType)){
-                    if (itemweap != Material.GOLDEN_SWORD) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho newbie");
-                        event.setCancelled(true);
-                    }
-                }
-                // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Hiệp Khách
-                if (className.equalsIgnoreCase("KIEMKHACH") && itemManager.isWeapon(itemType)) {
-                    // Nếu là hiệp khách và đang cầm vũ khí khác iron sword
-                    if (itemweap != Material.WOODEN_SWORD) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho kiếm khách");
-                        event.setCancelled(true);
-                    }
-                } else if (className.equalsIgnoreCase("XATHU") && itemManager.isWeapon(itemType)) {
-                    // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Bạch Thái Pháp Sư
-                    if (itemweap != Material.CROSSBOW) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho bậc thầy pháo súng");
-                        event.setCancelled(true);
-                    }
-                } else if (className.equalsIgnoreCase("PHAPSUNGUYENTO") && itemManager.isWeapon(itemType)) {
-                    // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Pháp Sư Nguyên Tố
-                    if (itemweap != Material.WOODEN_HOE) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho pháp sư nguyên tố");
-                        event.setCancelled(true);
-                    }
-                } else if (className.equalsIgnoreCase("THUATSI") && itemManager.isWeapon(itemType)) {
-                    // Kiểm tra nếu đang cầm vũ khí và lớp nhân vật là Pháp Sư Nguyên Tố
-                    if (itemweap != Material.WOODEN_SHOVEL) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho thuật sĩ");
-                        event.setCancelled(true);
-                    }
-                } else if (className.equalsIgnoreCase("MUCSU") && itemManager.isWeapon(itemType)) {
-                    if (itemweap != Material.IRON_HOE) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho mục sư");
-                        event.setCancelled(true);
-                    }
-                } else if (className.equalsIgnoreCase("KISI") && itemManager.isWeapon(itemType)) {
-                    if (itemweap != Material.IRON_SWORD && itemweap != Material.SHIELD) {
-                        player.sendMessage("Bạn chỉ có thể sử dụng vũ khí dành cho kị sĩ");
-                        event.setCancelled(true);
-                    }
-                }
-            }
+        if (player.getGameMode() == GameMode.CREATIVE) {
+            return;
+        }
+
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        if (playerData == null) return;
+
+        String className = playerData.getCLASS();
+        String requiredClass = PlayerDataManager.getRequiredClass(itemInHand);
+
+        // Nếu item có yêu cầu class, nhưng không khớp với class người chơi → huỷ event
+        if (requiredClass != null && !requiredClass.equalsIgnoreCase(className)) {
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
+            event.setCancelled(true);
         }
     }
 

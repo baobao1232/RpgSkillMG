@@ -3,6 +3,7 @@ package king.rpgtest.ItemSystem;
 import com.codingforcookies.armorequip.ArmorEquipEvent;
 import com.codingforcookies.armorequip.ArmorType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
@@ -43,15 +44,12 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 
-import javax.xml.stream.events.Namespace;
 import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import static king.rpgtest.ItemSystem.ItemManager.isWeaponItem;
 
 public class ItemListener implements Listener {
     private final ItemManager itemManager;
@@ -85,8 +83,11 @@ public class ItemListener implements Listener {
                 for (Player player : Bukkit.getOnlinePlayers()) {
 
                     ItemStack mainHandItem = player.getInventory().getItemInMainHand();
-                    if (mainHandItem != null) {
-                        if (itemManager.isWeapon(mainHandItem)) {
+                    String itemRequiredClass = PlayerDataManager.getRequiredClass(mainHandItem);
+                    String playerClass = PlayerDataManager.getPlayerClass(player);
+
+                    if (mainHandItem != null && itemRequiredClass != null && ItemManager.isWeaponItem(mainHandItem)) {
+                        if (itemRequiredClass.equals(playerClass)) {
                             ItemMeta meta = mainHandItem.getItemMeta();
                             if (meta != null) {
                                 PersistentDataContainer container = meta.getPersistentDataContainer();
@@ -124,7 +125,6 @@ public class ItemListener implements Listener {
                                 }
                             }
                         } else {
-                            // Nếu item không phải là vũ khí, xoá entry khỏi playerWeapon và gọi hàm removePlayerStats
                             UUID playerUUID = player.getUniqueId();
                             if (playerWeapon.containsKey(playerUUID)) {
                                 playerWeapon.remove(playerUUID);
@@ -1707,7 +1707,7 @@ public class ItemListener implements Listener {
         }
 
         // Kiểm tra nếu item là vũ khí
-        if (isWeaponItem(item)) {
+        if (ItemManager.isWeaponItem(item)) {
             // Nếu item là vũ khí, hủy hành động đào block
             event.setCancelled(true);
             //Bukkit.getLogger().info(player.getName() + " tried to break a block with a weapon. Event cancelled.");
@@ -1757,7 +1757,7 @@ public class ItemListener implements Listener {
 
     @EventHandler
     public void onPlayerHoeInteract(PlayerInteractEvent event) {
-        if (event.getItem() != null && isWeaponItem(event.getItem())) {
+        if (event.getItem() != null && ItemManager.isWeaponItem(event.getItem())) {
             if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                 // Kiểm tra nếu block mà người chơi đang tương tác là đất
                 Block block = event.getClickedBlock();

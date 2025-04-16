@@ -43,7 +43,7 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("???");
             return false;
         }
-        List<String> helpMessages = Main.getPlugin().getConfig().getStringList("messages.items.admin.help");
+        List<String> helpMessages = Main.getPlugin().getConfig().getStringList("message.items.admin.help");
         if (args.length == 0) {
 
             if (!helpMessages.isEmpty()) {

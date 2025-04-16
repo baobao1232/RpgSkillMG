@@ -782,7 +782,7 @@ public class SkillListener implements Listener {
     @EventHandler
     public void onCastSkill(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-
+        String playerClass = PlayerDataManager.getPlayerClass(player);
         // Kiểm tra nếu player đang trong trạng thái casting
         if (!CastManager.isCasting(player.getName())) {
             return; // Nếu không trong trạng thái casting thì không xử lý
@@ -791,8 +791,9 @@ public class SkillListener implements Listener {
         // Kiểm tra nếu action đến từ tay chính (main hand)
         if (event.getHand() == EquipmentSlot.HAND) {
             ItemStack item = player.getInventory().getItemInMainHand();
-            if(!ItemManager.isWeapon(item)){
-                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_noweapon",null));
+            String itemRequiredClass = PlayerDataManager.getRequiredClass(item);
+            if(!itemRequiredClass.equals(playerClass)){
+                player.sendMessage(Main.getPlugin().getMessage("message.skills.member.skill_wrong_weapon",null));
                 return;
             }
 

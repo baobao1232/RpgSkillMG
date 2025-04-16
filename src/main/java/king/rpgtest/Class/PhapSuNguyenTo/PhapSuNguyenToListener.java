@@ -54,20 +54,23 @@ public class PhapSuNguyenToListener implements Listener {
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-        ItemStack itemInHand = player.getInventory().getItemInMainHand();
-        String playerCLASS = PlayerDataManager.getPlayerClass(player);
+        String playerClass = PlayerDataManager.getPlayerClass(player);
 
-        if (itemInHand.getType() == Material.WOODEN_HOE &&event.getAction().isLeftClick()){
+        // Chỉ xử lý nếu là PHAPSUNGUYENTO
+        if (!playerClass.equalsIgnoreCase("PHAPSUNGUYENTO")) return;
+
+        ItemStack itemInHand = player.getInventory().getItemInMainHand();
+
+        // Nếu là vũ khí và click trái thì huỷ
+        if (ItemManager.isWeapon(itemInHand) && event.getAction().isLeftClick()) {
             event.setCancelled(true);
             return;
         }
 
-        if (itemInHand.getType() == Material.WOODEN_HOE && event.getAction() == Action.RIGHT_CLICK_AIR) {
+        // Nếu là vũ khí và click phải thì bắt đầu xử lý
+        if (ItemManager.isWeapon(itemInHand) && event.getAction() == Action.RIGHT_CLICK_AIR) {
 
-            if (!playerCLASS.equals("PHAPSUNGUYENTO")) {
-                player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng vật phẩm này.");
-                return;
-            }
+            if (!ItemManager.checkAndWarn(player, itemInHand)) return;
 
             if (CastManager.isCasting(player.getName())) {
                 event.setCancelled(true);
@@ -79,15 +82,19 @@ public class PhapSuNguyenToListener implements Listener {
                 player.swingMainHand();
                 canShoot = false;
 
+                double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
+                long cooldownTicks = (long) (cooldownSeconds * 20);
+
                 new BukkitRunnable() {
                     @Override
                     public void run() {
                         canShoot = true;
                     }
-                }.runTaskLater(Main.getPlugin(), 40L);
+                }.runTaskLater(Main.getPlugin(), cooldownTicks);
             }
         }
     }
+
 
     private void AttackMage(Player player) {
         Location location = player.getEyeLocation();

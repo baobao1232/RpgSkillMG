@@ -31,6 +31,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.MetadataValue;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -1123,6 +1125,26 @@ public class PlayerDataManager {
         player.sendMessage("Calculated Damage: " + finalDamage);
 
         return finalDamage;
+    }
+
+    public static String getRequiredClass(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return null;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null || !meta.hasCustomModelData()) {
+            return null;
+        }
+
+        NamespacedKey key = new NamespacedKey(Main.getPlugin(), "class_required");
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        if (container.has(key, PersistentDataType.STRING)) {
+            return container.get(key, PersistentDataType.STRING);
+        }
+
+        return null;
     }
 
     private static boolean isWeaponClass(String playerClass, ItemStack weapon) {

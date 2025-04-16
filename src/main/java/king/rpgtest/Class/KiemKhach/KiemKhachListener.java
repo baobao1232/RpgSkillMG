@@ -1,11 +1,14 @@
 package king.rpgtest.Class.KiemKhach;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Color;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.inventory.ItemStack;
+
 import java.util.HashMap;
 import java.util.UUID;
 
@@ -24,8 +27,11 @@ public class KiemKhachListener implements Listener {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
-
+            ItemStack item = player.getInventory().getItemInMainHand();
             if(playerCLASS.equals("KIEMKHACH")) {
+
+                if (!ItemManager.checkAndWarn(player, item)) return;
+
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 

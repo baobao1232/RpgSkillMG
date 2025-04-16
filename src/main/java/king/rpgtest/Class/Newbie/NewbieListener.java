@@ -1,5 +1,6 @@
 package king.rpgtest.Class.Newbie;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -8,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.UUID;
@@ -47,14 +49,20 @@ public class NewbieListener implements Listener {
 
         // Nếu chỉ người tấn công là NEWBIE, kiểm tra cooldown
         if (isNewbieDamager) {
+
+            ItemStack item = damager.getInventory().getItemInMainHand();
+            if (!ItemManager.checkAndWarn(damager, item)) return;
+
             long currentTime = System.currentTimeMillis();
+
+            double baseCooldown = 3.0; // cooldown cơ bản cho newbie
             double atkCooldown = PlayerDataManager.getAttackCooldown(damager, baseCooldown);
 
             if (attackTimestamps.containsKey(damagerUUID)) {
                 long lastATK = attackTimestamps.get(damagerUUID);
                 if (currentTime - lastATK < atkCooldown * 1000) {
                     event.setCancelled(true);
-//                    damager.sendMessage("Vui lòng đợi trước khi tấn công tiếp!");
+                    // damager.sendMessage("Vui lòng đợi trước khi tấn công tiếp!");
                     return;
                 }
             }

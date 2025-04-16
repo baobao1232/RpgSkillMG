@@ -385,7 +385,7 @@ public class ItemUpdateListener implements Listener {
                     player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
 
                     String broadcastMessage = String.format(
-                            Main.getPlugin().getConfig().getString("messages.items.admin.item_update_fail_broadcast"),
+                            Main.getPlugin().getConfig().getString("message.items.admin.item_update_fail_broadcast"),
                             player.getName(), itemName, cuongHoaLevel
                     );
 

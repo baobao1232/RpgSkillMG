@@ -87,11 +87,9 @@ public class PlayerDeathListener implements Listener {
         if (!(event.getEntity() instanceof Player player)) return;
 
         Player damager = getDamager(event.getDamager());
-        if (damager != null) {
+        if (damager != null && damager instanceof Player) {
             lastDamagerMap.put(player.getUniqueId(), damager.getUniqueId()); // Lưu lại ai gây sát thương cuối cùng
             Bukkit.getLogger().info("Người gây sát thương cuối cùng: " + damager.getName());
-        } else {
-            Bukkit.getLogger().info("Không tìm thấy người bắn!");
         }
     }
 
