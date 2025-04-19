@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem.Cast;
 
+import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.ActionBarManager;
 import king.rpgtest.PlayerData.CharacterData;
@@ -9,6 +10,7 @@ import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
@@ -36,6 +38,9 @@ public class CastHandler {
 
     public void start() {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
+        ItemStack item = caster.getInventory().getItemInMainHand();
+
+        if (!ItemManager.checkAndWarn(caster, item)) return;
 
         // Nếu có buff đặc biệt -> bỏ qua cast
         if (Buff.hasBuff(caster, "Tâm Thức Siêu Việt")) {

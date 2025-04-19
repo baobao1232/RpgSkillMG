@@ -147,6 +147,10 @@ public class SkillManager {
     }
 
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
+        ItemStack item = player.getInventory().getItemInMainHand();
+
+        if (!ItemManager.checkAndWarn(player, item)) return -1;
+
         if (skillIndex < 0 || skillIndex >= skillsList.size() || hotbarSlot < 0 || hotbarSlot >= 9) {
             return -1;
         }
@@ -909,22 +913,22 @@ public class SkillManager {
         if (firePoints > 0) {
             damage += firePoints * 2; // Mỗi điểm FIRE tăng thêm 2 sát thương
             player.sendMessage("diem FIRE la: " + firePoints);
-            applyBurnEffect(target, 1); // 1 giây đốt lửa
+            //applyBurnEffect(target, 1); // 1 giây đốt lửa
         }
         if (wiltedPoints > 0) {
             damage += wiltedPoints * 2; // Mỗi điểm WILTED tăng thêm 2 sát thương
             player.sendMessage("diem WILTED la: " + wiltedPoints);
-            applyWiltedEffect(target, 1); // Áp dụng hiệu ứng khô héo
+            //applyWiltedEffect(target, 1); // Áp dụng hiệu ứng khô héo
         }
         if (poisonPoints > 0) {
             damage += poisonPoints * 2; // Mỗi điểm POISON tăng thêm 2 sát thương
             player.sendMessage("diem POISON la: " + poisonPoints);
-            applyPoisonEffect(target, 1); // Áp dụng hiệu ứng độc
+            //applyPoisonEffect(target, 1); // Áp dụng hiệu ứng độc
         }
         if (icePoints > 0) {
             damage += icePoints * 2; // Mỗi điểm ICE tăng thêm 2 sát thương
             player.sendMessage("diem ICE la: " + icePoints);
-            applyIceEffect(target, 1); // Áp dụng hiệu ứng chậm
+            //applyIceEffect(target, 1); // Áp dụng hiệu ứng chậm
         }
         // Tính toán sát thương cuối cùng với chỉ số crit
         int finaldmg = PlayerUntil.crit(power, dex, id, (int) damage, target, "skill");
@@ -1025,9 +1029,8 @@ public class SkillManager {
         }
         // Nếu không có phản damage, tiến hành gây sát thương cho target
         //target.damage(finaldmg, player);
-        target.damage(finaldmg);
-        target.setKiller(player);
-
+        target.damage(finaldmg, player);
+        //target.setKiller(player);
 
         PlayerDataManager.showHologram(target, "attack", finaldmg);
         // Giảm độ bền của vũ khí

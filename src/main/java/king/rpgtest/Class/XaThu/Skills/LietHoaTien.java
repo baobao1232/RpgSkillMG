@@ -22,10 +22,12 @@ import java.util.List;
 public class LietHoaTien extends Skill {
 
     public LietHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
     }
+
     private final int damage = super.getDamage();
     private final String name = super.getName();
+
     @Override
     public void use(Player caster) {
         long timecast = 5000;
@@ -46,12 +48,19 @@ public class LietHoaTien extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    private void ThucHienSkill(Player player) {
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
+        // Tạo ItemDisplay
         ItemStack displayItem = createCustomItem(Material.PAPER, 90106);
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
+
+        if (itemDisplay == null) {
+            player.sendMessage(ChatColor.RED + "Không thể tạo ItemDisplay.");
+            return;
+        }
+
         itemDisplay.setItemStack(displayItem);
 
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(2.0);
@@ -62,15 +71,15 @@ public class LietHoaTien extends Skill {
 
             @Override
             public void run() {
-                deactivateSkill(player);
+                // Kiểm tra điều kiện kết thúc (nếu người chơi chết hoặc skill bị hủy)
                 if (!itemDisplay.isValid() || player.isDead() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     itemDisplay.remove();
                     cancel();
                     return;
                 }
 
+                // Tìm mục tiêu
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
-                int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.6, target);
 
                 // Kiểm tra nếu đã đạt maxDistance mà chưa có target
                 if (distanceTravelled >= maxDistance && target == null) {
@@ -82,7 +91,8 @@ public class LietHoaTien extends Skill {
                 }
 
                 if (target != null) {
-                    // Nếu target là Player và thuộc phanDmg, dừng lại ngay lập tức
+                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.6, target);
+                    // Kiểm tra xem mục tiêu có phải là người chơi trong danh sách phân chia không
                     if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
                         SkillManager.gaydmgSkill((Player) target, player, finaldmg);
                         itemDisplay.remove();
@@ -91,23 +101,29 @@ public class LietHoaTien extends Skill {
                         return;
                     }
 
-                    // Nếu target không thuộc phanDmg, thực hiện nổ và gây sát thương
-                    SkillManager.itemdisplaySkill(target,target.getLocation(), Material.PAPER, 2726, 2731, 2,0,90,0,0);
+                    // Nếu mục tiêu không phải Player trong phân chia, gây sát thương và nổ
+                    SkillManager.itemdisplaySkill(target, target.getLocation(), Material.PAPER, 2726, 2731, 2, 0, 90, 0, 0);
                     triggerExplosion(player, itemDisplay.getLocation());
-                    target.setVelocity(target.getVelocity().setY(1.0));
+                    target.setVelocity(target.getVelocity().setY(1.0));  // Thêm lực đẩy lên
                     SkillManager.gaydmgSkill(player, target, finaldmg);
                     itemDisplay.remove();
                     cancel();
-
                 } else {
                     // Nếu chưa có target và chưa vượt quá maxDistance, di chuyển tiếp viên đạn
                     moveItem(itemDisplay, direction);
-                    distanceTravelled += direction.length(); // Cập nhật khoảng cách di chuyển
+                    distanceTravelled += direction.length();  // Cập nhật khoảng cách di chuyển
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
     }
 
+    // Di chuyển ItemDisplay theo hướng
+    private void moveItem(ItemDisplay itemDisplay, Vector direction) {
+        Location currentLocation = itemDisplay.getLocation().add(direction);
+        itemDisplay.teleport(currentLocation);  // Di chuyển ItemDisplay đến vị trí mới
+    }
+
+    // Hàm tạo ItemStack tùy chỉnh
     private ItemStack createCustomItem(Material material, int customModelData) {
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
@@ -118,6 +134,7 @@ public class LietHoaTien extends Skill {
         return item;
     }
 
+    // Tìm mục tiêu gần ItemDisplay
     private LivingEntity findTarget(ItemDisplay itemDisplay, Player player, List<Player> partyMembers) {
         for (Entity entity : itemDisplay.getNearbyEntities(0.5, 0.5, 0.5)) {
             if (entity instanceof LivingEntity && !entity.equals(player)) {
@@ -130,13 +147,9 @@ public class LietHoaTien extends Skill {
         return null;
     }
 
+    // Tạo hiệu ứng nổ
     private void triggerExplosion(Player player, Location location) {
         player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, location, 1);
         player.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-    }
-
-    private void moveItem(ItemDisplay itemDisplay, Vector direction) {
-        Location currentLocation = itemDisplay.getLocation().add(direction);
-        itemDisplay.teleport(currentLocation);
     }
 }

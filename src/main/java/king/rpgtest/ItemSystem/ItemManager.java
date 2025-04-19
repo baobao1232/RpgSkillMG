@@ -687,6 +687,10 @@ public class ItemManager {
                 }
             }
         }
+        String classRequiredConfig = config.getString("class_required");
+        if (classRequiredConfig != null) {
+            container.set(new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, classRequiredConfig);
+        }
 
         String levelRequiredConfig = config.getString("level_required");
         if (levelRequiredConfig != null && levelRequiredConfig.contains("-")) {
@@ -1482,7 +1486,6 @@ public class ItemManager {
             // Lấy danh sách lore hiện tại
             List<String> lore = meta.getLore();
             if (lore != null) {
-                Bukkit.getLogger().info("2");
                 boolean updated = false;
                 // Duyệt qua từng dòng của lore để tìm dòng chứa "Độ bền:"
                 for (int i = 0; i < lore.size(); i++) {
@@ -1490,7 +1493,6 @@ public class ItemManager {
 
                     // Tìm dòng có chứa "Độ bền:"
                     if (line.contains("Độ bền:")) {
-                        Bukkit.getLogger().info("3");
 
                         // Tìm phần độ bền cũ (số độ bền) trong lore
                         String oldDuraStr = ChatColor.stripColor(line.substring(line.indexOf("Độ bền:") + 8).trim()); // Lấy phần sau "Độ bền:" và bỏ màu sắc
@@ -1517,7 +1519,7 @@ public class ItemManager {
 
                 // Nếu đã cập nhật lore, gán lại lore mới vào meta
                 if (updated) {
-                    Bukkit.getLogger().info("5");
+                    //Bukkit.getLogger().info("5");
                     meta.setLore(lore);
                 }
             }
@@ -2137,24 +2139,28 @@ public class ItemManager {
     }
 
     public static boolean isWeaponItem(ItemStack itemStack) {
-        // Lấy PersistentDataContainer từ itemStack
-        PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();
+        if (itemStack == null || itemStack.getType() == Material.AIR) return false;
 
-        // Kiểm tra nếu namespace "isweapon" tồn tại và giá trị của nó là "true"
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null) return false;
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
         NamespacedKey isWeaponKey = new NamespacedKey(Main.getPlugin(), "isweapon");
+
         if (container.has(isWeaponKey, PersistentDataType.STRING)) {
             String value = container.get(isWeaponKey, PersistentDataType.STRING);
-            return "true".equals(value);  // Trả về true nếu giá trị là "true"
+            return "true".equalsIgnoreCase(value);
         }
-        return false;  // Trả về false nếu không tìm thấy hoặc giá trị không phải là "true"
+
+        return false;
     }
+
 
     public static boolean isItemAllowedForPlayer(Player player, ItemStack item) {
         if (item == null || item.getType() == Material.AIR) return true;
 
         // Kiểm tra nếu item là "unidentified"
         if (isItemUnidentified(item)) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_unidentified_use", null));  // Thông báo item chưa giám định
             return false;
         }
 
@@ -2167,12 +2173,23 @@ public class ItemManager {
     }
 
     public static boolean checkAndWarn(Player player, ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) return true;
+
+        if (!ItemListener.onCheckStatsRequierdWeap(player, item)) return false;
+
+        if (isItemUnidentified(item)) {
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_unidentified_use", null));
+            return false;
+        }
+
         if (!isItemAllowedForPlayer(player, item)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
             return false;
         }
+
         return true;
     }
+
 
     public static boolean isBaoHoItem(ItemStack itemStack) {
         if (itemStack == null || !itemStack.hasItemMeta()) return false;

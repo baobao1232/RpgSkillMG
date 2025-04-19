@@ -318,98 +318,127 @@ public class PlayerDataListener implements Listener {
         event.setCancelled(true);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player damager)) return;
+        if (!(event.getEntity() instanceof LivingEntity target)) return;
 
+        if (!event.isCancelled()) {
+            if (target instanceof Player) {
+                Player targetPlayer = (Player) target;
+                itemManager.reduceArmorDurability(targetPlayer);
+            }
 
-        if (event.getDamager() instanceof Player) {
-            Player damager = (Player) event.getDamager();
             if (CastManager.isCasting(damager.getName())) {
-//                damager.sendMessage("1");
                 CastManager.addCastEvent(damager.getName(), "L");
                 SkillListener.displayHologramWithEffect(damager, "L");
                 event.setCancelled(true);
             }
 
-            handlePlayerDamage(event);
-        } else if (event.getEntity() instanceof Player) {
-            handleNonPlayerDamage(event);
+//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
+//            damager.sendMessage("✔ Thành công: Gây sát thương cho " + target.getName());
+            // Chạy logic thành công ở đây
+            // ex: SkillManager.afterAttackSuccess(damager, target);
+        } else {
+            damager.sendMessage("✖ Thất bại: Đòn đánh bị huỷ hoặc không hợp lệ");
         }
     }
 
-    private void handlePlayerDamage(EntityDamageByEntityEvent event) {
-        Player damager = (Player) event.getDamager();
-
-        LivingEntity victim = (LivingEntity) event.getEntity();
-        double finalDamage = PlayerDataManager.getPlayerDamage(damager, 1, victim);
-        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
-
-        if(SkillManager.isTargetInParty(damager, victim)){
-            event.setCancelled(true);
-            return;
-        }
-
-        String damagerClass = PlayerDataManager.getPlayerClass(damager);
-
-        // Kiểm tra nếu người đánh là MUCSU
-        if ("MUCSU".equals(damagerClass)) {
-            if (CastManager.isCasting(damager.getName())) {
-                damager.sendMessage("Trong pt danh cc a?");
-                event.setCancelled(true);
-                return;
-            }
-
-            SkillManager.itemdisplaySkill(damager,null, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
-        }
-
-        if (victim instanceof Player victimPlayer) {
-            if (SkillManager.isTargetInParty(damager, victimPlayer)) {
-                event.setCancelled(true);
-                return;
-            }
-            if (PlayerDataListener.phanDmg.contains(victimPlayer.getUniqueId())) {
-                damager.damage(displayDamage);
-                PlayerDataManager.showHologram(damager, "attack", displayDamage);
-                event.setCancelled(true);
-                return;
-            }
-            itemManager.setDurabilityItem(damager, damager.getItemInHand());
-            itemManager.reduceArmorDurability(victimPlayer);
-        }
-
-        if (!event.isCancelled()) {
-            PlayerDataManager.showHologram(victim, "attack", displayDamage);
-            event.setDamage(displayDamage);
-            itemManager.setDurabilityItem(damager, damager.getItemInHand());
-        }
-    }
-
-    private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {
-        Player player = (Player) event.getEntity();
-
-        double rawDamage = event.getDamage();
-        double finalDamage = PlayerDataManager.getPlayerDamage(player, rawDamage, player);
-        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
-
-        if (SkillManager.isTargetInParty(player, (LivingEntity) event.getDamager())) {
-            event.setCancelled(true);
-            return;
-        }
-
-        if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
-            if (event.getDamager() instanceof LivingEntity damager) {
-                damager.damage(displayDamage);
-                PlayerDataManager.showHologram(damager, "attack", displayDamage);
-            }
-            event.setCancelled(true);
-            return;
-        }
-
-        if (!event.isCancelled()) {
-            PlayerDataManager.showHologram(player, "attack", displayDamage);
-            itemManager.reduceArmorDurability(player);
-        }
-    }
+//    @EventHandler(priority = EventPriority.HIGH)
+//    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+//
+//
+//        if (event.getDamager() instanceof Player) {
+//            Player damager = (Player) event.getDamager();
+//            if (CastManager.isCasting(damager.getName())) {
+////                damager.sendMessage("1");
+//                CastManager.addCastEvent(damager.getName(), "L");
+//                SkillListener.displayHologramWithEffect(damager, "L");
+//                event.setCancelled(true);
+//            }
+//
+//            handlePlayerDamage(event);
+//        } else if (event.getEntity() instanceof Player) {
+//            handleNonPlayerDamage(event);
+//        }
+//    }
+//
+//    private void handlePlayerDamage(EntityDamageByEntityEvent event) {
+//        Player damager = (Player) event.getDamager();
+//        damager.sendMessage("DEBUG: 1");
+//        LivingEntity victim = (LivingEntity) event.getEntity();
+//        double finalDamage = PlayerDataManager.getPlayerDamage(damager, 1, victim);
+//        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+//
+//        if(SkillManager.isTargetInParty(damager, victim)){
+//            event.setCancelled(true);
+//            return;
+//        }
+//
+//        String damagerClass = PlayerDataManager.getPlayerClass(damager);
+//        damager.sendMessage("DEBUG: 2");
+//        // Kiểm tra nếu người đánh là MUCSU
+//        if ("MUCSU".equals(damagerClass)) {
+//            if (CastManager.isCasting(damager.getName())) {
+//                damager.sendMessage("Trong pt danh cc a?");
+//                event.setCancelled(true);
+//                return;
+//            }
+//
+//            SkillManager.itemdisplaySkill(damager,null, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
+//        }
+//        damager.sendMessage("DEBUG: 3");
+//        if (victim instanceof Player victimPlayer) {
+//            if (SkillManager.isTargetInParty(damager, victimPlayer)) {
+//                event.setCancelled(true);
+//                return;
+//            }
+//            if (PlayerDataListener.phanDmg.contains(victimPlayer.getUniqueId())) {
+//                damager.damage(displayDamage, victimPlayer);
+//                PlayerDataManager.showHologram(damager, "attack", displayDamage);
+//                event.setCancelled(true);
+//                return;
+//            }
+//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
+//            itemManager.reduceArmorDurability(victimPlayer);
+//            damager.sendMessage("DEBUG: 4");
+//
+//        }
+//
+//        if (!event.isCancelled()) {
+//            PlayerDataManager.showHologram(victim, "attack", displayDamage);
+//            event.setDamage(displayDamage);
+//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
+//            damager.sendMessage("DEBUG: 5");
+//        }
+//        damager.sendMessage("DEBUG: 6");
+//    }
+//
+//    private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {
+//        Player player = (Player) event.getEntity();
+//        double rawDamage = event.getDamage();
+//        double finalDamage = PlayerDataManager.getPlayerDamage(player, rawDamage, player);
+//        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
+//
+//        if (SkillManager.isTargetInParty(player, (LivingEntity) event.getDamager())) {
+//            event.setCancelled(true);
+//            return;
+//        }
+//
+//        if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
+//            if (event.getDamager() instanceof LivingEntity damager) {
+//                damager.damage(displayDamage);
+//                PlayerDataManager.showHologram(damager, "attack", displayDamage);
+//            }
+//            event.setCancelled(true);
+//            return;
+//        }
+//
+//        if (!event.isCancelled()) {
+//            PlayerDataManager.showHologram(player, "attack", displayDamage);
+//            itemManager.reduceArmorDurability(player);
+//        }
+//    }
 
 
 //    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -659,55 +688,5 @@ public class PlayerDataListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
-        if (!(event.getKiller() instanceof Player killer)) return;
-
-        int exp = event.getExp();
-        event.setExp(0); // Chặn exp orb rơi
-//        killer.sendMessage("exxp: " + exp);
-        PlayerExpChangeEvent expEvent = new PlayerExpChangeEvent(killer, exp);
-        Bukkit.getPluginManager().callEvent(expEvent);
-
-        // Nếu bạn cần để xử lý phân quyền nhặt item
-        UUID entityId = event.getEntity().getUniqueId();
-        recentKillers.put(entityId, killer.getUniqueId());
-
-        // Xoá sau 5 giây
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
-                recentKillers.remove(entityId), 100L);
-    }
-
-    @EventHandler
-    public void onItemSpawn(ItemSpawnEvent event) {
-        Item item = event.getEntity();
-
-        // Get nearby dead entity whose killer we know (within 2 blocks)
-        item.getNearbyEntities(2, 2, 2).stream()
-                .filter(e -> recentKillers.containsKey(e.getUniqueId()))
-                .findFirst()
-                .ifPresent(e -> {
-                    UUID killerId = recentKillers.get(e.getUniqueId());
-                    dropOwnershipMap.put(item.getUniqueId(), killerId);
-
-                    Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
-                            dropOwnershipMap.remove(item.getUniqueId()), 20L * 60);
-                });
-    }
-
-    @EventHandler
-    public void onItemPickup(PlayerAttemptPickupItemEvent event) {
-        Player player = event.getPlayer();
-        Item item = event.getItem();
-        UUID killerId = dropOwnershipMap.get(item.getUniqueId());
-
-        if (killerId != null && !killerId.equals(player.getUniqueId())) {
-            Player killer = Bukkit.getPlayer(killerId);
-            if (killer == null || !partyManager.getPartyMembers(killer).contains(player)) {
-                event.setCancelled(true);
-                //player.sendMessage("§cBạn không được phép nhặt vật phẩm này.");
-            }
-        }
-    }
 
 }

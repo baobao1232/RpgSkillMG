@@ -3,9 +3,11 @@ package king.rpgtest.ItemSystem;
 import com.codingforcookies.armorequip.ArmorEquipEvent;
 import com.codingforcookies.armorequip.ArmorType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
+import io.lumine.mythic.bukkit.events.MythicMobLootDropEvent;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -16,6 +18,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -24,9 +27,12 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
+import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.Inventory;
@@ -67,6 +73,8 @@ public class ItemListener implements Listener {
     private static final File configFile = new File(Main.getPlugin().getDataFolder(), "config.yml");
     private static final YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
     private final String giamdinhName = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', config.getString("gui.identify.name"))).trim();
+    private final Map<UUID, UUID> recentKillers = new HashMap<>();       // entityId -> killerId
+    private final Map<UUID, UUID> dropOwnershipMap = new HashMap<>();    // itemId -> playerId
 
     // Nạp cấu hình từ file
     private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
@@ -266,7 +274,7 @@ public class ItemListener implements Listener {
         return true;
     }
 
-    private static boolean onCheckStatsRequierdWeap(Player player, ItemStack weap){
+    public static boolean onCheckStatsRequierdWeap(Player player, ItemStack weap){
 
         PersistentDataContainer container = weap.getItemMeta().getPersistentDataContainer();
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
@@ -692,6 +700,34 @@ public class ItemListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
+        if (!(event.getKiller() instanceof Player killer)) return;
+        int exp = event.getExp();
+        event.setExp(0); // Chặn exp orb rơi
+
+        // Gửi debug
+        killer.sendMessage("§e[DEBUG] Giết mob: " + event.getEntity().getName() + " | Exp: " + exp);
+
+        // Cộng exp thủ công
+        PlayerExpChangeEvent expEvent = new PlayerExpChangeEvent(killer, exp);
+        Bukkit.getPluginManager().callEvent(expEvent);
+
+        // Cộng exp vào người chơi
+        if (expEvent.getAmount() > 0) {
+            killer.giveExp(expEvent.getAmount());
+        }
+
+        // Gán người giết để xử lý quyền nhặt đồ
+        UUID entityId = event.getEntity().getUniqueId();
+        recentKillers.put(entityId, killer.getUniqueId());
+
+        // Xóa sau 5 giây
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
+                recentKillers.remove(entityId), 100L);
+    }
+
+
     public List<String> readMobDropsConfig(String mobName) {
         List<String> dropsConfig = new ArrayList<>();
         File configFile = new File(Main.getPlugin().getDataFolder(), "drops/mobsDrop.yml");
@@ -702,6 +738,38 @@ public class ItemListener implements Listener {
         }
 
         return dropsConfig;
+    }
+
+    @EventHandler
+    public void onItemSpawn(ItemSpawnEvent event) {
+        org.bukkit.entity.Item item = event.getEntity();
+
+        // Get nearby dead entity whose killer we know (within 2 blocks)
+        item.getNearbyEntities(2, 2, 2).stream()
+                .filter(e -> recentKillers.containsKey(e.getUniqueId()))
+                .findFirst()
+                .ifPresent(e -> {
+                    UUID killerId = recentKillers.get(e.getUniqueId());
+                    dropOwnershipMap.put(item.getUniqueId(), killerId);
+
+                    Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
+                            dropOwnershipMap.remove(item.getUniqueId()), 20L * 60);
+                });
+    }
+
+    @EventHandler
+    public void onItemPickup(PlayerAttemptPickupItemEvent event) {
+        Player player = event.getPlayer();
+        Item item = event.getItem();
+        UUID killerId = dropOwnershipMap.get(item.getUniqueId());
+
+        if (killerId != null && !killerId.equals(player.getUniqueId())) {
+            Player killer = Bukkit.getPlayer(killerId);
+            if (killer == null || !PartyManager.getPartyMembers(killer).contains(player)) {
+                event.setCancelled(true);
+                //player.sendMessage("§cBạn không được phép nhặt vật phẩm này.");
+            }
+        }
     }
 
     //Giam dinh
@@ -1441,7 +1509,6 @@ public class ItemListener implements Listener {
     public ItemStack transferRuneMetadata(ItemStack itemRune, ItemStack itemInSlot19) {
         // Lấy PDC từ itemRune
         PersistentDataContainer container = itemInSlot19.getItemMeta().getPersistentDataContainer();
-        Bukkit.getLogger().info("1");
         // Lấy số lượng slot rune từ PDC
         Integer numberOfSlots = container.get(new NamespacedKey(Main.getPlugin(), "runeslot"), PersistentDataType.INTEGER);
         Bukkit.getLogger().info("So slot la: " + numberOfSlots);
@@ -1450,13 +1517,11 @@ public class ItemListener implements Listener {
             return itemInSlot19; // Nếu không có slot nào, trả về itemInSlot19 không thay đổi
         }
 
-        Bukkit.getLogger().info("2");
         // Lấy PersistentDataContainer của itemRune
         ItemMeta metaRune = itemRune.getItemMeta();
         if (metaRune == null) {
             return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
         }
-        Bukkit.getLogger().info("3");
         var containerRune = metaRune.getPersistentDataContainer();
 
         // Lấy giá trị từ metadata của itemRune
@@ -1467,16 +1532,14 @@ public class ItemListener implements Listener {
                 break;
             }
         }
-        Bukkit.getLogger().info("4");
         if (runeType == null) {
             return itemInSlot19; // Không tìm thấy metadata rune nào trong itemRune, trả về itemInSlot19 không thay đổi
         }
-        Bukkit.getLogger().info("5");
+        //Bukkit.getLogger().info("5");
         ItemMeta metaSlot19 = itemInSlot19.getItemMeta();
         if (metaSlot19 == null) {
             return itemInSlot19; // Không có ItemMeta, trả về itemInSlot19 không thay đổi
         }
-        Bukkit.getLogger().info("6");
         var containerSlot19 = metaSlot19.getPersistentDataContainer();
 
         // Định nghĩa các key metadata cho các slot rune
@@ -1484,7 +1547,6 @@ public class ItemListener implements Listener {
         for (int i = 0; i < numberOfSlots; i++) {
             keys[i] = new NamespacedKey(Main.getPlugin(), "slot_rune_" + (i + 1));
         }
-        Bukkit.getLogger().info("7");
         // Tìm slot trống đầu tiên từ 1 đến numberOfSlots và thêm metadata rune vào slot đó
         for (NamespacedKey key : keys) {
             if (!containerSlot19.has(key, PersistentDataType.STRING) || "NONE".equals(containerSlot19.get(key, PersistentDataType.STRING))) {
@@ -1493,7 +1555,6 @@ public class ItemListener implements Listener {
                 break; // Đã thêm metadata vào slot trống đầu tiên, không cần kiểm tra tiếp
             }
         }
-        Bukkit.getLogger().info("8");
         // Cập nhật itemInSlot19 với metadata mới
         itemInSlot19.setItemMeta(metaSlot19); // Cập nhật ItemMeta cho ItemStack
         updateLore(itemInSlot19, runeType); // Cập nhật lore nếu cần

@@ -12,6 +12,7 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -41,9 +42,7 @@ public class XaThuListener implements Listener {
         // Kiểm tra nếu người chơi đang cầm nỏ và nhấp chuột trái
         if (ItemManager.isWeaponItem(item) && event.getAction().name().contains("LEFT_CLICK")) {
             if (playerData != null && playerData.getCLASS().equalsIgnoreCase("XATHU")) {
-
                 if (!ItemManager.checkAndWarn(player, item)) return;
-
 
                 if (CastManager.isCasting(player.getName())) {
                     event.setCancelled(true);
@@ -73,7 +72,6 @@ public class XaThuListener implements Listener {
 
                     // Bắt đầu di chuyển ItemDisplay
                     Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.7);
-
                     new BukkitRunnable() {
                         double distanceTravelled = 0;
                         final double maxDistance = 10;
@@ -111,10 +109,13 @@ public class XaThuListener implements Listener {
                                     // Áp dụng knockback cho target
                                     target.setVelocity(knockbackDirect);
 
-                                    // Gây sát thương
+                                    // Gây sát thương trực tiếp (không gọi sự kiện nữa)
                                     double finalDmg = PlayerDataManager.getPlayerDamage(player, 1, target);
-                                    target.setKiller(player);
-                                    SkillManager.gaydmgSkill(player, target, (int) finalDmg);
+                                    target.damage(finalDmg, player);  // Gây sát thương cho target
+
+                                    itemDisplay.remove();
+                                    this.cancel();
+                                    return;
                                 }
 
                                 itemDisplay.remove();

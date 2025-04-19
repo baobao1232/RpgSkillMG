@@ -1095,15 +1095,16 @@ public class PlayerDataManager {
             return baseDmg;
         }
 
+        String requiredClass = PlayerDataManager.getRequiredClass(weapon);
         // Kiểm tra nếu lớp nhân vật không phù hợp với vũ khí
-        if (!isWeaponClass(playerClass, weapon)) {
+        if (!requiredClass.equalsIgnoreCase(playerClass)) {
             return baseDmg;
         }
 
         // Chọn chỉ số dựa trên lớp nhân vật
         int stats;
         if ("PHAPSUNGUYENTO".equals(playerClass) || "MUCSU".equals(playerClass) || "THUATSI".equals(playerClass)) {
-            stats = characterData.getSTATS().getAP(); // Dùng AP nếu là pháp sư
+            stats = characterData.getSTATS().getAP();
         } else {
             stats = characterData.getSTATS().getSTR(); // Dùng STR nếu là chiến binh
         }
@@ -1133,7 +1134,7 @@ public class PlayerDataManager {
         }
 
         ItemMeta meta = item.getItemMeta();
-        if (meta == null || !meta.hasCustomModelData()) {
+        if (meta == null) {
             return null;
         }
 
@@ -1146,6 +1147,7 @@ public class PlayerDataManager {
 
         return null;
     }
+
 
     private static boolean isWeaponClass(String playerClass, ItemStack weapon) {
         // Kiểm tra loại vũ khí dựa trên class của người chơi

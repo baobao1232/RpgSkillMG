@@ -479,6 +479,11 @@ public class SkillListener implements Listener {
     }
 
 
+    public static int getPlayerLevel(Player player) {
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        return playerData.getLEVEL();
+    }
+
     private String getPlayerClass(Player player) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         String playerClass = playerData.getCLASS();
