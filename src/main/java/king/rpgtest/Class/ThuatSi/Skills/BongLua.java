@@ -13,9 +13,7 @@ import king.rpgtest.effect.VongTronBungRa;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Particle;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -71,6 +69,9 @@ public class BongLua extends Skill {
 
         for (Entity entity : caster.getWorld().getNearbyEntities(caster.getLocation(), radius, radius, radius)) {
             if (entity instanceof LivingEntity && entity != caster) { // Kiểm tra xem entity có phải là LivingEntity và không phải là caster
+                if (entity instanceof ArmorStand) continue;
+                if (entity.getType() == EntityType.ITEM_DISPLAY) continue;
+
                 LivingEntity livingEntity = (LivingEntity) entity;
 
                 if(SkillManager.isTargetInParty(caster, livingEntity)){
@@ -78,7 +79,7 @@ public class BongLua extends Skill {
                 }
 
                 int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.3, livingEntity);
-
+                SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
                 // Áp dụng hiệu ứng Slow
                 BongLuaDeBuff.apply(livingEntity);
                 livingEntity.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration, 3));
@@ -97,7 +98,6 @@ public class BongLua extends Skill {
                             cancel();
                             return;
                         }
-                        SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
                         livingEntity.setFireTicks(timedot * 20); // Đốt lửa trong 1 giây
                         livingEntity.getWorld().spawnParticle(Particle.SMOKE_NORMAL, entity.getLocation(), 5, 0.2, 0.5, 0.2, 0.01);
                         count++;

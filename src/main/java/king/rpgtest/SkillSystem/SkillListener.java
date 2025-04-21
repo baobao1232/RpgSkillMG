@@ -252,8 +252,6 @@ public class SkillListener implements Listener {
 
         ItemStack item = player.getInventory().getItem(newHotbarSlot);
 
-        boolean vukhiPhuHop = laVuKhiPhuHopChoClass(player, getPlayerClass(player));
-
         // Kiểm tra xem slot hotbar mới không nằm trong khoảng từ 2 đến 8 và không có kỹ năng
         if (newHotbarSlot > 2 && newHotbarSlot < 9 && (item == null || !item.hasItemMeta())) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_hotbar.empty",null));
@@ -274,7 +272,8 @@ public class SkillListener implements Listener {
                 Skill skill = skillManager.getSkillByName(strippedSkillName);
 
                 if (skill != null) {
-                    if (!vukhiPhuHop) {
+                    ItemStack weapon = player.getInventory().getItemInMainHand();
+                    if (!ItemManager.checkAndWarn(player, weapon)){
                         player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_noweapon", null));
                         player.getInventory().setHeldItemSlot(previousHotbarSlots.get(player));
                         return;
@@ -514,36 +513,6 @@ public class SkillListener implements Listener {
         }
     }
 
-
-    private boolean laVuKhiPhuHopChoClass(Player player, String tenClass) {
-        String playerClass = getPlayerClass(player); // Lấy class của người chơi
-
-        if (playerClass != null) {
-            if (tenClass.equalsIgnoreCase(playerClass)) {
-                ItemStack heldItem = player.getInventory().getItemInMainHand();
-                switch (playerClass) {
-                    case "NEWBIE":
-                        return heldItem != null && heldItem.getType() == Material.GOLDEN_SWORD;
-                    case "KIEMKHACH":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_SWORD;
-                    case "PHAPSUNGUYENTO":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
-                    case "XATHU":
-                        return heldItem != null && heldItem.getType() == Material.CROSSBOW;
-                    case "MUCSU":
-                        return heldItem != null && heldItem.getType() == Material.IRON_HOE;
-                    case "TRIEUHOISU":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_HOE;
-                    case "KISI":
-                        return heldItem != null && heldItem.getType() == Material.IRON_SWORD;
-                    case "THUATSI":
-                        return heldItem != null && heldItem.getType() == Material.WOODEN_SHOVEL;
-                }
-            }
-        }
-        return false;
-    }
-
     //Huỷ bỏ sự kiện click vào item ở slot 4 > 9 ở hotbar player khi mở inventory (E)
     @EventHandler
     public void onClickSlot49(InventoryClickEvent event) {
@@ -571,23 +540,6 @@ public class SkillListener implements Listener {
             }
         }
     }
-
-//    @EventHandler
-//    public void onClickSlot49(InventoryClickEvent event) {
-//        Player player = (Player) event.getWhoClicked();
-//        Inventory clickedInventory = event.getClickedInventory();
-//        int clickedSlot = event.getRawSlot();
-//
-//        if (clickedInventory != null && clickedInventory.equals(player.getInventory())) {
-//            if (clickedSlot >= 39) {
-//                if(player.getGameMode() != GameMode.CREATIVE){
-//                    event.setCancelled(true);
-//                    //player.sendMessage(ChatColor.RED + "Bạn không thể click vào slot này trong inventory của mình!");
-//                    //player.sendMessage("Slot : " + clickedSlot);
-//                }
-//            }
-//        }
-//    }
 
     private void incrementSkillPoint(Player player) {
         UUID playerUUID = player.getUniqueId();

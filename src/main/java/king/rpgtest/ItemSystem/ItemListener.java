@@ -87,81 +87,80 @@ public class ItemListener implements Listener {
         new BukkitRunnable() {
             @Override
             public void run() {
-
                 for (Player player : Bukkit.getOnlinePlayers()) {
-
+                    UUID playerUUID = player.getUniqueId();
                     ItemStack mainHandItem = player.getInventory().getItemInMainHand();
                     String itemRequiredClass = PlayerDataManager.getRequiredClass(mainHandItem);
                     String playerClass = PlayerDataManager.getPlayerClass(player);
 
-                    if (mainHandItem != null && itemRequiredClass != null && ItemManager.isWeaponItem(mainHandItem)) {
-                        if (itemRequiredClass.equals(playerClass)) {
-                            ItemMeta meta = mainHandItem.getItemMeta();
-                            if (meta != null) {
-                                PersistentDataContainer container = meta.getPersistentDataContainer();
-                                NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+                    // Kiểm tra item có hợp lệ không
+                    boolean isValidItem = mainHandItem != null &&
+                            itemRequiredClass != null &&
+                            ItemManager.isWeaponItem(mainHandItem) &&
+                            itemRequiredClass.equals(playerClass) &&
+                            onCheckStatsRequierdWeap(player, mainHandItem) &&
+                            !itemManager.isItemUnidentified(mainHandItem);
 
-                                if(!onCheckStatsRequierdWeap(player, mainHandItem)){
-                                    return;
-                                }
-                                if(itemManager.isItemUnidentified(mainHandItem)){
-                                    return;
-                                }
-                                if (container.has(uuidKey, PersistentDataType.STRING)) {
-                                    String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
-                                    UUID itemUUID = UUID.fromString(itemUUIDString);
-                                    UUID playerUUID = player.getUniqueId();
-
-                                    if (playerWeapon.containsKey(playerUUID) && playerWeapon.get(playerUUID).equals(itemUUID)) {
-//                                        player.sendMessage("UUID của vũ khí đang cầm đã có lưu.");
-//                                        player.sendMessage("UUID: " + itemUUIDString);
-                                        return;
-                                    } else {
-                                        playerWeapon.remove(playerUUID);
-                                        if (previousPlayerStats.containsKey(playerUUID)) {
-                                            removePlayerStats(playerUUID);
-                                            //player.sendMessage("Đã xoá previousPlayerStats thành công");
-                                        }
-                                        HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
-                                        previousPlayerStats.put(player.getUniqueId(), currentItemStats);
-                                        player.sendMessage("Current Item Stats: " + currentItemStats);
-                                        playerWeapon.put(playerUUID, itemUUID);
-                                        CamVuKhi(player, mainHandItem, itemManager);
-                                        //player.sendMessage("Dang cam vu khi");
-                                        //player.sendMessage("Thành công cập nhật item mới");
-                                    }
-                                }
-                            }
-                        } else {
-                            UUID playerUUID = player.getUniqueId();
-                            if (playerWeapon.containsKey(playerUUID)) {
-                                playerWeapon.remove(playerUUID);
-                                if (previousPlayerStats.containsKey(playerUUID)) {
-                                    removePlayerStats(playerUUID);
-                                    //player.sendMessage("Đã xoá previousPlayerStats thành công");
-                                }
+                    if (!isValidItem) {
+                        // Nếu item không hợp lệ => XÓA stats cũ nếu có
+                        if (playerWeapon.containsKey(playerUUID)) {
+                            playerWeapon.remove(playerUUID);
+                            if (previousPlayerStats.containsKey(playerUUID)) {
+                                removePlayerStats(playerUUID);
                             }
                         }
+                        continue;
                     }
+
+                    // Nếu item hợp lệ
+                    ItemMeta meta = mainHandItem.getItemMeta();
+                    if (meta == null) continue;
+
+                    PersistentDataContainer container = meta.getPersistentDataContainer();
+                    NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+
+                    if (!container.has(uuidKey, PersistentDataType.STRING)) continue;
+
+                    String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
+                    UUID itemUUID = UUID.fromString(itemUUIDString);
+
+                    if (playerWeapon.containsKey(playerUUID) && playerWeapon.get(playerUUID).equals(itemUUID)) {
+                        return;
+                    }
+
+                    // Remove stats cũ nếu có
+                    playerWeapon.remove(playerUUID);
+                    if (previousPlayerStats.containsKey(playerUUID)) {
+                        removePlayerStats(playerUUID);
+                    }
+
+                    HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
+                    previousPlayerStats.put(playerUUID, currentItemStats);
+                    player.sendMessage("Current Item Stats: " + currentItemStats);
+                    playerWeapon.put(playerUUID, itemUUID);
+                    CamVuKhi(player, mainHandItem, itemManager);
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 60, 60); // Chạy mỗi tick (mỗi giây)
+        }.runTaskTimer(Main.getPlugin(), 60, 60);
     }
+
 
     public static void clearhash(Player player) {
         UUID playerUUID = player.getUniqueId();
+
         removePlayerStats(playerUUID);
         removePlayerRingsStats(playerUUID, 9);
         removePlayerRingsStats(playerUUID, 10);
         removePlayerRingsStats(playerUUID, 11);
         removePlayerRingsStats(playerUUID, 12);
 
-        previousPlayerStats.clear();
-        previousPlayerRing.clear();
-        previousPlayerRing2.clear();
-        previousPlayerbracelet.clear();
-        previousPlayernecklace.clear();
+        previousPlayerStats.remove(playerUUID);
+        previousPlayerRing.remove(playerUUID);
+        previousPlayerRing2.remove(playerUUID);
+        previousPlayerbracelet.remove(playerUUID);
+        previousPlayernecklace.remove(playerUUID);
     }
+
 
     @EventHandler
     public void onArmorEquip(ArmorEquipEvent event) {
@@ -470,6 +469,7 @@ public class ItemListener implements Listener {
         if (previousPlayerStats.containsKey(playerUUID)) {
             HashMap<String, Integer> previousItemStats = previousPlayerStats.get(playerUUID);
             Player player = Bukkit.getPlayer(playerUUID);
+            player.sendMessage("da remove stats m roi ne");
             if (player != null) {
                 TruStats(player, previousItemStats);
                 previousPlayerStats.remove(playerUUID);

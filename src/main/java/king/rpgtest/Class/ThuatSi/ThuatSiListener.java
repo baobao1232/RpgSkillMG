@@ -50,7 +50,6 @@ public class ThuatSiListener implements Listener {
     public void onThuatSiListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
-        String playerClass = PlayerDataManager.getPlayerClass(player);
         CharacterData data = PlayerDataManager.getCharacterData(player);
 
         if (ItemManager.isWeaponItem(itemInHand) && event.getAction().isLeftClick()) {
@@ -95,6 +94,13 @@ public class ThuatSiListener implements Listener {
                         Location newLoc = eyeLocation.clone().add(direction.clone().multiply(ticks * speed));
                         itemDisplay.teleport(newLoc);
 
+                        if (newLoc.getBlock().getType().isSolid()) {
+                            SkillManager.itemdisplaySkill(player, itemDisplay.getLocation(), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
+                            itemDisplay.remove();
+                            this.cancel();
+                            return;
+                        }
+
                         player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, newLoc, 1);
                         player.getWorld().spawnParticle(Particle.SPELL_WITCH, newLoc, 1);
 
@@ -112,7 +118,7 @@ public class ThuatSiListener implements Listener {
 //                                BigDecimal bdDamage = BigDecimal.valueOf(damage).setScale(1, RoundingMode.HALF_UP);
 //                                PlayerDataManager.showHologram(target, "attack", bdDamage.intValue());
 
-                                SkillManager.itemdisplaySkill(player, target.getLocation(), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
+                                SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
 
                                 itemDisplay.remove();
                                 this.cancel();
@@ -127,6 +133,7 @@ public class ThuatSiListener implements Listener {
                 canShoot = false;
 
                 double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
+                player.setCooldown(itemInHand.getType(), (int)(cooldownSeconds * 20));
                 long cooldownTicks = (long) (cooldownSeconds * 20);
 
                 new BukkitRunnable() {

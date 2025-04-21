@@ -1288,8 +1288,8 @@ public class PlayerDataManager {
         int levelPoints = (characterData.getLEVEL() - 1) * 3;
 
         // Reset lại tất cả stats của nhân vật
-        characterData.resetStats();  // Giả sử resetStats là một phương thức trong Stats
-
+        characterData.resetStats();
+        characterData.resetElements();
         // Đặt lại tổng điểm
         characterData.getSTATS().settotalPoints(levelPoints);
 

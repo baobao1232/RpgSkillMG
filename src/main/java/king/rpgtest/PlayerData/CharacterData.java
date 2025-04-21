@@ -227,6 +227,14 @@ public class CharacterData {
 
     }
 
+    public void resetElements() {
+        if (this.ELEMENTS != null) {
+            for (String key : this.ELEMENTS.keySet()) {
+                this.ELEMENTS.put(key, 0);
+            }
+        }
+    }
+
     // Phương thức mới để lấy EXP yêu cầu cho cấp độ tiếp theo
     public int getExpRequirementForLevel() {
         return PlayerData.getExpRequirementForLevel(this.LEVEL + 1);  // Trả về EXP yêu cầu cho cấp độ tiếp theo

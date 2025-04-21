@@ -320,186 +320,44 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player damager)) return;
-        if (!(event.getEntity() instanceof LivingEntity target)) return;
+        // Xử lý khi damager là Player
+        if (event.getDamager() instanceof Player damager && event.getEntity() instanceof LivingEntity target) {
+            if (!event.isCancelled()) {
 
-        if (!event.isCancelled()) {
-            if (target instanceof Player) {
-                Player targetPlayer = (Player) target;
-                itemManager.reduceArmorDurability(targetPlayer);
+                // Nếu đang cast skill thì huỷ đánh thường
+                if (CastManager.isCasting(damager.getName())) {
+                    CastManager.addCastEvent(damager.getName(), "L");
+                    SkillListener.displayHologramWithEffect(damager, "L");
+                    event.setCancelled(true);
+                    return;
+                }
+
+                // Gọi logic sau khi tấn công thành công, nếu có
+                // SkillManager.afterAttackSuccess(damager, target);
+            } else {
+                damager.sendMessage("✖ Thất bại: Đòn đánh bị huỷ hoặc không hợp lệ");
             }
+        }
 
-            if (CastManager.isCasting(damager.getName())) {
-                CastManager.addCastEvent(damager.getName(), "L");
-                SkillListener.displayHologramWithEffect(damager, "L");
-                event.setCancelled(true);
+        // Xử lý khi damager là mob và victim là Player
+        if (event.getDamager() instanceof LivingEntity && !(event.getDamager() instanceof Player)) {
+            if (event.getEntity() instanceof Player player && !event.isCancelled()) {
+                CharacterData data = PlayerDataManager.getCharacterData(player);
+                int playerDef = data.getSTATS().getDEF();
+
+                double rawDamage = event.getDamage();
+                double finalDamage = rawDamage - playerDef;
+
+                // Không cho damage xuống dưới 1
+                if (finalDamage < 1) finalDamage = 1;
+
+                event.setDamage(finalDamage);
+                PlayerDataManager.showHologram(player, "attack", (int) finalDamage);
+
+//                player.sendMessage("Bạn bị quái đánh! Sát thương sau khi giảm DEF: " + (int) finalDamage);
             }
-
-//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
-//            damager.sendMessage("✔ Thành công: Gây sát thương cho " + target.getName());
-            // Chạy logic thành công ở đây
-            // ex: SkillManager.afterAttackSuccess(damager, target);
-        } else {
-            damager.sendMessage("✖ Thất bại: Đòn đánh bị huỷ hoặc không hợp lệ");
         }
     }
-
-//    @EventHandler(priority = EventPriority.HIGH)
-//    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-//
-//
-//        if (event.getDamager() instanceof Player) {
-//            Player damager = (Player) event.getDamager();
-//            if (CastManager.isCasting(damager.getName())) {
-////                damager.sendMessage("1");
-//                CastManager.addCastEvent(damager.getName(), "L");
-//                SkillListener.displayHologramWithEffect(damager, "L");
-//                event.setCancelled(true);
-//            }
-//
-//            handlePlayerDamage(event);
-//        } else if (event.getEntity() instanceof Player) {
-//            handleNonPlayerDamage(event);
-//        }
-//    }
-//
-//    private void handlePlayerDamage(EntityDamageByEntityEvent event) {
-//        Player damager = (Player) event.getDamager();
-//        damager.sendMessage("DEBUG: 1");
-//        LivingEntity victim = (LivingEntity) event.getEntity();
-//        double finalDamage = PlayerDataManager.getPlayerDamage(damager, 1, victim);
-//        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
-//
-//        if(SkillManager.isTargetInParty(damager, victim)){
-//            event.setCancelled(true);
-//            return;
-//        }
-//
-//        String damagerClass = PlayerDataManager.getPlayerClass(damager);
-//        damager.sendMessage("DEBUG: 2");
-//        // Kiểm tra nếu người đánh là MUCSU
-//        if ("MUCSU".equals(damagerClass)) {
-//            if (CastManager.isCasting(damager.getName())) {
-//                damager.sendMessage("Trong pt danh cc a?");
-//                event.setCancelled(true);
-//                return;
-//            }
-//
-//            SkillManager.itemdisplaySkill(damager,null, Material.PAPER, 2738, 2743,2, 180, 80, 0, 0);
-//        }
-//        damager.sendMessage("DEBUG: 3");
-//        if (victim instanceof Player victimPlayer) {
-//            if (SkillManager.isTargetInParty(damager, victimPlayer)) {
-//                event.setCancelled(true);
-//                return;
-//            }
-//            if (PlayerDataListener.phanDmg.contains(victimPlayer.getUniqueId())) {
-//                damager.damage(displayDamage, victimPlayer);
-//                PlayerDataManager.showHologram(damager, "attack", displayDamage);
-//                event.setCancelled(true);
-//                return;
-//            }
-//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
-//            itemManager.reduceArmorDurability(victimPlayer);
-//            damager.sendMessage("DEBUG: 4");
-//
-//        }
-//
-//        if (!event.isCancelled()) {
-//            PlayerDataManager.showHologram(victim, "attack", displayDamage);
-//            event.setDamage(displayDamage);
-//            itemManager.setDurabilityItem(damager, damager.getItemInHand());
-//            damager.sendMessage("DEBUG: 5");
-//        }
-//        damager.sendMessage("DEBUG: 6");
-//    }
-//
-//    private void handleNonPlayerDamage(EntityDamageByEntityEvent event) {
-//        Player player = (Player) event.getEntity();
-//        double rawDamage = event.getDamage();
-//        double finalDamage = PlayerDataManager.getPlayerDamage(player, rawDamage, player);
-//        int displayDamage = BigDecimal.valueOf(finalDamage).setScale(1, RoundingMode.HALF_UP).intValue();
-//
-//        if (SkillManager.isTargetInParty(player, (LivingEntity) event.getDamager())) {
-//            event.setCancelled(true);
-//            return;
-//        }
-//
-//        if (PlayerDataListener.phanDmg.contains(player.getUniqueId())) {
-//            if (event.getDamager() instanceof LivingEntity damager) {
-//                damager.damage(displayDamage);
-//                PlayerDataManager.showHologram(damager, "attack", displayDamage);
-//            }
-//            event.setCancelled(true);
-//            return;
-//        }
-//
-//        if (!event.isCancelled()) {
-//            PlayerDataManager.showHologram(player, "attack", displayDamage);
-//            itemManager.reduceArmorDurability(player);
-//        }
-//    }
-
-
-//    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-//    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-//        // Lấy thông tin nạn nhân và kẻ tấn công
-//        Entity damagerEntity = event.getDamager();
-//        Entity victimEntity = event.getEntity();
-//
-//        // Nếu kẻ tấn công hoặc nạn nhân không phải là LivingEntity thì bỏ qua
-//        if (!(victimEntity instanceof LivingEntity victim) || !(damagerEntity instanceof LivingEntity damager)) {
-//            return;
-//        }
-//
-//        // Kiểm tra nếu nạn nhân hoặc kẻ tấn công là Player
-//        boolean isVictimPlayer = victim instanceof Player;
-//        boolean isDamagerPlayer = damager instanceof Player;
-//
-//        // Lấy sát thương cơ bản từ PlayerDataManager
-//        double baseDamage = PlayerDataManager.getPlayerDamage((Player) damagerEntity, 0,(LivingEntity) victimEntity);
-//
-//        // Làm tròn sát thương
-//        BigDecimal roundedDamage = BigDecimal.valueOf(baseDamage).setScale(1, RoundingMode.HALF_UP);
-//        int finalDamage = roundedDamage.intValue();
-//
-//        // Nếu nạn nhân có trong phanDmg thì phản đòn sát thương lên kẻ tấn công
-//        if (PlayerDataListener.phanDmg.contains(victim.getUniqueId())) {
-//            damager.damage(finalDamage); // Gây sát thương cho kẻ tấn công
-//            PlayerDataManager.showHologram(damager, "attack", finalDamage);
-//            event.setCancelled(true);
-//            return;
-//        }
-//
-//        // Nếu cả kẻ tấn công và nạn nhân đều là Player, và ở trong cùng party, thì không gây sát thương
-//        if (isVictimPlayer && isDamagerPlayer) {
-//            Player damagerPlayer = (Player) damager;
-//            Player victimPlayer = (Player) victim;
-//            if (SkillManager.isTargetInParty(damagerPlayer, victimPlayer)) {
-//                event.setCancelled(true);
-//                return;
-//            }
-//        }
-//
-//        // Hiển thị hologram sát thương nếu không bị huỷ
-//        if (!event.isCancelled()) {
-//            PlayerDataManager.showHologram(victim, "attack", finalDamage);
-//        }
-//
-//        // Áp dụng sát thương cuối cùng
-//        event.setDamage(roundedDamage.doubleValue());
-//
-//        // Giảm độ bền item của kẻ tấn công nếu là Player
-//        if (isDamagerPlayer) {
-//            Player damagerPlayer = (Player) damager;
-//            itemManager.setDurabilityItem(damagerPlayer, damagerPlayer.getItemInHand());
-//        }
-//
-//        // Giảm độ bền giáp của nạn nhân nếu là Player, kể cả khi bị mob đánh
-//        if (isVictimPlayer) {
-//            itemManager.reduceArmorDurability((Player) victim);
-//        }
-//    }
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

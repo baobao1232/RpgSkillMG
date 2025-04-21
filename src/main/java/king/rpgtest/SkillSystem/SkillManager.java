@@ -21,6 +21,8 @@ import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -47,6 +49,7 @@ public class SkillManager {
     private static final Map<LivingEntity, ItemDisplay> freezeDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> troichanDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> nguDisplays = new HashMap<>();
+    private static final NamespacedKey COOLDOWN_KEY = new NamespacedKey(Main.getPlugin(), "cooldown_until");
 
     public SkillManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -1030,6 +1033,7 @@ public class SkillManager {
         // Nếu không có phản damage, tiến hành gây sát thương cho target
         //target.damage(finaldmg, player);
         target.damage(finaldmg, player);
+        player.sendMessage("1");
         //target.setKiller(player);
 
         PlayerDataManager.showHologram(target, "attack", finaldmg);
