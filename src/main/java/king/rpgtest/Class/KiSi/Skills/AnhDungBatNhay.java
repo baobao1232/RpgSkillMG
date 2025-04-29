@@ -1,6 +1,9 @@
 package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
+import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -8,8 +11,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
@@ -69,33 +71,28 @@ public class AnhDungBatNhay extends Skill {
     }
 
     private void onLand(Player player) {
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        int levelSkill = playerData.getSkillLevel(name);
+        int radius = (levelSkill == 1) ? 3 : (levelSkill == 3) ? 4 : (levelSkill == 5) ? 6 : 1;
         Location location = player.getLocation();
-        List<LivingEntity> nearbyEntities = player.getWorld().getNearbyEntities(location, 5, 5, 5)
-                .stream()
-                .filter(entity -> entity instanceof LivingEntity && entity != player)
-                .map(entity -> (LivingEntity) entity)
-                .toList(); // Chuyển đổi danh sách
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 191100, 191107, 4,90,0,0,0);
         player.swingMainHand();
-        for (LivingEntity entity : nearbyEntities) {
-            double distance = entity.getLocation().distance(location);
-            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.5, entity);
-            if (distance <= 2) {
-                // Gây sát thương cho những thực thể trong phạm vi 2m
-                SkillManager.gaydmgSkill(player, entity, finaldmg);
-            } else if (distance <= 5) {
-                // Hất tung những thực thể trong phạm vi 5m
-                Vector knockback = entity.getLocation().toVector()
-                        .subtract(location.toVector())
-                        .normalize()
-                        .multiply(0.5)
-                        .setY(0.5); // Hất tung lên
-                entity.setVelocity(knockback);
-            }
+
+        for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {
+            if (!(entity instanceof LivingEntity target)) continue;
+            if (target instanceof ArmorStand) continue;
+            if (target.equals(player)) continue;
+
+            // Log để kiểm tra entity
+
+            // Tính sát thương và gây damage
+            int finaldmg = DamageSystem.dealDamage(player, target, damage, true, false, 1.5);
+
+            target.setVelocity(target.getVelocity().add(new Vector(0, 0.5, 0)));
         }
 
-        deactivateSkill(player); // Kết thúc skill
-//        player.sendMessage("Kỹ năng 'Anh Dũng Bật Nhảy' đã kết thúc."); // Thông báo khi kết thúc kỹ năng
+
+        deactivateSkill(player);
     }
 
 }

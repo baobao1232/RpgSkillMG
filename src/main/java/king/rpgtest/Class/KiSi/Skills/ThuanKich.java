@@ -3,6 +3,7 @@ package king.rpgtest.Class.KiSi.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -54,7 +55,6 @@ public class ThuanKich extends Skill {
 
     private void ThucHienSkill(Player player) {
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
-
         ItemStack shieldItem = createCustomItem(Material.SHIELD, 123456); // Tạo item shield
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));
         ItemDisplay itemDisplay = (ItemDisplay) player.getWorld().spawn(spawnLocation, ItemDisplay.class);
@@ -63,62 +63,55 @@ public class ThuanKich extends Skill {
         Vector direction = player.getEyeLocation().getDirection().normalize().multiply(1.5);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
-        int timeStun = (levelSkill == 1) ? 1 : (levelSkill == 2) ? 2 : (levelSkill == 3) ? 3 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 5 : 1;
+        int timeStun = Math.min(levelSkill, 5); // Thời gian choáng dựa trên cấp kỹ năng (1-5)
         final int maxDistance = levelSkill * 2;
         final double speed = 1.0; // Tốc độ bay của item
 
-        // Biến cờ để dừng việc di chuyển khi cần thiết
         new BukkitRunnable() {
             double distanceTravelled = 0;
 
             @Override
             public void run() {
-                deactivateSkill(player);
-                // Hủy task nếu người chơi chết
-                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
-                    deactivateSkill(player);
-                    cancel(); // Hủy runnable nếu caster đã chết
-                    return;
-                }
-
-                // Dừng task nếu item không còn tồn tại
-                if (!itemDisplay.isValid()) {
+                // Kiểm tra điều kiện dừng sớm
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId()) || !itemDisplay.isValid()) {
                     deactivateSkill(player);
                     itemDisplay.remove();
-                    cancel(); // Hủy task để giải phóng bộ nhớ
+                    cancel();
                     return;
                 }
 
-                // Tìm kiếm target
                 LivingEntity target = findTarget(itemDisplay, player, partyMembers);
                 Block blockInFront = itemDisplay.getLocation().getBlock(); // Kiểm tra block phía trước
-                int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.3, target);
+
+                // Nếu có mục tiêu trúng, xử lý ngay
                 if (target != null) {
-                    if (target instanceof Player) {
-                        SkillManager.applyStun(target, timeStun);
-                    }
+                    if (target instanceof Player) SkillManager.applyStun(target, timeStun);
+
                     triggerExplosion(player, itemDisplay.getLocation());
-                    SkillManager.gaydmgSkill(player, target, finaldmg);
-                    applySlowEffect(target); // Áp dụng hiệu ứng Slow
+                    int finaldmg = DamageSystem.dealDamage(player, target, damage, true, false, 1.3);
+                    applySlowEffect(target); // Gây hiệu ứng slow
+
                     itemDisplay.remove();
                     deactivateSkill(player);
-                    cancel(); // Hủy task
-                } else if (distanceTravelled >= maxDistance) {
-                    itemDisplay.remove(); // Xóa item sau khi đã bay 10m
-                    deactivateSkill(player);
-                    cancel(); // Hủy task
-                } else if (blockInFront.getType() != Material.AIR) {
-                    triggerExplosion(player, itemDisplay.getLocation());
-                    knockBackNearbyEntities(itemDisplay.getLocation(), player); // Hất entity xung quanh
-                    itemDisplay.remove();
-                    deactivateSkill(player);
-                    cancel(); // Hủy task
-                } else {
-                    // Di chuyển item về phía trước
-                    moveItem(itemDisplay, direction.clone().multiply(speed));
-                    distanceTravelled += speed;
+                    cancel();
+                    return;
                 }
 
+                // Nếu item đã bay đủ xa hoặc gặp vật cản
+                if (distanceTravelled >= maxDistance || blockInFront.getType() != Material.AIR) {
+                    if (blockInFront.getType() != Material.AIR) {
+                        triggerExplosion(player, itemDisplay.getLocation());
+                        knockBackNearbyEntities(itemDisplay.getLocation(), player); // Hất entity xung quanh
+                    }
+                    itemDisplay.remove();
+                    deactivateSkill(player);
+                    cancel();
+                    return; // Kết thúc hàm nếu đã xử lý xong
+                }
+
+                // Di chuyển item về phía trước nếu không có sự kiện dừng nào
+                moveItem(itemDisplay, direction.clone().multiply(speed));
+                distanceTravelled += speed;
             }
         }.runTaskTimer(Main.getPlugin(), 1L, 1L);
     }

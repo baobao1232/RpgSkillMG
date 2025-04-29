@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -12,12 +13,10 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.block.Block;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,13 +91,16 @@ public class LacPhuongKich extends Skill {
         }
 
         // Gây sát thương và hất tung các LivingEntity trong bán kính
-        for (LivingEntity entity : center.getWorld().getLivingEntities()) {
-            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.5, entity);
-            if (entity.getLocation().distance(center) <= radius && entity != player) {
-                SkillManager.gaydmgSkill(player, entity, finaldmg);
-                entity.setVelocity(entity.getVelocity().add(new org.bukkit.util.Vector(0, 1, 0))); // Hất tung lên
-            }
+        for (Entity entity : center.getWorld().getNearbyEntities(center, radius, radius, radius)) {
+            if (!(entity instanceof LivingEntity target)) continue;
+            if (target instanceof ArmorStand) continue;
+            if (target.equals(player)) continue;
+
+            int finaldmg = DamageSystem.dealDamage(player, target, damage, true, false, 1.5);
+
+            target.setVelocity(target.getVelocity().add(new Vector(0, 1, 0)));
         }
+
 
         deactivateSkill(player);
 

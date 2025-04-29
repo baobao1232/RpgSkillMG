@@ -4,6 +4,7 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -188,14 +189,13 @@ public class ThienPhat extends Skill {
         for (Entity entity : center.getWorld().getEntities()) {
             if (entity.getLocation().distance(center) <= radius && entity instanceof LivingEntity) {
                 LivingEntity livingEntity = (LivingEntity) entity;
-                int finaldmg = SkillManager.tinhDmgSkill(originPlayer, damage, name, 1.6, livingEntity);
                 // Kiểm tra nếu entity không phải là thành viên trong party và không phải là ArmorStand
                 if (!(livingEntity instanceof Player && partyMembers.contains(livingEntity))
                         && !(livingEntity instanceof ArmorStand)) {
 
                     // Kiểm tra nếu thực thể đã nhận sát thương trong lần lặp trước đó
                     if (!livingEntity.hasMetadata("recentlyDamaged")) {
-                        SkillManager.gaydmgSkill(originPlayer, livingEntity, finaldmg);
+                        int finalDamage = DamageSystem.dealDamage(originPlayer, livingEntity, 0, true, false, 1.6);
 
                         // Đặt metadata để ngăn việc hiển thị hologram nhiều lần
                         livingEntity.setMetadata("recentlyDamaged", new FixedMetadataValue(Main.getPlugin(), true));

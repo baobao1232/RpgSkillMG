@@ -1,5 +1,6 @@
 package king.rpgtest.Class.Newbie.Skills;
 
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -55,7 +56,7 @@ public class ChanDong extends Skill {
 
         // Lấy tất cả các thực thể sống (LivingEntity) trong phạm vi 2 block xung quanh vị trí đó
         List<LivingEntity> entities = caster.getWorld().getNearbyEntities(targetLoc, 2, 2, 2).stream()
-                .filter(e -> e instanceof LivingEntity) // Chỉ lấy các LivingEntity
+                .filter(e -> e instanceof LivingEntity && !(e instanceof ArmorStand)) // Bỏ qua ArmorStand
                 .map(e -> (LivingEntity) e)
                 .toList();
 
@@ -71,8 +72,7 @@ public class ChanDong extends Skill {
                     continue;
                 }
 
-                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.5, entity);
-                SkillManager.gaydmgSkill(caster, entity, finaldmg);
+                int finalDamage = DamageSystem.dealDamage(caster, entity, 0, true, false, 1.5);
                 SkillManager.itemdisplaySkill(entity,null, Material.PAPER, 2726, 2731,1,0,0,0, 0);
                 // Hướng vector hất văng: tính từ vị trí player đến vị trí thực thể, đẩy ngược ra
                 Vector knockbackDirection = entity.getLocation().toVector().subtract(playerLoc.toVector()).normalize();

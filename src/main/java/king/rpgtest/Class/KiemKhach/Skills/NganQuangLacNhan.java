@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -87,22 +88,16 @@ public class NganQuangLacNhan extends Skill {
                     continue;
                 }
                 // Tính sát thương cho entity
-                int finaldmg = SkillManager.tinhDmgSkill(player, basedmg, name, 1.5, livingEntity);
 
                 // Kiểm tra nếu entity là Player và nằm trong cùng party thì bỏ qua
                 if (entity instanceof Player && SkillManager.isTargetInParty(player, livingEntity)) {
                     continue;
                 }
 
-                // Kiểm tra nếu entity là Player và có hiệu ứng giảm sát thương
-                if (entity instanceof Player && SkillManager.onPhanDmg((Player) entity)) {
-                    player.damage(finaldmg);
-                    PlayerDataManager.showHologram(player, "attack", finaldmg);
-                }
-
                 // Nếu entity là LivingEntity (không phải Player) thì gây sát thương
                 if (livingEntity != player) {
-                    SkillManager.gaydmgSkill(player, livingEntity, finaldmg);
+                    int finalDamage = DamageSystem.dealDamage(player, livingEntity, damage, false, false, 1.6);
+
                 }
 
                 // Tạo hiệu ứng khói tại vị trí của entity

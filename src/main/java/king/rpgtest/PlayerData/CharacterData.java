@@ -163,6 +163,13 @@ public class CharacterData {
         this.ELEMENTS.remove(elementName);
     }
 
+    public int getTotalElementalDamageBonus() {
+        return getElementValue("FIRE") * 2
+                + getElementValue("WILTED") * 2
+                + getElementValue("POISON") * 2
+                + getElementValue("ICE") * 2;
+    }
+
     public void setSkillLevel(String skillName, int level) {
         this.SKILLS.put(skillName, level);
     }

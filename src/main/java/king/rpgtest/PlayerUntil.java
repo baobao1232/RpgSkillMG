@@ -3,6 +3,7 @@ package king.rpgtest;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -43,12 +44,12 @@ public class PlayerUntil {
 
         // Đảm bảo tổng sát thương không âm
         totalDamage = Math.max(totalDamage, 1);
-
         // Kiểm tra crit
         if (Math.random() <= critChance) {
             totalDamage *= 2; // Nhân đôi sát thương nếu crit
         }
-        totalDamage += id;
+        totalDamage += id; // Add id
+
         return totalDamage; // Trả về tổng sát thương
     }
 

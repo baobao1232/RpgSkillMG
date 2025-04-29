@@ -4,8 +4,10 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -14,6 +16,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -77,6 +80,10 @@ public class ThanhQuang extends Skill {
 
             @Override
             public void run() {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
+                    cancel();
+                    return;
+                }
                 // Tính toán chiều cao nâng lên
                 currentHeight.set(currentHeight.get() + liftSpeed);
 
@@ -184,8 +191,11 @@ public class ThanhQuang extends Skill {
                     for (Entity entity : player.getNearbyEntities(burstRadius, 15, burstRadius)) {
                         if (entity instanceof LivingEntity && !processedEntities.contains(entity)) {
                             LivingEntity livingEntity = (LivingEntity) entity; // Ép kiểu thành LivingEntity
-                            int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.7, livingEntity);
                             if (livingEntity.equals(player)) {
+                                continue;
+                            }
+
+                            if (livingEntity instanceof ArmorStand){
                                 continue;
                             }
 
@@ -202,7 +212,7 @@ public class ThanhQuang extends Skill {
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
 //                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
 //                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
-                                SkillManager.gaydmgSkill(player, livingEntity, finaldmg);
+                                int finalDamage = DamageSystem.dealDamage(player, livingEntity, 0, false, false, 1.7);
                                 // Thêm entity vào Set để đánh dấu đã được xử lý
                                 processedEntities.add(livingEntity);
                             }

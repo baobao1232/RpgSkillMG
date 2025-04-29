@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -76,7 +77,6 @@ public class HoiPhongThuc extends Skill {
         final LivingEntity finalTarget = target;
 
         int basedmg = damage + levelSkill * 3;
-        int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.7, target);
         int timestun;
         switch (levelSkill){
             case 1: timestun = 2; break;
@@ -112,16 +112,9 @@ public class HoiPhongThuc extends Skill {
 
                     // Nếu đến gần mục tiêu, thực hiện động tác vung tay và gây sát thương
                     if (distanceToTarget <= 2) {
-                        if (finalTarget instanceof Player && SkillManager.onPhanDmg((Player) finalTarget)) {
-                            caster.damage(finaldmg);
-                            caster.sendMessage("Phan dmg ne ");
-                            PlayerDataManager.showHologram(caster, "phandon", finaldmg);
-                            this.cancel();
-                            return;
-                        }
 
                         caster.swingMainHand();
-                        SkillManager.gaydmgSkill(caster, finalTarget, finaldmg);
+                        int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.7);
                         SkillManager.applyStun(finalTarget, timestun);
                         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0, 0);
                         caster.getWorld().playSound(

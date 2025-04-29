@@ -2,10 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
-import king.rpgtest.PlayerData.CharacterData;
-import king.rpgtest.PlayerData.PlayerData;
-import king.rpgtest.PlayerData.PlayerDataListener;
-import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerData.*;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -75,9 +72,13 @@ public class TamDoanTram extends Skill {
 
         // Lưu tất cả LivingEntity trong khu vực tấn công vào danh sách
         List<LivingEntity> livingEntities = caster.getNearbyEntities(radius, height, radius).stream()
-                .filter(entity -> entity instanceof LivingEntity && entity != caster && !partyMembers.contains(entity))
+                .filter(entity -> entity instanceof LivingEntity
+                        && !(entity instanceof ArmorStand) // Bỏ qua ArmorStand
+                        && entity != caster
+                        && !partyMembers.contains(entity))
                 .map(entity -> (LivingEntity) entity)
                 .collect(Collectors.toList());
+
 
         // Sử dụng BukkitRunnable thay thế Thread.sleep()
         new BukkitRunnable() {
@@ -99,7 +100,6 @@ public class TamDoanTram extends Skill {
 
                 // Kiểm tra tất cả các LivingEntity trong phạm vi
                 for (LivingEntity target : livingEntities) {
-                    int finalDmg = SkillManager.tinhDmgSkill(caster, basedamage, name, 1.5, target);
                     if (SkillManager.isTargetInParty(caster, target)){
                         continue;
                     }
@@ -108,14 +108,8 @@ public class TamDoanTram extends Skill {
                         continue;
                     }
 
-                    if (target instanceof Player && SkillManager.onPhanDmg((Player) target)){
-                        caster.damage(finalDmg);
-                        PlayerDataManager.showHologram(caster, "attack", finalDmg);
-                        continue;
-                    }
-
                     // Gây sát thương
-                    SkillManager.gaydmgSkill(caster, target, finalDmg);
+                    int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.5);
 
                     // Tính toán vector knockback
                     Vector knockbackDirection = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize(); // Tính vector từ caster đến entity

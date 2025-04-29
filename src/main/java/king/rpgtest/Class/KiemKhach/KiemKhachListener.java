@@ -1,12 +1,15 @@
 package king.rpgtest.Class.KiemKhach;
 
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Color;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
@@ -22,31 +25,35 @@ public class KiemKhachListener implements Listener {
     public static net.md_5.bungee.api.ChatColor kiemkhach_Color_chat = net.md_5.bungee.api.ChatColor.of("#b8352c");
 
     @EventHandler
-    public void onKiemKhachAtk(EntityDamageByEntityEvent event) {
-        if(event.getDamager() instanceof Player) {
+    public void onKiemKhachAttk(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player) {
             Player player = (Player) event.getDamager();
             UUID playerUUID = player.getUniqueId();
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
             ItemStack item = player.getInventory().getItemInMainHand();
-            if(playerCLASS.equals("KIEMKHACH")) {
 
+            if (playerCLASS.equals("KIEMKHACH")) {
                 if (!ItemManager.checkAndWarn(player, item)) return;
-
+                if (!event.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) return;
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 
-                // Kiểm tra thời gian tấn công
-                if(attackTimestamps.containsKey(playerUUID)) {
+                if (attackTimestamps.containsKey(playerUUID)) {
                     long lastATK = attackTimestamps.get(playerUUID);
                     if (currentTime - lastATK < atkCooldown * 1000) {
                         event.setCancelled(true);
-                        //player.sendMessage("Vui lòng đợi");
                         return;
                     }
                 }
-                // Cập nhật thời gian tấn công
+                LivingEntity target = (LivingEntity) event.getEntity();
+                event.setCancelled(true); // CANCEL Minecraft default damage luôn
+
+                // Tính toán và tự gây damage theo hệ thống custom
+                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+
+                // Cập nhật cooldown
                 attackTimestamps.put(playerUUID, currentTime);
-                //player.sendMessage("Bạn đã tấn công");
+                player.setCooldown(player.getItemInHand().getType(), (int) (atkCooldown * 20));
             }
         }
     }

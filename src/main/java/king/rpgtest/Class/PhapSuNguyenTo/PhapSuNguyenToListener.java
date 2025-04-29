@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -107,15 +108,12 @@ public class PhapSuNguyenToListener implements Listener {
                             if (entity instanceof LivingEntity && !entity.equals(player)) {
                                 LivingEntity target = (LivingEntity) entity;
 
-                                double damage = PlayerDataManager.getPlayerDamage(player, BASE_DAMAGE, target);
-                                SkillManager.gaydmgSkill(player, target, (int) damage);
+                                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
 
-                                Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
-                                knockback.multiply(0.5);
-                                knockback.setY(0.3);
-                                target.setVelocity(knockback);
-                                BigDecimal bdDamage = BigDecimal.valueOf(damage).setScale(1, RoundingMode.HALF_UP);
-                                int intbdDamage = bdDamage.intValue();
+//                                Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
+//                                knockback.multiply(0.5);
+//                                knockback.setY(0.3);
+//                                target.setVelocity(knockback);
                                 //PlayerDataManager.showHologram(target, "attack", intbdDamage);
                                 //ItemManager.setDurabilityItem(player, player.getItemInHand());
 
@@ -132,7 +130,7 @@ public class PhapSuNguyenToListener implements Listener {
 
                 double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
                 long cooldownTicks = (long) (cooldownSeconds * 20);
-
+                player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
                 new BukkitRunnable() {
                     @Override
                     public void run() {

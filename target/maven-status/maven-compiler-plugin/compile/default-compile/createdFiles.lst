@@ -154,6 +154,7 @@ king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$3.class
 king\rpgtest\effect\ChemKiemNguocLen.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$4.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\SongAnhSang.class
+king\rpgtest\PlayerData\DamageSystem.class
 king\rpgtest\Class\KiSi\Skills\GamRu.class
 king\rpgtest\PlayerData\PlayerDataListener$2.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\VongQuangDien.class
@@ -312,6 +313,7 @@ king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$4.class
 king\rpgtest\Class\XaThu\Skills\XuyenVanTien.class
 king\rpgtest\Class\KiemKhach\Skills\LuoiKiemBaoTap.class
 king\rpgtest\Class\KiemKhach\KiemKhachSkills.class
+king\rpgtest\PlayerData\LastDamagerTracker.class
 king\rpgtest\Class\XaThu\Skills\BuffSkills\KhongCheHoaLuc$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$2.class
 king\rpgtest\PlayerData\PlayerDisplay.class

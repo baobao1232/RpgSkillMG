@@ -2,9 +2,11 @@ package king.rpgtest.Class.Newbie;
 
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Color;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -62,12 +64,18 @@ public class NewbieListener implements Listener {
                 long lastATK = attackTimestamps.get(damagerUUID);
                 if (currentTime - lastATK < atkCooldown * 1000) {
                     event.setCancelled(true);
-                    // damager.sendMessage("Vui lòng đợi trước khi tấn công tiếp!");
                     return;
                 }
             }
+            LivingEntity target = (LivingEntity) event.getEntity();
+            event.setCancelled(true); // CANCEL Minecraft default damage luôn
 
+            // Tính toán và tự gây damage theo hệ thống custom
+            int finalDamage = DamageSystem.dealDamage(damager, target, 0, false, false, 1.0);
+
+            // Cập nhật cooldown
             attackTimestamps.put(damagerUUID, currentTime);
+            damager.setCooldown(damager.getItemInHand().getType(), (int) (atkCooldown * 20));
         }
     }
 

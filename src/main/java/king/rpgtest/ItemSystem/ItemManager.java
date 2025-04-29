@@ -2173,7 +2173,7 @@ public class ItemManager {
     }
 
     public static boolean checkAndWarn(Player player, ItemStack item) {
-        if (item == null || item.getType() == Material.AIR) return true;
+        if (item == null || item.getType() == Material.AIR) return false;
 
         if (!ItemListener.onCheckStatsRequierdWeap(player, item)) return false;
 

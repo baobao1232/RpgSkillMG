@@ -3,6 +3,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -65,7 +66,6 @@ public class LietDiemXungKich extends Skill {
                                                 (levelSkill == 6) ? 7 : 2;
         deactivateSkill(caster);
         if (target != null) {
-            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.7, target);
             // Phát particles REDSTONE trước khi thực hiện kỹ năng
             new BukkitRunnable() {
                 int duration = 0; // Biến đếm thời gian (ticks)
@@ -115,7 +115,7 @@ public class LietDiemXungKich extends Skill {
                     // Lấy vị trí của mục tiêu
                     Location targetLocation = target.getLocation();
                     SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2383, 2388, 4, 90, 0, 0, 0);
-                    SkillManager.gaydmgSkill(caster, target, finaldmg);
+                    int finalDamage = DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
                     // Lấy danh sách các LivingEntity trong radius
                     List<LivingEntity> entitiesInRadius = target.getWorld().getEntitiesByClass(LivingEntity.class)
                             .stream()
@@ -127,7 +127,7 @@ public class LietDiemXungKich extends Skill {
                         if (entity instanceof ArmorStand){
                             continue;
                         }
-                        SkillManager.gaydmgSkill(caster, entity, finaldmg / 2);
+                        finalDamage = DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
                         entity.setVelocity(entity.getLocation().getDirection().multiply(1.5).setY(1)); // Điều chỉnh lực hất tung
                     }
 

@@ -118,10 +118,7 @@ public class KhucHatRuNuThan extends Skill {
 
             @Override
             public void run() {
-                // Xóa particles của vòng ánh sáng trước đó
-                // Không có cách chính thức để xóa particles đã được sinh ra, bạn cần phải tạo các particles mới mỗi lần.
 
-                // Tạo vòng ánh sáng mới với bán kính hiện tại
                 int particlesPerCircle = 360 / 5; // Tăng độ phân giải vòng tròn
                 for (int i = 0; i < particlesPerCircle; i++) {
                     double angle = (i * 360.0 / particlesPerCircle) * Math.PI / 180;

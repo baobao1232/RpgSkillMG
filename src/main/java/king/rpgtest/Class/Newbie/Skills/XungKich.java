@@ -1,6 +1,7 @@
 package king.rpgtest.Class.Newbie.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -75,7 +76,6 @@ public class XungKich extends Skill {
             @Override
             public void run() {
                 double distance = caster.getLocation().distance(targetLocation);
-                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.3, target);
 
                 // Kiểm tra nếu player gần target dưới 1 block thì dừng lại
                 if (target instanceof Player && PlayerDeathManager.isPlayerDead(target.getUniqueId())){
@@ -94,7 +94,8 @@ public class XungKich extends Skill {
                     caster.setVelocity(new Vector(0, 0, 0));
                     caster.swingMainHand();
                     caster.playSound(caster.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
-                    SkillManager.gaydmgSkill(caster, target, finaldmg);
+                    int finalDamage = DamageSystem.dealDamage(caster, target, 0, true, false, 1.3);
+
 //                        // Thông báo cho player
 //                        caster.sendMessage("Bạn đã lướt tới và tấn công " + target.getName());
                     deactivateSkill(caster);

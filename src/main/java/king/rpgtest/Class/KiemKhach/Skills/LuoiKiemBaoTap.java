@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -143,8 +144,6 @@ public class LuoiKiemBaoTap extends Skill {
                             continue;
                         }
 
-                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, target);
-
                         if (target instanceof Player) {
                             if (SkillManager.isTargetInParty(caster, target)) {
                                 continue;
@@ -157,7 +156,8 @@ public class LuoiKiemBaoTap extends Skill {
                         }
 
                         // Gây sát thương
-                        SkillManager.gaydmgSkill(caster, target, finaldmg);
+                        int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.6);
+
                         // Thêm đối tượng vào danh sách đã bị gây sát thương
                         damagedEntities.add(target);
 

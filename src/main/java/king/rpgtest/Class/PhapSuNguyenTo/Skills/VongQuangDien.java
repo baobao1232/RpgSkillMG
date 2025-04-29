@@ -104,8 +104,6 @@ public class VongQuangDien extends Skill {
                         continue;
                     }
                     if (entity instanceof LivingEntity && !(entity instanceof Player) && entity.getLocation().distance(center) <= radius) {
-                        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, (LivingEntity) entity);
-                        SkillManager.gaydmgSkill(player, (LivingEntity) entity, finaldmg);
                         Vector direction = entity.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.0);
                         direction.setY(0.6); // Hất ngược lên
                         entity.setVelocity(direction);

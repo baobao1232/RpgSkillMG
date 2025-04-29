@@ -81,7 +81,6 @@ public class AnhSangPhuocLanh extends Skill {
             @Override
             public void run() {
                 if (duration <= 0) {
-                    Bukkit.getLogger().info("Stopping heal task...");
                     this.cancel();
                     if (lightCircleTask != null) {
                         deactivateSkill(player);

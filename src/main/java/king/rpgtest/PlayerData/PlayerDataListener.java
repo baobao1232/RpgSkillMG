@@ -27,10 +27,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityRegainHealthEvent;
-import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.*;
@@ -317,47 +314,78 @@ public class PlayerDataListener implements Listener {
     public void onDropItem(PlayerDropItemEvent event){
         event.setCancelled(true);
     }
-
     @EventHandler
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        // Xử lý khi damager là Player
         if (event.getDamager() instanceof Player damager && event.getEntity() instanceof LivingEntity target) {
-            if (!event.isCancelled()) {
-
-                // Nếu đang cast skill thì huỷ đánh thường
-                if (CastManager.isCasting(damager.getName())) {
+            if (CastManager.isCasting(damager.getName())) {
                     CastManager.addCastEvent(damager.getName(), "L");
                     SkillListener.displayHologramWithEffect(damager, "L");
                     event.setCancelled(true);
                     return;
                 }
-
-                // Gọi logic sau khi tấn công thành công, nếu có
-                // SkillManager.afterAttackSuccess(damager, target);
-            } else {
-                damager.sendMessage("✖ Thất bại: Đòn đánh bị huỷ hoặc không hợp lệ");
-            }
-        }
-
-        // Xử lý khi damager là mob và victim là Player
-        if (event.getDamager() instanceof LivingEntity && !(event.getDamager() instanceof Player)) {
-            if (event.getEntity() instanceof Player player && !event.isCancelled()) {
-                CharacterData data = PlayerDataManager.getCharacterData(player);
-                int playerDef = data.getSTATS().getDEF();
-
-                double rawDamage = event.getDamage();
-                double finalDamage = rawDamage - playerDef;
-
-                // Không cho damage xuống dưới 1
-                if (finalDamage < 1) finalDamage = 1;
-
-                event.setDamage(finalDamage);
-                PlayerDataManager.showHologram(player, "attack", (int) finalDamage);
-
-//                player.sendMessage("Bạn bị quái đánh! Sát thương sau khi giảm DEF: " + (int) finalDamage);
-            }
         }
     }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onAnyPlayerAttack(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player)) return;
+
+        Player player = (Player) event.getDamager();
+
+        // Ngăn toàn bộ đánh thường của player (chỉ giữ lại skill hoặc custom damage nếu có phân biệt)
+        if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+            event.setCancelled(true);
+//            player.sendMessage("§cĐánh thường bị vô hiệu hóa. Sử dụng kỹ năng!");
+        }
+    }
+
+//    @EventHandler
+//    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+//        // Xử lý khi damager là Player
+//        if (event.getDamager() instanceof Player damager && event.getEntity() instanceof LivingEntity target) {
+//            if (!event.isCancelled()) {
+//
+//                // Nếu đang cast skill thì huỷ đánh thường
+//                if (CastManager.isCasting(damager.getName())) {
+//                    CastManager.addCastEvent(damager.getName(), "L");
+//                    SkillListener.displayHologramWithEffect(damager, "L");
+//                    event.setCancelled(true);
+//                    return;
+//                }
+//                String playerClass = PlayerDataManager.getPlayerClass(damager);
+//                if (!playerClass.equalsIgnoreCase("THUATSI") &&
+//                        !playerClass.equalsIgnoreCase("PHAPSUNGUYENTO") &&
+//                        !playerClass.equalsIgnoreCase("XATHU")) {
+//
+//                    ItemManager.setDurabilityItem(damager, damager.getItemInHand());
+//                    damager.sendMessage("danh o day ne");
+//                }
+//
+//                // Gọi logic sau khi tấn công thành công, nếu có
+//                // SkillManager.afterAttackSuccess(damager, target);
+//            } else {
+//                damager.sendMessage("✖ Thất bại: Đòn đánh bị huỷ hoặc không hợp lệ");
+//            }
+//        }
+//
+//        // Xử lý khi damager là mob và victim là Player
+//        if (event.getDamager() instanceof LivingEntity && !(event.getDamager() instanceof Player)) {
+//            if (event.getEntity() instanceof Player player && !event.isCancelled()) {
+//                CharacterData data = PlayerDataManager.getCharacterData(player);
+//                int playerDef = data.getSTATS().getDEF();
+//
+//                double rawDamage = event.getDamage();
+//                double finalDamage = rawDamage - playerDef;
+//
+//                // Không cho damage xuống dưới 1
+//                if (finalDamage < 1) finalDamage = 1;
+//                event.setDamage(finalDamage);
+//                PlayerDataManager.showHologram(player, "attack", (int) finalDamage);
+//
+////                player.sendMessage("Bạn bị quái đánh! Sát thương sau khi giảm DEF: " + (int) finalDamage);
+//            }
+//        }
+//    }
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {

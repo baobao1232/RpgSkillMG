@@ -2,6 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -83,13 +84,11 @@ public class DiaNgucSamSet extends Skill {
                             continue;
                         }
 
-                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.6, livingEntity);
-
                         // Kiểm tra nếu entity không phải là caster
                         if (livingEntity != caster) {
                             SkillManager.itemdisplaySkill(livingEntity,null, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
                             // Gây sát thương
-                            SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
+                            int finalDamage = DamageSystem.dealDamage(caster, livingEntity, damage, true, false, 1.6);
                             // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity
                             livingEntity.getWorld().createExplosion(livingEntity.getLocation(), 0.5f, false, false);
                         }

@@ -21,6 +21,7 @@ import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -49,7 +50,6 @@ public class SkillManager {
     private static final Map<LivingEntity, ItemDisplay> freezeDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> troichanDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> nguDisplays = new HashMap<>();
-    private static final NamespacedKey COOLDOWN_KEY = new NamespacedKey(Main.getPlugin(), "cooldown_until");
 
     public SkillManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -867,6 +867,7 @@ public class SkillManager {
                 player.getEyeLocation().getDirection(), // Hướng nhìn của player
                 range, // Khoảng cách ray trace
                 entity -> entity instanceof LivingEntity
+                        && !(entity instanceof ArmorStand) // Bỏ qua ArmorStand
                         && entity != player
                         && !isTargetInParty(player, (LivingEntity) entity) // Bỏ qua mục tiêu trong cùng party
         );
@@ -877,7 +878,6 @@ public class SkillManager {
 
         return null; // Không có thực thể nào trong tầm nhìn
     }
-
 
     public static int tinhDmgSkill(Player player, int baseDamage, String nameSkill, double heSoLevel, LivingEntity target) {
         // Kiểm tra xem playerData có null không
@@ -1017,30 +1017,22 @@ public class SkillManager {
     }
 
     public static void gaydmgSkill(Player player, LivingEntity target, int finaldmg) {
-        // Kiểm tra nếu mục tiêu có phản damage và áp dụng nó
+
         if (target instanceof Player) {
             Player targetPlayer = (Player) target;
 
-            // Kiểm tra nếu người chơi có kỹ năng phản damage
             if (onPhanDmg(targetPlayer)) {
-                // Phản lại sát thương cho caster
                 int reflectedDmg = calculateReflectedDamage(finaldmg);
-                player.damage(reflectedDmg, player); // Gây sát thương ngược lại cho caster
-                PlayerDataManager.showHologram(player, "phandon", reflectedDmg); // Hiển thị hologram phản damage cho caster
-                return; // Dừng lại, không gây sát thương cho target nữa
+                player.damage(reflectedDmg, player);
+                PlayerDataManager.showHologram(player, "phandon", reflectedDmg);
+                return;
             }
         }
-        // Nếu không có phản damage, tiến hành gây sát thương cho target
-        //target.damage(finaldmg, player);
+
         target.damage(finaldmg, player);
-        player.sendMessage("1");
-        //target.setKiller(player);
-
         PlayerDataManager.showHologram(target, "attack", finaldmg);
-        // Giảm độ bền của vũ khí
-        ItemManager.setDurabilityItem(player, player.getItemInHand());
+        ItemManager.setDurabilityItem(player, player.getInventory().getItemInMainHand());
 
-        // Kiểm tra và giảm độ bền của giáp nếu target là Player
         if (target instanceof Player) {
             ItemManager.reduceArmorDurability((Player) target);
         }

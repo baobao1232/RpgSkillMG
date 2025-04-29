@@ -9,6 +9,7 @@ import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateGUI;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.LastDamagerTracker;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HealParticles;
@@ -18,6 +19,7 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -27,6 +29,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
@@ -702,31 +705,37 @@ public class ItemListener implements Listener {
 
     @EventHandler
     public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
-        if (!(event.getKiller() instanceof Player killer)) return;
+        Bukkit.getLogger().info("2");
+        Entity entity = event.getEntity();
+        if (!(entity instanceof LivingEntity mob)) return;
+        Bukkit.getLogger().info("3");
+
+        Player killer = LastDamagerTracker.getLastDamager(mob); // <-- Lấy từ tracker
+
+        if (killer == null) return;
+        Bukkit.getLogger().info("4");
+
         int exp = event.getExp();
         event.setExp(0); // Chặn exp orb rơi
 
-        // Gửi debug
-        killer.sendMessage("§e[DEBUG] Giết mob: " + event.getEntity().getName() + " | Exp: " + exp);
+        killer.sendMessage("§e[DEBUG] Giết mob: " + mob.getName() + " | Exp: " + exp);
 
-        // Cộng exp thủ công
         PlayerExpChangeEvent expEvent = new PlayerExpChangeEvent(killer, exp);
         Bukkit.getPluginManager().callEvent(expEvent);
 
-        // Cộng exp vào người chơi
         if (expEvent.getAmount() > 0) {
             killer.giveExp(expEvent.getAmount());
         }
 
         // Gán người giết để xử lý quyền nhặt đồ
-        UUID entityId = event.getEntity().getUniqueId();
+        UUID entityId = mob.getUniqueId();
         recentKillers.put(entityId, killer.getUniqueId());
 
         // Xóa sau 5 giây
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
                 recentKillers.remove(entityId), 100L);
+            LastDamagerTracker.clear(mob);
     }
-
 
     public List<String> readMobDropsConfig(String mobName) {
         List<String> dropsConfig = new ArrayList<>();
@@ -744,7 +753,6 @@ public class ItemListener implements Listener {
     public void onItemSpawn(ItemSpawnEvent event) {
         org.bukkit.entity.Item item = event.getEntity();
 
-        // Get nearby dead entity whose killer we know (within 2 blocks)
         item.getNearbyEntities(2, 2, 2).stream()
                 .filter(e -> recentKillers.containsKey(e.getUniqueId()))
                 .findFirst()

@@ -3,6 +3,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -57,13 +58,13 @@ public class XienLien extends Skill {
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 100, -45, 0, 0);
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 2, 100, -45, 0, 0);
         if(target != null){
-            int finaldmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.3, target);
 
             caster.swingMainHand();
             target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
 
-            SkillManager.gaydmgSkill(caster, target, finaldmg);
+            int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.3);
+
             caster.sendMessage("Caster la: " + caster.getName());
             caster.sendMessage("Target la: " + target.getName());
             //target.setVelocity(target.getVelocity().setY(0.9));

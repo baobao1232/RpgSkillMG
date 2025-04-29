@@ -1,6 +1,7 @@
 package king.rpgtest.Class.MucSu.Skills.MucSu1;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -45,13 +46,12 @@ public class SongAnhSang extends Skill {
     }
 
     private void ThucHienSkill(Player player){
-        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
+        SkillManager.itemdisplaySkill(player,player.getLocation(), Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
         // Tạo hiệu ứng swing cho người chơi
         player.swingMainHand();
         deactivateSkill(player);
         // Tìm kiếm mục tiêu trong tầm nhìn
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(player, 4); // 3 là range tầm nhìn (có thể thay đổi)
-        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.6, target);
 
         if (target != null) {
             // Kiểm tra nếu target không phải là player của mình
@@ -61,8 +61,8 @@ public class SongAnhSang extends Skill {
                 return;
             }
 
-            // Gây sát thương cho đối tượng
-            SkillManager.gaydmgSkill(player, target, finaldmg);
+            int finalDamage = DamageSystem.dealDamage(player, target, 0, true, false, 1.6);
+
             // Tính toán knockback
             SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2744, 2751 ,2 , 0,0 ,0 ,0);
             Vector entityDirection = target.getLocation().getDirection().normalize();

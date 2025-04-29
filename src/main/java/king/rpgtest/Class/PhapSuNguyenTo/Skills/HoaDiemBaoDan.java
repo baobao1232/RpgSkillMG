@@ -2,6 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -131,8 +132,7 @@ public class HoaDiemBaoDan extends Skill {
                         .toList();
 
                 for (LivingEntity entity : nearbyEntities) {
-                    int finalDmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, entity);
-                    SkillManager.gaydmgSkill(caster, entity, finalDmg);
+                    int finalDamage = DamageSystem.dealDamage(caster, entity, damage, true, false, 1.4);
 
                     // Knockback đẩy entity ngược lại
                     Vector knockbackDirection = entity.getLocation().toVector().subtract(startLocation.toVector()).normalize().multiply(1.0);

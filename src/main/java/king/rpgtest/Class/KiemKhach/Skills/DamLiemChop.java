@@ -2,6 +2,7 @@ package king.rpgtest.Class.KiemKhach.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -9,6 +10,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -56,8 +58,10 @@ public class DamLiemChop extends Skill {
 
         // Kiểm tra xem có LivingEntity nào trong khoảng cách 2 block ở trước mặt không
         List<LivingEntity> targets = caster.getWorld().getEntitiesByClass(LivingEntity.class).stream()
+                .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(entity -> entity.getLocation().distance(startLocation.clone().add(direction.clone().multiply(2))) <= 3)
                 .collect(Collectors.toList());
+
 
         if (!targets.isEmpty()) {
             // Nếu có mục tiêu, gây sát thương cho mục tiêu đầu tiên
@@ -67,15 +71,6 @@ public class DamLiemChop extends Skill {
             }
 
             caster.swingMainHand();
-            int finalDmg = SkillManager.tinhDmgSkill(caster, baseDamage, name, 1.5, target);
-
-            // Kiểm tra xem mục tiêu có phải là Player và có thể phản đòn không
-            if (target instanceof Player && SkillManager.onPhanDmg((Player) target)) {
-                // Phản sát thương cho caster
-                caster.damage(finalDmg);
-                PlayerDataManager.showHologram(caster, "attack", (int) finalDmg); // Hiển thị hologram cho caster
-                return; // Dừng lại sau khi phản đòn
-            }
 
             // Gây sát thương cho mục tiêu
             for (int j = 0; j < levelSkill * 2; j++) {
@@ -83,7 +78,8 @@ public class DamLiemChop extends Skill {
                     @Override
                     public void run() {
                         // Gây sát thương cho mục tiêu
-                        SkillManager.gaydmgSkill(caster, target, finalDmg);
+                        int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.5);
+
                         spawnModel(target);
                         caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
 
@@ -93,6 +89,8 @@ public class DamLiemChop extends Skill {
         }
         deactivateSkill(caster);
     }
+    
+
     private void spawnModel(LivingEntity target){
         new BukkitRunnable() {
             @Override
