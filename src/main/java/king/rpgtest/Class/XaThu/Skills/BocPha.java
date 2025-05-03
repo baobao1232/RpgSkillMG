@@ -3,6 +3,7 @@ package king.rpgtest.Class.XaThu.Skills;
 import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -16,10 +17,11 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.Map;
 
 public class BocPha extends Skill {
-    public BocPha(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public BocPha(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     String name = super.getName();
@@ -193,9 +195,9 @@ public class BocPha extends Skill {
 
         // Bung vòng tròn hạt particles ra xung quanh sau khi bùng nổ
         spawnExplosionCircle(target.getLocation(), radius);
-        int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.7, target);
-        PlayerDataManager.showHologram(target, "attack", finaldmg);
-        target.damage(finaldmg);
+
+        DamageSystem.dealDamage(player, target, damage, true, false, 1.7);
+
         for (Entity nearbyEntity : target.getNearbyEntities(radius, radius, radius)) {
             if (nearbyEntity instanceof LivingEntity) {
                 if (nearbyEntity instanceof Player && SkillManager.isTargetInParty(player, (LivingEntity) nearbyEntity)){

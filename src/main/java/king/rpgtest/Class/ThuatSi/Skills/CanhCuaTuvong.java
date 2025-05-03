@@ -1,6 +1,7 @@
 package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -16,11 +17,12 @@ import org.bukkit.util.Vector;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
+import java.util.Map;
 
 public class CanhCuaTuvong extends Skill {
 
-    public CanhCuaTuvong(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public CanhCuaTuvong(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final int damage = super.getDamage();
@@ -137,10 +139,9 @@ public class CanhCuaTuvong extends Skill {
                         continue;
                     }
 
-                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.7, target);
                     if (isExploding) {
-                        // Khi nổ, đẩy mục tiêu ra xa
-                        SkillManager.gaydmgSkill(caster, target, finaldmg);
+
+                        DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
                         Vector knockback = target.getLocation().toVector().subtract(center.toVector()).normalize().multiply(1.2);
                         knockback.setY(0.4); // Hất nhẹ lên để làm mượt knockback
                         target.setVelocity(knockback);

@@ -17,11 +17,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class TrongLucTien extends Skill {
-    public TrongLucTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public TrongLucTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private double distanceTravelled = 0; // Chuyển biến thành thuộc tính của lớp

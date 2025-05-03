@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class DiaNgucSamSet extends Skill {
@@ -27,8 +28,8 @@ public class DiaNgucSamSet extends Skill {
     private static final int DURATION = 5; // Thời gian duy trì (giây)
     private static final int DAMAGE_INTERVAL = 1; // Khoảng thời gian giữa các lần gây sát thương (giây)
 
-    public DiaNgucSamSet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public DiaNgucSamSet(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();

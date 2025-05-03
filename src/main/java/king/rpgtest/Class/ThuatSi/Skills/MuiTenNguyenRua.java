@@ -3,6 +3,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -27,12 +28,13 @@ import org.bukkit.util.Vector;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 public class MuiTenNguyenRua extends Skill {
 
-    public MuiTenNguyenRua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public MuiTenNguyenRua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();
@@ -112,8 +114,8 @@ public class MuiTenNguyenRua extends Skill {
                         if (SkillManager.isTargetInParty(caster, target)){
                             continue;
                         }
-                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.2, target);
-                        SkillManager.gaydmgSkill(caster, target, finaldmg);
+
+                        DamageSystem.dealDamage(caster, target, damage, true, false, 1.2);
                         applyRandomEffectOrExplosion(caster, (LivingEntity) target, duration); // Áp dụng hiệu ứng ngẫu nhiên hoặc vụ nổ
                         MuiTenNguyenRua.apply((LivingEntity) target);
                         itemDisplay.remove();

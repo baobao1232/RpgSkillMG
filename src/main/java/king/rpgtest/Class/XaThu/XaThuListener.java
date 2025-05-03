@@ -4,6 +4,7 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -109,9 +110,7 @@ public class XaThuListener implements Listener {
                                     // Áp dụng knockback cho target
                                     target.setVelocity(knockbackDirect);
 
-                                    // Gây sát thương trực tiếp (không gọi sự kiện nữa)
-                                    double finalDmg = PlayerDataManager.getPlayerDamage(player, 1, target);
-                                    target.damage(finalDmg, player);  // Gây sát thương cho target
+                                    DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
 
                                     itemDisplay.remove();
                                     this.cancel();
@@ -142,6 +141,7 @@ public class XaThuListener implements Listener {
                     canShoot.put(playerUUID, false);
                     double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
                     long cooldownTicks = (long) (cooldownSeconds * 20);
+                    player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
 
                     new BukkitRunnable() {
                         @Override

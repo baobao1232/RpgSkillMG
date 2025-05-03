@@ -12,6 +12,7 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.inventory.ItemStack;
 
 
 public class DamageSystem {
@@ -73,6 +74,7 @@ public class DamageSystem {
         double finalDamage = fakeEvent.getDamage();
         double newHealth = Math.max(0, target.getHealth() - finalDamage);
         target.setHealth(newHealth);
+        target.playHurtAnimation(1);
 
         // Giảm độ bền item
         ItemManager.setDurabilityItem(damager, damager.getInventory().getItemInMainHand());

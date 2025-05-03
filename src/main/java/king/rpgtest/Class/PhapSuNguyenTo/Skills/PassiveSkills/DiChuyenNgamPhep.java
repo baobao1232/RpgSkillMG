@@ -3,10 +3,12 @@ package king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
+
 public class DiChuyenNgamPhep extends Skill {
 
-    public DiChuyenNgamPhep(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public DiChuyenNgamPhep(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     @Override

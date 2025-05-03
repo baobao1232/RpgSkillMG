@@ -5,55 +5,44 @@ import king.rpgtest.Class.KiemKhach.Skills.BuffSkills.KiemDinhThienHa;
 import king.rpgtest.Class.KiemKhach.Skills.BuffSkills.LuuTinhThuc;
 import king.rpgtest.Class.KiemKhach.Skills.LuoiKiemBaoTap;
 import king.rpgtest.SkillSystem.Skill;
-
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class KiemKhachSkills extends Skill {
-    public KiemKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
+
+    static {
+        skillMap.put("Xiên Liên", XienLien.class);
+        skillMap.put("Đâm Liên Chớp", DamLiemChop.class);
+        skillMap.put("Ngân Quang Lạc Nhẫn", NganQuangLacNhan.class);
+        skillMap.put("Rút Đao Trảm", RutDaoTram.class);
+        skillMap.put("Tam Đoạn Trảm", TamDoanTram.class);
+        skillMap.put("Kiếm Định Thiên Hạ", KiemDinhThienHa.class);
+        skillMap.put("Lưỡi Kiếm Bão Táp", LuoiKiemBaoTap.class);
+        skillMap.put("Hồi Phong Thức", HoiPhongThuc.class);
+        skillMap.put("Lưu Tinh Thức", LuuTinhThuc.class);
     }
-    private final int damage = getDamage();
-    private final int levelreq = getLevelRequired();
-    private final int cooldown = getCooldown();
-    private final int mana = getMana();
-    private final String getclass = getclassNAME();
-    private final String name = getName();
-    private final int level = getLevel();
-    private final int maxlevel = getmaxLevel();
-    private final int modelId = getmodelId();
-    private final String cast = getCast();
+
+    public KiemKhachSkills(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast, prerequisites);
+    }
+
     @Override
     public void use(Player player) {
-        switch (name) {
-            case "Xiên Liên":
-                new XienLien(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Đâm Liên Chớp":
-                new DamLiemChop(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Ngân Quang Lạc Nhẫn":
-                new NganQuangLacNhan(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Rút Đao Trảm":
-                new RutDaoTram(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Tam Đoạn Trảm":
-                new TamDoanTram(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Kiếm Định Thiên Hạ":
-                new KiemDinhThienHa(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Lưỡi Kiếm Bão Táp":
-                new LuoiKiemBaoTap(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Hồi Phong Thức":
-                new HoiPhongThuc(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            case "Lưu Tinh Thức":
-                new LuuTinhThuc(name, levelreq, damage, cooldown, mana, getclass, level, maxlevel, modelId, cast).use(player);
-                break;
-            default:
-                break;
+        // Kiểm tra xem tên kỹ năng có trong map không
+        Class<? extends Skill> skillClass = skillMap.get(getName());
+
+        if (skillClass != null) {
+            try {
+                Skill skill = skillClass.getConstructor(String.class, int.class, int.class, int.class, int.class, String.class, int.class, int.class, int.class, String.class, Map.class)
+                        .newInstance(getName(), getLevelRequired(), getDamage(), getCooldown(), getMana(), getclassNAME(), getLevel(), getmaxLevel(), getmodelId(), getCast(), getPrerequisites());
+
+                skill.use(player);  // Gọi phương thức use của kỹ năng
+            } catch (Exception e) {
+                e.printStackTrace(); // Xử lý lỗi nếu có vấn đề khi tạo đối tượng kỹ năng
+            }
         }
     }
 }

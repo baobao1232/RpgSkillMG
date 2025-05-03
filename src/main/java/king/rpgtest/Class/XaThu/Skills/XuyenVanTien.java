@@ -1,6 +1,7 @@
 package king.rpgtest.Class.XaThu.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -22,8 +23,8 @@ public class XuyenVanTien extends Skill {
 
     // Lưu trữ trạng thái của các block đã biến thành băng
 
-    public XuyenVanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public XuyenVanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
     private Map<Location, Material> originalBlocks = new HashMap<>();
     String name = super.getName();
@@ -102,8 +103,7 @@ public class XuyenVanTien extends Skill {
                         .toList();
 
                 for (LivingEntity entity : nearbyEntities) {
-                    int finalDmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, entity);
-                    SkillManager.gaydmgSkill(caster, entity, finalDmg);
+                    DamageSystem.dealDamage(caster, entity, damage, true, false, 1.4);
 
                     // Knockback đẩy entity ngược lại
                     Vector knockbackDirection = entity.getLocation().toVector().subtract(startLocation.toVector()).normalize().multiply(1.0);

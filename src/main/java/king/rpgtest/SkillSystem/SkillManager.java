@@ -65,84 +65,324 @@ public class SkillManager {
         String trieuhoisu = "TRIEUHOISU";
         String kisi = "KISI";
         String newbie = "NEWBIE";
+
+        Map<String, Integer> prerequisites = new HashMap<>();
+
         // Newbie
-        skillsList.add(new NewbieSkills("Chấn Động", 1, 3, 5, 3, newbie, 1, 5, 123, "RRR"));
-        skillsList.add(new NewbieSkills("Xung Kích", 5, 9, 7, 7, newbie, 1, 3, 123, "RLL"));
-        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 3, 0, 10, 10, newbie, 1, 2, 123, "RLRL"));
+        skillsList.add(new NewbieSkills("Chấn Động", 1, 3, 5, 3, newbie, 1, 5, 123, "RRR", null));
+        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 3, 0, 10, 10, newbie, 1, 2, 123, "RLRL",
+                new HashMap<String, Integer>() {{
+                    put("Chấn Động", 5);  // Yêu cầu "Xiên Liên" cấp 5
+                }}));
+        skillsList.add(new NewbieSkills("Xung Kích", 5, 9, 7, 7, newbie, 1, 3, 123, "RLL",
+                new HashMap<String, Integer>() {{
+                    put("Thuật Hồi Máu", 2);  // Yêu cầu "Xiên Liên" cấp 5
+                }}));
         // kiem khach
-        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, "LLL"));
-        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, "LRL"));
-        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123, "LLRR"));
-        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123, "LLLR"));
-        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123, "LRLR"));
-        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123, "LRRR"));
-        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123, "RRLR"));
-        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123, ""));
-        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123, "LRRL"));
-        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123, "RLRRLR"));
+        //0 > 36
+        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, "LLL", null));
+        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123, "LRRL",
+                new HashMap<String, Integer>() {{
+                    put("Xiên Liên", 5);  // Yêu cầu "Kiếm Vũ Tinh Thông" cấp 5
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123, "RRLR",
+                new HashMap<String, Integer>() {{
+                    put("Lưu Tinh Thức", 5);  // Yêu cầu "Lưu Tinh Thức" cấp 5
+                }}));
+
+
+        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, "LRL",
+                new HashMap<String, Integer>() {{
+                    put("Tam Đoạn Trảm", 5);  // Yêu cầu "Xiên Liên" cấp 5
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123, "LLRR",
+                new HashMap<String, Integer>() {{
+                    put("Đâm Liên Chớp", 4);  // Yêu cầu "Đâm Liên Chớp" cấp 4
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123, "LLLR",
+                new HashMap<String, Integer>() {{
+                    put("Tam Đoạn Trảm", 5);  // Yêu cầu "Hồi Phong Thức" cấp 3
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123, "LRLR",
+                new HashMap<String, Integer>() {{
+                    put("Đâm Liên Chớp", 4);  // Yêu cầu "Kiếm Định Thiên Hạ" cấp 5
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123, "LRRR",
+                new HashMap<String, Integer>() {{
+                    put("Hồi Phong Thức", 3);  // Yêu cầu "Ngân Quang Lạc Nhẫn" cấp 3
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Ngân Quang Lạc Nhẫn", 3);  // Yêu cầu "Rút Đao Trảm" cấp 5
+                }}));
+
+        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123, "RLRRLR",
+                new HashMap<String, Integer>() {{
+                    put("Hồi Phong Thức", 3);  // Yêu cầu "Tam Đoạn Trảm" cấp 5
+                }}));
         // phapsunguyento
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123, "RRR"));
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123, "RLR"));
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123, "RLL"));
-        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123, "RLRR"));
-        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 35, phapsunguyento, 1, 9, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Di Chuyển Ngâm Phép", 37, 0, 0, 0, phapsunguyento, 1, 1, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Tinh Hoa Pháp Thuật", 40, 0,0,0,phapsunguyento, 1, 10, 123, ""));
-        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, "LLRLR"));
-        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 6, 123, "LRRRL"));
-        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, "RRLRL"));
+        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123, "RRR", null));
+
+        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123, "RLR",
+                new HashMap<String, Integer>() {{
+                    put("Hoả Diễm Bạo Đạn", 10);  // Yêu cầu "Hoả Diễm Bạo Đạn" cấp 10
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123, "RLL",
+                new HashMap<String, Integer>() {{
+                    put("Vòng Quang Điện", 6);  // Yêu cầu "Vòng Quang Điện" cấp 6
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123, "RLRR",
+                new HashMap<String, Integer>() {{
+                    put("Ám Dạ Phi Ảnh", 7);  // Yêu cầu "Ám Dạ Phi Ảnh" cấp 7
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 35, phapsunguyento, 1, 9, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Chuyên Tâm Toàn Phần", 9);  // Yêu cầu "Chuyên Tâm Toàn Phần" cấp 9
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Di Chuyển Ngâm Phép", 37, 0, 0, 0, phapsunguyento, 1, 1, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Dịch Chuyển", 9);  // Yêu cầu "Dịch Chuyển" cấp 9
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Tinh Hoa Pháp Thuật", 40, 0, 0, 0, phapsunguyento, 1, 10, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Di Chuyển Ngâm Phép", 1);  // Yêu cầu "Di Chuyển Ngâm Phép" cấp 1
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, "LLRLR",
+                new HashMap<String, Integer>() {{
+                    put("Tinh Hoa Pháp Thuật", 10);  // Yêu cầu "Tinh Hoa Pháp Thuật" cấp 10
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 7, 123, "LRRRL",
+                new HashMap<String, Integer>() {{
+                    put("Địa Ngục Sấm Sét", 7);  // Yêu cầu "Địa Ngục Sấm Sét" cấp 7
+                }}
+        ));
+
+        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, "RRLRL",
+                new HashMap<String, Integer>() {{
+                    put("Không Độ Tuyệt Đối", 7);
+                }}
+        ));
+
         //xathu
-        skillsList.add(new XaThuSkills("Liệt Hoả Tiễn", 10, 5, 5, 3, xathu, 1, 7, 123, "LLL"));
-        skillsList.add(new XaThuSkills("Loạn Kích Tiễn", 15, 3, 7, 3, xathu, 1, 5, 123, "LRL"));
-        skillsList.add(new XaThuSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, xathu, 1, 3, 123, "LLR"));
-        skillsList.add(new XaThuSkills("Liên Hoàn Tiễn", 25, 3, 13, 8, xathu, 1, 5, 123, "LRLL"));
-        skillsList.add(new XaThuSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, xathu, 1, 4, 123, "LRRLL"));
-        skillsList.add(new XaThuSkills("Bộc Phá", 33, 5, 10, 5, xathu, 1, 3, 123, "LLRR"));
-        skillsList.add(new XaThuSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, xathu, 1, 5, 123, ""));
-        skillsList.add(new XaThuSkills("Xuyên Vân Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR"));
-        skillsList.add(new XaThuSkills("Viêm Tiễn Truy Tung", 40, 5, 30, 12, xathu, 1, 5, 123, "LRRL"));
-        skillsList.add(new XaThuSkills("Trọng Lực Tiẽn", 43, 2, 35, 1, xathu, 1, 5, 123, "LLRL"));
-        skillsList.add(new XaThuSkills("Thiên Hoả Loạn Tiễn", 45, 7, 45, 15, xathu, 1, 5, 123, "LLRRLR"));
+        skillsList.add(new XaThuSkills("Liệt Hoả Tiễn", 10, 5, 5, 3, xathu, 1, 7, 123, "LLL", null));
+        skillsList.add(new XaThuSkills("Loạn Kích Tiễn", 15, 3, 7, 3, xathu, 1, 5, 123, "LRL", 
+                new HashMap<String, Integer>() {{
+                    put("Liệt Hoả Tiễn", 7);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, xathu, 1, 3, 123, "LLR",
+                new HashMap<String, Integer>() {{
+                    put("Loạn Kích Tiễn", 5);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Liên Hoàn Tiễn", 25, 3, 13, 8, xathu, 1, 5, 123, "LRLL",
+                new HashMap<String, Integer>() {{
+                    put("Cơn Thịnh Nộ", 3);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, xathu, 1, 4, 123, "LRRLL",
+                new HashMap<String, Integer>() {{
+                    put("Liên Hoàn Tiễn", 5);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Bộc Phá", 33, 5, 10, 5, xathu, 1, 3, 123, "LLRR",
+                new HashMap<String, Integer>() {{
+                    put("Khống Chế Hoả Lực", 4);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, xathu, 1, 5, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Bộc Phá", 3);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Xuyên Vân Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR",
+                new HashMap<String, Integer>() {{
+                    put("Khí Thế Bùng Nổ", 5);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Viêm Tiễn Truy Tung", 40, 5, 30, 12, xathu, 1, 5, 123, "LRRL",
+                new HashMap<String, Integer>() {{
+                    put("Xuyên Vân Tiễn", 5);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Trọng Lực Tiễn", 43, 2, 35, 1, xathu, 1, 5, 123, "LLRL",
+                new HashMap<String, Integer>() {{
+                    put("Viêm Tiễn Truy Tung", 5);
+                }}
+        ));
+        skillsList.add(new XaThuSkills("Thiên Hoả Loạn Tiễn", 45, 7, 45, 15, xathu, 1, 5, 123, "LLRRLR",
+                new HashMap<String, Integer>() {{
+                    put("Trọng Lực Tiễn", 5);
+                }}
+        ));
 
         //mucsu
-        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, "LRL"));
-        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 10, mucsu, 1, 3, 001001, ""));
-        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123, "RRL"));
-        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123, "RLLR"));
-        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123, "RRLR"));
-        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123, "LLRL"));
-        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123, "LRLRR"));
-        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123, "RLLRL"));
-        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123, "RRRLL"));
-        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123, "RLRRLL"));
+        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, "LRL", null));
+        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 10, mucsu, 1, 3, 001001, "",
+                new HashMap<String, Integer>() {{
+                    put("Sóng Ánh Sáng", 5);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123, "RRL",
+                new HashMap<String, Integer>() {{
+                    put("Hào Quang Hộ Mệnh", 3);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123, "RLLR",
+                new HashMap<String, Integer>() {{
+                    put("Thánh Quang Trị Liệu", 6);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123, "RRLR",
+                new HashMap<String, Integer>() {{
+                    put("Thiên Phạt", 5);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123, "LLRL",
+                new HashMap<String, Integer>() {{
+                    put("Ánh Sáng Phước Lành", 7);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123, "LRLRR",
+                new HashMap<String, Integer>() {{
+                    put("Lời Chúc Phúc Của Thần", 3);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123, "RLLRL",
+                new HashMap<String, Integer>() {{
+                    put("Lin Hồn Bất Diệt", 2);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123, "RRRLL",
+                new HashMap<String, Integer>() {{
+                    put("Khúc Hát Ru Nữ Thần", 4);
+                }}
+        ));
+        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123, "RLRRLL",
+                new HashMap<String, Integer>() {{
+                    put("Ngọc Lửa Thần Thánh", 5);
+                }}
+        ));
 
         //trieuhoisu
-        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói", 1, 0, 1, 4, trieuhoisu, 1, 5, 123, ""));
+        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói", 1, 0, 1, 4, trieuhoisu, 1, 5, 123, "",null));
 
         //kisi
-        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123, "LRL"));
-        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123, "RRL"));
-        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123, "RRLR"));
-        skillsList.add(new KiSiSkills("Khiêu Khích", 29, 0, 28, 20, kisi, 1, 3, 123, ""));
-        skillsList.add(new KiSiSkills("Cố Thủ", 33, 0, 0, 0, kisi, 1, 5, 123, ""));
-        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123, "RLLR"));
-        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123, "RRLLR"));
-        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123, "RRLRL"));
-        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123, "LLRLR"));
-        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, "LRRLL"));
+        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123, "LRL",null));
+        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123, "RRL",
+                new HashMap<String, Integer>() {{
+                    put("Lạc Phượng Kích", 5);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123, "RRLR",
+                new HashMap<String, Integer>() {{
+                    put("Thuẫn Kích", 3);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Khiêu Khích", 29, 0, 28, 20, kisi, 1, 3, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Gầm Rú", 3);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Cố Thủ", 33, 0, 0, 0, kisi, 1, 5, 123, "",
+                new HashMap<String, Integer>() {{
+                    put("Khiêu Khích", 3);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123, "RLLR",
+                new HashMap<String, Integer>() {{
+                    put("Cố Thủ", 5);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123, "RRLLR",
+                new HashMap<String, Integer>() {{
+                    put("Tinh Thần Kị Sĩ", 5);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123, "RRLRL",
+                new HashMap<String, Integer>() {{
+                    put("Anh Dũng Bật Nhảy", 5);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123, "LLRLR",
+                new HashMap<String, Integer>() {{
+                    put("Thuẫn Phản", 3);
+                }}
+        ));
+        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, "LRRLL",
+                new HashMap<String, Integer>() {{
+                    put("Phản Công Bão Táp", 3);
+                }}
+        ));
 
         //thuatsi
 
-        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 8, 123,"LLL"));
-        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 15, 9, thuatsi, 1, 7, 123, "LLR"));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Quang Lao", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL"));
-        skillsList.add(new ThuatSiSkills("Huyết Phệ", 30, 4, 28, 30, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 35, 5, 39, 39, thuatsi, 1, 5, 123,""));
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 39, 0, 60, 50, thuatsi, 1, 5, 123, "LRLRL"));
-        skillsList.add(new ThuatSiSkills("Huyết Linh Thuật", 43, 47, 1, 1, thuatsi, 1, 5, 123,"LRL"));
-        skillsList.add(new ThuatSiSkills("Quỷ Ám", 47, 3, 47, 49, thuatsi, 1, 5, 123,"LLRLR"));
-        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 49, 1, 1, 1, thuatsi, 1, 5, 123,"RRLLR"));
-        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 55, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL"));
+        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 8, 123,"LLL", null));
+        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 15, 9, thuatsi, 1, 7, 123, "LLR",
+                new HashMap<String, Integer>() {{
+                    put("Bạo Liệt Hoả", 8);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Tứ Tinh Quang Lao", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL",
+                new HashMap<String, Integer>() {{
+                    put("Bóng Lửa", 7);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Huyết Phệ", 30, 4, 28, 30, thuatsi, 1, 5, 123,"",
+                new HashMap<String, Integer>() {{
+                    put("Tứ Tinh Quang Lao", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 35, 5, 39, 39, thuatsi, 1, 5, 123,"",
+                new HashMap<String, Integer>() {{
+                    put("Huyết Phệ", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 39, 0, 60, 50, thuatsi, 1, 5, 123, "LRLRL",
+                new HashMap<String, Integer>() {{
+                    put("Mũi Tên Nguyền Rủa", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Huyết Linh Thuật", 43, 47, 1, 1, thuatsi, 1, 5, 123,"LRL",
+                new HashMap<String, Integer>() {{
+                    put("Tâm Thức Siêu Việt", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Quỷ Ám", 47, 3, 47, 49, thuatsi, 1, 5, 123,"LLRLR",
+                new HashMap<String, Integer>() {{
+                    put("Huyết Linh Thuật", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 49, 1, 1, 1, thuatsi, 1, 5, 123,"RRLLR",
+                new HashMap<String, Integer>() {{
+                    put("Quỷ Ám", 5);
+                }}
+        ));
+        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 55, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL",
+                new HashMap<String, Integer>() {{
+                    put("U Hồn Đeo Bám", 5);
+                }}
+        ));
     }
 
     public static List<Skill> getSkillsList() {
@@ -225,93 +465,24 @@ public class SkillManager {
         return SkillManager.getCooldownByLevel(player, skill);
     }
 
-
-//    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
-//        ItemStack[] contents = player.getInventory().getContents();
-//        ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
-//
-//        if (skillItem == null || !skillItem.hasItemMeta()) {
-//            return; // Nếu không có item hoặc không có metadata thì không làm gì cả
-//        }
-//
-//        ItemMeta meta = skillItem.getItemMeta();
-//        if (meta == null) {
-//            return; // Nếu không có item meta thì không làm gì cả
-//        }
-//
-//        // Giữ lại tên hiển thị cũ
-//        String currentDisplayName = meta.getDisplayName();
-//
-//        // Lấy mã màu từ tên hiển thị cũ (nếu có)
-//        String color = ChatColor.getLastColors(currentDisplayName); // Lấy màu cuối cùng từ tên hiện tại
-//        String coloredDisplayName = color + skill.getName(); // Ghép màu với tên mới
-//
-//        // Cập nhật tên hiển thị mới với màu sắc giữ lại
-//        meta.setDisplayName(coloredDisplayName);
-//
-//        // Lấy lore cũ
-//        List<String> lore = meta.getLore();
-//        if (lore == null) {
-//            lore = new ArrayList<>();
-//        }
-//
-//        // Loại bỏ lore cũ liên quan đến cooldown
-//        List<String> newLore = new ArrayList<>();
-//        for (String line : lore) {
-//            if (!line.startsWith("Cooldown:")) { // Nếu dòng không bắt đầu bằng "Cooldown:"
-//                newLore.add(line); // Thêm dòng vào newLore
-//            }
-//        }
-//
-//        // Chỉ thêm lore cooldown nếu cooldown còn lại
-//        if (cooldown > 0) {
-//            String cooldownLore = "Cooldown: " + cooldown + " giây";
-//            newLore.add(cooldownLore); // Thêm dòng cooldown mới vào lore
-//        }
-//
-//        // Thiết lập lại lore cho item
-//        meta.setLore(newLore);
-//        skillItem.setItemMeta(meta);
-//
-//        // Cập nhật số lượng item trong hotbar
-//        // Chỉ cần cập nhật số lượng item nếu cooldown còn lại lớn hơn 0
-//        if (cooldown > 0) {
-//            skillItem.setAmount((int) cooldown);
-//            player.getInventory().setItem(hotbarSlot, skillItem);
-//        }
-//    }
-
-    private void updateItemStack(Player player, Skill skill, long cooldown, int hotbarSlot) {
+    private void updateItemStack(Player player, Skill skill, long cooldownSeconds, int hotbarSlot) {
         ItemStack[] contents = player.getInventory().getContents();
-        ItemStack skillItem = contents[hotbarSlot]; // Lấy item từ slot hotbar
+        ItemStack skillItem = contents[hotbarSlot];
 
-        if (skillItem == null || !skillItem.hasItemMeta()) {
-            return; // Nếu không có item hoặc không có metadata thì không làm gì cả
-        }
+        if (skillItem == null || !skillItem.hasItemMeta()) return;
 
         ItemMeta meta = skillItem.getItemMeta();
-        if (meta == null) {
-            return; // Nếu không có item meta thì không làm gì cả
-        }
+        if (meta == null) return;
 
-        // Giữ lại tên hiển thị cũ
-        String currentDisplayName = meta.getDisplayName();
-
-
-        meta.setDisplayName(currentDisplayName);
-
-        // Thiết lập lại item meta
+        meta.setDisplayName(meta.getDisplayName()); // giữ nguyên
         skillItem.setItemMeta(meta);
 
-        // Chỉ cập nhật số lượng item trong hotbar nếu cooldown còn lại
-        if (cooldown > 0) {
-            skillItem.setAmount((int) cooldown);
-        }
+        // ✅ Gán số lượng từ cooldown giây, nhưng trong giới hạn [1, 64]
+        int amount = (int) Math.max(1, Math.min(64, cooldownSeconds));
+        skillItem.setAmount(amount);
 
-        // Cập nhật item trong hotbar
         player.getInventory().setItem(hotbarSlot, skillItem);
     }
-
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
@@ -1365,18 +1536,46 @@ public class SkillManager {
     }
 
     public static int getCooldownByLevel(Player player, Skill skill) {
-        // Lấy cooldown gốc và level của kỹ năng
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        if (playerData == null) return skill.getCooldown();
 
-        int cooldown = skill.getCooldown();
-        String name = skill.getName();
-        int level = playerData.getSkillLevel(name);
+        int baseCooldown = skill.getCooldown();
+        int level = playerData.getSkillLevel(skill.getName());
 
-        // Giảm 10% cooldown cho mỗi cấp kỹ năng
-//        Bukkit.getLogger().info("A DU " + level);  // Log level để kiểm tra
+        // ✅ Giảm 2% mỗi cấp, tối đa 80%
+        double levelReduction = Math.min(level * 0.04, 0.5);
+        double cooldownAfterLevel = baseCooldown * (1.0 - levelReduction);
 
-        int reducedCooldown = cooldown - (int)(level * cooldown / 10.0); // Chuyển thành số thực rồi làm tròn
-        return Math.max(reducedCooldown, 1); // Đảm bảo cooldown tối thiểu là 1 giây
+        // ✅ Áp dụng CDR từ stats (tối đa 40%)
+        double cdr = 0.0;
+        if (playerData.getSTATS() != null) {
+            cdr = Math.min(playerData.getSTATS().getCDR(), 0.4);
+        }
+
+        double finalCooldown = cooldownAfterLevel * (1.0 - cdr);
+        Bukkit.getLogger().info("Cooldown after level reduction: " + cooldownAfterLevel);
+        Bukkit.getLogger().info("Cooldown after applying CDR: " + finalCooldown);
+
+        return Math.max((int) Math.round(finalCooldown), 1);
     }
+
+    public static boolean hasPrerequisite(Player player, Skill skill) {
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        Map<String, Integer> requiredSkills = skill.getPrerequisites();
+
+        if (requiredSkills == null || requiredSkills.isEmpty()) return true;
+
+        for (Map.Entry<String, Integer> entry : requiredSkills.entrySet()) {
+            String requiredSkill = entry.getKey();
+            int requiredLevel = entry.getValue();
+
+            Integer playerSkillLevel = playerData.getSkillLevel(requiredSkill);
+            if (playerSkillLevel == null || playerSkillLevel < requiredLevel) {
+                return false;
+            }
+        }
+        return true;
+    }
+
 
 }

@@ -2,6 +2,7 @@ package king.rpgtest.Class.XaThu.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -18,11 +19,12 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.Map;
 
 public class LietHoaTien extends Skill {
 
-    public LietHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public LietHoaTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final int damage = super.getDamage();
@@ -91,21 +93,13 @@ public class LietHoaTien extends Skill {
                 }
 
                 if (target != null) {
-                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.6, target);
-                    // Kiểm tra xem mục tiêu có phải là người chơi trong danh sách phân chia không
-                    if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
-                        SkillManager.gaydmgSkill((Player) target, player, finaldmg);
-                        itemDisplay.remove();
-                        deactivateSkill(player);
-                        cancel();
-                        return;
-                    }
-
                     // Nếu mục tiêu không phải Player trong phân chia, gây sát thương và nổ
                     SkillManager.itemdisplaySkill(target, target.getLocation(), Material.PAPER, 2726, 2731, 2, 0, 90, 0, 0);
                     triggerExplosion(player, itemDisplay.getLocation());
                     target.setVelocity(target.getVelocity().setY(1.0));  // Thêm lực đẩy lên
-                    SkillManager.gaydmgSkill(player, target, finaldmg);
+
+                    DamageSystem.dealDamage(player, target, damage, true, false, 1.6);
+
                     itemDisplay.remove();
                     cancel();
                 } else {

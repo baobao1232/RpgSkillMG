@@ -3,6 +3,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -25,10 +26,12 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.util.Map;
+
 public class HuyetPhe extends Skill {
 
-    public HuyetPhe(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public HuyetPhe(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();
@@ -129,10 +132,8 @@ public class HuyetPhe extends Skill {
                             this.cancel();
                             return;
                         }
-
-                        int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.3, target);
                         HuyetPheDebuff.apply(target);
-                        SkillManager.gaydmgSkill(caster, target, finaldmg);
+                        DamageSystem.dealDamage(caster, target, damage, true, false, 1.3);
                         target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, duration * 20, 3));
                         target.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, duration * 20, 3));
                         arrow.remove();

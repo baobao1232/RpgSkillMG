@@ -43,7 +43,6 @@ public class ItemUpdateListener implements Listener {
     }
 
     private BukkitTask cuongHoaTask;
-    //TODO:: lam tiep cuong hoa nha
     @EventHandler
     public void GuiCuongHoa(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
@@ -246,14 +245,16 @@ public class ItemUpdateListener implements Listener {
     }
 
     // Phương thức kiểm tra xem cấp độ cường hoá của vật phẩm hợp lệ với đá cường hoá không
-    private boolean isCuongHoaLevelValid(int itemCuongHoaLevel, int stoneCuongHoaLevel) {
-        // Đưa ra logic kiểm tra xem cấp độ cường hoá của vật phẩm có hợp lệ với đá cường hoá không
-        if (stoneCuongHoaLevel == 1 && itemCuongHoaLevel < 3) {
-            return true;
-        } else if (stoneCuongHoaLevel == 2 && itemCuongHoaLevel >= 3 && itemCuongHoaLevel < 6) {
-            return true;
-        } else if (stoneCuongHoaLevel == 3 && itemCuongHoaLevel >= 6 && itemCuongHoaLevel < 9) {
-            return true;
+    private boolean isCuongHoaLevelValid(int itemLevel, int stoneLevel) {
+        int[][] levelRanges = {
+                {0, 3},  // stone level 1
+                {3, 6},  // stone level 2
+                {6, 9}   // stone level 3
+        };
+
+        if (stoneLevel >= 1 && stoneLevel <= 3) {
+            int[] range = levelRanges[stoneLevel - 1];
+            return itemLevel >= range[0] && itemLevel < range[1];
         }
         return false;
     }
@@ -365,42 +366,30 @@ public class ItemUpdateListener implements Listener {
             }
 
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_success",null));
-        }else{
-            if (getCurrentCuongHoaLevel(itemToUpgrade) >= 4) {
-                if(buaBaoHo != null){
-                    player.getOpenInventory().setItem(18, null);
-                    player.getOpenInventory().setItem(20, null);
-                    player.getOpenInventory().setItem(13, null);
-                    player.getOpenInventory().setItem(31, null);
-                    player.getOpenInventory().setItem(26, itemToUpgrade);
-                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail_protect",null));
-                }else{
-                    // Nếu cường hóa ở cấp độ +4 trở lên, xóa mất vật phẩm được cường hóa
-                    player.getOpenInventory().setItem(18, null);
-                    player.getOpenInventory().setItem(20, null);
-                    player.getOpenInventory().setItem(13, null);
-                    player.getOpenInventory().setItem(31, null);
+        } else {
+            if (buaBaoHo == null){
+                resetCuongHoa(itemToUpgrade);
 
-                    String itemName = getItemName(itemToUpgrade);
-                    player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
-
-                    String broadcastMessage = String.format(
-                            Main.getPlugin().getConfig().getString("message.items.admin.item_update_fail_broadcast"),
-                            player.getName(), itemName, cuongHoaLevel
-                    );
-
-                    Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', broadcastMessage));
-                }
-            } else {
-                // Nếu cường hóa ở cấp độ dưới +4, thông báo cường hoá thất bại
+                // Xoá nguyên liệu và giữ lại item
                 player.getOpenInventory().setItem(18, null);
                 player.getOpenInventory().setItem(20, null);
                 player.getOpenInventory().setItem(13, null);
                 player.getOpenInventory().setItem(31, null);
                 player.getOpenInventory().setItem(26, itemToUpgrade);
-                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail",null));
+
+                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
             }
+
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
+
+//            String itemName = getItemName(itemToUpgrade);
+//            String broadcastMessage = String.format(
+//                    Main.getPlugin().getConfig().getString("message.items.admin.item_update_fail_broadcast"),
+//                    player.getName(), itemName, cuongHoaLevel
+//            );
+//            Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', broadcastMessage));
         }
+
     }
 
     private String getItemName(ItemStack item) {
@@ -639,6 +628,8 @@ public class ItemUpdateListener implements Listener {
             case "HP": return "Sinh lực";
             case "SPD": return "Tốc độ di chuyển";
             case "XPBONUS": return "Kinh nghiệm cộng thêm";
+            case "ID": return "Xuyên giáp";
+
             default: return "N/A";
         }
     }
@@ -647,6 +638,54 @@ public class ItemUpdateListener implements Listener {
     private String convertDexToPercentage(int oldUpValue) {
         double percentValue = oldUpValue * 0.30;
         return String.format("%.2f%%", percentValue);
+    }
+
+    private void resetCuongHoa(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return;
+
+        ItemMeta meta = item.getItemMeta();
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+
+        NamespacedKey levelKey = new NamespacedKey(Main.getPlugin(), "lvcuonghoa");
+        container.set(levelKey, PersistentDataType.INTEGER, 0);
+
+        Set<NamespacedKey> keys = new HashSet<>(container.getKeys());
+        for (NamespacedKey key : keys) {
+            if (key.getKey().endsWith("_up")) {
+                container.set(key, PersistentDataType.INTEGER, 0);
+            }
+        }
+
+        List<String> lore = meta.getLore();
+        if (lore != null) {
+            List<String> newLore = new ArrayList<>();
+            for (String line : lore) {
+                // Loại bỏ phần (+số) nhưng vẫn giữ nguyên màu
+                String cleaned = removePlusNumber(line);
+
+                newLore.add(cleaned); // Thêm dòng đã sửa vào danh sách mới
+            }
+            meta.setLore(newLore); // Cập nhật lore mới vào item
+        }
+
+        String itemName = meta.getDisplayName();
+        if (itemName != null) {
+            String stripped = ChatColor.stripColor(itemName);
+            if (stripped.matches(".*\\s\\+\\d+(\\.\\d+)?%?$")) {
+                // Xóa phần " +5", " +5%", v.v. khỏi bản gốc có màu
+                itemName = itemName.replaceAll("§.\\+\\d+(\\.\\d+)?%?", "") // xóa cụm như "§f+5"
+                        .replaceAll("\\s+\\+\\d+(\\.\\d+)?%?", ""); // fallback nếu không có màu
+                meta.setDisplayName(itemName);
+            }
+        }
+
+        item.setItemMeta(meta); // Cập nhật ItemMeta vào item
+    }
+
+    private String removePlusNumber(String line) {
+        // Xoá đoạn "(+1)", "(+1.5%)", kể cả có mã màu, nhưng giữ nguyên khoảng trắng đầu dòng
+        return line.replaceAll("\\(§.?\\+[^\\)]*\\)$", "")
+                .replaceAll("\\(\\+[^\\)]*\\)$", "");
     }
 
 }

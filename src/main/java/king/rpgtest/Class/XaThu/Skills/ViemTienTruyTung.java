@@ -2,6 +2,7 @@ package king.rpgtest.Class.XaThu.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -16,6 +17,7 @@ import org.bukkit.util.Vector;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -27,8 +29,8 @@ public class ViemTienTruyTung extends Skill {
 
     private final Set<ItemDisplay> activeDisplays = new HashSet<>();
 
-    public ViemTienTruyTung(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public ViemTienTruyTung(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     @Override
@@ -83,7 +85,6 @@ public class ViemTienTruyTung extends Skill {
             fireworkDisplay.setPersistent(false);
             activeDisplays.add(fireworkDisplay);
 
-            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.8, target);
             SkillManager.itemdisplaySkill(target, null,Material.PAPER, 2782, 2788, 1,0,0,0,0);
             new BukkitRunnable() {
                 boolean isRising = true;
@@ -138,7 +139,7 @@ public class ViemTienTruyTung extends Skill {
 
                         if (loc.distanceSquared(target.getLocation()) < 0.5) {
                             if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
-                                target.damage(finaldmg, caster);
+                                DamageSystem.dealDamage((Player) target, caster, damage, true, false, 1.7);
                                 target.getWorld().createExplosion(target.getLocation(), 0, false, false);
                                 fireworkDisplay.remove();
                                 activeDisplays.remove(fireworkDisplay);
@@ -148,7 +149,9 @@ public class ViemTienTruyTung extends Skill {
                                 return;
                             }
                             SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
-                            target.damage(finaldmg, caster);
+
+                            DamageSystem.dealDamage(caster, target, damage, true, false, 1.8);
+
                             target.getWorld().createExplosion(target.getLocation(), 0, false, false);
                             fireworkDisplay.remove();
                             activeDisplays.remove(fireworkDisplay);

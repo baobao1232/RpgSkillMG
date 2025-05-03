@@ -1,6 +1,7 @@
 package king.rpgtest.Class.XaThu.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -18,8 +19,8 @@ import java.util.*;
 
 public class ThienHoaLoanTien extends Skill {
 
-    public ThienHoaLoanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public ThienHoaLoanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     String name = super.getName();
@@ -196,9 +197,8 @@ public class ThienHoaLoanTien extends Skill {
 
                         // Kiểm tra xem thực thể có trong danh sách bị ảnh hưởng gần đây không
                         if (!affectedEntities.contains(target.getUniqueId())) {
-                            int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 2.0, target);
-                            PlayerDataManager.showHologram(target, "attack", finaldmg);
-                            target.damage(finaldmg);
+                            DamageSystem.dealDamage(caster, target, damage, true, false, 2.0);
+
 
                             affectedEntities.add(target.getUniqueId());
                             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> affectedEntities.remove(target.getUniqueId()), cooldownTime);

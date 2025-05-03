@@ -2,6 +2,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -21,12 +22,14 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.util.Map;
+
 import static king.rpgtest.SkillSystem.SkillManager.LayTargetTrongTamNhin;
 
 public class QuyAm extends Skill {
 
-    public QuyAm(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public QuyAm(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();
@@ -207,9 +210,7 @@ public class QuyAm extends Skill {
                     return;
                 }
 
-                // Gây sát thương cho target
-                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.2, target);
-                SkillManager.gaydmgSkill(caster, target, finaldmg);
+                DamageSystem.dealDamage(caster, target, damage, true, false, 1.2);
 
                 seconds++;
             }

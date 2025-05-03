@@ -2,6 +2,7 @@ package king.rpgtest.Class.XaThu.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -15,12 +16,13 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.util.Map;
 import java.util.Random;
 
 public class LoanKichTien extends Skill {
 
-    public LoanKichTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public LoanKichTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final int damage = super.getDamage();
@@ -96,11 +98,10 @@ public class LoanKichTien extends Skill {
                     // Hiệu ứng va chạm
                     player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, itemDisplay.getLocation(), 1);
                     player.getWorld().playSound(itemDisplay.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-                    int finaldmg = SkillManager.tinhDmgSkill(player, damage, name, 1.2, target);
 
                     if (target != null) {
                         // Xử lý hiệu ứng khi trúng mục tiêu
-                        handleCollisionEffect(player, target, finaldmg);
+                        handleCollisionEffect(player, target);
                     }
 
                     // Xóa ItemDisplay sau khi xử lý
@@ -117,7 +118,7 @@ public class LoanKichTien extends Skill {
         }.runTaskTimer(Main.getPlugin(), 1L, 1L); // Kiểm tra và cập nhật mỗi tick
     }
 
-    private void handleCollisionEffect(Player shooter, LivingEntity target, int finaldmg) {
+    private void handleCollisionEffect(Player shooter, LivingEntity target) {
         CharacterData playerData = PlayerDataManager.getCharacterData(shooter);
         // Chọn ngẫu nhiên một trong ba hiệu ứng
         int durationTime = 2 + playerData.getSkillLevel(name);
@@ -147,6 +148,8 @@ public class LoanKichTien extends Skill {
                 shooter.getWorld().playSound(target.getLocation(), Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 1.0f, 1.0f);
                 break;
         }
-        target.damage(finaldmg, shooter);
+
+        DamageSystem.dealDamage(shooter, target, damage, true, false, 1.2);
+
     }
 }

@@ -3,6 +3,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
@@ -13,12 +14,13 @@ import org.bukkit.entity.*;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class BaoLietHoa extends Skill {
 
-    public BaoLietHoa(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public BaoLietHoa(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();
@@ -68,8 +70,8 @@ public class BaoLietHoa extends Skill {
 
                 if (SkillManager.isTargetInParty(caster, livingEntity)) continue;
 
-                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, livingEntity);
-                SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
+                DamageSystem.dealDamage(caster, livingEntity, damage, true, false, 1.4);
+
             }
         }
         deactivateSkill(caster);

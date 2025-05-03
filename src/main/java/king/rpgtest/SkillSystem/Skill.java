@@ -5,6 +5,8 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.Map;
+
 public abstract class Skill {
 
     private final String name;
@@ -17,8 +19,11 @@ public abstract class Skill {
     private int maxlevel;
     private int modelId;
     private final String cast;
+    private Map<String, Integer> prerequisites;
 
-    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel, int modelId, String cast) {
+
+    public Skill(String name, int levelRequired, int damage, int cooldown, int mana, String getclassNAME, int level, int maxlevel,
+                 int modelId, String cast,  Map<String, Integer> prerequisites) {
         this.name = name;
         this.levelRequired = levelRequired;
         this.damage = damage;
@@ -29,6 +34,8 @@ public abstract class Skill {
         this.maxlevel = maxlevel;
         this.modelId = modelId;
         this.cast = cast;
+        this.prerequisites = prerequisites;
+
     }
 
     public String getclassNAME(){
@@ -60,6 +67,14 @@ public abstract class Skill {
     public int getmaxLevel() { return maxlevel; }
 
     public int getmodelId() { return modelId; }
+
+    public Map<String, Integer> getPrerequisites() {
+        return prerequisites;
+    }
+
+    public void setPrerequisites(Map<String, Integer> prerequisites) {
+        this.prerequisites = prerequisites;
+    }
 
     protected boolean canActiveSkill(Player player){
         for(Skill skill : SkillManager.getSkillsList()){

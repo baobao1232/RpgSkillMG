@@ -3,7 +3,6 @@ package king.rpgtest.Class.KiemKhach.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.DamageSystem;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -19,12 +18,13 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class LuoiKiemBaoTap extends Skill {
 
-    public LuoiKiemBaoTap(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public LuoiKiemBaoTap(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final String name = super.getName();

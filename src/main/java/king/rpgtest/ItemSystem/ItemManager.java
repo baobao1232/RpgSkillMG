@@ -732,6 +732,7 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%stats_atkspd%", container, new NamespacedKey(plugin, "ATKSPD"), PersistentDataType.INTEGER, "N/A", "ATK value not found");
                 line = replacePlaceholder(line, "%stats_id%", container, new NamespacedKey(plugin, "ID"), PersistentDataType.INTEGER, "N/A", "ID value not found");
                 line = replacePlaceholder(line, "%stats_ba%", container, new NamespacedKey(plugin, "BA"), PersistentDataType.INTEGER, "N/A", "BA value not found.");
+                line = replacePlaceholder(line, "%stats_cdr%", container, new NamespacedKey(plugin, "CDR"), PersistentDataType.DOUBLE, "N/A", "BA value not found.");
                 line = replacePlaceholder(line, "%stats_dura%", container, new NamespacedKey(plugin, "durability"), PersistentDataType.INTEGER, "N/A", "Durability value not found");
                 line = replacePlaceholder(line, "%level_required%", container, new NamespacedKey(plugin, "level_required"), PersistentDataType.INTEGER, "N/A", "Required level value not found.");
                 line = replacePlaceholder(line, "%class_required%", container, new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, "N/A", "Required level value not found.");
@@ -793,7 +794,6 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, "DEX_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "AP_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "ID_UP"), PersistentDataType.INTEGER, 0);
-                container.set(new NamespacedKey(plugin, "CRIT_UP"), PersistentDataType.INTEGER, 0);
                 container.set(new NamespacedKey(plugin, "BA_UP"), PersistentDataType.INTEGER, 0);
             }
             // Thiết lập dữ liệu metadata cho giáp
@@ -1287,7 +1287,8 @@ public class ItemManager {
         // Xác định danh sách stats dựa trên loại item
         List<String> validStats;
         if (isWeapon(item)) {
-            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD", "ID", "FIRE", "WILTED", "POISON", "ICE");
+//            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD", "ID", "FIRE", "WILTED", "POISON", "ICE");
+            validStats = Arrays.asList("STR", "DEX", "AP", "ATKSPD", "ID");
         } else if (isArmor(item)) {
             validStats = Arrays.asList("STR", "DEX", "AP", "DEF", "MP", "HP", "SPD", "XPBONUS", "ATKSPD");
         } else if (isTrangSuc(item)) {
@@ -2003,6 +2004,7 @@ public class ItemManager {
         int spd = getStatFromItem(armor, "SPD");
         int atkspd = getStatFromItem(armor, "ATKSPD");
         int ba = getStatFromItem(armor, "BA");
+        double cdr = getStatFromItem(armor, "CDR");
 
         int str_up = getStatFromItem(armor, "STR_UP");
         int hp_up = getStatFromItem(armor, "HP_UP");
@@ -2012,6 +2014,7 @@ public class ItemManager {
         int spd_up = getStatFromItem(armor, "SPD_UP");
         int atkspd_up = getStatFromItem(armor, "ATKSPD_UP");
         int ba_up = getStatFromItem(armor, "BA_UP");
+        double cdr_up =  getStatFromItem(armor, "CDR_UP");
 
         str += str_up;
         hp += hp_up;
@@ -2021,6 +2024,7 @@ public class ItemManager {
         spd += spd_up;
         atkspd += atkspd_up;
         ba += ba_up;
+        cdr += cdr_up;
 
         PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
         PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
@@ -2030,6 +2034,7 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
         PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
+        PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, false);
     }
 
     public static void MacGiap(Player player, ItemStack armor) {
@@ -2044,6 +2049,7 @@ public class ItemManager {
         int spd = getStatFromItem(armor, "SPD");
         int atkspd = getStatFromItem(armor, "ATKSPD");
         int ba = getStatFromItem(armor, "BA");
+        double cdr = getStatFromItem(armor, "CDR");
 
         int str_up = getStatFromItem(armor, "STR_UP");
         int hp_up = getStatFromItem(armor, "HP_UP");
@@ -2053,6 +2059,7 @@ public class ItemManager {
         int spd_up = getStatFromItem(armor, "SPD_UP");
         int atkspd_up = getStatFromItem(armor, "ATKSPD_UP");
         int ba_up = getStatFromItem(armor, "BA_UP");
+        double cdr_up = getStatFromItem(armor, "CDR_UP");
 
         str += str_up;
         hp += hp_up;
@@ -2062,6 +2069,7 @@ public class ItemManager {
         spd += spd_up;
         atkspd += atkspd_up;
         ba += ba_up;
+        cdr += cdr_up;
 
         // Cập nhật các stats từ item giáp vào stats của người chơi
         PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
@@ -2072,6 +2080,7 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
         PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
+        PlayerDataManager.modifyStat(playerUUID,"CDR", cdr, false);
 
     }
 
@@ -2176,6 +2185,8 @@ public class ItemManager {
         if (item == null || item.getType() == Material.AIR) return false;
 
         if (!ItemListener.onCheckStatsRequierdWeap(player, item)) return false;
+
+        if (isDurabilityLow(player, item)) return false;
 
         if (isItemUnidentified(item)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_unidentified_use", null));

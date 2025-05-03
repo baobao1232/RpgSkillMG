@@ -3,6 +3,7 @@ package king.rpgtest.Class.XaThu.Skills;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
@@ -18,10 +19,11 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.List;
+import java.util.Map;
 
 public class LienHoanTien extends Skill {
-    public LienHoanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast);
+    public LienHoanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
     private final int damage = super.getDamage();
@@ -115,9 +117,9 @@ public class LienHoanTien extends Skill {
 
                                 // Kiểm tra nếu hitEntity là thành viên trong party
                                 if (!(hitEntity instanceof Player && partyMembers.contains((Player) hitEntity))) {
-                                    int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.4, hitEntity);
-                                    hitEntity.damage(finaldmg);
-                                    PlayerDataManager.showHologram(hitEntity, "attack", finaldmg);
+
+                                    DamageSystem.dealDamage(caster, hitEntity, damage,true, false, 1.4);
+
                                     bullet.getWorld().createExplosion(bullet.getLocation(), 0, false, false);
                                     bullet.remove();
                                     cancel();

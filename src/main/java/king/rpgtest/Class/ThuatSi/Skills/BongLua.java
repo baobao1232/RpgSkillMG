@@ -2,6 +2,7 @@ package king.rpgtest.Class.ThuatSi.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -18,10 +19,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Map;
+
 public class BongLua extends Skill {
 
-    public BongLua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast);
+    public BongLua(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
 
@@ -78,8 +81,7 @@ public class BongLua extends Skill {
                     continue;
                 }
 
-                int finaldmg = SkillManager.tinhDmgSkill(caster, damage, name, 1.3, livingEntity);
-                SkillManager.gaydmgSkill(caster, livingEntity, finaldmg);
+                DamageSystem.dealDamage(caster, livingEntity, damage, true, false, 1.3);
                 // Áp dụng hiệu ứng Slow
                 BongLuaDeBuff.apply(livingEntity);
                 livingEntity.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration, 3));

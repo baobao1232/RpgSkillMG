@@ -11,6 +11,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
@@ -24,60 +25,49 @@ public class NewbieListener implements Listener {
     private final double baseCooldown = 3.0; // Thời gian cooldown
 
     @EventHandler
-    public void onNewbieAttack(EntityDamageByEntityEvent event) {
-        if (!(event.getDamager() instanceof Player damager)) return;
-        UUID damagerUUID = damager.getUniqueId();
+    public void onNEWBIEATK(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player) {
+            Player player = (Player) event.getDamager();
+            UUID playerUUID = player.getUniqueId();
+            String playerCLASS = PlayerDataManager.getPlayerClass(player);
+            ItemStack item = player.getInventory().getItemInMainHand();
 
-        CharacterData damagerData = PlayerDataManager.getCharacterData(damager);
-        if (damagerData == null) return;
+            if (playerCLASS.equals("NEWBIE")) {
+                if (!ItemManager.checkAndWarn(player, item)) return;
+                if (!event.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) return;
 
-        boolean isNewbieDamager = "NEWBIE".equalsIgnoreCase(damagerData.getCLASS());
-
-        // Kiểm tra nếu người bị tấn công là Player
-        boolean isNewbieTarget = false;
-        if (event.getEntity() instanceof Player target) {
-            CharacterData targetData = PlayerDataManager.getCharacterData(target);
-            if (targetData != null) {
-                isNewbieTarget = "NEWBIE".equalsIgnoreCase(targetData.getCLASS());
-            }
-        }
-
-        // Nếu cả người tấn công và mục tiêu đều là "NEWBIE", hủy sự kiện
-        if (isNewbieDamager && isNewbieTarget) {
-            event.setCancelled(true);
-            damager.sendMessage("Bạn không thể tấn công người chơi khác khi đang là NEWBIE!");
-            return;
-        }
-
-        // Nếu chỉ người tấn công là NEWBIE, kiểm tra cooldown
-        if (isNewbieDamager) {
-
-            ItemStack item = damager.getInventory().getItemInMainHand();
-            if (!ItemManager.checkAndWarn(damager, item)) return;
-
-            long currentTime = System.currentTimeMillis();
-
-            double baseCooldown = 3.0; // cooldown cơ bản cho newbie
-            double atkCooldown = PlayerDataManager.getAttackCooldown(damager, baseCooldown);
-
-            if (attackTimestamps.containsKey(damagerUUID)) {
-                long lastATK = attackTimestamps.get(damagerUUID);
-                if (currentTime - lastATK < atkCooldown * 1000) {
-                    event.setCancelled(true);
-                    return;
+                // Check nếu target là NEWBIE player thì không gây damage
+                if (event.getEntity() instanceof Player targetPlayer) {
+                    String targetClass = PlayerDataManager.getPlayerClass(targetPlayer);
+                    if (targetClass.equalsIgnoreCase("NEWBIE")) {
+                        event.setCancelled(true);
+                        player.sendMessage("Bạn không thể tấn công người chơi NEWBIE khác!");
+                        return;
+                    }
                 }
+
+                long currentTime = System.currentTimeMillis();
+                double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
+
+                if (attackTimestamps.containsKey(playerUUID)) {
+                    long lastATK = attackTimestamps.get(playerUUID);
+                    if (currentTime - lastATK < atkCooldown * 1000) {
+                        event.setCancelled(true);
+                        return;
+                    }
+                }
+
+                LivingEntity target = (LivingEntity) event.getEntity();
+                event.setCancelled(true); // CANCEL Minecraft default damage luôn
+
+                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                player.sendMessage("côldown: " + atkCooldown * 20);
+                player.sendMessage("default cooldown: " + atkCooldown);
+
+                attackTimestamps.put(playerUUID, currentTime);
+                player.setCooldown(player.getItemInHand().getType(), (int) (atkCooldown * 20));
             }
-            LivingEntity target = (LivingEntity) event.getEntity();
-            event.setCancelled(true); // CANCEL Minecraft default damage luôn
-
-            // Tính toán và tự gây damage theo hệ thống custom
-            int finalDamage = DamageSystem.dealDamage(damager, target, 0, false, false, 1.0);
-
-            // Cập nhật cooldown
-            attackTimestamps.put(damagerUUID, currentTime);
-            damager.setCooldown(damager.getItemInHand().getType(), (int) (atkCooldown * 20));
         }
     }
-
 
 }

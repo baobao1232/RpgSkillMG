@@ -100,7 +100,10 @@ public class SkillLore {
         skillInfoMap.put("Cánh Cửa Tử Vong", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
     }
 
-    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana, int levelRequired, int level, int maxlevel, int modelId, String cast, Player player, String guiType) {
+    public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana,
+                                    int levelRequired, int level, int maxlevel, int modelId, String cast,
+                                    Player player, String guiType, String prerequisites){
+
         if (item == null || !item.hasItemMeta()) {
             return item;
         }
@@ -1287,7 +1290,9 @@ public class SkillLore {
                     lore.add("");
                     lore.add("  &c• &fLevels req: &e" + levelRequired);
                     lore.add("  &c• &fSkill Points: &a" + playerData.getSTATS().getSkillPoints());
+                    lore.add("  &c• &fPrerequisite Skill: &e" + prerequisites); // Thêm yêu cầu kỹ năng
                     lore.add("");
+
                     lore.add("&8[&f᎘&8/&f᎙&8] &fCộng điểm");
                     break;
             }

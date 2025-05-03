@@ -162,17 +162,35 @@ public class SkillListener implements Listener {
                     Set<Integer> validSlots = new HashSet<>(Arrays.asList(0,1,2,3,4,5,6,7,9,10,11,12,13,14,15,16,18,19,20,21,22,23,24,25,27,28,29,30,31,32,33,34,36,37,38,39,40,41,42,43));
 
                     if (itemMeta.getLore() != null && validSlots.contains(skillClicked)) {
-                        // Retrieve the skill from the clicked item
                         Skill skill = SkillManager.getSkillFromItem(clickedItem);
 
                         if (skill != null) {
                             if (playerData.getLEVEL() >= skill.getLevelRequired()) {
+                                Map<String, Integer> prerequisites = skill.getPrerequisites();
+                                boolean hasAllPrereqs = true;
+
+                                if (prerequisites != null && !prerequisites.isEmpty()) {
+                                    for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
+                                        String requiredSkill = entry.getKey();
+                                        int requiredLevel = entry.getValue();
+
+                                        Integer skillLevelObj = playerData.getSkillLevel(requiredSkill);
+                                        int playerSkillLevel = skillLevelObj != null ? skillLevelObj : 0;
+
+                                        if (playerSkillLevel < requiredLevel) {
+                                            hasAllPrereqs = false;
+                                            player.sendMessage(ChatColor.RED + "Bạn cần kỹ năng [" + requiredSkill + "] cấp " + requiredLevel + " trước.");
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                if (!hasAllPrereqs) return;
+
                                 incrementSkillPoint(player);
                                 updateSkillItemLore(clickedItem, player);
                             } else {
                                 player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_level", null));
-//                                player.sendMessage("Lv cua ban la " + playerData.getLEVEL());
-//                                player.sendMessage("Lv skill cua ban " + skill.getLevelRequired());
                             }
                         } else {
                             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_error4404", null));
@@ -713,22 +731,22 @@ public class SkillListener implements Listener {
     private void applySkillPassive(Player player, String itemName, int newlevel){
         // Gọi phương thức applyPassiveKiemVuTinhThong
         if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
-            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123, "");
+            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123, "", null);
             skill.applyPassiveKiemVuTinhThong(player);
         }
 
         if (itemName.equals("Khí Thế Bùng Nổ")){
-            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "XATHU", newlevel, 5, 123, "");
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "XATHU", newlevel, 5, 123, "", null);
             skill.applyPassiveKhiTheBungNo(player);
         }
 
         if (itemName.equals("Cố Thủ")){
-            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123, "");
+            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123, "", null);
             skill.applyCoThu(player);
         }
 
         if (itemName.equals("Tinh Hoa Pháp Thuật")){
-            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123, "");
+            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123, "", null);
             skill.applyTinhHoaPhapThuat(player);
 
         }

@@ -3,6 +3,7 @@ package king.rpgtest.Class.ThuatSi;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -108,9 +109,9 @@ public class ThuatSiListener implements Listener {
                             if (entity instanceof LivingEntity && !entity.equals(player)) {
                                 LivingEntity target = (LivingEntity) entity;
 
-                                double damage = PlayerDataManager.getPlayerDamage(player, 1, target);
-                                SkillManager.gaydmgSkill(player, target, (int) damage);
-                                player.sendMessage("so dmg la: " + (int) damage);
+
+                                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+
                                 Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize().multiply(0.5);
                                 knockback.setY(0.4);
                                 target.setVelocity(knockback);
@@ -135,6 +136,7 @@ public class ThuatSiListener implements Listener {
                 double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
                 player.setCooldown(itemInHand.getType(), (int)(cooldownSeconds * 20));
                 long cooldownTicks = (long) (cooldownSeconds * 20);
+                player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
 
                 new BukkitRunnable() {
                     @Override

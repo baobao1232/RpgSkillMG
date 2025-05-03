@@ -92,7 +92,7 @@ public class PlayerDataManager {
                 }
             } else {
                 //Bukkit.getLogger().info("������ Không tìm thấy dữ liệu, tạo nhân vật mới...");
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0,0, 0);
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,0, 0);
                 Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
                 Map<String, Integer> defaultElements = new HashMap<>();
@@ -461,210 +461,290 @@ public class PlayerDataManager {
         }
     }
 
-    public static void modifyStat(UUID playerUUID, String statType, int value, boolean isAddition) {
+    public static void modifyStat(UUID playerUUID, String statType, Number value, boolean isAddition) {
         PlayerData playerData = playerDataCache.get(playerUUID);
         Player player = Bukkit.getPlayer(playerUUID);
 
-        if (playerData != null) {
-            // Lấy dữ liệu character từ playerData (mỗi player có thể có nhiều nhân vật)
-            int selectedCharacterId = playerData.getLastCharacterSelect();
-            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
-            Stats stats = characterData.getSTATS(); // Lấy Stats từ CharacterData
-            Map<String, Integer> elements = characterData.getELEMENTS(); // Lấy ELEMENTS từ CharacterData
-            switch (statType.toLowerCase()) {
-                case "hp":
-                    int currentHP = stats.getHP();
-                    if (isAddition) {
-                        stats.setHP(currentHP + value);
-                    } else {
-                        stats.setHP(Math.max(0, currentHP - value)); // Đảm bảo HP không âm
-                    }
-
-                    int maxHP = characterData.getMAXHP();
-                    characterData.setMAXHP(maxHP);
-                    player.setMaxHealth(maxHP);
-                    player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
-                    player.setHealthScale(20.0);
-
-                    // 🔍 Debug message
-                    player.sendMessage(ChatColor.YELLOW + "DEBUG: maxHP = " + maxHP);
-                    Bukkit.getLogger().info("DEBUG: Player " + player.getName() + " - maxHP = " + maxHP);
-                    break;
-
-
-                case "mp":
-                    int currentMP = stats.getMP();
-                    if (isAddition) {
-                        stats.setMP(currentMP + value);
-                        characterData.setMAXMP(characterData.getMAXMP()); // Cập nhật lại MAXMP nếu cần
-                    } else {
-                        if (currentMP - value >= 0) {
-                            stats.setMP(currentMP - value);
-                            int currentMaxMP = characterData.getMAXMP();
-                            if (currentMaxMP > 5) {
-                                characterData.setMAXMP(currentMaxMP - 5); // Giảm 5 MAXMP nếu cần
-                            }
-                        } else {
-                            stats.setMP(0);
-                        }
-                    }
-                    break;
-
-                case "str":
-                    int currentSTR = stats.getSTR();
-                    if (isAddition) {
-                        stats.setSTR(currentSTR + value);
-                    } else {
-                        stats.setSTR(Math.max(currentSTR - value, 1)); // Không để STR âm
-                    }
-                    break;
-
-                case "dex":
-                    int currentDEX = stats.getDEX();
-                    if (isAddition) {
-                        stats.setDEX(currentDEX + value);
-                    } else {
-                        stats.setDEX(Math.max(currentDEX - value, 1)); // Không để DEX âm
-                    }
-                    break;
-
-                case "ap":
-                    int currentAP = stats.getAP();
-                    if (isAddition) {
-                        stats.setAP(currentAP + value);
-                    } else {
-                        stats.setAP(Math.max(currentAP - value, 1)); // Không để AP âm
-                    }
-                    break;
-
-                case "spd":
-                    int currentSPD = stats.getSPD();
-                    if (isAddition) {
-                        stats.setSPD(currentSPD + value);
-                        setPlayerSpeed(player, currentSPD + value);
-                    } else {
-                        int newSPD = Math.max(currentSPD - value, 1);
-                        stats.setSPD(newSPD);
-                        setPlayerSpeed(player, newSPD);
-                    }
-                    break;
-
-                case "def":
-                    int currentDEF = stats.getDEF();
-                    if (isAddition) {
-                        stats.setDEF(currentDEF + value);
-                    } else {
-                        stats.setDEF(Math.max(currentDEF - value, 1)); // Không để DEF âm
-                    }
-                    break;
-
-                case "xpbonus":
-                    int currentXPBonus = stats.getXPBONUS();
-                    if (isAddition) {
-                        stats.setXPBONUS(currentXPBonus + value);
-                    } else {
-                        stats.setXPBONUS(Math.max(currentXPBonus - value, 0)); // Không để XPBonus âm
-                    }
-                    break;
-
-                case "totalpoints":
-                    int currentTotalPoints = stats.gettotalPoints();
-                    if (isAddition) {
-                        stats.settotalPoints(currentTotalPoints + value);
-                    } else {
-                        stats.settotalPoints(Math.max(currentTotalPoints - value, 0)); // Không để totalPoints âm
-                    }
-                    break;
-
-                case "skillpoints":
-                    int currentSkillPoints = stats.getSkillPoints();
-                    if (isAddition) {
-                        stats.setSkillPoints(currentSkillPoints + value);
-                    } else {
-                        stats.setSkillPoints(Math.max(currentSkillPoints - value, 0)); // Không để skillPoints âm
-                    }
-                    break;
-
-                case "atkspd":
-                    int currentAtkSPD = stats.getATKSPD();
-                    if (isAddition) {
-                        stats.setATKSPD(currentAtkSPD + value);
-                    } else {
-                        stats.setATKSPD(Math.max(currentAtkSPD - value, 1)); // Không để ATKSPD âm
-                    }
-                    break;
-
-                case "level":
-                    if (isAddition) {
-                        int currentLevel = characterData.getLEVEL();
-                        int newLevel = currentLevel + value;
-                        characterData.setLEVEL(newLevel);
-                        player.setLevel(newLevel);
-                    }
-                    break;
-                case "soul":
-                    if (isAddition) {
-                        int currentSoul = characterData.getSOUL();
-                        int newSoul = Math.min(currentSoul + value, 100); // Giới hạn tối đa 100
-                        characterData.setSOUL(newSoul);
-                    }
-                    break;
-                case "id":
-                    int currentID = stats.getID();
-
-                    if (isAddition) {
-                        stats.setID(currentID + value);
-                    }else{
-                        stats.setID(Math.max(currentID - value, 0));
-                    }
-                    break;
-                case "fire":
-                    // Xử lý yếu tố Lửa
-                    int currentFire = elements.getOrDefault("FIRE", 0);
-                    if (isAddition) {
-                        elements.put("FIRE", currentFire + value);
-                    } else {
-                        elements.put("FIRE", Math.max(0, currentFire - value)); // Đảm bảo không âm
-                    }
-                    break;
-                case "poison":
-                    // Xử lý yếu tố Độc
-                    int currentPoison = elements.getOrDefault("POISON", 0);
-                    if (isAddition) {
-                        elements.put("POISON", currentPoison + value);
-                    } else {
-                        elements.put("POISON", Math.max(0, currentPoison - value)); // Đảm bảo không âm
-                    }
-                    break;
-                case "wilted":
-                    // Xử lý yếu tố Khô héo
-                    int currentWilted = elements.getOrDefault("WILTED", 0);
-                    if (isAddition) {
-                        elements.put("WILTED", currentWilted + value);
-                    } else {
-                        elements.put("WILTED", Math.max(0, currentWilted - value)); // Đảm bảo không âm
-                    }
-                    break;
-                case "ice":
-                    // Xử lý yếu tố Băng
-                    int currentIce = elements.getOrDefault("ICE", 0);
-                    if (isAddition) {
-                        elements.put("ICE", currentIce + value);
-                    } else {
-                        elements.put("ICE", Math.max(0, currentIce - value)); // Đảm bảo không âm
-                    }
-                    break;
-                default:
-                    Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
-                    return;
-            }
-
-            characterData.setSTATS(stats); // Lưu lại stats vào CharacterData
-            Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
-        } else {
+        if (playerData == null) {
             Bukkit.getLogger().info("Không tìm thấy người chơi có UUID " + playerUUID);
+            return;
         }
+
+        int selectedCharacterId = playerData.getLastCharacterSelect();
+        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+        Stats stats = characterData.getSTATS();
+        Map<String, Integer> elements = characterData.getELEMENTS();
+
+        String key = statType.toLowerCase();
+        int intValue = value.intValue();
+        double doubleValue = value.doubleValue();
+
+        switch (key) {
+            case "hp" -> {
+                stats.setHP(Math.max(0, stats.getHP() + (isAddition ? intValue : -intValue)));
+                int maxHP = characterData.getMAXHP();
+                player.setMaxHealth(maxHP);
+                player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+                player.setHealthScale(20.0);
+            }
+            case "mp" -> {
+                int currentMP = stats.getMP() + (isAddition ? intValue : -intValue);
+                stats.setMP(Math.max(0, currentMP));
+                if (!isAddition && currentMP < 0 && characterData.getMAXMP() > 5) {
+                    characterData.setMAXMP(characterData.getMAXMP() - 5);
+                }
+            }
+            case "str" -> stats.setSTR(Math.max(1, stats.getSTR() + (isAddition ? intValue : -intValue)));
+            case "dex" -> stats.setDEX(Math.max(1, stats.getDEX() + (isAddition ? intValue : -intValue)));
+            case "ap" -> stats.setAP(Math.max(1, stats.getAP() + (isAddition ? intValue : -intValue)));
+            case "spd" -> {
+                int newSPD = Math.max(1, stats.getSPD() + (isAddition ? intValue : -intValue));
+                stats.setSPD(newSPD);
+                setPlayerSpeed(player, newSPD);
+            }
+            case "def" -> stats.setDEF(Math.max(1, stats.getDEF() + (isAddition ? intValue : -intValue)));
+            case "xpbonus" -> stats.setXPBONUS(Math.max(0, stats.getXPBONUS() + (isAddition ? intValue : -intValue)));
+            case "totalpoints" -> stats.settotalPoints(Math.max(0, stats.gettotalPoints() + (isAddition ? intValue : -intValue)));
+            case "skillpoints" -> stats.setSkillPoints(Math.max(0, stats.getSkillPoints() + (isAddition ? intValue : -intValue)));
+            case "atkspd" -> stats.setATKSPD(Math.max(1, stats.getATKSPD() + (isAddition ? intValue : -intValue)));
+            case "level" -> {
+                int newLevel = characterData.getLEVEL() + (isAddition ? intValue : 0);
+                characterData.setLEVEL(newLevel);
+                player.setLevel(newLevel);
+            }
+            case "soul" -> {
+                int newSoul = characterData.getSOUL() + (isAddition ? intValue : 0);
+                characterData.setSOUL(Math.min(newSoul, 100));
+            }
+            case "id" -> stats.setID(Math.max(0, stats.getID() + (isAddition ? intValue : -intValue)));
+            case "fire", "poison", "wilted", "ice" -> {
+                int currentElement = elements.getOrDefault(key.toUpperCase(), 0);
+                elements.put(key.toUpperCase(), Math.max(0, currentElement + (isAddition ? intValue : -intValue)));
+            }
+            case "cdr" -> {
+                double newCDR = stats.getCDR() + (isAddition ? doubleValue : -doubleValue);
+                stats.setCDR(Math.max(0.0, newCDR));
+            }
+            default -> Bukkit.getLogger().info("Loại chỉ số không hợp lệ: " + statType);
+        }
+
+        characterData.setSTATS(stats);
+        Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
     }
+
+
+//    public static void modifyStat(UUID playerUUID, String statType, Number value, boolean isAddition) {
+//        PlayerData playerData = playerDataCache.get(playerUUID);
+//        Player player = Bukkit.getPlayer(playerUUID);
+//
+//        if (playerData != null) {
+//            // Lấy dữ liệu character từ playerData (mỗi player có thể có nhiều nhân vật)
+//            int selectedCharacterId = playerData.getLastCharacterSelect();
+//            CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+//            Stats stats = characterData.getSTATS(); // Lấy Stats từ CharacterData
+//            Map<String, Integer> elements = characterData.getELEMENTS(); // Lấy ELEMENTS từ CharacterData
+//            switch (statType.toLowerCase()) {
+//                case "hp":
+//                    int currentHP = stats.getHP();
+//                    if (isAddition) {
+//                        stats.setHP(currentHP + value);
+//                    } else {
+//                        stats.setHP(Math.max(0, currentHP - value)); // Đảm bảo HP không âm
+//                    }
+//
+//                    int maxHP = characterData.getMAXHP();
+//                    characterData.setMAXHP(maxHP);
+//                    player.setMaxHealth(maxHP);
+//                    player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+//                    player.setHealthScale(20.0);
+//
+//                    // 🔍 Debug message
+//                    player.sendMessage(ChatColor.YELLOW + "DEBUG: maxHP = " + maxHP);
+//                    Bukkit.getLogger().info("DEBUG: Player " + player.getName() + " - maxHP = " + maxHP);
+//                    break;
+//
+//
+//                case "mp":
+//                    int currentMP = stats.getMP();
+//                    if (isAddition) {
+//                        stats.setMP(currentMP + value);
+//                        characterData.setMAXMP(characterData.getMAXMP()); // Cập nhật lại MAXMP nếu cần
+//                    } else {
+//                        if (currentMP - value >= 0) {
+//                            stats.setMP(currentMP - value);
+//                            int currentMaxMP = characterData.getMAXMP();
+//                            if (currentMaxMP > 5) {
+//                                characterData.setMAXMP(currentMaxMP - 5); // Giảm 5 MAXMP nếu cần
+//                            }
+//                        } else {
+//                            stats.setMP(0);
+//                        }
+//                    }
+//                    break;
+//
+//                case "str":
+//                    int currentSTR = stats.getSTR();
+//                    if (isAddition) {
+//                        stats.setSTR(currentSTR + value);
+//                    } else {
+//                        stats.setSTR(Math.max(currentSTR - value, 1)); // Không để STR âm
+//                    }
+//                    break;
+//
+//                case "dex":
+//                    int currentDEX = stats.getDEX();
+//                    if (isAddition) {
+//                        stats.setDEX(currentDEX + value);
+//                    } else {
+//                        stats.setDEX(Math.max(currentDEX - value, 1)); // Không để DEX âm
+//                    }
+//                    break;
+//
+//                case "ap":
+//                    int currentAP = stats.getAP();
+//                    if (isAddition) {
+//                        stats.setAP(currentAP + value);
+//                    } else {
+//                        stats.setAP(Math.max(currentAP - value, 1)); // Không để AP âm
+//                    }
+//                    break;
+//
+//                case "spd":
+//                    int currentSPD = stats.getSPD();
+//                    if (isAddition) {
+//                        stats.setSPD(currentSPD + value);
+//                        setPlayerSpeed(player, currentSPD + value);
+//                    } else {
+//                        int newSPD = Math.max(currentSPD - value, 1);
+//                        stats.setSPD(newSPD);
+//                        setPlayerSpeed(player, newSPD);
+//                    }
+//                    break;
+//
+//                case "def":
+//                    int currentDEF = stats.getDEF();
+//                    if (isAddition) {
+//                        stats.setDEF(currentDEF + value);
+//                    } else {
+//                        stats.setDEF(Math.max(currentDEF - value, 1)); // Không để DEF âm
+//                    }
+//                    break;
+//
+//                case "xpbonus":
+//                    int currentXPBonus = stats.getXPBONUS();
+//                    if (isAddition) {
+//                        stats.setXPBONUS(currentXPBonus + value);
+//                    } else {
+//                        stats.setXPBONUS(Math.max(currentXPBonus - value, 0)); // Không để XPBonus âm
+//                    }
+//                    break;
+//
+//                case "totalpoints":
+//                    int currentTotalPoints = stats.gettotalPoints();
+//                    if (isAddition) {
+//                        stats.settotalPoints(currentTotalPoints + value);
+//                    } else {
+//                        stats.settotalPoints(Math.max(currentTotalPoints - value, 0)); // Không để totalPoints âm
+//                    }
+//                    break;
+//
+//                case "skillpoints":
+//                    int currentSkillPoints = stats.getSkillPoints();
+//                    if (isAddition) {
+//                        stats.setSkillPoints(currentSkillPoints + value);
+//                    } else {
+//                        stats.setSkillPoints(Math.max(currentSkillPoints - value, 0)); // Không để skillPoints âm
+//                    }
+//                    break;
+//
+//                case "atkspd":
+//                    int currentAtkSPD = stats.getATKSPD();
+//                    if (isAddition) {
+//                        stats.setATKSPD(currentAtkSPD + value);
+//                    } else {
+//                        stats.setATKSPD(Math.max(currentAtkSPD - value, 1)); // Không để ATKSPD âm
+//                    }
+//                    break;
+//
+//                case "level":
+//                    if (isAddition) {
+//                        int currentLevel = characterData.getLEVEL();
+//                        int newLevel = currentLevel + value;
+//                        characterData.setLEVEL(newLevel);
+//                        player.setLevel(newLevel);
+//                    }
+//                    break;
+//                case "soul":
+//                    if (isAddition) {
+//                        int currentSoul = characterData.getSOUL();
+//                        int newSoul = Math.min(currentSoul + value, 100); // Giới hạn tối đa 100
+//                        characterData.setSOUL(newSoul);
+//                    }
+//                    break;
+//                case "id":
+//                    int currentID = stats.getID();
+//
+//                    if (isAddition) {
+//                        stats.setID(currentID + value);
+//                    }else{
+//                        stats.setID(Math.max(currentID - value, 0));
+//                    }
+//                    break;
+//                case "fire":
+//                    // Xử lý yếu tố Lửa
+//                    int currentFire = elements.getOrDefault("FIRE", 0);
+//                    if (isAddition) {
+//                        elements.put("FIRE", currentFire + value);
+//                    } else {
+//                        elements.put("FIRE", Math.max(0, currentFire - value)); // Đảm bảo không âm
+//                    }
+//                    break;
+//                case "poison":
+//                    // Xử lý yếu tố Độc
+//                    int currentPoison = elements.getOrDefault("POISON", 0);
+//                    if (isAddition) {
+//                        elements.put("POISON", currentPoison + value);
+//                    } else {
+//                        elements.put("POISON", Math.max(0, currentPoison - value)); // Đảm bảo không âm
+//                    }
+//                    break;
+//                case "wilted":
+//                    // Xử lý yếu tố Khô héo
+//                    int currentWilted = elements.getOrDefault("WILTED", 0);
+//                    if (isAddition) {
+//                        elements.put("WILTED", currentWilted + value);
+//                    } else {
+//                        elements.put("WILTED", Math.max(0, currentWilted - value)); // Đảm bảo không âm
+//                    }
+//                    break;
+//                case "ice":
+//                    // Xử lý yếu tố Băng
+//                    int currentIce = elements.getOrDefault("ICE", 0);
+//                    if (isAddition) {
+//                        elements.put("ICE", currentIce + value);
+//                    } else {
+//                        elements.put("ICE", Math.max(0, currentIce - value)); // Đảm bảo không âm
+//                    }
+//                    break;
+//                case "cdr":
+//                    double currentCDR = characterData.getSTATS().getCDR();
+//                    if (isAddition) {
+//                        characterData.getSTATS().setCDR(currentCDR + value);
+//                    } else {
+//                        characterData.getSTATS().setCDR(Math.max(0, currentCDR - value));
+//                    }
+//                    break;
+//                default:
+//                    Bukkit.getLogger().info("Loại chỉ số không hợp lệ.");
+//                    return;
+//            }
+//
+//            characterData.setSTATS(stats); // Lưu lại stats vào CharacterData
+//            Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
+//        } else {
+//            Bukkit.getLogger().info("Không tìm thấy người chơi có UUID " + playerUUID);
+//        }
+//    }
 
 
     // Hàm để cập nhật CURRENT MP
@@ -703,7 +783,7 @@ public class PlayerDataManager {
                 characterData.setCLASS("NEWBIE");  // Lớp mặc định
                 characterData.setSUBCLASS(new ArrayList<>());
                 characterData.setSTATS(new Stats( // Reset tất cả stats về mặc định
-                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 0
+                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0
                 ));
                 characterData.setMAXHP(10);
                 characterData.setMAXMP(5);      // Max MP
@@ -773,10 +853,28 @@ public class PlayerDataManager {
 
                     if (skill != null) {
                         ItemStack skillItem = createSkillItem(skillName);
+
+                        // Tạo prereqString từ các yêu cầu kỹ năng
+                        Map<String, Integer> prerequisites = skill.getPrerequisites();
+                        StringBuilder prereqString = new StringBuilder();
+                        if (prerequisites != null && !prerequisites.isEmpty()) {
+                            for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
+                                prereqString.append(entry.getKey())
+                                        .append(" cấp ")
+                                        .append(entry.getValue())
+                                        .append(", ");
+                            }
+                            // Xóa dấu phẩy cuối
+                            prereqString.setLength(prereqString.length() - 2);
+                        } else {
+                            prereqString.append("Không có yêu cầu");
+                        }
+
+                        // Thêm lore vào item
                         skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
                                 skill.getMana(), skill.getLevelRequired(), skillLevel,
                                 skill.getmaxLevel(), skill.getmodelId(), skill.getCast(),
-                                player, "skill");
+                                player, "skill", prereqString.toString());  // Truyền prereqString vào
 
                         hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
                     } else {
@@ -790,6 +888,7 @@ public class PlayerDataManager {
             }
         }
     }
+
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;
@@ -1188,7 +1287,7 @@ public class PlayerDataManager {
 
     public static double getAttackCooldown(Player player, Double baseCooldown) {
         double attackCooldownMin = 0.3;  // Giá trị tối thiểu cho thời gian hồi chiêu
-        double reductionFactor = 0.05;   // Hệ số giảm theo tốc độ tấn công
+        double reductionFactor = 0.07;   // Hệ số giảm theo tốc độ tấn công
 
         // Lấy CharacterData của người chơi
         CharacterData characterData = getCharacterData(player);
