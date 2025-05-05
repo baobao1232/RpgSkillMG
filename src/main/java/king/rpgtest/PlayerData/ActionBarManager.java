@@ -1,41 +1,14 @@
 package king.rpgtest.PlayerData;
 
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Cast.CastManager;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
 public class ActionBarManager {
-    private static String castText = ChatColor.YELLOW + "Cast: Không có"; // Mặc định không có cast
-    private static String titleText = ""; // Tiêu đề mặc định
-    private static String hpMpText = "";
-
-    public static void updateHPMP(Player player) {
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-
-        // Chuyển double thành int để không có số thập phân
-        int currentHP = (int) player.getHealth();
-        int maxHP = playerData.getMAXHP();
-        int currentMP = playerData.getCURRENTMP();
-        int maxMP = playerData.getMAXMP();
-
-        hpMpText = ChatColor.RED + "❤ HP: " + ChatColor.WHITE + currentHP + "/" + maxHP +
-                ChatColor.BLUE + " ❈ MP: " + ChatColor.WHITE + currentMP + "/" + maxMP;
-
-        titleText = "Soul: " + playerData.getSOUL();
-    }
-
-
-    public static void updateCast(String newCast) {
-        castText = ChatColor.YELLOW + newCast;
-    }
-
-    public static void updateTitle(String newTitle) {
-        titleText = ChatColor.GOLD + newTitle;
-    }
 
     public static void startGlobalActionBarTask() {
         new BukkitRunnable() {
@@ -43,18 +16,28 @@ public class ActionBarManager {
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     if (!player.isOnline()) continue;
+                    if (!CastManager.isCasting(player.getName())) continue;
 
-                    // Cập nhật HP/MP mỗi giây
-                    updateHPMP(player);
+                    String input = CastManager.getCast(player.getName());
+                    String required = CastManager.getRequiredCast(player.getName());
 
-                    // Gộp tất cả vào một action bar
-                    String actionBarMessage = castText + ChatColor.GRAY + " | " + hpMpText + ChatColor.GRAY + " | " + titleText;
+                    StringBuilder display = new StringBuilder();
+                    for (int i = 0; i < required.length(); i++) {
+                        char c = required.charAt(i);
+                        if (i < input.length()) {
+                            display.append("§a").append(c); // Đã nhập - xanh lá
+                        } else {
+                            display.append("§7").append(c); // Chưa nhập - xám
+                        }
 
-                    // Gửi action bar
-                    player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(actionBarMessage));
+                        if (i < required.length() - 1) {
+                            display.append(" §8- "); // Phân cách giữa các ký tự
+                        }
+                    }
+
+                    player.spigot().sendMessage(ChatMessageType.ACTION_BAR, new TextComponent(display.toString()));
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 20L); // Cập nhật mỗi giây
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Cập nhật mỗi 2 tick (0.1 giây)
     }
-
 }

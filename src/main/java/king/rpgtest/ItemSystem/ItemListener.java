@@ -100,9 +100,10 @@ public class ItemListener implements Listener {
                     boolean isValidItem = mainHandItem != null &&
                             itemRequiredClass != null &&
                             ItemManager.isWeaponItem(mainHandItem) &&
-                            itemRequiredClass.equals(playerClass) &&
+                            ItemManager.isClassAllowed(playerClass, itemRequiredClass) &&
                             onCheckStatsRequierdWeap(player, mainHandItem) &&
                             !itemManager.isItemUnidentified(mainHandItem);
+
 
                     if (!isValidItem) {
                         // Nếu item không hợp lệ => XÓA stats cũ nếu có
@@ -300,10 +301,15 @@ public class ItemListener implements Listener {
         int playerMP = playerData.getSTATS().getMP();
         String playerClass = playerData.getCLASS();
 
+        if (requiredClass != null) {
+            List<String> requiredClasses = Arrays.asList(requiredClass.split(","));
+            boolean isClassMatched = requiredClasses.stream()
+                    .map(String::trim)
+                    .anyMatch(c -> c.equalsIgnoreCase(playerClass));
 
-
-        if(!playerClass.equals(requiredClass)){
-            return false;
+            if (!isClassMatched) {
+                return false;
+            }
         }
 
         if(playerLV < requiredlv){
@@ -1824,18 +1830,6 @@ public class ItemListener implements Listener {
             }
         }
     }
-
-
-//    @EventHandler
-//    public void onPlayerUse(PlayerInteractEvent event) {
-//        ItemStack itemStack = event.getItem();
-//
-//        // Kiểm tra nếu item là vũ khí
-//        if (itemStack != null && isWeaponItem(itemStack)) {
-//            event.setCancelled(true);
-//            Bukkit.getLogger().info("Player tried using a weapon, but action is cancelled.");
-//        }
-//    }
 
     @EventHandler
     public void onPlayerHoeInteract(PlayerInteractEvent event) {

@@ -16,6 +16,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.HashMap;
 import java.util.UUID;
 
+import static king.rpgtest.PlayerData.ActionBarManager.startGlobalActionBarTask;
+
 public class CastHandler {
     private static final HashMap<UUID, Long> slowEffectMap = new HashMap<>();
 
@@ -99,42 +101,22 @@ public class CastHandler {
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);
 
-        showActionBar(startTime);
-    }
+        CastManager.setCastingStatus(caster.getName(), true);
+        CastManager.setRequiredCast(caster.getName(), requiredCast);
+        startGlobalActionBarTask();
 
-    private void showActionBar(long startTime) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!CastManager.isCasting(caster.getName())) {
-                    ActionBarManager.updateCast("Không có");
-                    cancel();
-                    return;
-                }
-
-                long elapsed = System.currentTimeMillis() - startTime;
-                long remaining = (timeout - elapsed) / 1000;
-
-                if (remaining <= 0) {
-                    ActionBarManager.updateCast("Không có");
-                    cancel();
-                    return;
-                }
-
-                String formattedCast = String.join("-", requiredCast.split(""));
-                ActionBarManager.updateCast(ChatColor.YELLOW + "Cast: " + formattedCast + ChatColor.RED + " | " + remaining + "s");
-            }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
     private void stopCasting() {
         System.out.println("Stopping casting for: " + caster.getName());
         CastManager.clearCastEvent(caster.getName());
+        CastManager.clearRequiredCast(caster.getName()); // <-- Đưa ra ngoài để luôn được gọi
         CastManager.setCastingStatus(caster.getName(), false);
 
         if (skill != null) {
             skill.deactivateSkill(caster); // Tắt kỹ năng khi cast bị hủy
         }
     }
+
 
 }

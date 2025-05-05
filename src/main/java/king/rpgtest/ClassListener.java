@@ -24,6 +24,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 public class ClassListener implements Listener {
@@ -77,10 +79,18 @@ public class ClassListener implements Listener {
         String requiredClass = PlayerDataManager.getRequiredClass(itemInHand);
 
         // Nếu item có yêu cầu class, nhưng không khớp với class người chơi → huỷ event
-        if (requiredClass != null && !requiredClass.equalsIgnoreCase(className)) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
-            event.setCancelled(true);
+        if (requiredClass != null) {
+            List<String> allowedClasses = Arrays.asList(requiredClass.split(","));
+            boolean matched = allowedClasses.stream()
+                    .map(String::trim)
+                    .anyMatch(c -> c.equalsIgnoreCase(className));
+
+            if (!matched) {
+                player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
+                event.setCancelled(true);
+            }
         }
+
     }
 
 }

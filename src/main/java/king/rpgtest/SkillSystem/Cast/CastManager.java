@@ -10,6 +10,9 @@ public class CastManager {
     // Lưu trữ trạng thái casting của player (true - đang casting, false - không)
     private static final ConcurrentHashMap<String, Boolean> castingStatusMap = new ConcurrentHashMap<>();
 
+    private static final ConcurrentHashMap<String, String> requiredCastMap = new ConcurrentHashMap<>();
+
+
     // Thêm chuỗi cast vào map (cập nhật chuỗi)
     public static void addCastEvent(String playerName, String castType) {
         // Lấy chuỗi cast hiện tại hoặc khởi tạo chuỗi mới
@@ -33,6 +36,12 @@ public class CastManager {
         return requiredCast.equals(castEvent.toString());
     }
 
+    public static String getCast(String playerName) {
+        StringBuilder castEvent = castMap.getOrDefault(playerName, new StringBuilder());
+        return castEvent.toString();
+    }
+
+
     // Xóa chuỗi cast sau khi hoàn thành
     public static void clearCastEvent(String playerName) {
         castMap.put(playerName, new StringBuilder());  // Xóa chuỗi cast đã lưu
@@ -49,4 +58,15 @@ public class CastManager {
         return castingStatusMap.getOrDefault(playerName, false);
     }
 
+    public static void setRequiredCast(String playerName, String requiredCast) {
+        requiredCastMap.put(playerName, requiredCast);
+    }
+
+    public static String getRequiredCast(String playerName) {
+        return requiredCastMap.getOrDefault(playerName, "");
+    }
+
+    public static void clearRequiredCast(String playerName) {
+        requiredCastMap.remove(playerName);
+    }
 }

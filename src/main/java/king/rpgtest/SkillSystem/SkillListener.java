@@ -766,9 +766,11 @@ public class SkillListener implements Listener {
         // Kiểm tra nếu action đến từ tay chính (main hand)
         if (event.getHand() == EquipmentSlot.HAND) {
             ItemStack item = player.getInventory().getItemInMainHand();
-            String itemRequiredClass = PlayerDataManager.getRequiredClass(item);
-            if(!itemRequiredClass.equals(playerClass)){
-                player.sendMessage(Main.getPlugin().getMessage("message.skills.member.skill_wrong_weapon",null));
+            String requiredClassList = PlayerDataManager.getRequiredClass(item);
+
+            if (!ItemManager.isClassAllowed(playerClass, requiredClassList)) {
+                player.sendMessage(Main.getPlugin().getMessage("message.skills.member.skill_wrong_weapon", null));
+                event.setCancelled(true); // Hủy sự kiện nếu class không khớp
                 return;
             }
 

@@ -70,6 +70,7 @@ public class Main extends JavaPlugin {
     private AdminItemsGUI adminItemsGUI;
     private File messageFile;
     private FileConfiguration messageConfig;
+    private SkillManager skillManager;
 
     @Override
     public void onEnable() {

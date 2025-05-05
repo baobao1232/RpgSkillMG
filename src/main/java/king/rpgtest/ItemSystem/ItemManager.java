@@ -30,6 +30,7 @@ import java.math.RoundingMode;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
 import static org.bukkit.Bukkit.getLogger;
@@ -195,7 +196,6 @@ public class ItemManager {
         }
 
         PersistentDataContainer container = meta.getPersistentDataContainer();
-        // Set unidentified status for weapons and armor
         if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
             // Tạo đối tượng File trỏ đến file cấu hình
             File configFile = new File(plugin.getDataFolder(), "config.yml");
@@ -208,28 +208,59 @@ public class ItemManager {
             coloredLore.clear(); // Clear lore for unidentified items
 
             NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
-            String itemType = checkItemType(itemStack); // Sử dụng hàm checkItemType để lấy giá trị
-            container.set(classRequiredKey, PersistentDataType.STRING, itemType);
+            List<String> classRequiredList = config.getStringList("class_required");
+            if (!classRequiredList.isEmpty()) {
+                String classRequiredString = String.join(",", classRequiredList);
+                meta.getPersistentDataContainer().set(classRequiredKey, PersistentDataType.STRING, classRequiredString);
+                Bukkit.getLogger().info("✅ Saved to PDC: " + classRequiredString);
+            }
+
 
             // Lấy danh sách các dòng lore từ cấu hình
             List<String> loreLines = config.getStringList("item_lore.lore");
-
+            Bukkit.getLogger().info("A du load lore ne");
             // Xử lý từng dòng lore
+            NamespacedKey classKey = new NamespacedKey(plugin, "class_required");
+
             for (String line : loreLines) {
-                // Thay thế placeholder
-                if (line.contains("%level%")) {
+                // Fix đúng placeholder YAML: %level_required%
+                if (line.contains("%level_required%")) {
                     String levelRequired = itemSection.getString("level_required");
-                    line = line.replace("%level%", levelRequired);
+                    line = line.replace("%level_required%", levelRequired != null ? levelRequired : "0");
                 }
                 if (line.contains("%class_required%")) {
-                    // Thay thế placeholder %class_required% bằng giá trị của class_required
-                    line = line.replace("%class_required%", convertTypeToLore(itemType));
+                    String classLore;
+                    PersistentDataContainer pdc = meta.getPersistentDataContainer();
+
+                    if (pdc.has(classKey, PersistentDataType.STRING)) {
+                        String classData = pdc.get(classKey, PersistentDataType.STRING);
+
+                        if (classData != null && !classData.isEmpty()) {
+                            List<String> classList = Arrays.asList(classData.split(","));
+
+                            String classDisplay = classList.stream()
+                                    .map(s -> {
+                                        String loreclass = ItemManager.convertTypeToLore(s);
+                                        return loreclass;
+                                    })
+                                    .collect(Collectors.joining(", "));
+
+                            classLore = "Class: " + classDisplay;
+                        } else {
+                            classLore = "Class: Không yêu cầu";
+                        }
+                    } else {
+                        classLore = "Class: Không yêu cầu";
+                    }
+
+                    line = line.replace("%class_required%", classLore);
                 }
-                // Dịch mã màu
+
                 line = ChatColor.translateAlternateColorCodes('&', line);
-                // Thêm vào lore
                 coloredLore.add(line);
             }
+
+
         } else {
             ConfigurationSection statsSection = itemSection.getConfigurationSection("stats");
             if (statsSection != null) {
@@ -488,7 +519,6 @@ public class ItemManager {
     private void setItemMetaGiamDinh(ConfigurationSection config, ItemMeta meta, ItemStack itemStack, File file) {
         List<String> lore = config.getStringList("lore");
         List<String> coloredLore = new ArrayList<>();
-        String itemType = checkItemType(itemStack);
         for (String line : lore) {
             coloredLore.add(parseGradient(line));
         }
@@ -515,15 +545,19 @@ public class ItemManager {
 
         if (isWeapon(itemStack)) {
             NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
-            NamespacedKey isWeaponKey = new NamespacedKey(plugin, "isweapon");  // Thêm tên namespace mới
+            NamespacedKey isWeaponKey = new NamespacedKey(plugin, "isweapon");
 
-            // Đặt giá trị `isweapon` là "true" vào itemStack
+            // Đặt giá trị isweapon = true
             container.set(isWeaponKey, PersistentDataType.STRING, "true");
 
-            // Đặt tên class_required nếu cần
-            container.set(classRequiredKey, PersistentDataType.STRING, itemType);
-        }
+            // Lấy class_required từ file YAML
+            List<String> classRequiredList = config.getStringList("class_required");
+            if (!classRequiredList.isEmpty()) {
+                String joined = String.join(",", classRequiredList);
+                container.set(classRequiredKey, PersistentDataType.STRING, joined);
+            }
 
+        }
 
         if (config.contains("update")) {
             String update_item = config.getString("update");
@@ -687,10 +721,14 @@ public class ItemManager {
                 }
             }
         }
-        String classRequiredConfig = config.getString("class_required");
-        if (classRequiredConfig != null) {
-            container.set(new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, classRequiredConfig);
+        List<String> classRequiredList = config.getStringList("class_required");  // Lấy danh sách từ file cấu hình
+        if (classRequiredList != null && !classRequiredList.isEmpty()) {
+            // Chuyển danh sách thành một chuỗi các class cách nhau bằng dấu phẩy
+            String classRequiredString = String.join(",", classRequiredList);
+            // Lưu vào PersistentDataContainer
+            container.set(new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING, classRequiredString);
         }
+
 
         String levelRequiredConfig = config.getString("level_required");
         if (levelRequiredConfig != null && levelRequiredConfig.contains("-")) {
@@ -1867,50 +1905,45 @@ public class ItemManager {
         return typeTranslated + numberConvert;
     }
 
-    public static String checkItemType(ItemStack itemStack) {
-        if (itemStack != null) {
-            switch (itemStack.getType()) {
-                case WOODEN_HOE:
-                    return "PHAPSUNGUYENTO";
-                case WOODEN_SWORD:
-                    return "KIEMKHACH";
-                case CROSSBOW:
-                    return "XATHU";
-                case IRON_HOE:
-                    return "MUCSU";
-                case IRON_SWORD:
-                    return "KISI";
-                case GOLDEN_SWORD:
-                    return "NEWBIE";
-                case WOODEN_SHOVEL:
-                    return "THUATSI";
+    public static String convertTypeToLore(String typeString) {
+        // Tách các class bằng dấu phẩy và loại bỏ khoảng trắng thừa
+        String[] types = typeString.split(",");
+        List<String> displayNames = new ArrayList<>();
+
+        for (String type : types) {
+            switch (type.trim().toUpperCase()) {
+                case "NEWBIE":
+                    displayNames.add("Newbie");
+                    break;
+                case "PHAPSUNGUYENTO":
+                    displayNames.add("Pháp Sư Nguyên Tố");
+                    break;
+                case "KIEMKHACH":
+                    displayNames.add("Kiếm Khách");
+                    break;
+                case "XATHU":
+                    displayNames.add("Xạ Thủ");
+                    break;
+                case "MUCSU":
+                    displayNames.add("Mục Sư");
+                    break;
+                case "KISI":
+                    displayNames.add("Kị Sĩ");
+                    break;
+                case "THUATSI":
+                    displayNames.add("Thuật Sĩ");
+                    break;
                 default:
-                    return "Khác";
+                    displayNames.add("Khách");
+                    break;
             }
         }
-        return "Khác";
+
+        // Gộp các tên class lại thành chuỗi
+        return String.join(", ", displayNames);
     }
 
-    public static String convertTypeToLore(String type) {
-        switch (type) {
-            case "NEWBIE":
-                return "Newbie";
-            case "PHAPSUNGUYENTO":
-                return "Pháp Sư Nguyên Tố";
-            case "KIEMKHACH":
-                return "Kiếm Khách";
-            case "XATHU":
-                return "Bậc Thầy Pháo Súng";
-            case "MUCSU":
-                return "Mục Sư";
-            case "KISI":
-                return "Kị Sĩ";
-            case "THUATSI":
-                return "Thuật Sĩ";
-            default:
-                return "Khách";
-        }
-    }
+
 
     public static int[] processRuneData(String runeData) {
         int str = 0;
@@ -2174,12 +2207,17 @@ public class ItemManager {
         }
 
         String playerClass = PlayerDataManager.getPlayerClass(player);
-        String requiredClass = PlayerDataManager.getRequiredClass(item);
+        String requiredClass = PlayerDataManager.getRequiredClass(item); // VD: "THUATSI,KIEMKHACH,MUCSU"
 
         if (requiredClass == null) return true;
 
-        return requiredClass.equalsIgnoreCase(playerClass);
+        // Tách danh sách class và kiểm tra
+        List<String> allowedClasses = Arrays.asList(requiredClass.split(","));
+        return allowedClasses.stream()
+                .map(String::trim)
+                .anyMatch(c -> c.equalsIgnoreCase(playerClass));
     }
+
 
     public static boolean checkAndWarn(Player player, ItemStack item) {
         if (item == null || item.getType() == Material.AIR) return false;
@@ -2193,10 +2231,10 @@ public class ItemManager {
             return false;
         }
 
-        if (!isItemAllowedForPlayer(player, item)) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
-            return false;
-        }
+//        if (!isItemAllowedForPlayer(player, item)) {
+//            player.sendMessage(Main.getPlugin().getMessage("message.items.member.class_not_allowed", null));
+//            return false;
+//        }
 
         return true;
     }
@@ -2277,4 +2315,9 @@ public class ItemManager {
         return ChatColor.of(hexColor); // Sử dụng mã hex để tạo màu
     }
 
+    public static boolean isClassAllowed(String playerClass, String requiredClassList) {
+        if (requiredClassList == null) return true;
+        List<String> allowed = Arrays.asList(requiredClassList.split(","));
+        return allowed.stream().map(String::trim).anyMatch(c -> c.equalsIgnoreCase(playerClass));
+    }
 }
