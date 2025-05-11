@@ -124,23 +124,25 @@ public class SkillLore {
 
             String skillDisplayName;
             String playerClass = playerData.getCLASS();
+            int totalCD = (int) ((cooldown * (1.0 - Math.min(level * 0.04, 0.5))) * (1.0 - Math.min(playerData.getSTATS() != null ? playerData.getSTATS().getCDR() : 0.0, 0.4)));
+
             if(guiType.equalsIgnoreCase("skilltree")){
                 skillDisplayName = KiSiListener.kiSi_color_chat+skillName;
             }else{
                 if (playerClass.equals("XATHU")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + XaThuListener.xathu_Color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + XaThuListener.xathu_Color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("KISI")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("PHAPSUNGUYENTO")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("KIEMKHACH")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("MUCSU")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("THUATSI")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + NewbieListener.newbie_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8]";
+                    skillDisplayName = "&8[&c&lSKILL&8] " + NewbieListener.newbie_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 }
             }
 
@@ -584,10 +586,11 @@ public class SkillLore {
                             lore.add("");
                             break;
                         case "Tinh Thần Kị Sĩ":
+                            int timebuffTTKS = 15 * level;
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Tăng cường sức mạnh thể chất, gia tăng &cHP&7 và &3DEF&7.");
-                            lore.add("&7 Tăng theo cấp độ: &f10%&7/&a20%&7/&e30%&7/&69%&7/&c50%&7.");
+                            lore.add("&7 Tăng theo cấp độ: &f10%&7/&a20%&7/&e30%&7/&69%&7/&c50%&7 &7(&a"+ timebuffTTKS + "&7).");
                             lore.add("&7 Giúp trở nên mạnh mẽ hơn trong trận chiến.");
                             lore.add("");
                             break;
@@ -1292,8 +1295,6 @@ public class SkillLore {
                     lore.add("  &c• &fSkill Points: &a" + playerData.getSTATS().getSkillPoints());
                     lore.add("  &c• &fPrerequisite Skill: &e" + prerequisites); // Thêm yêu cầu kỹ năng
                     lore.add("");
-
-                    lore.add("&8[&f᎘&8/&f᎙&8] &fCộng điểm");
                     break;
             }
 

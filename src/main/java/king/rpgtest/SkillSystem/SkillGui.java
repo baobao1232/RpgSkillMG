@@ -107,24 +107,25 @@ public class SkillGui {
         int playerLevel = playerData.getLEVEL();
         Inventory gui = Bukkit.createInventory(player, 54, title + " (" + className + ")");
 
-        int[] desiredSlots = {0, 2, 4, 6, 19, 21, 23, 36, 38, 41};
+        // Cập nhật vị trí các skill mới
+        int[] skillGuiSlots = {0,1,2,3,4,5,6,9,10,11,12,13,14,15}; // Các slot mới cho skill GUI
 
         // Lấy danh sách kỹ năng của người chơi
         Map<String, Integer> playerSkills = playerData.getSKILLS();
 
         int slotIndex = 0;
 
-        // Duyệt qua danh sách kỹ năng của người chơi
+        // Duyệt qua danh sách kỹ năng đã học của người chơi và thêm chúng vào GUI
         for (Map.Entry<String, Integer> entry : playerSkills.entrySet()) {
-            if (slotIndex >= desiredSlots.length) {
+            if (slotIndex >= skillGuiSlots.length) {
                 break; // Dừng lại nếu đã sử dụng hết các slot mong muốn
             }
 
             String skillName = SkillManager.extractName(entry.getKey());
             int skillLevel = entry.getValue();
 
-            // Giả sử bạn có phương thức để lấy thông tin kỹ năng từ tên kỹ năng
-            Skill skill = getSkillByName(SkillManager.extractName(skillName));
+            // Lấy thông tin kỹ năng từ tên kỹ năng
+            Skill skill = getSkillByName(skillName);
 
             // Kiểm tra nếu người chơi đạt yêu cầu về cấp độ cho kỹ năng
             if (skill != null && playerLevel >= skill.getLevelRequired()) {
@@ -133,9 +134,9 @@ public class SkillGui {
                 StringBuilder prereqString = new StringBuilder();
                 if (prerequisites != null && !prerequisites.isEmpty()) {
                     for (Map.Entry<String, Integer> enty : prerequisites.entrySet()) {
-                        prereqString.append(entry.getKey())
+                        prereqString.append(enty.getKey())
                                 .append(" cấp ")
-                                .append(entry.getValue())
+                                .append(enty.getValue())
                                 .append(", ");
                     }
                     // Xoá dấu phẩy cuối
@@ -150,21 +151,14 @@ public class SkillGui {
                         skill.getCast(), player, "skill", prereqString.toString());
 
                 // Đặt item vào slot mong muốn
-                int desiredSlot = desiredSlots[slotIndex];
+                int desiredSlot = skillGuiSlots[slotIndex];
                 gui.setItem(desiredSlot, skillItem);
                 slotIndex++;
-            } else {
-                // Debug message if the skill is not found or player level is not sufficient
-                if (skill == null) {
-                    Bukkit.getLogger().info("Skill not found: " + skillName);
-                } else if (playerLevel < skill.getLevelRequired()) {
-                    Bukkit.getLogger().info("Player level too low for skill: " + skillName);
-                }
             }
         }
 
+        // Đặt các kỹ năng trong slot 45 đến 50 (Hotbar)
         Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
-
         for (Map.Entry<Integer, String> entry : slotSkills.entrySet()) {
             int cacheSlot = entry.getKey();
             String skillName = SkillManager.extractName(entry.getValue());
@@ -198,19 +192,11 @@ public class SkillGui {
                             player, "skill", prereqString.toString()); // Truyền prereqString vào đây
 
                     gui.setItem(cacheSlot, skillItem);
-                } else {
-                    // Debug message if the skill is not found or player level is not sufficient
-                    if (skill == null) {
-                        Bukkit.getLogger().info("Skill not found in slotSkills: " + skillName);
-                    } else if (playerLevel < skill.getLevelRequired()) {
-                        Bukkit.getLogger().info("Player level too low for skill in slotSkills: " + skillName);
-                    }
                 }
             }
         }
 
-
-        // Thêm một item vào slot cuối cùng
+        // Thêm các item vào các vị trí cuối (Hotbar và các item khác)
         ItemStack clearHotbarItem = createClearHotbarItem();
         gui.setItem(53, acceptSkillHotBar());
         gui.setItem(44, clearHotbarItem);
@@ -219,6 +205,8 @@ public class SkillGui {
 
         return gui;
     }
+
+
 
 //    public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {
 //        CharacterData playerData = PlayerDataManager.getCharacterData(player);

@@ -7,6 +7,8 @@ import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -25,18 +27,23 @@ public class DamageSystem {
 
         int power = (data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI")) ? data.getSTATS().getAP() : data.getSTATS().getSTR();
         int dex = data.getSTATS().getDEX();
+        int def = data.getSTATS().getDEF();
         int id = data.getSTATS().getID();
 
         int elementalBonus = isSkill ? data.getTotalElementalDamageBonus() : 0;
 
         double rawDamage = (baseDamage + power) * scale + elementalBonus;
 
+        if (data.getCLASS().equalsIgnoreCase("KISI")) {
+            rawDamage += def * 0.3;
+        }
+
         // Trừ DEF nếu target là player và không bỏ qua DEF
         if (!ignoreDef && target instanceof Player) {
             CharacterData targetData = PlayerDataManager.getCharacterData((Player) target);
             if (targetData != null) {
-                int def = targetData.getSTATS().getDEF();
-                rawDamage -= def;
+                int targetdef = targetData.getSTATS().getDEF();
+                rawDamage -= targetdef;
             }
         }
         rawDamage = Math.max(0, rawDamage); // Đảm bảo không bị âm
@@ -49,6 +56,8 @@ public class DamageSystem {
 
     private static void applyCustomDamage(Player damager, LivingEntity target, int damage) {
         if (target.isDead()) return;
+        if (target instanceof ArmorStand) return;
+        if (target instanceof Player && ((Player) target).getGameMode() == GameMode.CREATIVE) return;
 
         // Nếu target là Player và có bật phản damage
         if (target instanceof Player) {

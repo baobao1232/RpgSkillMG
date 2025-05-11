@@ -74,6 +74,7 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        ConfigManager.setup(this);
         loadMessage();
         instance = this;
         if (!setupDependencies()) {

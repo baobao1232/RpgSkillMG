@@ -63,8 +63,8 @@ public class VongQuangDien extends Skill {
 
             @Override
             public void run() {
-                System.out.println("Skill Duration: " + duration);
-                System.out.println("Ticks Running: " + ticks);
+                Bukkit.getLogger().info("Skill Duration: " + duration);
+                Bukkit.getLogger().info("Ticks Running: " + ticks);
 
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())){
                     deactivateSkill(player);

@@ -53,7 +53,7 @@ public class TinhThanKiSi extends Skill {
         int levelSkill = playerData.getSkillLevel(name);
 
         timecast = (levelSkill == 1) ? 15 : (levelSkill == 2) ? 10 : (levelSkill == 3) ? 7 : (levelSkill == 4) ? 4 : (levelSkill == 5) ? 2 : 15;
-        timebuff = 3 + levelSkill;
+        timebuff = 15 * levelSkill;
         double ratebuff = (levelSkill == 1) ? 0.1 : (levelSkill == 2) ? 0.2 : (levelSkill == 3) ? 0.3 : (levelSkill == 4) ? 0.4 : (levelSkill == 5) ? 0.5 : 0.1;
         deactivateSkill(caster);
         int currentHP = playerData.getSTATS().getHP();
@@ -86,7 +86,7 @@ public class TinhThanKiSi extends Skill {
         // Tăng sức mạnh cho member
         PlayerDataManager.modifyStat(caster.getUniqueId(), "HP", hpAmount, true);
         PlayerDataManager.modifyStat(caster.getUniqueId(), "DEF", defAmount, true);
-        skillManager.removeCooldown(caster);
+//        skillManager.removeCooldown(caster);
         PlayerDataManager.displaySkills(caster);
 
         new BukkitRunnable() {

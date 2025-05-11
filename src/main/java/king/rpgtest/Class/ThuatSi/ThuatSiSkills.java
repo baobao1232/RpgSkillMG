@@ -14,14 +14,14 @@ public class ThuatSiSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
-        skillMap.put("Tâm Thức Siêu Việt", TamThucSieuViet.class);
-        skillMap.put("Bóng Lửa", BongLua.class);
         skillMap.put("Bạo Liệt Hoả", BaoLietHoa.class);
+        skillMap.put("Bóng Lửa", BongLua.class);
         skillMap.put("Tứ Tinh Quang Lao", TuTinhQuangLao.class);
-        skillMap.put("Mũi Tên Nguyền Rủa", MuiTenNguyenRua.class);
         skillMap.put("Huyết Phệ", HuyetPhe.class);
-        skillMap.put("Quỷ Ám", QuyAm.class);
+        skillMap.put("Mũi Tên Nguyền Rủa", MuiTenNguyenRua.class);
+        skillMap.put("Tâm Thức Siêu Việt", TamThucSieuViet.class);
         skillMap.put("Huyết Linh Thuật", HuyetLinhThuat.class);
+        skillMap.put("Quỷ Ám", QuyAm.class);
         skillMap.put("U Hồn Đeo Bám", UHonDeoBam.class);
         skillMap.put("Cánh Cửa Tử Vong", CanhCuaTuvong.class);
     }

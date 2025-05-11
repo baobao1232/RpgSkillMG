@@ -1,5 +1,9 @@
 package king.rpgtest;
 
+import com.comphenix.protocol.PacketType;
+import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.ProtocolManager;
+import com.comphenix.protocol.events.PacketContainer;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
@@ -15,6 +19,7 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -22,6 +27,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
+import java.io.File;
+import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -135,9 +142,25 @@ public class Commands implements CommandExecutor {
                 }
             }
 
-            if(args[0].equalsIgnoreCase("reload")){
+            if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
+                // Reload các file cấu hình
+                ConfigManager.reload();                // config.yml
+                ConfigManager.loadMessageConfig();     // message.yml
+                ConfigManager.loadSkillConfigs();      // skills/*.yml
+
+                // Clear kỹ năng cũ và tải lại từ file mới
+                SkillManager.clearSkills();
+                SkillManager.initializeSkills();       // Load lại kỹ năng từ file YAML
+
+                // Remove cooldown cho tất cả người chơi online
+                for (Player players : Bukkit.getOnlinePlayers()) {
+                    skillManager.removeCooldown(players);
+                }
+
+                sender.sendMessage("§aĐã reload config.yml, message.yml và các file kỹ năng.");
                 return true;
             }
+
 
             if (args[0].equalsIgnoreCase("stats")) {
                 if (args.length == 1) {
@@ -362,6 +385,9 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if (args[0].equalsIgnoreCase("test3")) {
+
+            }
 
             if (args[0].equalsIgnoreCase("show")) {
                 ItemStack itemInHand = player.getInventory().getItemInMainHand(); // Lấy item trong tay
@@ -735,6 +761,5 @@ public class Commands implements CommandExecutor {
             }
         }.runTaskTimer(Main.getPlugin(), 0, time * 20 / totalSteps); // Chạy theo thời gian đã cho
     }
-
 
 }

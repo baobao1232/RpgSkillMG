@@ -60,7 +60,7 @@ public class NewbieListener implements Listener {
                 LivingEntity target = (LivingEntity) event.getEntity();
                 event.setCancelled(true); // CANCEL Minecraft default damage luôn
 
-                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
                 player.sendMessage("côldown: " + atkCooldown * 20);
                 player.sendMessage("default cooldown: " + atkCooldown);
 

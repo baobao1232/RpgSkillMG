@@ -4,6 +4,7 @@ import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerUntil;
@@ -61,14 +62,10 @@ public class RutDaoTram extends Skill {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int basedmg = damage + levelSkill * 3;
-        int finaldmg = SkillManager.tinhDmgSkill(caster, basedmg, name, 1.6, target);
         // Hất tung mục tiêu lên không (khoảng cách 4m)
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
         caster.swingMainHand();
         target.setVelocity(new Vector(0, 1.5, 0));  // Thực thể sẽ bị hất lên cao
-
-        // Gây sát thương sau khi hất tung
-        SkillManager.gaydmgSkill(caster, target, finaldmg / 2); // Gây sát thương cho mục tiêu
 
         // Teleport caster ra sau lưng target và gây thêm sát thương khi tiếp cận
         new BukkitRunnable() {
@@ -84,7 +81,8 @@ public class RutDaoTram extends Skill {
 
                     // Gây sát thương khi chém vào mục tiêu
                     SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 0, 0, 0);
-                    SkillManager.gaydmgSkill(caster, target, finaldmg / 2); // Gây sát thương khi tiếp cận
+                    DamageSystem.dealDamage(caster, target, damage, true, false, 1.6);
+
                     caster.swingMainHand();
                     // Tính toán hướng văng theo mặt của caster (xéo xuống đất)
                     Vector direction = caster.getEyeLocation().getDirection(); // Lấy hướng nhìn từ mắt của caster

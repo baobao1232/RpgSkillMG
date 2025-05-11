@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.DamageSystem;
@@ -8,6 +9,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import king.rpgtest.effect.SwordSlashEffect;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -97,7 +99,7 @@ public class NganQuangLacNhan extends Skill {
 
                 // Nếu entity là LivingEntity (không phải Player) thì gây sát thương
                 if (livingEntity != player) {
-                    int finalDamage = DamageSystem.dealDamage(player, livingEntity, damage, false, false, 1.6);
+                    DamageSystem.dealDamage(player, livingEntity, damage, false, false, 1.6);
 
                 }
 
@@ -113,17 +115,18 @@ public class NganQuangLacNhan extends Skill {
         new BukkitRunnable() {
             @Override
             public void run() {
-                createLandingDustEffect(player);
+                createLandingDustEffect(player, radius);
                 deactivateSkill(player);
             }
         }.runTaskLater(Main.getPlugin(), 5); // Kích hoạt sau 1 tick
     }
 
 
-    private void createLandingDustEffect(Player player) {
+    private void createLandingDustEffect(Player player, Double radius) {
         Location playerLocation = player.getLocation();
         World world = player.getWorld();
-
+        SkillManager.itemdisplaySkill(player, player.getLocation(), Material.PAPER, 2508, 2513,3,0,0,0,0);
+        EffectManager.HieuUngChopParticlesXungQuanh(player, KiemKhachListener.kiemkhach_Color, 50, radius);
         // Tạo hiệu ứng nổ tại vị trí người chơi đáp mà không gây sát thương hoặc phá hủy block
         world.createExplosion(playerLocation, 0, false, false);
 

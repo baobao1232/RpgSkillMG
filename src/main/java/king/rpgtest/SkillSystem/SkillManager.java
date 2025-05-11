@@ -8,6 +8,7 @@ import king.rpgtest.Class.Newbie.NewbieSkills;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
+import king.rpgtest.ConfigManager;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
@@ -18,6 +19,7 @@ import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import org.bukkit.*;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -56,362 +58,79 @@ public class SkillManager {
         initializeSkills();
     }
 
-    private static void initializeSkills() {
-        String kiemkhach = "KIEMKHACH";
-        String phapsunguyento = "PHAPSUNGUYENTO";
-        String thuatsi = "THUATSI";
-        String xathu = "XATHU";
-        String mucsu = "MUCSU";
-        String trieuhoisu = "TRIEUHOISU";
-        String kisi = "KISI";
-        String newbie = "NEWBIE";
 
-        Map<String, Integer> prerequisites = new HashMap<>();
+    public static void initializeSkills() {
+        Map<String, Class<? extends Skill>> skillClasses = new HashMap<>();
+        skillClasses.put("MUCSU", MucSuSkills.class);
+        skillClasses.put("KIEMKHACH", KiemKhachSkills.class);
+        skillClasses.put("PHAPSUNGUYENTO", PhapSuNguyenToSkills.class);
+        skillClasses.put("THUATSI", ThuatSiSkills.class);
+        skillClasses.put("XATHU", XaThuSkills.class);
+        skillClasses.put("TRIEUHOISU", TrieuHoiSuSkills.class);
+        skillClasses.put("KISI", KiSiSkills.class);
+        skillClasses.put("NEWBIE", NewbieSkills.class);
 
-        // Newbie
-        skillsList.add(new NewbieSkills("Chấn Động", 1, 3, 5, 3, newbie, 1, 5, 123, "RRR", null));
-        skillsList.add(new NewbieSkills("Thuật Hồi Máu", 3, 0, 10, 10, newbie, 1, 2, 123, "RLRL",
-                new HashMap<String, Integer>() {{
-                    put("Chấn Động", 5);  // Yêu cầu "Xiên Liên" cấp 5
-                }}));
-        skillsList.add(new NewbieSkills("Xung Kích", 5, 9, 7, 7, newbie, 1, 3, 123, "RLL",
-                new HashMap<String, Integer>() {{
-                    put("Thuật Hồi Máu", 2);  // Yêu cầu "Xiên Liên" cấp 5
-                }}));
-        // kiem khach
-        //0 > 36
-        skillsList.add(new KiemKhachSkills("Xiên Liên", 10, 5, 5, 3, kiemkhach, 1, 5, 123, "LLL", null));
-        skillsList.add(new KiemKhachSkills("Tam Đoạn Trảm", 43, 5, 23, 15, kiemkhach, 1, 5, 123, "LRRL",
-                new HashMap<String, Integer>() {{
-                    put("Xiên Liên", 5);  // Yêu cầu "Kiếm Vũ Tinh Thông" cấp 5
-                }}));
+        for (String classKey : skillClasses.keySet()) {
+            loadSkillsFromYAML(classKey.toLowerCase(), classKey, skillClasses.get(classKey));
+        }
+    }
 
-        skillsList.add(new KiemKhachSkills("Rút Đao Trảm", 35, 5, 13, 15, kiemkhach, 1, 5, 123, "RRLR",
-                new HashMap<String, Integer>() {{
-                    put("Lưu Tinh Thức", 5);  // Yêu cầu "Lưu Tinh Thức" cấp 5
-                }}));
+    private static void loadSkillsFromYAML(String fileName, String className, Class<? extends Skill> skillClass) {
+        FileConfiguration config = ConfigManager.getCustomConfig(fileName);
+        for (String key : config.getKeys(false)) {
+            try {
+                String name = config.getString(key + ".name");
+                int level = config.getInt(key + ".level");
+                int mana = config.getInt(key + ".mana_cost");
+                int damage = config.getInt(key + ".damage");
+                int cooldown = config.getInt(key + ".cooldown");
+                int skillLevel = config.getInt(key + ".skill_level");
+                int maxLevel = config.getInt(key + ".max_level");
+                int modelId = config.getInt(key + ".model_id");
+                String skillOrder = config.getString(key + ".skill_order", "");
 
+                Map<String, Integer> prerequisites = new HashMap<>();
+                if (config.contains(key + ".prerequisites")) {
+                    String prereqSkill = config.getString(key + ".prerequisites.Skill");
+                    int prereqLevel = config.getInt(key + ".prerequisites.Level");
+                    prerequisites.put(prereqSkill, prereqLevel);
+                }
 
-        skillsList.add(new KiemKhachSkills("Đâm Liên Chớp", 15, 3, 10, 7, kiemkhach, 1, 4, 123, "LRL",
-                new HashMap<String, Integer>() {{
-                    put("Tam Đoạn Trảm", 5);  // Yêu cầu "Xiên Liên" cấp 5
-                }}));
+                Skill skill = skillClass.getConstructor(
+                        String.class, int.class, int.class, int.class, int.class,
+                        String.class, int.class, int.class, int.class,
+                        String.class, Map.class
+                ).newInstance(name, level, damage , cooldown, mana, className,
+                        skillLevel, maxLevel, modelId, skillOrder, prerequisites);
 
-        skillsList.add(new KiemKhachSkills("Hồi Phong Thức", 22, 5, 13, 12, kiemkhach, 1, 3, 123, "LLRR",
-                new HashMap<String, Integer>() {{
-                    put("Đâm Liên Chớp", 4);  // Yêu cầu "Đâm Liên Chớp" cấp 4
-                }}));
-
-        skillsList.add(new KiemKhachSkills("Kiếm Định Thiên Hạ", 25, 0, 60, 20, kiemkhach, 1, 5, 123, "LLLR",
-                new HashMap<String, Integer>() {{
-                    put("Tam Đoạn Trảm", 5);  // Yêu cầu "Hồi Phong Thức" cấp 3
-                }}));
-
-        skillsList.add(new KiemKhachSkills("Ngân Quang Lạc Nhẫn", 29, 7, 15, 17, kiemkhach, 1, 3, 123, "LRLR",
-                new HashMap<String, Integer>() {{
-                    put("Đâm Liên Chớp", 4);  // Yêu cầu "Kiếm Định Thiên Hạ" cấp 5
-                }}));
-
-        skillsList.add(new KiemKhachSkills("Lưu Tinh Thức", 33, 0, 15, 20, kiemkhach, 1, 5, 123, "LRRR",
-                new HashMap<String, Integer>() {{
-                    put("Hồi Phong Thức", 3);  // Yêu cầu "Ngân Quang Lạc Nhẫn" cấp 3
-                }}));
-
-        skillsList.add(new KiemKhachSkills("Kiếm Vũ Tinh Thông", 39, 0, 0, 0, kiemkhach, 1, 5, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Ngân Quang Lạc Nhẫn", 3);  // Yêu cầu "Rút Đao Trảm" cấp 5
-                }}));
-
-        skillsList.add(new KiemKhachSkills("Lưỡi Kiếm Bão Táp", 50, 7, 30, 25, kiemkhach, 1, 7, 123, "RLRRLR",
-                new HashMap<String, Integer>() {{
-                    put("Hồi Phong Thức", 3);  // Yêu cầu "Tam Đoạn Trảm" cấp 5
-                }}));
-        // phapsunguyento
-        skillsList.add(new PhapSuNguyenToSkills("Hoả Diễm Bạo Đạn", 10, 5, 5, 4, phapsunguyento, 1, 10, 123, "RRR", null));
-
-        skillsList.add(new PhapSuNguyenToSkills("Vòng Quang Điện", 15, 3, 15, 10, phapsunguyento, 1, 6, 123, "RLR",
-                new HashMap<String, Integer>() {{
-                    put("Hoả Diễm Bạo Đạn", 10);  // Yêu cầu "Hoả Diễm Bạo Đạn" cấp 10
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Ám Dạ Phi Ảnh", 20, 0, 17, 15, phapsunguyento, 1, 7, 123, "RLL",
-                new HashMap<String, Integer>() {{
-                    put("Vòng Quang Điện", 6);  // Yêu cầu "Vòng Quang Điện" cấp 6
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Chuyên Tâm Toàn Phần", 25, 0, 30, 25, phapsunguyento, 1, 9, 123, "RLRR",
-                new HashMap<String, Integer>() {{
-                    put("Ám Dạ Phi Ảnh", 7);  // Yêu cầu "Ám Dạ Phi Ảnh" cấp 7
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Dịch Chuyển", 32, 0, 25, 35, phapsunguyento, 1, 9, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Chuyên Tâm Toàn Phần", 9);  // Yêu cầu "Chuyên Tâm Toàn Phần" cấp 9
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Di Chuyển Ngâm Phép", 37, 0, 0, 0, phapsunguyento, 1, 1, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Dịch Chuyển", 9);  // Yêu cầu "Dịch Chuyển" cấp 9
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Tinh Hoa Pháp Thuật", 40, 0, 0, 0, phapsunguyento, 1, 10, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Di Chuyển Ngâm Phép", 1);  // Yêu cầu "Di Chuyển Ngâm Phép" cấp 1
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Địa Ngục Sấm Sét", 45, 7, 30, 20, phapsunguyento, 1, 7, 123, "LLRLR",
-                new HashMap<String, Integer>() {{
-                    put("Tinh Hoa Pháp Thuật", 10);  // Yêu cầu "Tinh Hoa Pháp Thuật" cấp 10
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Không Độ Tuyệt Đối", 49, 0, 40, 30, phapsunguyento, 1, 7, 123, "LRRRL",
-                new HashMap<String, Integer>() {{
-                    put("Địa Ngục Sấm Sét", 7);  // Yêu cầu "Địa Ngục Sấm Sét" cấp 7
-                }}
-        ));
-
-        skillsList.add(new PhapSuNguyenToSkills("Liệt Diễm Xung Kích", 55, 10, 50, 50, phapsunguyento, 1, 6, 123, "RRLRL",
-                new HashMap<String, Integer>() {{
-                    put("Không Độ Tuyệt Đối", 7);
-                }}
-        ));
-
-        //xathu
-        skillsList.add(new XaThuSkills("Liệt Hoả Tiễn", 10, 5, 5, 3, xathu, 1, 7, 123, "LLL", null));
-        skillsList.add(new XaThuSkills("Loạn Kích Tiễn", 15, 3, 7, 3, xathu, 1, 5, 123, "LRL", 
-                new HashMap<String, Integer>() {{
-                    put("Liệt Hoả Tiễn", 7);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Cơn Thịnh Nộ", 18, 0, 10, 5, xathu, 1, 3, 123, "LLR",
-                new HashMap<String, Integer>() {{
-                    put("Loạn Kích Tiễn", 5);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Liên Hoàn Tiễn", 25, 3, 13, 8, xathu, 1, 5, 123, "LRLL",
-                new HashMap<String, Integer>() {{
-                    put("Cơn Thịnh Nộ", 3);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Khống Chế Hoả Lực", 30, 0, 20, 15, xathu, 1, 4, 123, "LRRLL",
-                new HashMap<String, Integer>() {{
-                    put("Liên Hoàn Tiễn", 5);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Bộc Phá", 33, 5, 10, 5, xathu, 1, 3, 123, "LLRR",
-                new HashMap<String, Integer>() {{
-                    put("Khống Chế Hoả Lực", 4);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Khí Thế Bùng Nổ", 35, 0, 0, 0, xathu, 1, 5, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Bộc Phá", 3);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Xuyên Vân Tiễn", 38, 0, 15, 10, xathu, 1, 5, 123, "LRRR",
-                new HashMap<String, Integer>() {{
-                    put("Khí Thế Bùng Nổ", 5);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Viêm Tiễn Truy Tung", 40, 5, 30, 12, xathu, 1, 5, 123, "LRRL",
-                new HashMap<String, Integer>() {{
-                    put("Xuyên Vân Tiễn", 5);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Trọng Lực Tiễn", 43, 2, 35, 1, xathu, 1, 5, 123, "LLRL",
-                new HashMap<String, Integer>() {{
-                    put("Viêm Tiễn Truy Tung", 5);
-                }}
-        ));
-        skillsList.add(new XaThuSkills("Thiên Hoả Loạn Tiễn", 45, 7, 45, 15, xathu, 1, 5, 123, "LLRRLR",
-                new HashMap<String, Integer>() {{
-                    put("Trọng Lực Tiễn", 5);
-                }}
-        ));
-
-        //mucsu
-        skillsList.add(new MucSuSkills("Sóng Ánh Sáng", 10, 5, 5, 4, mucsu, 1, 5, 123, "LRL", null));
-        skillsList.add(new MucSuSkills("Hào Quang Hộ Mệnh", 13, 0, 15, 10, mucsu, 1, 3, 001001, "",
-                new HashMap<String, Integer>() {{
-                    put("Sóng Ánh Sáng", 5);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Thánh Quang Trị Liệu", 17, 0, 19, 12, mucsu, 1, 6, 123, "RRL",
-                new HashMap<String, Integer>() {{
-                    put("Hào Quang Hộ Mệnh", 3);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Thiên Phạt", 25, 7, 27, 20, mucsu, 1, 5, 123, "RLLR",
-                new HashMap<String, Integer>() {{
-                    put("Thánh Quang Trị Liệu", 6);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Ánh Sáng Phước Lành", 29, 0, 25, 29, mucsu, 1, 7, 123, "RRLR",
-                new HashMap<String, Integer>() {{
-                    put("Thiên Phạt", 5);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Lời Chúc Phúc Của Thần", 35, 0, 32, 30, mucsu, 1, 3, 123, "LLRL",
-                new HashMap<String, Integer>() {{
-                    put("Ánh Sáng Phước Lành", 7);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Linh Hồn Bất Diệt", 39, 0, 64, 60, mucsu, 1, 2, 123, "LRLRR",
-                new HashMap<String, Integer>() {{
-                    put("Lời Chúc Phúc Của Thần", 3);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Khúc Hát Ru Nữ Thần", 42, 0, 40, 39, mucsu, 1, 4, 123, "RLLRL",
-                new HashMap<String, Integer>() {{
-                    put("Lin Hồn Bất Diệt", 2);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Ngọn Lửa Thần Thánh", 45, 0, 47, 50, mucsu, 1, 5, 123, "RRRLL",
-                new HashMap<String, Integer>() {{
-                    put("Khúc Hát Ru Nữ Thần", 4);
-                }}
-        ));
-        skillsList.add(new MucSuSkills("Thánh Quang", 51, 13, 64, 70, mucsu, 1, 5, 123, "RLRRLL",
-                new HashMap<String, Integer>() {{
-                    put("Ngọc Lửa Thần Thánh", 5);
-                }}
-        ));
-
-        //trieuhoisu
-        skillsList.add(new TrieuHoiSuSkills("Triệu Hồi Sói", 1, 0, 1, 4, trieuhoisu, 1, 5, 123, "",null));
-
-        //kisi
-        skillsList.add(new KiSiSkills("Lạc Phượng Kích", 11, 4, 5, 4, kisi, 1, 5, 123, "LRL",null));
-        skillsList.add(new KiSiSkills("Thuẫn Kích", 16, 3, 9, 8, kisi, 1, 5, 123, "RRL",
-                new HashMap<String, Integer>() {{
-                    put("Lạc Phượng Kích", 5);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Gầm Rú", 25, 0, 23, 15, kisi, 1, 3, 123, "RRLR",
-                new HashMap<String, Integer>() {{
-                    put("Thuẫn Kích", 3);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Khiêu Khích", 29, 0, 28, 20, kisi, 1, 3, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Gầm Rú", 3);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Cố Thủ", 33, 0, 0, 0, kisi, 1, 5, 123, "",
-                new HashMap<String, Integer>() {{
-                    put("Khiêu Khích", 3);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Tinh Thần Kị Sĩ", 35, 0, 35, 30, kisi, 1, 5, 123, "RLLR",
-                new HashMap<String, Integer>() {{
-                    put("Cố Thủ", 5);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Anh Dũng Bật Nhảy", 39, 8, 40, 30, kisi, 1, 5, 123, "RRLLR",
-                new HashMap<String, Integer>() {{
-                    put("Tinh Thần Kị Sĩ", 5);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Thuẫn Phản", 42, 0, 40, 35, kisi, 1, 3, 123, "RRLRL",
-                new HashMap<String, Integer>() {{
-                    put("Anh Dũng Bật Nhảy", 5);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Phản Công Bão Táp", 45, 0, 45, 48, kisi, 1, 3, 123, "LLRLR",
-                new HashMap<String, Integer>() {{
-                    put("Thuẫn Phản", 3);
-                }}
-        ));
-        skillsList.add(new KiSiSkills("Tĩnh Như Nước Đọng", 50, 0, 55, 60, kisi, 1, 3, 123, "LRRLL",
-                new HashMap<String, Integer>() {{
-                    put("Phản Công Bão Táp", 3);
-                }}
-        ));
-
-        //thuatsi
-
-        skillsList.add(new ThuatSiSkills("Bạo Liệt Hoả", 13, 4, 7, 5, thuatsi, 1, 8, 123,"LLL", null));
-        skillsList.add(new ThuatSiSkills("Bóng Lửa", 18, 3, 15, 9, thuatsi, 1, 7, 123, "LLR",
-                new HashMap<String, Integer>() {{
-                    put("Bạo Liệt Hoả", 8);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Tứ Tinh Quang Lao", 25, 0, 25, 30, thuatsi, 1, 5, 123,"LLRL",
-                new HashMap<String, Integer>() {{
-                    put("Bóng Lửa", 7);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Huyết Phệ", 30, 4, 28, 30, thuatsi, 1, 5, 123,"",
-                new HashMap<String, Integer>() {{
-                    put("Tứ Tinh Quang Lao", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Mũi Tên Nguyền Rủa", 35, 5, 39, 39, thuatsi, 1, 5, 123,"",
-                new HashMap<String, Integer>() {{
-                    put("Huyết Phệ", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Tâm Thức Siêu Việt", 39, 0, 60, 50, thuatsi, 1, 5, 123, "LRLRL",
-                new HashMap<String, Integer>() {{
-                    put("Mũi Tên Nguyền Rủa", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Huyết Linh Thuật", 43, 47, 1, 1, thuatsi, 1, 5, 123,"LRL",
-                new HashMap<String, Integer>() {{
-                    put("Tâm Thức Siêu Việt", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Quỷ Ám", 47, 3, 47, 49, thuatsi, 1, 5, 123,"LLRLR",
-                new HashMap<String, Integer>() {{
-                    put("Huyết Linh Thuật", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("U Hồn Đeo Bám", 49, 1, 1, 1, thuatsi, 1, 5, 123,"RRLLR",
-                new HashMap<String, Integer>() {{
-                    put("Quỷ Ám", 5);
-                }}
-        ));
-        skillsList.add(new ThuatSiSkills("Cánh Cửa Tử Vong", 55, 14, 64, 80, thuatsi, 1, 5, 123,"LRRLRL",
-                new HashMap<String, Integer>() {{
-                    put("U Hồn Đeo Bám", 5);
-                }}
-        ));
+                SkillManager.getSkillsList().add(skill);
+            } catch (Exception e) {
+                System.out.println("[SkillLoader] Error loading skill: " + key + " from " + fileName + ".yml");
+                e.printStackTrace();
+            }
+        }
     }
 
     public static List<Skill> getSkillsList() {
         return skillsList;
     }
-
+    public static void clearSkills() {
+        skillsList.clear();  // Giả sử skillsList là danh sách chứa các kỹ năng.
+    }
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
         ItemStack item = player.getInventory().getItemInMainHand();
-
         if (!ItemManager.checkAndWarn(player, item)) return -1;
 
-        if (skillIndex < 0 || skillIndex >= skillsList.size() || hotbarSlot < 0 || hotbarSlot >= 9) {
-            return -1;
-        }
+        if (!isValidIndex(skillIndex, skillsList.size()) || !isValidIndex(hotbarSlot, 9)) return -1;
 
         Skill skill = skillsList.get(skillIndex);
+        if (!skill.canActiveSkill(player)) return -1;
 
-        // Kiểm tra trạng thái kỹ năng
-        if (!skill.canActiveSkill(player)) {
-            return -1;
-        }
-
-        // Kiểm tra nếu kỹ năng bị khóa
         if (isSkillLocked(player)) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_locked",null));
+            player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_locked", null));
             return -1;
         }
 
-        // Lấy CharacterData của người chơi
         CharacterData characterData = PlayerDataManager.getCharacterData(player);
         if (characterData == null) {
             player.sendMessage("Dữ liệu nhân vật không tìm thấy!");
@@ -419,50 +138,40 @@ public class SkillManager {
         }
 
         int manaCost = skill.getMana();
-        int playerMana = characterData.getCURRENTMP();  // Sử dụng mana từ CharacterData
-
-        // Kiểm tra nếu người chơi đủ mana
+        int playerMana = characterData.getCURRENTMP();
         if (playerMana < manaCost) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_mana", null));
             return -1;
         }
-
-        // Trừ mana của người chơi trong CharacterData
         characterData.setCURRENTMP(playerMana - manaCost);
 
-        // Nếu kỹ năng không có cooldown, thực hiện kỹ năng và đặt cooldown
         if (!hasCooldown(player, skill.getName())) {
             skill.use(player);
 
-            // Lấy cooldown giảm từ SkillManager
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
-
-            // Đặt cooldown cho kỹ năng
             setCooldown(player, skill.getName(), reducedCooldown);
-
-            // Cập nhật số lượng item stack trên hotbar với số cooldown
             updateItemStack(player, skill, reducedCooldown, hotbarSlot);
 
-            // Tạo một BukkitRunnable để cập nhật lại lore sau mỗi khoảng thời gian nhất định
-            BukkitRunnable updateLoreTask = new BukkitRunnable() {
+            new BukkitRunnable() {
                 @Override
                 public void run() {
-                    long remainingCooldown = getRemainingCooldown(player, skill.getName());
-                    if (remainingCooldown > 0) {
-                        updateItemStack(player, skill, remainingCooldown, hotbarSlot);
+                    long remaining = getRemainingCooldown(player, skill.getName());
+                    if (remaining > 0) {
+                        updateItemStack(player, skill, remaining, hotbarSlot);
                     } else {
-                        cancel(); // Dừng cập nhật nếu cooldown đã kết thúc
+                        cancel();
                     }
                 }
-            };
-            updateLoreTask.runTaskTimer(plugin, 20L, 20L); // Cập nhật sau mỗi giây
+            }.runTaskTimer(plugin, 20L, 20L);
         } else {
-            // Trả về thời gian cooldown còn lại nếu kỹ năng đang cooldown
             return getRemainingCooldown(player, skill.getName());
         }
 
-        // Trả về thời gian cooldown đã giảm theo level của kỹ năng
         return SkillManager.getCooldownByLevel(player, skill);
+    }
+
+    private boolean isValidIndex(int index, int maxExclusive) {
+        return index >= 0 && index < maxExclusive;
     }
 
     private void updateItemStack(Player player, Skill skill, long cooldownSeconds, int hotbarSlot) {
@@ -474,15 +183,26 @@ public class SkillManager {
         ItemMeta meta = skillItem.getItemMeta();
         if (meta == null) return;
 
-        meta.setDisplayName(meta.getDisplayName()); // giữ nguyên
-        skillItem.setItemMeta(meta);
+        meta.setDisplayName(meta.getDisplayName());
 
-        // ✅ Gán số lượng từ cooldown giây, nhưng trong giới hạn [1, 64]
-        int amount = (int) Math.max(1, Math.min(64, cooldownSeconds));
+        List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+        lore.removeIf(line -> line.startsWith("Cooldown:"));
+
+        int amount;
+        if (cooldownSeconds > 64) {
+            amount = 64;
+            lore.add("Cooldown: " + cooldownSeconds + "s");
+        } else {
+            amount = (int) Math.max(1, cooldownSeconds);
+        }
+
+        meta.setLore(lore);
+        skillItem.setItemMeta(meta);
         skillItem.setAmount(amount);
 
         player.getInventory().setItem(hotbarSlot, skillItem);
     }
+
 
     // Phương thức để kiểm tra xem một kỹ năng có trong cooldown không
     public boolean hasCooldown(Player player, String skillName) {
@@ -1282,11 +1002,6 @@ public class SkillManager {
                 newLocation.setPitch(0);
                 itemDisplay.teleport(newLocation);
 
-                // 🎇 Tạo particles màu đỏ đi theo itemDisplay
-                if (ticksElapsed % 2 == 0) { // Chỉ tạo particles mỗi 2 ticks để tối ưu hiệu suất
-                    newLocation.getWorld().spawnParticle(Particle.REDSTONE, newLocation, 5, 0.1, 0.1, 0.1, new Particle.DustOptions(Color.RED, 1));
-                }
-
                 ticksElapsed++;
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 3L); // Cập nhật mỗi 3 ticks (~0.15 giây)
@@ -1416,96 +1131,6 @@ public class SkillManager {
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy mỗi 1 tick (0.05 giây)
     }
 
-    public static void castSpell(LivingEntity entity, Material material, int startModelID, int scale, int trucX, int trucY, int trucZ, int duration) {
-        CharacterData playerData = PlayerDataManager.getCharacterData((Player) entity);
-        if(playerData != null && playerData.getCLASS().equals("PHAPSUNGUYENTO")){
-            if(!playerData.hasSkill("Di Chuyển Ngâm Phép")){
-                PotionEffect slowness = new PotionEffect(PotionEffectType.SLOW, duration * 20, 5); // 1 = mức độ chậm
-                entity.addPotionEffect(slowness);
-            }
-        }
-
-        // Tạo ItemStack với Material và startModelID
-        ItemStack itemstack = new ItemStack(material);
-        ItemMeta meta = itemstack.getItemMeta();
-        if (meta != null) {
-            meta.setCustomModelData(startModelID);
-            itemstack.setItemMeta(meta);
-        }
-
-        // Lấy vị trí của entity
-        Location location = entity.getLocation().clone();
-        location.setPitch(0); // Đặt pitch về 0 (góc nhìn lên/xuống)
-
-        // Tạo ItemDisplay
-        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
-        itemDisplay.setItemStack(itemstack);
-
-        // Góc cố định ban đầu (baseRotation)
-        Quaternionf baseRotation = new Quaternionf()
-                .rotateX((float) Math.toRadians(trucX))
-                .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
-                .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ)));
-
-        // Áp dụng Transformation ban đầu
-        Transformation initialTransformation = new Transformation(
-                new Vector3f(), // Translation giữ nguyên
-                baseRotation, // Base rotation (góc ban đầu)
-                new Vector3f(scale, scale, scale), // Scale giữ nguyên
-                new Quaternionf() // Right Rotation giữ nguyên
-        );
-        itemDisplay.setTransformation(initialTransformation);
-
-        // Chuyển đổi duration từ giây sang ticks
-        int durationTicks = duration * 20;
-        AtomicInteger remainingTicks = new AtomicInteger(durationTicks);
-
-        // Góc quay động
-        AtomicInteger dynamicAngle = new AtomicInteger(0);
-
-        // Chạy BukkitRunnable
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (PlayerDeathManager.isPlayerDead(entity.getUniqueId()) && entity.isValid()){
-                    itemDisplay.remove();
-                    cancel();
-                    return;
-                }
-
-                // Kiểm tra thời gian còn lại
-                int timeLeft = remainingTicks.decrementAndGet();
-                if (timeLeft <= 0) {
-                    itemDisplay.remove(); // Xóa ItemDisplay
-                    cancel(); // Dừng Runnable
-                    return;
-                }
-
-                // Cập nhật vị trí để di chuyển theo entity
-                Location targetLocation = entity.getLocation().add(0, 1.0, 0);
-                targetLocation.setPitch(0);
-                itemDisplay.teleport(targetLocation);
-
-                // Tính toán góc quay động
-                int angleY = dynamicAngle.addAndGet(5); // Tăng 10 độ mỗi lần
-                Quaternionf dynamicRotation = new Quaternionf().rotateY((float) Math.toRadians(angleY));
-                Quaternionf combinedRotation = baseRotation.mul(dynamicRotation);
-
-                // Cập nhật Transformation mới
-                Transformation updatedTransformation = new Transformation(
-                        new Vector3f(), // Translation giữ nguyên
-                        combinedRotation, // Góc quay kết hợp
-                        new Vector3f(scale, scale, scale), // Scale giữ nguyên
-                        new Quaternionf() // Right Rotation giữ nguyên
-                );
-                itemDisplay.setTransformation(updatedTransformation);
-
-                // Ghi log để kiểm tra
-//                Bukkit.getLogger().info("ItemDisplay và particle còn lại: " + (timeLeft / 20.0) + " giây");
-            }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
-    }
-
     public static double getGroundY(Location location) {
         double y = location.getWorld().getHighestBlockYAt(location);
         return y;
@@ -1537,27 +1162,17 @@ public class SkillManager {
 
     public static int getCooldownByLevel(Player player, Skill skill) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        if (playerData == null) return skill.getCooldown();
+        if (playerData == null || playerData.getSTATS() == null) return skill.getCooldown();
 
-        int baseCooldown = skill.getCooldown();
         int level = playerData.getSkillLevel(skill.getName());
+        double levelReduction = Math.min(level * 0.04, 0.5); // Max 50%
+        double statReduction = Math.min(playerData.getSTATS().getCDR(), 0.4); // Max 40%
 
-        // ✅ Giảm 2% mỗi cấp, tối đa 80%
-        double levelReduction = Math.min(level * 0.04, 0.5);
-        double cooldownAfterLevel = baseCooldown * (1.0 - levelReduction);
+        double cooldown = skill.getCooldown() * (1.0 - levelReduction) * (1.0 - statReduction);
 
-        // ✅ Áp dụng CDR từ stats (tối đa 40%)
-        double cdr = 0.0;
-        if (playerData.getSTATS() != null) {
-            cdr = Math.min(playerData.getSTATS().getCDR(), 0.4);
-        }
-
-        double finalCooldown = cooldownAfterLevel * (1.0 - cdr);
-        Bukkit.getLogger().info("Cooldown after level reduction: " + cooldownAfterLevel);
-        Bukkit.getLogger().info("Cooldown after applying CDR: " + finalCooldown);
-
-        return Math.max((int) Math.round(finalCooldown), 1);
+        return Math.max((int) Math.round(cooldown), 1); // Ít nhất là 1 giây
     }
+
 
     public static boolean hasPrerequisite(Player player, Skill skill) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);

@@ -319,7 +319,7 @@ public class PlayerDataListener implements Listener {
         if (event.getDamager() instanceof Player damager && event.getEntity() instanceof LivingEntity target) {
             if (CastManager.isCasting(damager.getName())) {
                     CastManager.addCastEvent(damager.getName(), "L");
-                    SkillListener.displayHologramWithEffect(damager, "L");
+//                    SkillListener.displayHologramWithEffect(damager, "L");
                     event.setCancelled(true);
                     return;
                 }

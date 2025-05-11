@@ -16,8 +16,8 @@ public class PhapSuNguyenToSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
-        skillMap.put("Vòng Quang Điện", VongQuangDien.class);
         skillMap.put("Hoả Diễm Bạo Đạn", HoaDiemBaoDan.class);
+        skillMap.put("Vòng Quang Điện", VongQuangDien.class);
         skillMap.put("Ám Dạ Phi Ảnh", AmDaPhiAnh.class);
         skillMap.put("Chuyên Tâm Toàn Phần", ChuyenTamToanPhan.class);
         skillMap.put("Dịch Chuyển", DichChuyen.class);

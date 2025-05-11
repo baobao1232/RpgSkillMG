@@ -778,37 +778,37 @@ public class SkillListener implements Listener {
             if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
                 // Người chơi nhấn chuột trái - "L"
                 CastManager.addCastEvent(player.getName(), "L");
-                displayHologramWithEffect(player, "L");
+//                displayHologramWithEffect(player, "L");
                 event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột trái
             }
             // Kiểm tra nếu người chơi click chuột phải
             else if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
                 // Người chơi nhấn chuột phải - "R"
                 CastManager.addCastEvent(player.getName(), "R");
-                displayHologramWithEffect(player, "R");
+//                displayHologramWithEffect(player, "R");
                 event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột phải
             }
         }
     }
 
-    public static void displayHologramWithEffect(Player player, String castType) {
-        // Lấy vị trí và hướng nhìn của player
-        Location playerLocation = player.getLocation();
-        Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
-
-        // Tính toán vị trí ngay phía trước mặt player (1 block trước và 1.5 block cao)
-        Location hologramLocation = playerLocation.add(direction.multiply(1)).add(0, 1.2, 0); // Dịch lên trục Y và hướng về trước mặt
-
-        // Tạo hiệu ứng khói ngay vị trí
-        hologramLocation.getWorld().spawnParticle(Particle.SMOKE_NORMAL, hologramLocation, 20, 0.3, 0.3, 0.3, 0);
-
-        // Tạo message hologram (chữ "L" hoặc "R")
-        String hologramMessage = "§f" + castType;
-
-        // Tạo và di chuyển hologram theo player
-        String hologramName = "Holo_" + player.getUniqueId() + "_" + System.nanoTime(); // Đặt tên duy nhất
-        createMovingHologram(player, hologramLocation, hologramMessage, hologramName);
-    }
+//    public static void displayHologramWithEffect(Player player, String castType) {
+//        // Lấy vị trí và hướng nhìn của player
+//        Location playerLocation = player.getLocation();
+//        Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
+//
+//        // Tính toán vị trí ngay phía trước mặt player (1 block trước và 1.5 block cao)
+//        Location hologramLocation = playerLocation.add(direction.multiply(1)).add(0, 1.2, 0); // Dịch lên trục Y và hướng về trước mặt
+//
+//        // Tạo hiệu ứng khói ngay vị trí
+//        hologramLocation.getWorld().spawnParticle(Particle.SMOKE_NORMAL, hologramLocation, 20, 0.3, 0.3, 0.3, 0);
+//
+//        // Tạo message hologram (chữ "L" hoặc "R")
+//        String hologramMessage = "§f" + castType;
+//
+//        // Tạo và di chuyển hologram theo player
+//        String hologramName = "Holo_" + player.getUniqueId() + "_" + System.nanoTime(); // Đặt tên duy nhất
+//        createMovingHologram(player, hologramLocation, hologramMessage, hologramName);
+//    }
 
     private static void createMovingHologram(Player player, Location location, String message, String hologramName) {
         try {

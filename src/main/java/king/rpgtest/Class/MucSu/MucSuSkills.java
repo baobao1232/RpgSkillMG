@@ -13,15 +13,15 @@ public class MucSuSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
+        skillMap.put("Sóng Ánh Sáng", SongAnhSang.class);
         skillMap.put("Hào Quang Hộ Mệnh", HaoQuangHoMenh.class);
         skillMap.put("Thánh Quang Trị Liệu", ThanhQuangTriLieu.class);
-        skillMap.put("Ánh Sáng Phước Lành", AnhSangPhuocLanh.class);
         skillMap.put("Thiên Phạt", ThienPhat.class);
+        skillMap.put("Ánh Sáng Phước Lành", AnhSangPhuocLanh.class);
         skillMap.put("Lời Chúc Phúc Của Thần", LoiChucPhucCuaThan.class);
-        skillMap.put("Sóng Ánh Sáng", SongAnhSang.class);
-        skillMap.put("Ngọn Lửa Thần Thánh", NgonLuaThanThanh.class);
         skillMap.put("Linh Hồn Bất Diệt", LinhHonBatDiet.class);
         skillMap.put("Khúc Hát Ru Nữ Thần", KhucHatRuNuThan.class);
+        skillMap.put("Ngọn Lửa Thần Thánh", NgonLuaThanThanh.class);
         skillMap.put("Thánh Quang", ThanhQuang.class);
     }
 

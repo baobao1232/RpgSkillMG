@@ -8,6 +8,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -108,7 +109,7 @@ public class CastHandler {
     }
 
     private void stopCasting() {
-        System.out.println("Stopping casting for: " + caster.getName());
+        Bukkit.getLogger().info("Stopping casting for: " + caster.getName());
         CastManager.clearCastEvent(caster.getName());
         CastManager.clearRequiredCast(caster.getName()); // <-- Đưa ra ngoài để luôn được gọi
         CastManager.setCastingStatus(caster.getName(), false);

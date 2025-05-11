@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiemKhach.Skills;
 
+import king.rpgtest.Class.KiemKhach.KiemKhachListener;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.*;
@@ -8,6 +9,7 @@ import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import org.bukkit.*;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
@@ -62,9 +64,7 @@ public class TamDoanTram extends Skill {
         }
 
         int levelSkill = playerData.getSkillLevel(name);
-        int basedamage = (damage + levelSkill) * 3;
 
-        Location casterLocation = caster.getLocation();
         List<Player> partyMembers = PartyManager.getPartyMembers(caster);
 
         // Tính toán vị trí khu vực tấn công
@@ -99,6 +99,15 @@ public class TamDoanTram extends Skill {
                     return;
                 }
 
+                if (attackIndex == 0) {
+                    SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
+                } else if (attackIndex == 1) {
+                    SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 30, 0, 0);
+                } else if (attackIndex == 2) {
+                    SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 120, 0, 0);
+                }
+                EffectManager.HieuUngToaRa(caster, KiemKhachListener.kiemkhach_Color);
+
                 // Kiểm tra tất cả các LivingEntity trong phạm vi
                 for (LivingEntity target : livingEntities) {
                     if (SkillManager.isTargetInParty(caster, target)){
@@ -110,7 +119,7 @@ public class TamDoanTram extends Skill {
                     }
 
                     // Gây sát thương
-                    int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.5);
+                    DamageSystem.dealDamage(caster, target, damage, true, false, 1.5);
 
                     // Tính toán vector knockback
                     Vector knockbackDirection = target.getLocation().toVector().subtract(caster.getLocation().toVector()).normalize(); // Tính vector từ caster đến entity
@@ -118,13 +127,6 @@ public class TamDoanTram extends Skill {
                     target.setVelocity(knockbackDirection.multiply(knockbackStrength).setY(0.3)); // Đẩy lùi lên trên
                     caster.swingMainHand();
 
-                    if (attackIndex == 0) {
-                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 90, 0, 0);
-                    } else if (attackIndex == 1) {
-                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 30, 0, 0);
-                    } else if (attackIndex == 2) {
-                        SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2207, 3, 90, 120, 0, 0);
-                    }
                 }
 
                 attackIndex++; // Tăng chỉ số tấn công

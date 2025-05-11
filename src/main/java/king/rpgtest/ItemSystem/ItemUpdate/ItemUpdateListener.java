@@ -412,9 +412,9 @@ public class ItemUpdateListener implements Listener {
         int oldUpValue = dataContainer.getOrDefault(upkey, PersistentDataType.INTEGER, 0);
         int oldValue = dataContainer.getOrDefault(key, PersistentDataType.INTEGER, 0);
 
-        System.out.println("Updating stat: " + statName);
-        System.out.println("Old Value: " + oldValue);
-        System.out.println("Old Up Value: " + oldUpValue);
+        Bukkit.getLogger().info("Updating stat: " + statName);
+        Bukkit.getLogger().info("Old Value: " + oldValue);
+        Bukkit.getLogger().info("Old Up Value: " + oldUpValue);
 
         List<String> lore = meta.getLore();
         if (lore == null) return;
@@ -423,7 +423,7 @@ public class ItemUpdateListener implements Listener {
 
         for (int i = 0; i < lore.size(); i++) {
             String line = lore.get(i);
-            System.out.println("Checking lore line: " + ChatColor.stripColor(line));
+            Bukkit.getLogger().info("Checking lore line: " + ChatColor.stripColor(line));
 
             // Kiểm tra nếu đến phần "Thông tin"
             if (ChatColor.stripColor(line).contains("Thông tin")) {
@@ -434,7 +434,7 @@ public class ItemUpdateListener implements Listener {
             if (!startUpdating) continue;
 
             if (ChatColor.stripColor(line).contains(newStatName)) {
-                System.out.println("Found stat in lore: " + newStatName);
+                Bukkit.getLogger().info("Found stat in lore: " + newStatName);
 
                 // Giữ nguyên icon nếu có
                 String prefix = line.substring(0, line.indexOf(newStatName)).trim();

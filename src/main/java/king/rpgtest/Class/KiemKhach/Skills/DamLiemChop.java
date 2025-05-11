@@ -78,10 +78,14 @@ public class DamLiemChop extends Skill {
                 new BukkitRunnable() {
                     @Override
                     public void run() {
+                        if (target.isDead()){
+                            cancel();
+                            deactivateSkill(caster);
+                            return;
+                        }
                         // Gây sát thương cho mục tiêu
-                        int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.5);
-
-                        spawnModel(target);
+                        DamageSystem.dealDamage(caster, target, damage, false, false, 1.5);
+                        spawnModel(caster, target);
                         caster.getWorld().playSound(target.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 1.0f);
 
                     }
@@ -92,25 +96,36 @@ public class DamLiemChop extends Skill {
     }
     
 
-    private void spawnModel(LivingEntity target){
+    private void spawnModel(Player caster, LivingEntity target){
+        Location frontLoc = caster.getLocation().clone();
+        frontLoc.add(frontLoc.getDirection().normalize().multiply(1)); // tiến 1 block
+        frontLoc.setY(frontLoc.getY() + 1.2); // nâng lên ngang ngực
+
         new BukkitRunnable() {
             @Override
             public void run() {
-                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, 0, 0, 0);
+                caster.swingMainHand();
+
+                SkillManager.itemdisplaySkill(caster,frontLoc, Material.PAPER, 2195, 2200, 1, 0, 0, 0, 0);
+                SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2563, 2570, 2,0,0,0,0);
             }
         }.runTaskLater(Main.getPlugin(), 6L); // 6 ticks = 0.3 giây
 
         new BukkitRunnable() {
             @Override
             public void run() {
-                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, 45, 0, 0);
+                caster.swingMainHand();
+                SkillManager.itemdisplaySkill(caster,frontLoc, Material.PAPER, 2195, 2200, 1, 0, 0, 0, 0);
+                SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2563, 2570, 2,0,0,0,0);
             }
         }.runTaskLater(Main.getPlugin(), 12L); // 12 ticks = 0.6 giây
 
         new BukkitRunnable() {
             @Override
             public void run() {
-                SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2195, 2200, 1, 0, -45, 0, 0);
+                caster.swingMainHand();
+                SkillManager.itemdisplaySkill(caster,frontLoc, Material.PAPER, 2195, 2200, 1, 0, 0, 0, 0);
+                SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2563, 2570, 2,0,0,0,0);
             }
         }.runTaskLater(Main.getPlugin(), 18L); // 18 ticks = 0.9 giây
     }

@@ -724,15 +724,15 @@ public class ItemListener implements Listener {
 
     @EventHandler
     public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
-        Bukkit.getLogger().info("2");
+//        Bukkit.getLogger().info("2");
         Entity entity = event.getEntity();
         if (!(entity instanceof LivingEntity mob)) return;
-        Bukkit.getLogger().info("3");
+//        Bukkit.getLogger().info("3");
 
         Player killer = LastDamagerTracker.getLastDamager(mob); // <-- Lấy từ tracker
 
         if (killer == null) return;
-        Bukkit.getLogger().info("4");
+//        Bukkit.getLogger().info("4");
 
         int exp = event.getExp();
         event.setExp(0); // Chặn exp orb rơi
@@ -1612,6 +1612,7 @@ public class ItemListener implements Listener {
                 // Thay thế "Ô trống" bằng runeType
                 String newLore = itemManager.convertStatString(runeType);
                 String updatedLore = line.replace("Ô trống", newLore);
+                Bukkit.getLogger().info("new lore la: " + newLore);
 
                 // Cập nhật lại lore
                 lore.set(i, ChatColor.translateAlternateColorCodes('&', updatedLore));

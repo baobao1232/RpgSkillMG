@@ -1333,14 +1333,14 @@ public class PlayerDataManager {
 
         PlayerData playerData = getPlayerDataCache().get(playerUUID);
         if (playerData == null) {
-            System.out.println("Không tìm thấy dữ liệu của người chơi: " + playerName);
+            Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi: " + playerName);
             return;
         }
 
         // Lấy CharacterData của người chơi (ví dụ như chọn nhân vật gần nhất)
         CharacterData characterData = getCharacterData(offlinePlayer.getPlayer());
         if (characterData == null) {
-            System.out.println("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
+            Bukkit.getLogger().info("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
             return;
         }
 
@@ -1360,7 +1360,7 @@ public class PlayerDataManager {
             displaySkills(playerOnline);
         }
 
-        System.out.println("Đã reset kỹ năng và slot skill của người chơi: " + playerData.getName());
+        Bukkit.getLogger().info("Đã reset kỹ năng và slot skill của người chơi: " + playerData.getName());
     }
 
     public static void resetPlayerPoints(String playerName) {
@@ -1372,14 +1372,14 @@ public class PlayerDataManager {
 
         PlayerData playerData = getPlayerDataCache().get(playerUUID);
         if (playerData == null) {
-            System.out.println("Không tìm thấy dữ liệu của người chơi: " + playerName);
+            Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi: " + playerName);
             return;
         }
 
         // Lấy CharacterData của người chơi (ví dụ như chọn nhân vật gần nhất)
         CharacterData characterData = getCharacterData(offlinePlayer.getPlayer());
         if (characterData == null) {
-            System.out.println("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
+            Bukkit.getLogger().info("Không tìm thấy dữ liệu nhân vật của người chơi: " + playerName);
             return;
         }
 
@@ -1398,7 +1398,7 @@ public class PlayerDataManager {
             player.setWalkSpeed(0.2f);  // Đặt lại tốc độ di chuyển về mặc định
         }
 
-        System.out.println("Đã reset điểm và stats của nhân vật người chơi: " + playerName);
+        Bukkit.getLogger().info("Đã reset điểm và stats của nhân vật người chơi: " + playerName);
     }
 
     public static CharacterData getCharacterData(Player player) {

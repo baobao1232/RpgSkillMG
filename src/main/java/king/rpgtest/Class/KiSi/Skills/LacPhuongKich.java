@@ -71,6 +71,7 @@ public class LacPhuongKich extends Skill {
     private void createEarthquakeEffect(Location center, int radius, int blockCount, Player player) {
         List<Block> affectedBlocks = new ArrayList<>();
         List<ItemDisplay> itemDisplays = new ArrayList<>();
+        SkillManager.itemdisplaySkill(player, player.getLocation(), Material.PAPER, 2508, 2513,3,0,0,0,0);
 
         // Lấy các khối dưới đất trong bán kính
         for (int i = 0; i < blockCount; i++) {
@@ -97,7 +98,7 @@ public class LacPhuongKich extends Skill {
             if (target instanceof ArmorStand) continue;
             if (target.equals(player)) continue;
 
-            int finaldmg = DamageSystem.dealDamage(player, target, damage, true, false, 1.5);
+            DamageSystem.dealDamage(player, target, damage, true, false, 1.5);
 
             target.setVelocity(target.getVelocity().add(new Vector(0, 1, 0)));
         }

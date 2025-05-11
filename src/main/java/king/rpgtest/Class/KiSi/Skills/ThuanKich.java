@@ -88,8 +88,8 @@ public class ThuanKich extends Skill {
                 if (target != null) {
                     if (target instanceof Player) SkillManager.applyStun(target, timeStun);
 
-                    triggerExplosion(player, itemDisplay.getLocation());
-                    int finaldmg = DamageSystem.dealDamage(player, target, damage, true, false, 1.3);
+                    SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
+                    DamageSystem.dealDamage(player, target, damage, true, false, 1.3);
                     applySlowEffect(target); // Gây hiệu ứng slow
 
                     itemDisplay.remove();
@@ -101,7 +101,7 @@ public class ThuanKich extends Skill {
                 // Nếu item đã bay đủ xa hoặc gặp vật cản
                 if (distanceTravelled >= maxDistance || blockInFront.getType() != Material.AIR) {
                     if (blockInFront.getType() != Material.AIR) {
-                        triggerExplosion(player, itemDisplay.getLocation());
+                        SkillManager.itemdisplaySkill(player, itemDisplay.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
                         knockBackNearbyEntities(itemDisplay.getLocation(), player); // Hất entity xung quanh
                     }
                     itemDisplay.remove();
@@ -143,11 +143,6 @@ public class ThuanKich extends Skill {
         return null;
     }
 
-    private void triggerExplosion(Player player, Location location) {
-        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, location, 1);
-        player.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-    }
-
     private void applySlowEffect(LivingEntity target) {
         target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 1)); // Slow 3 giây, level 2
     }
@@ -155,17 +150,16 @@ public class ThuanKich extends Skill {
     private void knockBackNearbyEntities(Location location, Player player) {
         Collection<Entity> nearbyEntities = player.getWorld().getNearbyEntities(location, 3.0, 3.0, 3.0); // Bán kính 3m
         for (Entity entity : nearbyEntities) {
-            if (entity instanceof LivingEntity) {
+            if (entity instanceof LivingEntity && !(entity instanceof ArmorStand)) {
                 Vector knockback = entity.getLocation().toVector()
                         .subtract(location.toVector())
                         .normalize()
                         .multiply(1.0) // Độ mạnh của lực đẩy theo chiều ngang
-                        .setY(0.5); // Độ mạnh của lực đẩy theo chiều cao, đã giảm xuống
+                        .setY(0.5); // Độ mạnh của lực đẩy theo chiều cao
                 entity.setVelocity(knockback); // Hất các entity xung quanh
             }
         }
     }
-
 
     private void moveItem(ItemDisplay itemDisplay, Vector direction) {
         Location currentLocation = itemDisplay.getLocation().add(direction);

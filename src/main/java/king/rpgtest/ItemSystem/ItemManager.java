@@ -1,5 +1,6 @@
 package king.rpgtest.ItemSystem;
 
+import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import net.kyori.adventure.text.Component;
@@ -807,7 +808,7 @@ public class ItemManager {
                 if (enchantment != null) {
                     meta.addEnchant(enchantment, level, true);
                 } else {
-                    System.out.println("⚠️ Lỗi: Không tìm thấy enchantment với key: " + key);
+                    Bukkit.getLogger().info("⚠️ Lỗi: Không tìm thấy enchantment với key: " + key);
                 }
             }
         }
@@ -1521,7 +1522,7 @@ public class ItemManager {
 
     private static void updateLore(ItemMeta meta, int newDura, int oldDura) {
         if (meta.hasLore()) {
-            Bukkit.getLogger().info("1");
+//            Bukkit.getLogger().info("1");
             // Lấy danh sách lore hiện tại
             List<String> lore = meta.getLore();
             if (lore != null) {
@@ -1868,6 +1869,7 @@ public class ItemManager {
     }
 
     public static String convertStatString(String input) {
+        Bukkit.getLogger().info("du ma may1");
         // Tách phần số và phần loại bằng cách chia chuỗi tại dấu gạch dưới
         String[] parts = input.split("_");
         if (parts.length != 2) {
@@ -1877,29 +1879,12 @@ public class ItemManager {
         // Phần số và phần loại
         String numberPart = parts[0];
         String typePart = parts[1];
-
+        Bukkit.getLogger().info("Type: " + typePart + " , number: " + numberPart );
         String numberConvert = convertRuneLore(typePart, numberPart);
 
         // Chuyển đổi phần loại thành từ tương ứng
-        String typeTranslated;
-        switch (typePart) {
-            case "STR":
-                typeTranslated = "Sát thương vật ký &f+";
-                break;
-            case "HP":
-                typeTranslated = "&fᎏ &3Sinh lực &f+";
-                break;
-            case "DEF":
-                typeTranslated = "&fᎎ &3Giáp &f+";
-                break;
-            case "MP":
-                typeTranslated = "&fᎤ &3Năng lượng &f+";
-                break;
-            // Thêm các loại khác tại đây nếu cần
-            default:
-                typeTranslated = typePart; // Nếu không có ánh xạ, sử dụng loại gốc
-                break;
-        }
+        String typeTranslated = ConfigManager.getString("rune_lore.types." + typePart, typePart);
+
 
         // Kết hợp lại thành chuỗi kết quả
         return typeTranslated + numberConvert;
@@ -1952,19 +1937,19 @@ public class ItemManager {
         int hp = 0;
         int mp = 0;
         int def = 0;
-        int atkspd = 0;
+        int spd = 0;
 
-        if (runeData == null || runeData.isEmpty()) return new int[]{str, dex, ap, hp, mp, def, atkspd};
+        if (runeData == null || runeData.isEmpty()) return new int[]{str, dex, ap, hp, mp, def, spd};
 
         // Chia dữ liệu rune thành giá trị và loại stat
         String[] parts = runeData.split("_");
-        if (parts.length != 2) return new int[]{str, dex, ap, hp, mp, def, atkspd}; // Kiểm tra định dạng
+        if (parts.length != 2) return new int[]{str, dex, ap, hp, mp, def, spd}; // Kiểm tra định dạng
 
         int value;
         try {
             value = Integer.parseInt(parts[0]); // Giá trị của rune
         } catch (NumberFormatException e) {
-            return new int[]{str, dex, ap, hp, mp, def, atkspd}; // Nếu giá trị không hợp lệ, trả về mảng giá trị mặc định
+            return new int[]{str, dex, ap, hp, mp, def, spd}; // Nếu giá trị không hợp lệ, trả về mảng giá trị mặc định
         }
 
         String statType = parts[1]; // Loại stat từ rune
@@ -1986,12 +1971,12 @@ public class ItemManager {
                 mp = value;
             case "DEF":
                 def = value;
-            case "ATKSPD":
-                atkspd = value;
+            case "SPD":
+                spd = value;
                 break;
         }
 
-        return new int[]{str, dex, ap, hp, mp, def, atkspd};
+        return new int[]{str, dex, ap, hp, mp, def, spd};
     }
 
     public static String convertRuneLore(String type, String number) {
@@ -2138,7 +2123,7 @@ public class ItemManager {
         // Kiểm tra nếu item có độ bền tùy chỉnh
         if (container.has(duraKey, PersistentDataType.INTEGER)) {
             int durability = container.get(duraKey, PersistentDataType.INTEGER);
-            Bukkit.getLogger().info("Current durability of item: " + durability); // Thêm log để kiểm tra
+//            Bukkit.getLogger().info("Current durability of item: " + durability); // Thêm log để kiểm tra
 
             // Kiểm tra nếu độ bền nhỏ hơn hoặc bằng 5
             if (durability <= 5) {
@@ -2220,7 +2205,10 @@ public class ItemManager {
 
 
     public static boolean checkAndWarn(Player player, ItemStack item) {
+
         if (item == null || item.getType() == Material.AIR) return false;
+
+        if (!isWeaponItem(item)) return false;
 
         if (!ItemListener.onCheckStatsRequierdWeap(player, item)) return false;
 

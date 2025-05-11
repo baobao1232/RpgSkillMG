@@ -23,15 +23,20 @@ public class ActionBarManager {
 
                     StringBuilder display = new StringBuilder();
                     for (int i = 0; i < required.length(); i++) {
-                        char c = required.charAt(i);
+                        char requiredChar = required.charAt(i);
                         if (i < input.length()) {
-                            display.append("§a").append(c); // Đã nhập - xanh lá
+                            char inputChar = input.charAt(i);
+                            if (inputChar == requiredChar) {
+                                display.append("§a").append(requiredChar); // Đúng -> xanh lá
+                            } else {
+                                display.append("§c").append(requiredChar); // Sai -> đỏ
+                            }
                         } else {
-                            display.append("§7").append(c); // Chưa nhập - xám
+                            display.append("§7").append(requiredChar); // Chưa nhập -> xám
                         }
 
                         if (i < required.length() - 1) {
-                            display.append(" §8- "); // Phân cách giữa các ký tự
+                            display.append(" §8- ");
                         }
                     }
 

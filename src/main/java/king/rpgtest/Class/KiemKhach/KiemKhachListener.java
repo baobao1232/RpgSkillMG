@@ -3,7 +3,9 @@ package king.rpgtest.Class.KiemKhach;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Color;
+import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -47,9 +49,9 @@ public class KiemKhachListener implements Listener {
                 }
                 LivingEntity target = (LivingEntity) event.getEntity();
                 event.setCancelled(true); // CANCEL Minecraft default damage luôn
-
+                SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2702, 2708, 2, 0, 0, 180, 0);
                 // Tính toán và tự gây damage theo hệ thống custom
-                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
 
                 // Cập nhật cooldown
                 attackTimestamps.put(playerUUID, currentTime);
