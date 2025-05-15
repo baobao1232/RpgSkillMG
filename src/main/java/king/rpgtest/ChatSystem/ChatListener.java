@@ -6,6 +6,7 @@ import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -13,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class ChatListener implements Listener {
 
@@ -20,14 +22,12 @@ public class ChatListener implements Listener {
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
 
-        // ✅ Kiểm tra nếu bị mute
         if (ChatManager.isMuted(player)) {
             player.sendMessage("§cBạn đã bị mute và không thể chat.");
             event.setCancelled(true);
             return;
         }
 
-        // ✅ Kiểm tra nếu người chơi đã chết
         if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
             player.sendMessage("§cBạn đang chết không thể chat.");
             event.setCancelled(true);
@@ -41,20 +41,15 @@ public class ChatListener implements Listener {
         String message = event.getMessage();
         int playerLV = playerData.getLEVEL();
         String colorLevel = PlayerDataManager.ColorLevel(playerLV);
-        // Lấy màu từ PlayerDataManager.displayClass()
         ChatColor classChatColor = PlayerDataManager.displayClassColor(playerData.getCLASS());
-
-        // Chuyển `ChatColor` thành mã HEX đúng
         String classColorHex = classChatColor.getName().startsWith("#") ? classChatColor.getName() : "#ffffff";
-
-        // Convert HEX thành `TextColor`
         TextColor classColor = TextColor.fromHexString(classColorHex);
 
         Component formattedPrefix = Component.text()
                 .append(Component.text("[").color(NamedTextColor.GRAY))
                 .append(Component.text(colorLevel).color(NamedTextColor.WHITE))
                 .append(Component.text("] [").color(NamedTextColor.GRAY))
-                .append(Component.text(PlayerDataManager.displayClass(playerData.getCLASS())).color(classColor)) // Đúng màu HEX
+                .append(Component.text(PlayerDataManager.displayClass(playerData.getCLASS())).color(classColor))
                 .append(Component.text("] ").color(NamedTextColor.GRAY))
                 .append(Component.text(playerName).color(NamedTextColor.GRAY))
                 .append(Component.text(": "))
@@ -63,30 +58,15 @@ public class ChatListener implements Listener {
         double range = 30;
         Component finalMessage;
 
-        // ✅ Nếu tin nhắn chứa [i], thay thế bằng item trên tay
         if (message.contains("[i]")) {
-            ItemStack item = player.getInventory().getItemInMainHand();
-            if (item.getType().isAir()) {
-                player.sendMessage("§cBạn không có item trong tay!");
-                return;
-            }
-
-            Component itemName = item.getItemMeta().hasDisplayName()
-                    ? item.getItemMeta().displayName()
-                    : Component.translatable(item.getType().translationKey());
-
-            Component hoverText = Component.text()
-                    .append(Component.text("[").color(NamedTextColor.YELLOW))
-                    .append(itemName.color(NamedTextColor.GOLD))
-                    .append(Component.text("]").color(NamedTextColor.YELLOW))
-                    .hoverEvent(item.asHoverEvent())
-                    .build();
+            Component itemComponent = getItemComponent(player);
+            if (itemComponent == null) return;
 
             String[] parts = message.split("\\[i\\]", 2);
             finalMessage = Component.text()
                     .append(formattedPrefix)
                     .append(Component.text(parts[0]))
-                    .append(hoverText)
+                    .append(itemComponent)
                     .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
                     .build();
         } else {
@@ -96,7 +76,6 @@ public class ChatListener implements Listener {
                     .build();
         }
 
-        // ✅ Gửi tin nhắn đến đúng phạm vi
         for (Player recipient : Bukkit.getOnlinePlayers()) {
             if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
                 recipient.sendMessage(finalMessage);
@@ -105,5 +84,30 @@ public class ChatListener implements Listener {
         Bukkit.getLogger().info(player.getName() + ": " + event.getMessage());
 
         event.setCancelled(true);
+    }
+
+    public static Component getItemComponent(Player player) {
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item.getType().isAir()) {
+            player.sendMessage("§cBạn không có item trong tay!");
+            return null;
+        }
+
+        ItemMeta meta = item.getItemMeta();
+        String rawName = PlainTextComponentSerializer.plainText().serialize(
+                meta != null && meta.hasDisplayName()
+                        ? meta.displayName()
+                        : Component.translatable(item.getType().translationKey())
+        );
+
+        String filtered = rawName.replaceAll("[^a-zA-Z0-9+\\s]", "");
+        Component itemName = Component.text(filtered);
+
+        return Component.text()
+                .append(Component.text("[").color(NamedTextColor.YELLOW))
+                .append(itemName.color(NamedTextColor.GOLD))
+                .append(Component.text("]").color(NamedTextColor.YELLOW))
+                .hoverEvent(item.asHoverEvent())
+                .build();
     }
 }

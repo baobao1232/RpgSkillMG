@@ -15,7 +15,7 @@ public class XaThuSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
-        skillMap.put("Liệt Hoả Tiễn", LietHoaTien.class);
+        skillMap.put("Phẫn Hỏa Tiễn", PhanHoaTien.class);
         skillMap.put("Loạn Kích Tiễn", LoanKichTien.class);
         skillMap.put("Cơn Thịnh Nộ", ConThinhNo.class);
         skillMap.put("Liên Hoàn Tiễn", LienHoanTien.class);
@@ -40,8 +40,8 @@ public class XaThuSkills extends Skill {
         if (skillClass != null) {
             try {
                 // Tạo đối tượng kỹ năng thông qua reflection và truyền các tham số
-                Skill skill = skillClass.getConstructor(String.class, int.class, int.class, int.class, int.class, String.class, int.class, int.class, int.class, String.class)
-                        .newInstance(getName(), getLevelRequired(), getDamage(), getCooldown(), getMana(), getclassNAME(), getLevel(), getmaxLevel(), getmodelId(), getCast());
+                Skill skill = skillClass.getConstructor(String.class, int.class, int.class, int.class, int.class, String.class, int.class, int.class, int.class, String.class, Map.class)
+                        .newInstance(getName(), getLevelRequired(), getDamage(), getCooldown(), getMana(), getclassNAME(), getLevel(), getmaxLevel(), getmodelId(), getCast(), getPrerequisites());
 
                 // Sử dụng kỹ năng
                 skill.use(player);

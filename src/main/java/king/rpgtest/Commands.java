@@ -399,6 +399,8 @@ public class Commands implements CommandExecutor {
                 } else {
                     player.sendMessage("Bạn không cầm item nào.");
                 }
+
+                return true;
             }
 
             if (args[0].equalsIgnoreCase("costume")) {

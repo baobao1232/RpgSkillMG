@@ -88,12 +88,13 @@ public class PhapSuNguyenToListener implements Listener {
 
                     @Override
                     public void run() {
+                        Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
                         if (ticks * speed >= distance) {
                             this.cancel();
                             return;
                         }
 
-                        Location particleLocation = location.clone().add(direction.clone().multiply(speed * ticks));
+
                         double offsetY = amplitude * (random.nextDouble() - 0.5);
                         particleLocation.add(0, offsetY, 0);
 
@@ -108,7 +109,8 @@ public class PhapSuNguyenToListener implements Listener {
                             if (entity instanceof LivingEntity && !entity.equals(player)) {
                                 LivingEntity target = (LivingEntity) entity;
 
-                                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                                SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
 
 //                                Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
 //                                knockback.multiply(0.5);

@@ -86,6 +86,7 @@ king\rpgtest\Class\MucSu\MucSuListener.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$2$1.class
 king\rpgtest\PlayerData\CharacterData.class
 king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
+king\rpgtest\Class\XaThu\Skills\PhanHoaTien.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
 king\rpgtest\HorseSystem\HorseListener$2.class
@@ -96,7 +97,6 @@ king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$1$1.class
 king\rpgtest\SkillSystem\SkillManager$2.class
 king\rpgtest\Class\Newbie\NewbieSkills.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich.class
-king\rpgtest\Class\XaThu\Skills\LietHoaTien.class
 king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$1.class
 king\rpgtest\Class\KiemKhach\Skills\PassiveSkills\KiemVuTinhThong.class
 king\rpgtest\Class\XaThu\Skills\LienHoanTien.class
@@ -176,7 +176,6 @@ king\rpgtest\effect\FireBallEffect.class
 king\rpgtest\Class\ThuatSi\ThuatSiListener$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AnhSangPhuocLanh$1.class
 king\rpgtest\Class\XaThu\Skills\ViemTienTruyTung.class
-king\rpgtest\Class\XaThu\Skills\LietHoaTien$1.class
 king\rpgtest\Papi\ManaPlaceholderExpansion.class
 king\rpgtest\HorseSystem\HorseManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\DiaNgucSamSet.class
@@ -237,6 +236,7 @@ king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$4.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LoiChucPhucCuaThan.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\KhucHatRuNuThan.class
+king\rpgtest\Class\XaThu\Skills\PhanHoaTien$1.class
 king\rpgtest\effect\HinhVuong.class
 king\rpgtest\Class\XaThu\Skills\BocPha$2.class
 king\rpgtest\Class\XaThu\XaThuListener$1.class

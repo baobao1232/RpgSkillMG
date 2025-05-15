@@ -3,6 +3,7 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -21,6 +22,11 @@ public class DamageSystem {
 
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
         if (CastManager.isCasting(attacker.getName())) return 0;
+
+        if (target instanceof Player) {
+            Player deathTarget = (Player) target; // Đảm bảo target là Player
+            if (PlayerDeathManager.isPlayerDead(deathTarget.getUniqueId())) return 0;
+        }
 
         CharacterData data = PlayerDataManager.getCharacterData(attacker);
         if (data == null) return 0;

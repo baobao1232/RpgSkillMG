@@ -194,7 +194,7 @@ public class SkillLore {
                             break;
 
                         //xathu
-                        case "Liệt Hoả Tiễn":
+                        case "Phẫn Hỏa Tiễn":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");
@@ -855,7 +855,7 @@ public class SkillLore {
                 case "skillTree":
                     switch (skillNoColor){
                         //xathu
-                        case "Liệt Hoả Tiễn":
+                        case "Phẫn Hỏa Tiễn":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");

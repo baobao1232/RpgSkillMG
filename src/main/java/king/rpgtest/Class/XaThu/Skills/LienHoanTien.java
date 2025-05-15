@@ -31,6 +31,7 @@ public class LienHoanTien extends Skill {
 
     @Override
     public void use(Player caster) {
+        Bukkit.getLogger().info("Kich hoat");
         long timecast = 5000;
         if (!canActiveSkill(caster)) {
             caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");

@@ -25,12 +25,14 @@ public class LoanKichTien extends Skill {
         super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
     }
 
+
     private final int damage = super.getDamage();
     private final String name = super.getName();
 
 
     @Override
     public void use(Player caster) {
+        Bukkit.getLogger().info("gi do");
         long timecast = 5000;
         if (!canActiveSkill(caster)) {
             caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");

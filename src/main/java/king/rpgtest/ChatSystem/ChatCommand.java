@@ -2,6 +2,8 @@ package king.rpgtest.ChatSystem;
 
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -111,7 +113,7 @@ public class ChatCommand implements CommandExecutor {
                     long currentTime = System.currentTimeMillis();
                     long lastChatTime = lastChatTimeMap.getOrDefault(player.getUniqueId(), 0L);
                     long timePassed = currentTime - lastChatTime;
-                    if (timePassed < 60000) { // Cooldown 60 giây
+                    if (timePassed < 60000) {
                         long remainingTime = (60000 - timePassed) / 1000;
                         player.sendMessage(PlayerDataManager.rpgprefix + "Bạn chỉ có thể sử dụng lệnh chat tổng mỗi 60 giây. Vui lòng đợi " + remainingTime + " giây nữa.");
                         return true;
@@ -124,24 +126,47 @@ public class ChatCommand implements CommandExecutor {
                 int playerLV = playerData.getLEVEL();
                 String colorLevel = PlayerDataManager.ColorLevel(playerLV);
 
-                // Xây dựng tin nhắn
                 StringBuilder messageBuilder = new StringBuilder();
                 for (int i = 1; i < args.length; i++) {
                     messageBuilder.append(args[i]).append(" ");
                 }
                 String message = messageBuilder.toString().trim();
 
-                // Định dạng tin nhắn
-                String formattedMessage = ChatColor.of("#FB086B") + "[" +
-                        ChatColor.of("#E10B7F") + "A" +
-                        ChatColor.of("#C60E94") + "L" +
-                        ChatColor.of("#AC11A8") + "L" +
-                        ChatColor.of("#9114BC") + "] " +
-                        PlayerDataManager.formatChat(player.getName(), colorLevel, playerClass, message);
+                Component prefix = Component.text()
+                        .append(Component.text("[").color(NamedTextColor.LIGHT_PURPLE))
+                        .append(Component.text("A").color(NamedTextColor.RED))
+                        .append(Component.text("L").color(NamedTextColor.DARK_PURPLE))
+                        .append(Component.text("L").color(NamedTextColor.DARK_PURPLE))
+                        .append(Component.text("] ").color(NamedTextColor.LIGHT_PURPLE))
+                        .build(); // ✅ phải build ở đây
 
-                // Gửi tin nhắn đến tất cả người chơi online
+
+                Component base = Component.text()
+                        .append(prefix)
+                        .append(Component.text(PlayerDataManager.formatChat(player.getName(), colorLevel, playerClass, "")).color(NamedTextColor.GRAY))
+                        .build();
+
+                Component finalMessage;
+                if (message.contains("[i]")) {
+                    Component itemComponent = ChatListener.getItemComponent(player);
+                    if (itemComponent == null) return true;
+
+                    String[] parts = message.split("\\[i\\]", 2);
+                    finalMessage = Component.text()
+                            .append(base)
+                            .append(Component.text(parts[0]))
+                            .append(itemComponent)
+                            .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
+                            .build();
+                } else {
+                    finalMessage = Component.text()
+                            .append(base)
+                            .append(Component.text(message))
+                            .build();
+                }
+
                 for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    onlinePlayer.sendMessage(formattedMessage);
+                    onlinePlayer.sendMessage(finalMessage);
                 }
                 return true;
 
