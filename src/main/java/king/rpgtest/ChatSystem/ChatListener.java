@@ -1,5 +1,9 @@
 package king.rpgtest.ChatSystem;
 
+//import king.kongguilds.GuildManager;
+//import king.kongguilds.Main;
+import king.kongguilds.Main;
+import king.kongguilds.Manager.GuildManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -15,12 +19,44 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.java.JavaPlugin;
 
 public class ChatListener implements Listener {
 
     @EventHandler
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
+        
+        Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");
+
+        if (plugin != null && plugin instanceof Main){
+            Main kongGuilds = (Main) plugin;
+            GuildManager gm = kongGuilds.getGuildManager();
+
+            if (gm != null){
+                if (gm.isInGuildChat(player.getUniqueId())) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }else{
+                Bukkit.getLogger().warning("GuildManager is null!");
+            }
+        }else{
+            Bukkit.getLogger().warning("KongGuilds plugin not found or invalid!");
+        }
+
+//        Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");
+//        if (plugin == null || !(plugin instanceof Main)) {
+//            player.sendMessage("§cKhông thể truy cập plugin KongGuilds.");
+//            return;
+//        }
+//        Main kongMain = (Main) plugin;
+//        GuildManager guildManager = kongMain.getGuildManager();
+//
+//        if (guildManager.isInGuildChat(player.getUniqueId())) {
+//            // Đang trong chế độ chat Guild, đừng xử lý chat global
+//            return;
 
         if (ChatManager.isMuted(player)) {
             player.sendMessage("§cBạn đã bị mute và không thể chat.");

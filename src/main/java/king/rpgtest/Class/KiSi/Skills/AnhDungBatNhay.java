@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiSi.Skills;
 
+import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.DamageSystem;
@@ -7,6 +8,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
@@ -77,6 +79,8 @@ public class AnhDungBatNhay extends Skill {
         int radius = (levelSkill == 1) ? 3 : (levelSkill == 3) ? 4 : (levelSkill == 5) ? 6 : 1;
         Location location = player.getLocation();
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 191100, 191107, 4,90,0,0,0);
+        SkillManager.itemdisplaySkill(player, player.getLocation(), Material.PAPER, 2508, 2513, 3,0,0,0,0);
+        EffectManager.LapLanhXungQuanhPlayer(player, KiSiListener.kiSi_color,30);
         player.swingMainHand();
 
         for (Entity entity : location.getWorld().getNearbyEntities(location, radius, radius, radius)) {

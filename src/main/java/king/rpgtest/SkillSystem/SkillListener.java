@@ -469,32 +469,11 @@ public class SkillListener implements Listener {
             String className = ChatColor.stripColor(displayName);
 
             String CLASSNAME = className.toUpperCase();
-            setPlayerClass(player, CLASSNAME);
+            PlayerDataManager.setPlayerClass(player, CLASSNAME);
             player.sendMessage("Bạn đã chọn class thành công");
             player.closeInventory();
         }
     }
-
-    private void setPlayerClass(Player player, String className) {
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-
-        if (playerData != null) {
-            // Kiểm tra nếu className thay đổi và hợp lệ
-            if (className != null && !className.isEmpty()) {
-                PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-                playerData.setCLASS(className);
-                // Cập nhật lại dữ liệu của người chơi trong cache
-                PlayerDataManager.getPlayerDataCache().put(player.getUniqueId(), playerData2);
-            } else {
-                // Thêm hành động khi className không hợp lệ, có thể thông báo cho người chơi
-                player.sendMessage("Invalid class name.");
-            }
-        } else {
-            // Thêm xử lý nếu không tìm thấy dữ liệu người chơi
-            player.sendMessage("Player data not found.");
-        }
-    }
-
 
     public static int getPlayerLevel(Player player) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
@@ -523,6 +502,8 @@ public class SkillListener implements Listener {
                     return "KISI";
                 case "THUATSI":
                     return "THUATSI";
+                case "NHACCONG":
+                    return "NHACCONG";
                 default:
                     return "NEWBIE";
             }

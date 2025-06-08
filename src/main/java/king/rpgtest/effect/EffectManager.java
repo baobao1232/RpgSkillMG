@@ -61,4 +61,26 @@ public class EffectManager {
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Mỗi 5 ticks sẽ cập nhật hiệu ứng
     }
 
+    public static void LapLanhXungQuanhPlayer(Player player, Color color, int soLuong) {
+        World world = player.getWorld();
+        Location center = player.getLocation().add(0, 1, 0); // Vị trí phát từ ngực người chơi
+        Random random = new Random();
+
+        double radius = 1.5; // Bán kính ngẫu nhiên quanh player
+
+        for (int i = 0; i < soLuong; i++) {
+            double angle = 2 * Math.PI * random.nextDouble();
+            double distance = radius * random.nextDouble(); // Khoảng cách ngẫu nhiên từ 0 đến radius
+            double x = Math.cos(angle) * distance;
+            double z = Math.sin(angle) * distance;
+            double y = (random.nextDouble() * 1.5) - 0.75; // Lên/xuống từ ngực người chơi
+
+            Location loc = center.clone().add(x, y, z);
+
+            Particle.DustOptions dust = new Particle.DustOptions(color, 1.5F);
+
+            world.spawnParticle(Particle.REDSTONE, loc, 1, 0, 0, 0, 0, dust);
+        }
+    }
+
 }

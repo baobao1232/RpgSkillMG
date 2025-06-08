@@ -12,10 +12,14 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
+import java.util.List;
 import java.util.Map;
 
 public class KhieuKhich extends Skill {
@@ -47,55 +51,74 @@ public class KhieuKhich extends Skill {
     }
 
     private void ThucHienSkill(Player player){
+        deactivateSkill(player);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
-        timeKeo = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 4 : (levelSkill == 3) ? 5 : 1;
 
-        LivingEntity target = SkillManager.LayTargetTrongTamNhin(player, 2);
+        int radius = switch (levelSkill) {
+            case 1 -> 2;
+            case 2 -> 5;
+            case 3 -> 7;
+            default -> 1;
+        };
 
-        if (target != null) {
-            if (target instanceof Player) {
-                if (SkillManager.isTargetInParty(player, target)){
-                    return;
-                }
+        int cuongcheTime = switch (levelSkill) {
+            case 1 -> 2;
+            case 2 -> 4;
+            case 3 -> 5;
+            default -> 1;
+        };
 
-                // Nếu target là Player, khóa kỹ năng của người chơi
-                SkillManager.lockAllSkills((Player) target, timeKeo); // 3 giây khoá skill
-            }
+        Vector eyeDirection = player.getEyeLocation().getDirection().normalize();
 
-            // Kéo đối tượng về phía người chơi
-            SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2177, 2181, 1, 0, 180,0, 0);
-            pullEntity(target, player);
-        }
+        // Lọc thực thể sống trong bán kính, chỉ lấy những entity trước mặt
+        List<LivingEntity> nearbyEntities = player.getNearbyEntities(radius, radius, radius).stream()
+                .filter(e -> e instanceof LivingEntity && !(e instanceof ArmorStand)) // Bỏ qua ArmorStand
+                .map(e -> (LivingEntity) e)
+                .filter(entity -> {
+                    Vector toEntity = entity.getLocation().toVector().subtract(player.getLocation().toVector()).normalize();
+                    return player.getEyeLocation().getDirection().dot(toEntity) > 0.5; // Trong khoảng 60 độ trước mặt
+                })
+                .toList();
 
-        deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi sử dụng
-    }
+        SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0, 0, 0, 0);
 
-    private void pullEntity(LivingEntity target, Player player) {
         new BukkitRunnable() {
-            int ticks = 0; // Đếm thời gian
+            long endTime = System.currentTimeMillis() + (cuongcheTime * 1000);
 
             @Override
             public void run() {
-
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     deactivateSkill(player);
-                    cancel(); // Hủy runnable nếu caster đã chết
+                    cancel();
                     return;
                 }
 
-                if (ticks >= timeKeo * 20L || target.isDead() || !target.isValid()) {
-                    cancel(); // Hủy task khi hết thời gian hoặc đối tượng không còn hợp lệ
+                if (System.currentTimeMillis() >= endTime) {
+                    cancel();
                     return;
                 }
 
-                // Tính toán vị trí mới
-                Location newLocation = player.getLocation().add(0, 0, -0.2);
-                target.teleport(newLocation); // Di chuyển đối tượng đến vị trí mới
+                for (LivingEntity entity : nearbyEntities) {
+                    if (!entity.isDead()) {
+                        // Mob sẽ bị cưỡng chế tấn công player
+                        if (entity instanceof Mob mob) {
+                            mob.setTarget(player);
+                        } else {
+                            // Player hoặc các entity khác thì kéo về phía caster
+                            Vector dir = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
+                            entity.setVelocity(dir.multiply(0.2));
+                        }
 
-                ticks++;
+                        // Nếu là người chơi, khoá kỹ năng
+                        if (entity instanceof Player targetPlayer) {
+                            SkillManager.lockAllSkills(targetPlayer, cuongcheTime);
+                        }
+                    }
+                }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Mỗi 0.1s
     }
+
 
 }

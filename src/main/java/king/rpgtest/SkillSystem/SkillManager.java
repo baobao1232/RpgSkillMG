@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.NhacCong.NhacCongSkills;
 import king.rpgtest.Class.XaThu.XaThuSkills;
 import king.rpgtest.Class.KiSi.KiSiSkills;
 import king.rpgtest.Class.KiemKhach.KiemKhachSkills;
@@ -68,6 +69,7 @@ public class SkillManager {
         skillClasses.put("XATHU", XaThuSkills.class);
         skillClasses.put("TRIEUHOISU", TrieuHoiSuSkills.class);
         skillClasses.put("KISI", KiSiSkills.class);
+        skillClasses.put("NHACCONG", NhacCongSkills.class);
         skillClasses.put("NEWBIE", NewbieSkills.class);
 
         for (String classKey : skillClasses.keySet()) {
@@ -121,28 +123,21 @@ public class SkillManager {
     }
 
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
-        Bukkit.getLogger().info("Debug: 1 ");
         ItemStack item = player.getInventory().getItemInMainHand();
         if (!ItemManager.checkAndWarn(player, item)) return -1;
-        Bukkit.getLogger().info("Debug: 2 ");
         if (!isValidIndex(skillIndex, skillsList.size()) || !isValidIndex(hotbarSlot, 9)) return -1;
-        Bukkit.getLogger().info("Debug: 3 ");
         Skill skill = skillsList.get(skillIndex);
         if (!skill.canActiveSkill(player)) return -1;
-        Bukkit.getLogger().info("Debug: 4 ");
         if (isSkillLocked(player)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_locked", null));
             return -1;
         }
-        Bukkit.getLogger().info("Debug: 5 ");
         CharacterData characterData = PlayerDataManager.getCharacterData(player);
         if (characterData == null) {
             player.sendMessage("Dữ liệu nhân vật không tìm thấy!");
             return -1;
         }
-        Bukkit.getLogger().info("Debug: 6 ");
         String nameSkill = skill.getName();
-        Bukkit.getLogger().info("Debug:  " + nameSkill);
         int manaCost = skill.getMana();
         int playerMana = characterData.getCURRENTMP();
         if (playerMana < manaCost) {
@@ -150,9 +145,7 @@ public class SkillManager {
             return -1;
         }
         characterData.setCURRENTMP(playerMana - manaCost);
-        Bukkit.getLogger().info("Debug: 7 ");
         if (!hasCooldown(player, skill.getName())) {
-            Bukkit.getLogger().info("Debug: 8 ");
             skill.use(player);
 
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);

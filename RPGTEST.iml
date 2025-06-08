@@ -77,6 +77,15 @@
       </library>
     </orderEntry>
     <orderEntry type="module-library">
+      <library name="Maven: kongguilds:kongkong:1.0">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/libs/KongGuilds.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
       <library name="Maven: ahtw41:decentholograms:2.8.8">
         <CLASSES>
           <root url="jar://$MODULE_DIR$/libs/DecentHolograms-2.8.8.jar!/" />

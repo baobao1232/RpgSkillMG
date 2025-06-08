@@ -31,7 +31,7 @@ public class DamageSystem {
         CharacterData data = PlayerDataManager.getCharacterData(attacker);
         if (data == null) return 0;
 
-        int power = (data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI")) ? data.getSTATS().getAP() : data.getSTATS().getSTR();
+        int power = (data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG")) ? data.getSTATS().getAP() : data.getSTATS().getSTR();
         int dex = data.getSTATS().getDEX();
         int def = data.getSTATS().getDEF();
         int id = data.getSTATS().getID();
@@ -72,8 +72,11 @@ public class DamageSystem {
                 // Phản damage ngược lại cho damager
                 double newHealth = Math.max(0, damager.getHealth() - damage);
                 damager.setHealth(newHealth);
+                Bukkit.getLogger().info("Damager: " + damager.getName());
+                Bukkit.getLogger().info("Target: " + targetPlayer.getName());
+                Bukkit.getLogger().info("Damage: " + damage);
                 PlayerDataManager.showHologram(damager, "phan", damage);
-                PlayerDataListener.phanDmg.remove(targetPlayer.getUniqueId()); // Xóa trạng thái phản dmg
+//                PlayerDataListener.phanDmg.remove(targetPlayer.getUniqueId()); // Xóa trạng thái phản dmg
                 return;
             }
         }

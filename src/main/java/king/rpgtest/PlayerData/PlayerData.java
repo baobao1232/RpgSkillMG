@@ -204,4 +204,5 @@ public class PlayerData {
     public static int getExpRequirementForLevel(int level) {
         return expRequirements.getOrDefault(level, 0);  // Trả về EXP yêu cầu cho cấp độ, mặc định là 0 nếu không có
     }
+
 }

@@ -24,6 +24,7 @@ import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
+import king.rpgtest.License.LicenseManager;
 import king.rpgtest.MarketPlaceSystem.MarketPlaceCommand;
 import king.rpgtest.MarketPlaceSystem.ShopListener;
 import king.rpgtest.MarketPlaceSystem.ShopManager;
@@ -74,36 +75,50 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        ConfigManager.setup(this);
-        loadMessage();
-        instance = this;
-        if (!setupDependencies()) {
-            getLogger().severe("Missing dependencies! Disabling plugin...");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
+        LicenseManager licenseManager = new LicenseManager(this);
+        licenseManager.checkLicenseAsync(isValid -> {
+            if (!isValid) {
+                getLogger().warning("Plugin sẽ bị tắt vì license không hợp lệ.");
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
 
-        //ParticleSFX.setPlugin(this);
-        saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
-        FileConfiguration config = getConfig();
-        PlayerData.loadExpRequirements(config);
+            // ✅ Chỉ chạy khi license hợp lệ
+            ConfigManager.setup(this);
+            loadMessage();
+            instance = this;
 
-        File itemsFolder = new File(getDataFolder(), "items");
-        if (!itemsFolder.exists()) {
-            itemsFolder.mkdirs();
-        }
+            if (!setupDependencies()) {
+                getLogger().severe("Missing dependencies! Disabling plugin...");
+                getServer().getPluginManager().disablePlugin(this);
+                return;
+            }
 
-        adminItemsGUI = new AdminItemsGUI(itemsFolder);
-        initializeComponents();
-        registerCommandsAndEvents();
-        updatePlayerData();
-        checkArmorEquipEventPlugin();
+            getLogger().info("✅ License OK. Đang bật plugin...");
 
-        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-            new ManaPlaceholderExpansion().register();
-        }
-        ChatManager.setup();
+            saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
+            FileConfiguration config = getConfig();
+            PlayerData.loadExpRequirements(config);
+
+            File itemsFolder = new File(getDataFolder(), "items");
+            if (!itemsFolder.exists()) {
+                itemsFolder.mkdirs();
+            }
+
+            adminItemsGUI = new AdminItemsGUI(itemsFolder);
+            initializeComponents();
+            registerCommandsAndEvents();
+            updatePlayerData();
+            checkArmorEquipEventPlugin();
+
+            if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+                new ManaPlaceholderExpansion().register();
+            }
+
+            ChatManager.setup();
+        });
     }
+
 
     @Override
     public void onDisable() {

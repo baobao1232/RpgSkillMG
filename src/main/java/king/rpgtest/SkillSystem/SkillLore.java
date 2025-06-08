@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem;
 
+import king.rpgtest.Class.NhacCong.NhacCongListener;
 import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
@@ -141,6 +142,8 @@ public class SkillLore {
                     skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else if (playerClass.equals("THUATSI")) {
                     skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
+                } else if (playerClass.equals("NHACCONG")){
+                    skillDisplayName = "&8[&c&lSKILL&8] " + NhacCongListener.nhaccong_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 } else {
                     skillDisplayName = "&8[&c&lSKILL&8] " + NewbieListener.newbie_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
                 }

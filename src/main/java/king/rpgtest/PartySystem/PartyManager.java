@@ -1,5 +1,7 @@
 package king.rpgtest.PartySystem;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -146,19 +148,24 @@ public class PartyManager {
         }
     }
 
-    public void sendPartyChat(Player sender, String message) {
+    public void sendPartyChat(Player sender, Component message) {
         UUID senderUUID = getLeaderUUIDByPlayer(sender);
         if (senderUUID != null) {
             List<Player> partyMembers = parties.get(senderUUID);
             if (partyMembers != null) {
                 for (Player member : partyMembers) {
-                    member.sendMessage(ChatColor.AQUA + "[Party] " + sender.getName() + ": " + message);
+                    Component partyPrefix = Component.text("[Party] ")
+                            .color(NamedTextColor.AQUA)
+                            .append(Component.text(sender.getName() + ": ").color(NamedTextColor.WHITE));
+
+                    member.sendMessage(partyPrefix.append(message));
                 }
-                return; // Thoát khỏi phương thức sau khi gửi tin nhắn cho tất cả thành viên
+                return;
             }
         }
-        sender.sendMessage(prefix + "Bạn không có trong một nhóm.");
+        sender.sendMessage(Component.text(prefix + "Bạn không có trong một nhóm."));
     }
+
 
     public static int getPartySize(Player player) {
         UUID leaderUUID = getLeaderUUIDByPlayer(player);

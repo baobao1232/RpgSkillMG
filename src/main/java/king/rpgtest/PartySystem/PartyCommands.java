@@ -1,5 +1,7 @@
 package king.rpgtest.PartySystem;
 
+import king.rpgtest.ChatSystem.ChatListener;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -180,20 +182,37 @@ public class PartyCommands implements CommandExecutor {
                     return true;
                 }
 
-                if(sender instanceof Player){
-                    StringBuilder messageBuilder  = new StringBuilder();
-                    for(int i = 1; i < args.length; i++){
-                        messageBuilder .append(args[i]).append(" ");
+                StringBuilder messageBuilder  = new StringBuilder();
+                for(int i = 1; i < args.length; i++){
+                    messageBuilder.append(args[i]).append(" ");
+                }
+
+                String message = messageBuilder.toString().trim();
+
+                // Xử lý chèn item nếu có [i]
+                Component finalMessage;
+                if (message.contains("[i]")) {
+                    Component itemComponent = ChatListener.getItemComponent(player);
+                    if (itemComponent == null) {
+                        player.sendMessage(PartyManager.prefix + "Bạn cần cầm vật phẩm để chèn [i] vào tin nhắn.");
+                        return true;
                     }
 
-                    String message = messageBuilder.toString().trim();
-                    partyManager.sendPartyChat(player, message);
-                    return  true;
-                }else{
-                    sender.sendMessage(PartyManager.prefix + "Bạn không thể sử dụng command ở đây");
-                    return true;
+                    String[] parts = message.split("\\[i\\]", 2);
+                    finalMessage = Component.text()
+                            .append(Component.text(parts[0]))
+                            .append(itemComponent)
+                            .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
+                            .build();
+                } else {
+                    finalMessage = Component.text(message);
                 }
+
+                // Gửi tin nhắn Component tới party
+                partyManager.sendPartyChat(player, finalMessage);
+                return true;
             }
+
 
             if(args[0].equalsIgnoreCase("find")){
                 PartyGui.findPartyGui(player);

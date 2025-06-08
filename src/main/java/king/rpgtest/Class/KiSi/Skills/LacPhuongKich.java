@@ -116,8 +116,8 @@ public class LacPhuongKich extends Skill {
                 if (t > 20) { // Sau 20 ticks (1 giây), block sẽ rơi xuống và hiệu ứng kết thúc
                     for (ItemDisplay display : itemDisplays) {
                         // Tạo hiệu ứng nổ tại vị trí ItemDisplay
-                        Location explosionLocation = display.getLocation();
-                        explosionLocation.getWorld().createExplosion(explosionLocation, 0, false, false); // Tạo hiệu ứng nổ nhỏ
+//                        Location explosionLocation = display.getLocation();
+//                        explosionLocation.getWorld().createExplosion(explosionLocation, 0, false, false); // Tạo hiệu ứng nổ nhỏ
                         display.remove(); // Xóa tất cả ItemDisplay
                     }
                     cancel(); // Dừng BukkitRunnable

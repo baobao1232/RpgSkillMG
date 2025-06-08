@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiSi.Skills.BuffSkills;
 
+import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
@@ -8,6 +9,7 @@ import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -67,13 +69,16 @@ public class TinhThanKiSi extends Skill {
         Map<String, Buff> playerBuffs = Buff.getActiveBuffForPlayer(caster);
         if (playerBuffs.containsKey(name)) {
             Buff existTinhThanKSi = playerBuffs.get(name);
+            caster.swingMainHand();
+            SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2216, 2219,2,0,0,0, 0);
+            EffectManager.LapLanhXungQuanhPlayer(caster, KiSiListener.kiSi_color, 10);
             existTinhThanKSi.extend(timecast); // Kéo dài thời gian
             return;
         }
 
         caster.swingMainHand();
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2216, 2219,2,0,0,0, 0);
-
+        EffectManager.LapLanhXungQuanhPlayer(caster, KiSiListener.kiSi_color, 10);
         caster.getWorld().playSound(caster.getLocation(), "entity.player.levelup", 1.0f, 1.0f); // Âm thanh buff sức mạnh
         // Tạo buff
         Buff hpBuff = new Buff(name, "HP", hpAmount, timebuff, Buff.BuffType.BUFF);

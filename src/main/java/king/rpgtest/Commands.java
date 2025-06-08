@@ -10,9 +10,12 @@ import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathGUI;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
+import king.rpgtest.PlayerGUI.PlayerTopGui;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import me.clip.placeholderapi.PlaceholderAPI;
+
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -29,6 +32,7 @@ import org.bukkit.util.Vector;
 
 import java.io.File;
 import java.lang.reflect.InvocationTargetException;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -121,11 +125,35 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("class")) {
-                if(player.hasPermission("rpgtest.rpg.admin")) {
-                    player.openInventory(SkillGui.createClassSelectionGui());
+                if (args.length >= 4 && args[1].equalsIgnoreCase("set")) {
+                    // /rpg class set <player> <class>
+                    if (player.hasPermission("rpgtest.rpg.admin")) {
+                        String targetName = args[2];
+                        String className = args[3].toUpperCase();
+                        Player targetPlayer = Bukkit.getPlayerExact(targetName);
+
+                        if (targetPlayer != null && targetPlayer.isOnline()) {
+                            PlayerDataManager.setPlayerClass(targetPlayer, className);
+                            player.sendMessage(ChatColor.GREEN + "Đã đặt class của " + targetPlayer.getName() + " thành: " + className);
+                            targetPlayer.sendMessage(ChatColor.YELLOW + "Admin đã đặt class của bạn thành: " + className);
+                        } else {
+                            player.sendMessage(ChatColor.RED + "Không tìm thấy người chơi: " + targetName);
+                        }
+                    } else {
+                        player.sendMessage(ChatColor.RED + "Bạn không có quyền thực hiện lệnh này.");
+                    }
+                    return true;
+                } else if (args.length == 1) {
+                    // /rpg class → Mở GUI chọn class
+                    if (player.hasPermission("rpgtest.rpg.admin")) {
+                        player.openInventory(SkillGui.createClassSelectionGui());
+                    } else {
+                        player.sendMessage(ChatColor.RED + "Bạn không có quyền thực hiện lệnh này.");
+                    }
                     return true;
                 }
             }
+
 
             if (args[0].equalsIgnoreCase("saveallcache")) {
                 if(player.hasPermission("rpgtest.rpg.admin")) {
@@ -331,22 +359,7 @@ public class Commands implements CommandExecutor {
                 }
             }
 
-            if(args[0].equalsIgnoreCase("test")){
-                if (args.length < 2) {
-                    player.sendMessage(ChatColor.RED + "Sử dụng: /cmd test <player>");
-                    return true;
-                }
-
-                Player target = Bukkit.getPlayer(args[1]);
-
-                if (target == null) {
-                    player.sendMessage(ChatColor.RED + "Người chơi không tồn tại hoặc đang offline!");
-                    return true;
-                }
-
-                // Xóa Below Name của người chơi chỉ định
-                PlayerDataManager.removePlayerSuffix(target);
-                //player.sendMessage(ChatColor.GREEN + "Đã xóa Below Name của " + target.getName());
+            if (args[0].equalsIgnoreCase("test")) {
                 return true;
             }
 
@@ -403,6 +416,12 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if (args[0].equalsIgnoreCase("top")) {
+                PlayerTopGui.openTopGui(player);
+
+                return true;
+
+            }
             if (args[0].equalsIgnoreCase("costume")) {
                 if (args.length == 4 && args[1].equalsIgnoreCase("give")) {
                     String playerName = args[2];

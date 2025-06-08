@@ -73,7 +73,7 @@ public class ChanDong extends Skill {
                     continue;
                 }
 
-                int finalDamage = DamageSystem.dealDamage(caster, entity, 0, true, false, 1.5);
+                DamageSystem.dealDamage(caster, entity, 0, true, false, 1.5);
                 SkillManager.itemdisplaySkill(entity,null, Material.PAPER, 2726, 2731,1,0,0,0, 0);
                 // Hướng vector hất văng: tính từ vị trí player đến vị trí thực thể, đẩy ngược ra
                 Vector knockbackDirection = entity.getLocation().toVector().subtract(playerLoc.toVector()).normalize();

@@ -1677,6 +1677,10 @@ public class ItemManager {
     private static final double DEF_WEIGHT = 0.1;
     private static final double MP_WEIGHT = 0.2;
     private static final double SPD_WEIGHT = 0.3;
+    public static final double ATKSPD_WEIGHT = 0.4; // tùy chỉnh theo cân bằng game
+    public static final double ID_WEIGHT = 0.3;
+    public static final double BA_WEIGHT = 0.2;
+    public static final double CDR_WEIGHT = 0.3;
 
     public double calculateItemValue(ItemStack itemStack, JavaPlugin plugin) {
         PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();
@@ -1688,6 +1692,10 @@ public class ItemManager {
         int def = getOrDefault(container, new NamespacedKey(plugin, "DEF"), 0);
         int mp = getOrDefault(container, new NamespacedKey(plugin, "MP"), 0);
         int spd = getOrDefault(container, new NamespacedKey(plugin, "SPD"), 0);
+        int atkspd = getOrDefault(container, new NamespacedKey(plugin, "ATKSPD"), 0);
+        int id = getOrDefault(container, new NamespacedKey(plugin, "ID"), 0);
+        int ba = getOrDefault(container, new NamespacedKey(plugin, "BA"), 0);
+        int cdr = getOrDefault(container, new NamespacedKey(plugin, "CDR"), 0);
 
         int strUp = getOrDefault(container, new NamespacedKey(plugin, "STR_UP"), 0);
         int dexUp = getOrDefault(container, new NamespacedKey(plugin, "DEX_UP"), 0);
@@ -1696,33 +1704,40 @@ public class ItemManager {
         int defUp = getOrDefault(container, new NamespacedKey(plugin, "DEF_UP"), 0);
         int mpUp = getOrDefault(container, new NamespacedKey(plugin, "MP_UP"), 0);
         int spdUp = getOrDefault(container, new NamespacedKey(plugin, "SPD_UP"), 0);
+        int atkspdUp = getOrDefault(container, new NamespacedKey(plugin, "ATKSPD_UP"), 0);
+        int idUp = getOrDefault(container, new NamespacedKey(plugin, "ID_UP"), 0);
+        int baUp = getOrDefault(container, new NamespacedKey(plugin, "BA_UP"), 0);
+        int cdrUp = getOrDefault(container, new NamespacedKey(plugin, "CDR_UP"), 0);
 
-        BigDecimal strVal = BigDecimal.valueOf(str).multiply(BigDecimal.valueOf(STR_WEIGHT));
-        BigDecimal strUpVal = BigDecimal.valueOf(strUp).multiply(BigDecimal.valueOf(STR_WEIGHT));
-        BigDecimal dexVal = BigDecimal.valueOf(dex).multiply(BigDecimal.valueOf(DEX_WEIGHT));
-        BigDecimal dexUpVal = BigDecimal.valueOf(dexUp).multiply(BigDecimal.valueOf(DEX_WEIGHT));
-        BigDecimal apVal = BigDecimal.valueOf(ap).multiply(BigDecimal.valueOf(AP_WEIGHT));
-        BigDecimal apUpVal = BigDecimal.valueOf(apUp).multiply(BigDecimal.valueOf(AP_WEIGHT));
-        BigDecimal hpVal = BigDecimal.valueOf(hp).multiply(BigDecimal.valueOf(HP_WEIGHT));
-        BigDecimal hpUpVal = BigDecimal.valueOf(hpUp).multiply(BigDecimal.valueOf(HP_WEIGHT));
-        BigDecimal defVal = BigDecimal.valueOf(def).multiply(BigDecimal.valueOf(DEF_WEIGHT));
-        BigDecimal defUpVal = BigDecimal.valueOf(defUp).multiply(BigDecimal.valueOf(DEF_WEIGHT));
-        BigDecimal mpVal = BigDecimal.valueOf(mp).multiply(BigDecimal.valueOf(MP_WEIGHT));
-        BigDecimal mpUpVal = BigDecimal.valueOf(mpUp).multiply(BigDecimal.valueOf(MP_WEIGHT));
-        BigDecimal spdVal = BigDecimal.valueOf(spd).multiply(BigDecimal.valueOf(SPD_WEIGHT));
-        BigDecimal spdUpVal = BigDecimal.valueOf(spdUp).multiply(BigDecimal.valueOf(SPD_WEIGHT));
+        BigDecimal value = BigDecimal.ZERO;
 
-        BigDecimal value = strVal.add(strUpVal)
-                .add(dexVal.add(dexUpVal))
-                .add(apVal.add(apUpVal))
-                .add(hpVal.add(hpUpVal))
-                .add(defVal.add(defUpVal))
-                .add(mpVal.add(mpUpVal))
-                .add(spdVal.add(spdUpVal));
+        value = value.add(BigDecimal.valueOf(str).multiply(BigDecimal.valueOf(STR_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(strUp).multiply(BigDecimal.valueOf(STR_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(dex).multiply(BigDecimal.valueOf(DEX_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(dexUp).multiply(BigDecimal.valueOf(DEX_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(ap).multiply(BigDecimal.valueOf(AP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(apUp).multiply(BigDecimal.valueOf(AP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(hp).multiply(BigDecimal.valueOf(HP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(hpUp).multiply(BigDecimal.valueOf(HP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(def).multiply(BigDecimal.valueOf(DEF_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(defUp).multiply(BigDecimal.valueOf(DEF_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(mp).multiply(BigDecimal.valueOf(MP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(mpUp).multiply(BigDecimal.valueOf(MP_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(spd).multiply(BigDecimal.valueOf(SPD_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(spdUp).multiply(BigDecimal.valueOf(SPD_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(atkspd).multiply(BigDecimal.valueOf(ATKSPD_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(atkspdUp).multiply(BigDecimal.valueOf(ATKSPD_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(id).multiply(BigDecimal.valueOf(ID_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(idUp).multiply(BigDecimal.valueOf(ID_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(ba).multiply(BigDecimal.valueOf(BA_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(baUp).multiply(BigDecimal.valueOf(BA_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(cdr).multiply(BigDecimal.valueOf(CDR_WEIGHT)));
+        value = value.add(BigDecimal.valueOf(cdrUp).multiply(BigDecimal.valueOf(CDR_WEIGHT)));
 
         BigDecimal roundedValue = value.setScale(2, RoundingMode.HALF_UP);
         return roundedValue.doubleValue();
     }
+
 
     // Hàm trợ giúp để lấy giá trị từ PersistentDataContainer
     private int getOrDefault(PersistentDataContainer container, NamespacedKey key, int defaultValue) {
@@ -1917,6 +1932,9 @@ public class ItemManager {
                     break;
                 case "THUATSI":
                     displayNames.add("Thuật Sĩ");
+                    break;
+                case "NHACCONG":
+                    displayNames.add("Nhạc Công");
                     break;
                 default:
                     displayNames.add("Khách");

@@ -111,6 +111,13 @@
             <scope>system</scope>
         </dependency>
         <dependency>
+            <groupId>kongguilds</groupId>
+            <artifactId>kongkong</artifactId>
+            <version>1.0</version>
+            <systemPath>${pom.basedir}/libs/KongGuilds.jar</systemPath>
+            <scope>system</scope>
+        </dependency>
+        <dependency>
             <groupId>ahtw41</groupId>
             <artifactId>decentholograms</artifactId>
             <version>2.8.8</version>

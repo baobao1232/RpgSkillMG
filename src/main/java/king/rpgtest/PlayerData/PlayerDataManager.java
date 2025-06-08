@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.Class.NhacCong.NhacCongListener;
 import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
@@ -26,6 +27,8 @@ import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -38,8 +41,10 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import net.md_5.bungee.api.ChatColor;
+import org.joml.Vector3f;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -49,6 +54,7 @@ import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
@@ -953,6 +959,8 @@ public class PlayerDataManager {
                 return KiSiListener.kiSi_color_chat + "KS";
             case "THUATSI":
                 return ThuatSiListener.thuatsi_color_chat + "TS";
+            case "NHACCONG":
+                return NhacCongListener.nhaccong_color_chat + "NC";
             default:
                 return "§9NEW"; // Màu xám cho lớp mặc định
         }
@@ -976,6 +984,8 @@ public class PlayerDataManager {
                 return KiSiListener.kiSi_color_chat;
             case "THUATSI":
                 return ThuatSiListener.thuatsi_color_chat;
+            case "NHACCONG":
+                return NhacCongListener.nhaccong_color_chat;
             default:
                 return MucSuListener.mucSu_Color_chat;
         }
@@ -1456,5 +1466,53 @@ public class PlayerDataManager {
         int currentKiller = playerData.getKILLER();
 
         return currentKiller;
+    }
+
+    public static List<PlayerData> getAllPlayerData() {
+        List<PlayerData> playerDataList = new ArrayList<>();
+
+        if (!playerFolder.exists() || !playerFolder.isDirectory()) {
+            return playerDataList;
+        }
+
+        File[] files = playerFolder.listFiles((dir, name) -> name.endsWith(".json"));
+        if (files == null) return playerDataList;
+
+        for (File file : files) {
+            try {
+                String jsonData = new String(Files.readAllBytes(file.toPath()));
+                PlayerData pd = PlayerData.fromJson(jsonData);
+                if (pd != null) {
+                    playerDataList.add(pd);
+                    // Optional: cache luôn trong playerDataCache nếu cần
+                    playerDataCache.put(pd.getUUID(), pd);
+                }
+            } catch (IOException e) {
+                e.printStackTrace();
+                // Có thể log lỗi nhưng tiếp tục load các file còn lại
+            }
+        }
+
+        return playerDataList;
+    }
+
+    public static void setPlayerClass(Player player, String className) {
+        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+
+        if (playerData != null) {
+            // Kiểm tra nếu className thay đổi và hợp lệ
+            if (className != null && !className.isEmpty()) {
+                PlayerData playerData2 = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+                playerData.setCLASS(className);
+                // Cập nhật lại dữ liệu của người chơi trong cache
+                PlayerDataManager.getPlayerDataCache().put(player.getUniqueId(), playerData2);
+            } else {
+                // Thêm hành động khi className không hợp lệ, có thể thông báo cho người chơi
+                player.sendMessage("Invalid class name.");
+            }
+        } else {
+            // Thêm xử lý nếu không tìm thấy dữ liệu người chơi
+            player.sendMessage("Player data not found.");
+        }
     }
 }

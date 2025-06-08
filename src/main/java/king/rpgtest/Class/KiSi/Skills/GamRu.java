@@ -11,6 +11,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -58,10 +59,12 @@ public class GamRu extends Skill {
         int cuongcheTime = (levelSkill == 1) ? 2 : (levelSkill == 2) ? 4 : (levelSkill == 3) ? 5 : 1;
         // Lấy danh sách các thực thể sống xung quanh trong bán kính 10 block
         List<LivingEntity> nearbyEntities = player.getNearbyEntities(radius, radius, radius).stream()
-                .filter(entity -> entity instanceof LivingEntity)
+                .filter(entity -> entity instanceof LivingEntity && !(entity instanceof ArmorStand))
                 .map(entity -> (LivingEntity) entity)
                 .toList();
+
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
+        SkillManager.itemdisplaySkill(player, null, Material.PAPER, 2815, 2821, 4, 90,0,0,0);
         // Tạo task cưỡng chế di chuyển trong 3 giây
         new BukkitRunnable() {
             long endTime = System.currentTimeMillis() + (cuongcheTime * 1000); // 3 giây
