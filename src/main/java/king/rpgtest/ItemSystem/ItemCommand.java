@@ -2,6 +2,8 @@ package king.rpgtest.ItemSystem;
 
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemSeller.SellerGui;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
 import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
 import king.rpgtest.Main;
 import org.bukkit.ChatColor;
@@ -20,14 +22,19 @@ import org.bukkit.persistence.PersistentDataType;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class ItemCommand implements CommandExecutor {
     private final Main plugin;
     private final ItemManager itemManager;
+    private final ItemSkinManager itemSkinManager;
+    private final Map<String, ItemSkinMetaData> skinLibrary;
 
-    public ItemCommand(Main plugin, ItemManager itemManager) {
-        this.itemManager = itemManager;
+    public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, Map<String, ItemSkinMetaData> skinLibrary) {
         this.plugin = plugin;
+        this.itemManager = itemManager;
+        this.itemSkinManager = itemSkinManager;
+        this.skinLibrary = skinLibrary;
     }
 
     @Override
@@ -156,6 +163,40 @@ public class ItemCommand implements CommandExecutor {
             player.openInventory(gui);
             return true;
         }
+
+        // /item skin give <player> <id-skin>
+        if (args[0].equalsIgnoreCase("skin")) {
+            if (args.length >= 2 && args[1].equalsIgnoreCase("give")) {
+                if (args.length < 4) {
+                    player.sendMessage(ChatColor.RED + "Cách dùng: /item skin give <player> <id-skin>");
+                    return true;
+                }
+
+                Player target = plugin.getServer().getPlayer(args[2]);
+                if (target == null || !target.isOnline()) {
+                    player.sendMessage(ChatColor.RED + "Người chơi không online hoặc không tồn tại.");
+                    return true;
+                }
+
+                String skinId = args[3];
+
+                // ✅ Dùng biến local thay vì plugin.getSkinLibrary()
+                ItemSkinMetaData skinMeta = skinLibrary.get(skinId);
+                if (skinMeta == null) {
+                    player.sendMessage(ChatColor.RED + "Không tìm thấy skin có ID: " + skinId);
+                    return true;
+                }
+
+                itemSkinManager.addSkin(target.getUniqueId(), skinId);
+                itemSkinManager.save(target.getUniqueId());
+
+                player.sendMessage(ChatColor.GREEN + "Đã thêm skin " + skinId + " cho " + target.getName());
+                target.sendMessage(ChatColor.GOLD + "Bạn đã nhận được skin mới: " + ChatColor.YELLOW + skinMeta.name);
+
+                return true;
+            }
+        }
+
         return true;
     }
 

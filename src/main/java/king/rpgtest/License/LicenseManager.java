@@ -20,7 +20,7 @@ public class LicenseManager {
     private final YamlConfiguration config;
     private final JavaPlugin plugin; // đổi tên class chính
 
-    private final String scriptURL = "https://script.google.com/macros/s/AKfycbww0ICuxbRVufN15jdsPf5IAZxpkpGmM--YqPMbUbVboIvn7yDwEDWYswXSa8YGSDN3/exec";
+    private final String scriptURL = "https://script.google.com/macros/s/AKfycbxwdxazrQBNeVBV6kLm3e97C_JDRzYomugiEglXsE0l3H-jAy5y5rBdvA-EXzalF_pS/exec";
 
     public LicenseManager(JavaPlugin plugin) {
         this.plugin = plugin;

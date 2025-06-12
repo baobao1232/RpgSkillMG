@@ -119,7 +119,6 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         UUID playerUUID = player.getUniqueId();
 
-        QuestsGuiListener.removeScoreboard(player);
         ItemListener.clearhash(player);
 
         // Kiểm tra xem PlayerData của người chơi đã được tải lên hay không

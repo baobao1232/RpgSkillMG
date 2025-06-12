@@ -14,7 +14,6 @@ king\rpgtest\PlayerData\InventoryUtils.class
 king\rpgtest\Class\XaThu\Skills\PassiveSkills\KhiTheBungNo.class
 king\rpgtest\Class\XaThu\XaThuSkills.class
 king\rpgtest\FriendAndEnemySystem\FaEGUI.class
-king\rpgtest\QuestsSystem\QuestsGuiListener$1.class
 king\rpgtest\Class\ThuatSi\Skills\BuffSkills\TamThucSieuViet.class
 king\rpgtest\PlayerData\Stats.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$3.class
@@ -142,6 +141,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich$2.class
 king\rpgtest\SkillSystem\Buff\BuffCommands.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$2.class
 king\rpgtest\effect\HieuUngTest.class
+king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinManager.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$2.class
 king\rpgtest\Class\MucSu\MucSuSkills.class
 king\rpgtest\Class\KiSi\Skills\ThuanPhan.class
@@ -166,6 +166,7 @@ king\rpgtest\FriendAndEnemySystem\FaEListener.class
 king\rpgtest\effect\FireBallEffect$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang$1.class
 king\rpgtest\QuestsSystem\QuestsGui.class
+king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinListener.class
 king\rpgtest\Class\XaThu\Skills\BocPha$1.class
 king\rpgtest\SkillSystem\SkillManager$1.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToSkills.class
@@ -234,6 +235,7 @@ king\rpgtest\SkillSystem\Buff\Buff$1.class
 king\rpgtest\PlayerData\PlayerTopEntry.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$2$1.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien.class
+king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinMetaData.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$1.class
 king\rpgtest\Class\KiSi\Skills\PassiveSkills\CoThu.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$4.class
@@ -282,6 +284,7 @@ king\rpgtest\effect\HinhChuX.class
 king\rpgtest\effect\HinhChuX$1.class
 king\rpgtest\Class\KiSi\Skills\KhieuKhich$1.class
 king\rpgtest\Class\ThuatSi\ThuatSiListener$1.class
+king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinData.class
 king\rpgtest\SkillSystem\SkillManager$5.class
 king\rpgtest\Class\KiSi\KiSiListener.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich$1.class
@@ -323,4 +326,5 @@ king\rpgtest\Class\KiemKhach\KiemKhachSkills.class
 king\rpgtest\PlayerData\LastDamagerTracker.class
 king\rpgtest\Class\XaThu\Skills\BuffSkills\KhongCheHoaLuc$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$2.class
+king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinGui.class
 king\rpgtest\PlayerData\PlayerDisplay.class

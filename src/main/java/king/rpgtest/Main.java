@@ -22,6 +22,10 @@ import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemCommand;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinGui;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinListener;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
 import king.rpgtest.License.LicenseManager;
@@ -52,13 +56,18 @@ import net.milkbowl.vault.permission.Permission;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public class Main extends JavaPlugin {
@@ -72,6 +81,10 @@ public class Main extends JavaPlugin {
     private File messageFile;
     private FileConfiguration messageConfig;
     private SkillManager skillManager;
+    private ItemSkinManager itemSkinManager;
+    private Map<String, ItemSkinMetaData> skinLibrary;
+    private Map<UUID, ItemStack> playerWeaponCache;
+    private ItemSkinGui itemSkinGui;
 
     @Override
     public void onEnable() {
@@ -220,7 +233,9 @@ public class Main extends JavaPlugin {
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
-        getCommand("items").setExecutor(new ItemCommand(this, itemManager));
+        this.itemSkinManager = new ItemSkinManager(this);
+        this.skinLibrary = loadSkinYML();
+        getCommand("items").setExecutor(new ItemCommand(this, itemManager, itemSkinManager, skinLibrary));
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
         getCommand("banbe").setExecutor(new FaECommand(this));
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
@@ -257,6 +272,14 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CharacterListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new SoulListener(), this);
+        // Hệ thống Skin Item
+        createSkinFolderIfMissing();
+        this.itemSkinManager = new ItemSkinManager(this);
+        this.skinLibrary = loadSkinYML();
+        this.playerWeaponCache = new HashMap<>();
+        this.itemSkinGui = new ItemSkinGui(itemSkinManager, skinLibrary, playerWeaponCache);
+
+        getServer().getPluginManager().registerEvents(new ItemSkinListener(itemSkinGui, playerWeaponCache), this);
     }
 
     private void updatePlayerData() {
@@ -314,5 +337,52 @@ public class Main extends JavaPlugin {
         }
     }
 
+    private Map<String, ItemSkinMetaData> loadSkinYML() {
+        Map<String, ItemSkinMetaData> map = new HashMap<>();
 
+        File folder = getDataFolder();
+        if (!folder.exists()) folder.mkdirs(); // tạo thư mục plugin nếu chưa có
+
+        File file = new File(folder, "skin.yml");
+        if (!file.exists()) {
+            saveResource("skin.yml", false); // copy từ src/main/resources nếu có
+            getLogger().info("Đã tạo file skin.yml mặc định.");
+        }
+
+        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection section = config.getConfigurationSection("skins");
+        if (section == null) {
+            getLogger().warning("Không tìm thấy mục 'skins' trong skin.yml.");
+            return map;
+        }
+
+        for (String key : section.getKeys(false)) {
+            try {
+                ItemSkinMetaData meta = new ItemSkinMetaData();
+                meta.id = key;
+                meta.name = config.getString("skins." + key + ".name", key);
+                meta.material = Material.valueOf(config.getString("skins." + key + ".material", "STONE"));
+                meta.model = config.getInt("skins." + key + ".model", 0);
+                meta.lore = config.getStringList("skins." + key + ".lore");
+
+                map.put(key, meta);
+            } catch (Exception e) {
+                getLogger().warning("Lỗi khi load skin '" + key + "': " + e.getMessage());
+            }
+        }
+
+        return map;
+    }
+
+    private void createSkinFolderIfMissing() {
+        File skinFolder = new File(getDataFolder(), "skin");
+        if (!skinFolder.exists()) {
+            boolean created = skinFolder.mkdirs();
+            if (created) {
+                getLogger().info("Đã tạo thư mục skin/ để lưu dữ liệu skin người chơi.");
+            } else {
+                getLogger().warning("Không thể tạo thư mục skin/. Hãy kiểm tra quyền ghi.");
+            }
+        }
+    }
 }
