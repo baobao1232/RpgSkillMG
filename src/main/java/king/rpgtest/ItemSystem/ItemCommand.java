@@ -20,15 +20,14 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class ItemCommand implements CommandExecutor {
     private final Main plugin;
     private final ItemManager itemManager;
     private final ItemSkinManager itemSkinManager;
     private final Map<String, ItemSkinMetaData> skinLibrary;
+    private static final Map<UUID, Boolean> armorHiddenMap = new HashMap<>();
 
     public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, Map<String, ItemSkinMetaData> skinLibrary) {
         this.plugin = plugin;
@@ -196,6 +195,24 @@ public class ItemCommand implements CommandExecutor {
                 return true;
             }
         }
+
+        if (args[0].equalsIgnoreCase("hidden")) {
+            UUID uuid = player.getUniqueId();
+            boolean isHidden = armorHiddenMap.getOrDefault(uuid, false);
+
+            if (!isHidden) {
+                itemManager.hideArmor(player);
+                armorHiddenMap.put(uuid, true);
+                player.sendMessage("§a[✓] Bạn đã ẩn giáp!");
+            } else {
+                itemManager.showArmor(player);
+                armorHiddenMap.put(uuid, false);
+                player.sendMessage("§c[✗] Bạn đã hiện lại giáp!");
+            }
+
+            return true;
+        }
+
 
         return true;
     }

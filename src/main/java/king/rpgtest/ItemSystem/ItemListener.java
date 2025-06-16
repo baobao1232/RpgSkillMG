@@ -172,51 +172,34 @@ public class ItemListener implements Listener {
         ItemStack newArmorPiece = event.getNewArmorPiece();
         ItemStack oldArmorPiece = event.getOldArmorPiece();
 
-        // Kiểm tra giáp mới được đeo
+        // ✅ Bước 1: XÓA bonus cũ ngay lập tức (trước khi đồ bị thay đổi hoàn toàn)
+        SetBonusManager.removeSetBonuses(player);
+
+        // ✅ Bước 2: Xử lý mặc giáp mới
         if (newArmorPiece != null && newArmorPiece.getType() != Material.AIR) {
-            if (!checkStatsRequiredArmor(player, newArmorPiece)) {
-                event.setCancelled(true); // Hủy sự kiện nếu không đủ stats để mặc giáp mới
-                return;
-            }
-
-            if (!checkAndEquipArmor(player, newArmorPiece)) {
+            if (!checkStatsRequiredArmor(player, newArmorPiece)
+                    || !checkAndEquipArmor(player, newArmorPiece)
+                    || itemManager.isItemUnidentified(newArmorPiece)
+                    || itemManager.isDurabilityLow(player, newArmorPiece)) {
                 event.setCancelled(true);
                 return;
             }
 
-            if (itemManager.isItemUnidentified(newArmorPiece)) {
-                event.setCancelled(true);
-                return;
-            }
-
-            if (itemManager.isDurabilityLow(player, newArmorPiece)) {
-                event.setCancelled(true);
-                return;
-            }
-
-            // Nếu đủ stats yêu cầu, thực hiện việc đeo giáp
             itemManager.MacGiap(player, newArmorPiece);
-            ArmorType armorType = ArmorType.matchType(newArmorPiece);
-
-            if (armorType == ArmorType.CHESTPLATE) {
-                // Thực hiện logic khi mặc chestplate
-                player.sendMessage("DEBUG: Bạn đã mặc chestplate!");
-                // Bắt đầu hiệu ứng particles nếu là chestplate
-//                HieuUngTest.HieuUng(player, 999999, 1); // Thay thế với giá trị Time và Level phù hợp
-            }
+            SetBonusManager.resetSetLoreColor(newArmorPiece); // reset lore khi mặc
         }
 
-        // Kiểm tra giáp cũ được tháo ra
+        // ✅ Bước 3: Xử lý tháo giáp cũ
         if (oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR) {
-            ArmorType armorType = ArmorType.matchType(oldArmorPiece);
             itemManager.ThaoGiap(player, oldArmorPiece);
-            if (armorType == ArmorType.CHESTPLATE) {
-                // Thực hiện hành động khi người chơi tháo chestplate
-                player.sendMessage("DEBUG: Bạn đã tháo một chestplate!");
-                // Ví dụ: hủy bỏ hiệu ứng particles
-                HieuUngTest.StopHieuUng();
-            }
+            SetBonusManager.resetSetLoreColor(oldArmorPiece);
         }
+
+        // ✅ Bước 4: Đợi 1 tick rồi cộng lại bonus đúng theo đồ hiện tại
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+            SetBonusManager.updateSetLoreColorForPlayer(player);
+            SetBonusManager.checkAndApplySetBonuses(player); // cộng lại bonus mới
+        }, 1L);
     }
 
     private boolean checkAndEquipArmor(Player player, ItemStack armor) {

@@ -1,5 +1,10 @@
 package king.rpgtest.ItemSystem;
 
+import com.comphenix.protocol.PacketType;
+import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.events.PacketContainer;
+import com.comphenix.protocol.wrappers.EnumWrappers;
+import com.comphenix.protocol.wrappers.Pair;
 import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -17,6 +22,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
@@ -26,6 +32,7 @@ import org.bukkit.scheduler.BukkitTask;
 
 import javax.naming.Name;
 import java.io.File;
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -576,6 +583,12 @@ public class ItemManager {
             String item_type = config.getString("type-item");
             NamespacedKey itemTypeKey = new NamespacedKey(plugin, "type-item");
             container.set(itemTypeKey, PersistentDataType.STRING, item_type);
+        }
+
+        if (config.contains("item_set")) {
+            String itemSetId = config.getString("item_set");
+            NamespacedKey setKey = new NamespacedKey(plugin, "item_set");
+            meta.getPersistentDataContainer().set(setKey, PersistentDataType.STRING, itemSetId);
         }
 
         if (config.contains("durability")){
@@ -2071,6 +2084,9 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
         PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
         PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, false);
+
+        SetBonusManager.checkAndApplySetBonuses(player);
+
     }
 
     public static void MacGiap(Player player, ItemStack armor) {
@@ -2117,6 +2133,8 @@ public class ItemManager {
         PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
         PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
         PlayerDataManager.modifyStat(playerUUID,"CDR", cdr, false);
+
+        SetBonusManager.checkAndApplySetBonuses(player);
 
     }
 
@@ -2326,4 +2344,88 @@ public class ItemManager {
         List<String> allowed = Arrays.asList(requiredClassList.split(","));
         return allowed.stream().map(String::trim).anyMatch(c -> c.equalsIgnoreCase(playerClass));
     }
+
+    public String getItemSet(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return null;
+
+        ItemMeta meta = item.getItemMeta();
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey setKey = new NamespacedKey(plugin, "item_set");
+
+        if (container.has(setKey, PersistentDataType.STRING)) {
+            return container.get(setKey, PersistentDataType.STRING);
+        }
+        return null;
+    }
+
+    public int countSetItems(Player player, String setId) {
+        int count = 0;
+        PlayerInventory inv = player.getInventory();
+
+        for (ItemStack item : inv.getArmorContents()) {
+            String itemSet = getItemSet(item);
+            if (setId.equalsIgnoreCase(itemSet)) {
+                count++;
+            }
+        }
+//
+//        // Nếu bạn muốn tính thêm main hand/offhand:
+//        for (ItemStack item : new ItemStack[]{inv.getItemInMainHand(), inv.getItemInOffHand()}) {
+//            String itemSet = getItemSet(item);
+//            if (setId.equalsIgnoreCase(itemSet)) {
+//                count++;
+//            }
+//        }
+
+        return count;
+    }
+
+    public void hideArmor(Player player) {
+        PlayerInventory inv = player.getInventory();
+
+        List<Pair<EnumWrappers.ItemSlot, ItemStack>> emptyArmor = new ArrayList<>();
+        emptyArmor.add(new Pair<>(EnumWrappers.ItemSlot.HEAD, new ItemStack(Material.AIR)));
+        emptyArmor.add(new Pair<>(EnumWrappers.ItemSlot.CHEST, new ItemStack(Material.AIR)));
+        emptyArmor.add(new Pair<>(EnumWrappers.ItemSlot.LEGS, new ItemStack(Material.AIR)));
+        emptyArmor.add(new Pair<>(EnumWrappers.ItemSlot.FEET, new ItemStack(Material.AIR)));
+
+        PacketContainer packet = new PacketContainer(PacketType.Play.Server.ENTITY_EQUIPMENT);
+        packet.getIntegers().write(0, player.getEntityId());
+        packet.getSlotStackPairLists().write(0, emptyArmor);
+
+        try {
+            for (Player viewer : Bukkit.getOnlinePlayers()) {
+                ProtocolLibrary.getProtocolManager().sendServerPacket(viewer, packet);
+            }
+            // Gửi cho chính player nữa
+            ProtocolLibrary.getProtocolManager().sendServerPacket(player, packet);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void showArmor(Player player) {
+        PlayerInventory inv = player.getInventory();
+
+        List<Pair<EnumWrappers.ItemSlot, ItemStack>> realArmor = new ArrayList<>();
+        realArmor.add(new Pair<>(EnumWrappers.ItemSlot.HEAD, inv.getHelmet()));
+        realArmor.add(new Pair<>(EnumWrappers.ItemSlot.CHEST, inv.getChestplate()));
+        realArmor.add(new Pair<>(EnumWrappers.ItemSlot.LEGS, inv.getLeggings()));
+        realArmor.add(new Pair<>(EnumWrappers.ItemSlot.FEET, inv.getBoots()));
+
+        PacketContainer packet = new PacketContainer(PacketType.Play.Server.ENTITY_EQUIPMENT);
+        packet.getIntegers().write(0, player.getEntityId());
+        packet.getSlotStackPairLists().write(0, realArmor);
+
+        try {
+            for (Player viewer : Bukkit.getOnlinePlayers()) {
+                ProtocolLibrary.getProtocolManager().sendServerPacket(viewer, packet);
+            }
+            ProtocolLibrary.getProtocolManager().sendServerPacket(player, packet);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
 }

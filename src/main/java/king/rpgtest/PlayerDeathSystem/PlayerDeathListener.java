@@ -66,9 +66,9 @@ public class PlayerDeathListener implements Listener {
                 int newKills = killerData.getKILLER() + 1;
                 killerData.setKILLER(newKills);
 
-                if (newKills >= 5) {
-                    PlayerDataManager.setPlayerSuffix(killer, "&CKILLER");
-                }
+//                if (newKills >= 5) {
+//                    PlayerDataManager.setPlayerSuffix(killer, "&CKILLER");
+//                }
             }
             player.sendMessage("1");
             Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị " + killer.getName() + " giết!");

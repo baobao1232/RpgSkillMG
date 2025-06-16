@@ -28,6 +28,7 @@ import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
+import king.rpgtest.ItemSystem.SetBonusManager;
 import king.rpgtest.License.LicenseManager;
 import king.rpgtest.MarketPlaceSystem.MarketPlaceCommand;
 import king.rpgtest.MarketPlaceSystem.ShopListener;
@@ -110,6 +111,14 @@ public class Main extends JavaPlugin {
             getLogger().info("✅ License OK. Đang bật plugin...");
 
             saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
+
+            File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
+            if (!itemsetsFile.exists()) {
+                saveResource("itemsets.yml", false); // Copy lần đầu nếu chưa có
+            }
+            FileConfiguration itemsetsConfig = YamlConfiguration.loadConfiguration(itemsetsFile);
+            SetBonusManager.loadSetBonuses(itemsetsConfig); // Load các bonus từ file
+
             FileConfiguration config = getConfig();
             PlayerData.loadExpRequirements(config);
 

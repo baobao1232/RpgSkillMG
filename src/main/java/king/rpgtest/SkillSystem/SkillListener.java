@@ -213,6 +213,11 @@ public class SkillListener implements Listener {
         String title = event.getView().getOriginalTitle();
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
+        if (playerData == null) {
+            player.sendMessage(ChatColor.RED + "Lỗi: Chưa có dữ liệu nhân vật. Vui lòng chọn nhân vật trước khi mở menu kỹ năng.");
+            return;
+        }
+
         if (title.equalsIgnoreCase("Kỹ năng" + " (" + playerData.getCLASS() + ")")) {
             int slotClicked = event.getRawSlot();
 

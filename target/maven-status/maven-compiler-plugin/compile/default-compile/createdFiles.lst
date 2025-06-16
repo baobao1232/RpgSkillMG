@@ -287,6 +287,7 @@ king\rpgtest\Class\ThuatSi\ThuatSiListener$1.class
 king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinData.class
 king\rpgtest\SkillSystem\SkillManager$5.class
 king\rpgtest\Class\KiSi\KiSiListener.class
+king\rpgtest\ItemSystem\SetBonusManager.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich$1.class
 king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuListener.class
 king\rpgtest\effect\VongTronBungRa$2.class
