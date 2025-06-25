@@ -62,7 +62,6 @@ public class TinhHoaPhapThuat extends Skill {
             }
         }
 
-        // Cập nhật điểm STR cho người chơi
-        PlayerDataManager.modifyStat(caster.getUniqueId(), "DEF", totalAdditionalAP, true);
+        PlayerDataManager.modifyStat(caster.getUniqueId(), "AP", totalAdditionalAP, true);
     }
 }

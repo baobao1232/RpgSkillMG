@@ -56,7 +56,7 @@ public class VongQuangDien extends Skill {
 
         int radius = (levelSkill == 1) ? 1 : (levelSkill == 3) ? 2 : (levelSkill == 5) ? 3 : (levelSkill == 6) ? 4 : 2; // Bán kính của vòng particles
         int particlesCount = 20; // Số lượng particles tạo ra
-
+        SkillManager.itemdisplaySkill(player, null, Material.PAPER, 1311301, 1311304, radius, 0, 0, 0, duration);
         new BukkitRunnable() {
             double angle = 0;
             int ticks = 0;
@@ -81,23 +81,6 @@ public class VongQuangDien extends Skill {
                 Location center = player.getLocation();
                 World world = player.getWorld();
 
-                // Tạo particles xung quanh người chơi
-                for (int i = 0; i < particlesCount; i++) {
-                    double radians = Math.toRadians(angle + i * (360.0 / particlesCount));
-                    double x = center.getX() + radius * Math.cos(radians);
-                    double z = center.getZ() + radius * Math.sin(radians);
-
-                    Location particleLocation = new Location(world, x, center.getY() + 1.5, z);
-
-                    world.spawnParticle(
-                            Particle.DUST_COLOR_TRANSITION,
-                            particleLocation,
-                            1,          // Số lượng particle
-                            0, 0, 0,    // Offset (không di chuyển ngẫu nhiên)
-                            1,          // Tốc độ (1 là phù hợp để kích hoạt transition)
-                            new Particle.DustTransition(PhapSuNguyenToListener.phapsu_Color, Color.WHITE, 1) // Màu chính và màu chuyển tiếp
-                    );
-                }
 
                 // Gây sát thương cho các sinh vật trong bán kính vòng particles
                 for (Entity entity : player.getNearbyEntities(radius, radius, radius)) {

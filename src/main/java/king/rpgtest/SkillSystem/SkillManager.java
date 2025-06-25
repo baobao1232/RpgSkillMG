@@ -979,7 +979,7 @@ public class SkillManager {
                 // Dừng khi đạt đến model ID cuối
                 if (currentModelID > endModelID) {
                     if (duration > 0) {
-                        maintainItemDisplay(entity, itemDisplay, endModelID, duration);
+                        maintainItemDisplay(entity, itemDisplay, startModelID, endModelID, duration);
                     } else {
                         itemDisplay.remove();
                     }
@@ -987,7 +987,6 @@ public class SkillManager {
                     return;
                 }
 
-                // Cập nhật model ID
                 ItemStack updatedItemStack = itemDisplay.getItemStack();
                 ItemMeta updatedMeta = updatedItemStack.getItemMeta();
                 if (updatedMeta != null) {
@@ -997,22 +996,19 @@ public class SkillManager {
                 }
                 currentModelID++;
 
-                // Di chuyển ItemDisplay (nếu cần)
                 Location newLocation = (targetLocation != null) ? targetLocation.clone() : entity.getLocation().add(0, 1.0, 0);
                 newLocation.setPitch(0);
                 itemDisplay.teleport(newLocation);
 
                 ticksElapsed++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 3L); // Cập nhật mỗi 3 ticks (~0.15 giây)
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L);
     }
 
-    // Hàm duy trì endModelID theo player và thời gian duration
-    public static void maintainItemDisplay(LivingEntity entity, ItemDisplay itemDisplay, int endModelID, int duration) {
-        Location initialLocation = itemDisplay.getLocation(); // Lưu vị trí ban đầu
-
+    public static void maintainItemDisplay(LivingEntity entity, ItemDisplay itemDisplay, int startModelID, int endModelID, int duration) {
         new BukkitRunnable() {
             int ticksElapsed = 0;
+            int currentModelID = startModelID;
 
             @Override
             public void run() {
@@ -1024,30 +1020,31 @@ public class SkillManager {
                     return;
                 }
 
-                // Cập nhật model ID cho ItemDisplay
+                // Cập nhật model ID luân phiên
                 ItemStack updatedItemStack = itemDisplay.getItemStack();
                 ItemMeta updatedMeta = updatedItemStack.getItemMeta();
                 if (updatedMeta != null) {
-                    updatedMeta.setCustomModelData(endModelID);
+                    updatedMeta.setCustomModelData(currentModelID);
                     updatedItemStack.setItemMeta(updatedMeta);
                     itemDisplay.setItemStack(updatedItemStack);
                 }
 
-                // Lấy vị trí mới của entity (không thay đổi độ cao đột ngột)
-                Location targetLocation = entity.getLocation().add(0, 1.0, 0); // Giữ nó trên đầu entity
-                Location currentLocation = itemDisplay.getLocation();
+                currentModelID++;
+                if (currentModelID > endModelID) {
+                    currentModelID = startModelID; // reset về model đầu
+                }
 
-                // Sử dụng vector nội suy để di chuyển mượt mà
-                Vector direction = targetLocation.toVector().subtract(currentLocation.toVector()).multiply(1.0);
+                // Cập nhật vị trí itemDisplay bám theo entity
+                Location targetLocation = entity.getLocation().add(0, 1.0, 0);
+                Location currentLocation = itemDisplay.getLocation();
+                Vector direction = targetLocation.toVector().subtract(currentLocation.toVector());
                 Location smoothLocation = currentLocation.add(direction);
 
-                // Cập nhật vị trí của ItemDisplay
                 itemDisplay.teleport(smoothLocation);
 
-                // Đếm tick
                 ticksElapsed++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Cập nhật mỗi tick
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // 3 tick/lần để đồng bộ với itemdisplaySkill
     }
 
     private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {
