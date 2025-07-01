@@ -128,7 +128,7 @@ public class LietDiemXungKich extends Skill {
                         if (entity instanceof ArmorStand){
                             continue;
                         }
-                        finalDamage = DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
+                        DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
                         entity.setVelocity(entity.getLocation().getDirection().multiply(1.5).setY(1)); // Điều chỉnh lực hất tung
                     }
 

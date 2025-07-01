@@ -57,13 +57,6 @@ public class CastHandler {
             return;
         }
 
-//        // Nếu không phải pháp sư nguyên tố & không có skill "Di Chuyển Ngâm Phép" -> bị slow khi cast
-//        if (playerData != null && !playerData.getCLASS().equals("PHAPSUNGUYENTO")) {
-//            if (!playerData.hasSkill("Di Chuyển Ngâm Phép")) {
-//                applySlowEffect(caster, (int) timeout / 20, 3); // Slow cấp 3 khi cast
-//            }
-//        }
-
         CastManager.setCastingStatus(caster.getName(), true);
         long startTime = System.currentTimeMillis();
 

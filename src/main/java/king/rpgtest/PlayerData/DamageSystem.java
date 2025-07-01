@@ -26,6 +26,8 @@ public class DamageSystem {
         if (target instanceof Player) {
             Player deathTarget = (Player) target; // Đảm bảo target là Player
             if (PlayerDeathManager.isPlayerDead(deathTarget.getUniqueId())) return 0;
+            if (SkillManager.isTargetInParty(attacker, target)) return 0;
+
         }
 
         CharacterData data = PlayerDataManager.getCharacterData(attacker);

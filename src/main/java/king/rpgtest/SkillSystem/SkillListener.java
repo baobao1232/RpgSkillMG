@@ -53,7 +53,7 @@ public class SkillListener implements Listener {
     }
 
     private static final List<String> PASSIVE_SKILLS = Arrays.asList(
-        "Kiếm Vũ Tinh Thông", "Khí Thế Bùng Nổ", "Cố Thủ", "Di Chuyển Ngâm Phép", "Tinh Hoa Pháp Thuật"
+        "Kiếm Vũ Tinh Thông", "Khí Thế Bùng Nổ", "Cố Thủ", "Tinh Hoa Pháp Thuật"
 
     );
 

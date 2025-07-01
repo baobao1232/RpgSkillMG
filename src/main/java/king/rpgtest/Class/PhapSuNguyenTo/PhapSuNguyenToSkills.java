@@ -2,7 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo;
 
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.*;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.BuffSkills.ChuyenTamToanPhan;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.DiChuyenNgamPhep;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.MuaSaoBang;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
@@ -21,7 +21,7 @@ public class PhapSuNguyenToSkills extends Skill {
         skillMap.put("Ám Dạ Phi Ảnh", AmDaPhiAnh.class);
         skillMap.put("Chuyên Tâm Toàn Phần", ChuyenTamToanPhan.class);
         skillMap.put("Dịch Chuyển", DichChuyen.class);
-        skillMap.put ("Di Chuyển Ngâm Phép", DiChuyenNgamPhep.class);
+        skillMap.put("Mưa Sao Băng", MuaSaoBang.class);
         skillMap.put("Tinh Hoa Pháp Thuạt", TinhHoaPhapThuat.class);
         skillMap.put("Địa Ngục Sấm Sét", DiaNgucSamSet.class);
         skillMap.put("Không Độ Tuyệt Đối", KhongDoTuyetDoi.class);

@@ -20,7 +20,7 @@ public class LicenseManager {
     private final YamlConfiguration config;
     private final JavaPlugin plugin; // đổi tên class chính
 
-    private final String scriptURL = "https://script.google.com/macros/s/AKfycbxwdxazrQBNeVBV6kLm3e97C_JDRzYomugiEglXsE0l3H-jAy5y5rBdvA-EXzalF_pS/exec";
+    private final String scriptURL = "https://script.google.com/macros/s/AKfycbzkpTinjkMoBKgEKz9tUiQqmQYzgPBTZWCYNxa3JHZQOq2qNkRrYgghuGZoztiK7_hh/exec";
 
     public LicenseManager(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -45,15 +45,27 @@ public class LicenseManager {
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
             String key = config.getString("license");
             if (key == null || key.trim().isEmpty()) {
-                plugin.getLogger().warning("❌ License trống. Hãy điền key vào license.yml");
+                plugin.getLogger().warning("❌ License trống. Hãyđiền key vào license.yml");
                 callback.accept(false);
                 return;
             }
 
             try {
-                String ip = InetAddress.getLocalHost().getHostAddress();
-                String urlStr = scriptURL + "?key=" + URLEncoder.encode(key, "UTF-8")
-                        + "&ip=" + URLEncoder.encode(ip, "UTF-8");
+                // Đảm bảo gọi bên trong thread async
+                String ip = new BufferedReader(new InputStreamReader(
+                        new URL("https://api.ipify.org").openStream(), StandardCharsets.UTF_8)).readLine();
+
+
+                String pluginName = plugin.getDescription().getName();
+                Bukkit.getLogger().info("IP: " + ip);
+                Bukkit.getLogger().info("Name: " + pluginName);
+
+                String urlStr = scriptURL
+                        + "?key=" + URLEncoder.encode(key, "UTF-8")
+                        + "&ip=" + URLEncoder.encode(ip, "UTF-8")
+                        + "&plugin=" + URLEncoder.encode(pluginName, "UTF-8");
+                Bukkit.getLogger().info(urlStr);
+
 
                 HttpURLConnection conn = (HttpURLConnection) new URL(urlStr).openConnection();
                 conn.setRequestMethod("GET");

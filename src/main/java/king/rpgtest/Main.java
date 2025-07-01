@@ -89,56 +89,58 @@ public class Main extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        LicenseManager licenseManager = new LicenseManager(this);
-        licenseManager.checkLicenseAsync(isValid -> {
-            if (!isValid) {
-                getLogger().warning("Plugin sẽ bị tắt vì license không hợp lệ.");
-                getServer().getPluginManager().disablePlugin(this);
-                return;
-            }
+        ConfigManager.setup(this);
+        loadMessage();
+        instance = this;
 
-            // ✅ Chỉ chạy khi license hợp lệ
-            ConfigManager.setup(this);
-            loadMessage();
-            instance = this;
+        if (!setupDependencies()) {
+            getLogger().severe("Missing dependencies! Disabling plugin...");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
-            if (!setupDependencies()) {
-                getLogger().severe("Missing dependencies! Disabling plugin...");
-                getServer().getPluginManager().disablePlugin(this);
-                return;
-            }
+        getLogger().info("✅ License OK. Đang bật plugin...");
 
-            getLogger().info("✅ License OK. Đang bật plugin...");
+        saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
 
-            saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
+        File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
+        if (!itemsetsFile.exists()) {
+            saveResource("itemsets.yml", false); // Copy lần đầu nếu chưa có
+        }
+        FileConfiguration itemsetsConfig = YamlConfiguration.loadConfiguration(itemsetsFile);
+        SetBonusManager.loadSetBonuses(itemsetsConfig); // Load các bonus từ file
 
-            File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
-            if (!itemsetsFile.exists()) {
-                saveResource("itemsets.yml", false); // Copy lần đầu nếu chưa có
-            }
-            FileConfiguration itemsetsConfig = YamlConfiguration.loadConfiguration(itemsetsFile);
-            SetBonusManager.loadSetBonuses(itemsetsConfig); // Load các bonus từ file
+        FileConfiguration config = getConfig();
+        PlayerData.loadExpRequirements(config);
 
-            FileConfiguration config = getConfig();
-            PlayerData.loadExpRequirements(config);
+        File itemsFolder = new File(getDataFolder(), "items");
+        if (!itemsFolder.exists()) {
+            itemsFolder.mkdirs();
+        }
 
-            File itemsFolder = new File(getDataFolder(), "items");
-            if (!itemsFolder.exists()) {
-                itemsFolder.mkdirs();
-            }
+        adminItemsGUI = new AdminItemsGUI(itemsFolder);
+        initializeComponents();
+        registerCommandsAndEvents();
+        updatePlayerData();
+        checkArmorEquipEventPlugin();
 
-            adminItemsGUI = new AdminItemsGUI(itemsFolder);
-            initializeComponents();
-            registerCommandsAndEvents();
-            updatePlayerData();
-            checkArmorEquipEventPlugin();
+        if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            new ManaPlaceholderExpansion().register();
+        }
 
-            if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
-                new ManaPlaceholderExpansion().register();
-            }
-
-            ChatManager.setup();
-        });
+        ChatManager.setup();
+//
+//        LicenseManager licenseManager = new LicenseManager(this);
+//        licenseManager.checkLicenseAsync(isValid -> {
+//            if (!isValid) {
+//                getLogger().warning("Plugin sẽ bị tắt vì license không hợp lệ.");
+//                getServer().getPluginManager().disablePlugin(this);
+//                return;
+//            }
+//
+//            // ✅ Chỉ chạy khi license hợp lệ
+//
+//        });
     }
 
 

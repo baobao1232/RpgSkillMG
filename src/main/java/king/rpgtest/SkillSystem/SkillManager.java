@@ -1047,6 +1047,75 @@ public class SkillManager {
         }.runTaskTimer(Main.getPlugin(), 0L, 2L); // 3 tick/lần để đồng bộ với itemdisplaySkill
     }
 
+    public static void itemDisplaySkillLoop(LivingEntity entity, Location targetLocation, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {
+        ItemStack itemstack = new ItemStack(material);
+        ItemMeta meta = itemstack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(startModelID);
+            itemstack.setItemMeta(meta);
+        }
+
+        Location location = (targetLocation != null) ? targetLocation.clone() : entity.getLocation();
+        location.setPitch(0);
+
+        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setItemStack(itemstack);
+
+        Transformation transformation = itemDisplay.getTransformation();
+
+        Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(trucX))
+                .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ)));
+
+        Transformation newTransformation = new Transformation(
+                transformation.getTranslation(),
+                rotation,
+                new Vector3f((float) scale, (float) scale, (float) scale),
+                transformation.getRightRotation()
+        );
+        itemDisplay.setTransformation(newTransformation);
+
+        new BukkitRunnable() {
+            int currentModelID = startModelID;
+            boolean forward = true;
+            int ticksElapsed = 0;
+            int maxTicks = duration * 20;
+
+            @Override
+            public void run() {
+                if (ticksElapsed >= maxTicks) {
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
+
+                ItemStack updatedItemStack = itemDisplay.getItemStack();
+                ItemMeta updatedMeta = updatedItemStack.getItemMeta();
+                if (updatedMeta != null) {
+                    updatedMeta.setCustomModelData(currentModelID);
+                    updatedItemStack.setItemMeta(updatedMeta);
+                    itemDisplay.setItemStack(updatedItemStack);
+                }
+
+                if (forward) {
+                    if (currentModelID < endModelID) {
+                        currentModelID++;
+                    } else {
+                        forward = false;
+                    }
+                } else {
+                    if (currentModelID > startModelID) {
+                        currentModelID--;
+                    } else {
+                        forward = true;
+                    }
+                }
+
+                ticksElapsed += 2;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L);
+    }
+
     private static Location getRandomLocation(LivingEntity entity, Random random, double radius) {
         Location entityLocation = entity.getLocation().add(0, 1.0, 0); // Vị trí entity (1 block trên đầu)
         double randomX = entityLocation.getX() + (random.nextDouble() * 2 - 1) * radius;
@@ -1189,5 +1258,46 @@ public class SkillManager {
         return true;
     }
 
+    public static ItemDisplay createItemDisplay(Location loc, Material material, int customModelData, float scale,
+                                                boolean glow, Color glowColor,
+                                                float rotateXDeg, float rotateYDeg, float rotateZDeg) {
+        World world = loc.getWorld();
+        if (world == null) return null;
+
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(customModelData);
+            item.setItemMeta(meta);
+        }
+
+        ItemDisplay display = (ItemDisplay) world.spawn(loc, ItemDisplay.class);
+        display.setItemStack(item);
+        display.setBillboard(Display.Billboard.FIXED);
+        display.setBrightness(new Display.Brightness(15, 15));
+
+        if (glow) {
+            display.setGlowing(true);
+            display.setGlowColorOverride(glowColor);
+        }
+
+        Vector3f scaleVector = new Vector3f(scale, scale, scale);
+
+        // 👉 Tạo quaternion xoay theo X, Y, Z (theo thứ tự ZYX)
+        Quaternionf rotation = new Quaternionf()
+                .rotateZ((float) Math.toRadians(rotateZDeg))
+                .rotateY((float) Math.toRadians(rotateYDeg))
+                .rotateX((float) Math.toRadians(rotateXDeg));
+
+        Transformation transformation = new Transformation(
+                new Vector3f(),      // translation
+                rotation,            // left rotation
+                scaleVector,
+                new Quaternionf()    // right rotation (identity)
+        );
+
+        display.setTransformation(transformation);
+        return display;
+    }
 
 }

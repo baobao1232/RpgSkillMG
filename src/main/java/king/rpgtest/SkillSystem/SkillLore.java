@@ -692,7 +692,7 @@ public class SkillLore {
                             lore.add("&f" + SkillManager.convertCast(cast));
                             lore.add("");
                             break;
-                        case "Di Chuyển Ngâm Phép":
+                        case "Mưa Sao Băng":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add("&7 Bỏ qua giới hạn của bản thân");
@@ -1172,7 +1172,7 @@ public class SkillLore {
                             lore.add("§7 hoặc tiếp cận mục tiêu nhanh chóng.");
                             lore.add("");
                             break;
-                        case "Di Chuyển Ngâm Phép":
+                        case "Mưa Sao Băng":
                             lore.add("");
                             lore.add("&7 Bỏ qua giới hạn của bản thân");
                             lore.add("&7 Khi ngâm phép có thể di chuyển thoải moái");
