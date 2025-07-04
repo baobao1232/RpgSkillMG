@@ -10,6 +10,7 @@ import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.EffectManager;
+import king.rpgtest.effect.VongTronBungRa;
 import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -61,10 +62,13 @@ public class TuTinhQuangLao extends Skill {
 
         if (target != null) {
             Location loc = target.getLocation();
-            EffectManager.VongTronThuLai(target, loc, 4, 1.0, 100, thuatsi_Color);
+            EffectManager.VongTronThuLai(target, loc, 3, 0.5, 100, thuatsi_Color);
+            VongTronBungRa.VongTronDuyTri(target, loc.clone().add(0,1,0), 1, 0.5, 10, thuatsi_Color, durationInSeconds);
             SkillManager.applyTroiChan(target, durationInSeconds);
-            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, 50, 0, durationInSeconds);
-            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, -50, 0, durationInSeconds);
+            SkillManager.itemdisplaySkillWithHold(target,loc.clone().add(0,1,0),Material.PAPER, 167809,167812,5,0,50,0,durationInSeconds);
+            SkillManager.itemdisplaySkillWithHold(target,loc.clone().add(0,1,0),Material.PAPER, 167809,167812,5,0,-50,0,durationInSeconds);
+            //SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, 50, 0, durationInSeconds);
+            //SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, -50, 0, durationInSeconds);
         }
 
         deactivateSkill(caster);

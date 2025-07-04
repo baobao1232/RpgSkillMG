@@ -4,6 +4,7 @@ import king.rpgtest.Main;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -53,7 +54,7 @@ public class VongTronBungRa {
 
 
     // Hiệu ứng duy trì vòng tròn trong thời gian duration (tính theo tick)
-    public static void VongTronDuyTri(Player player, Location center, double radius, double vantoc, int soluong, Color color, int duration) {
+    public static void VongTronDuyTri(LivingEntity target, Location center, double radius, double vantoc, int soluong, Color color, int duration) {
 
         int totalTicks = duration * 20; // Chuyển đổi duration từ giây sang tick
 
@@ -75,7 +76,7 @@ public class VongTronBungRa {
                     double x = currentRadius * Math.cos(angle);
                     double z = currentRadius * Math.sin(angle);
                     center.add(x, 0, z);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, center, 0, new Particle.DustOptions(color, 1));
+                    target.getWorld().spawnParticle(Particle.REDSTONE, center, 0, new Particle.DustOptions(color, 1));
                     center.subtract(x, 0, z);
                 }
 
@@ -94,7 +95,7 @@ public class VongTronBungRa {
 
                     // Spawn particle phụ với vị trí ngẫu nhiên và kích thước nhỏ hơn
                     Location randomLocation = center.clone().add(randomX, randomY, randomZ);
-                    player.getWorld().spawnParticle(
+                    target.getWorld().spawnParticle(
                             Particle.REDSTONE,
                             randomLocation,
                             0,

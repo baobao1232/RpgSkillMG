@@ -94,13 +94,27 @@ public class ThuatSiListener implements Listener {
 
             Location eyeLocation = player.getEyeLocation();
             Vector direction = eyeLocation.getDirection().normalize();
-            double speed = 1.5;
+            double speed = 1.2;
             double maxDistance = 20;
 
-            ItemDisplay itemDisplay = player.getWorld().spawn(eyeLocation.add(direction.multiply(0.5)), ItemDisplay.class);
-            itemDisplay.setItemStack(new ItemStack(Material.SKELETON_SKULL));
-            itemDisplay.setGravity(false);
-            itemDisplay.setPersistent(true);
+//            ItemDisplay itemDisplay = player.getWorld().spawn(eyeLocation.add(direction.multiply(0.5)), ItemDisplay.class);
+//            itemDisplay.setItemStack(new ItemStack(Material.SKELETON_SKULL));
+//            itemDisplay.setGravity(false);
+//            itemDisplay.setPersistent(true);
+
+            Location frontLoc = player.getEyeLocation().add(player.getEyeLocation().getDirection().normalize().multiply(1.0));
+
+            ItemDisplay itemDisplay = SkillManager.createItemDisplay(
+                    frontLoc,
+                    Material.LEATHER_HORSE_ARMOR,
+                    1007,
+                    1.0f,
+                    false,
+                    null,
+                    0f, 0f, 0f
+            );
+
+
 
             new BukkitRunnable() {
                 int ticks = 0;

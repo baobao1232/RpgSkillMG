@@ -599,19 +599,19 @@ public class SkillManager {
 
     //troi chan
     private static void createTroiChanDisplay(LivingEntity target) {
-        removeTroiChanDisplay(target);
-        Location location = target.getLocation().add(0, 0, 0);
-        ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
-        ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
-        ItemMeta meta = itemStack.getItemMeta();
-        if (meta != null) {
-            meta.setCustomModelData(19963);
-            itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
-        }
-        itemDisplay.setItemStack(itemStack);
-        //itemDisplay.setCustomName("Trói Chân!");
-        itemDisplay.setCustomNameVisible(true);
-        troichanDisplays.put(target, itemDisplay);
+//        removeTroiChanDisplay(target);
+//        Location location = target.getLocation().add(0, 0, 0);
+//        ItemDisplay itemDisplay = (ItemDisplay) target.getWorld().spawn(location, ItemDisplay.class);
+//        ItemStack itemStack = new ItemStack(Material.PAPER); // Item hiển thị là băng
+//        ItemMeta meta = itemStack.getItemMeta();
+//        if (meta != null) {
+//            meta.setCustomModelData(19963);
+//            itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
+//        }
+//        itemDisplay.setItemStack(itemStack);
+//        itemDisplay.setCustomName("Trói Chân!");
+//        itemDisplay.setCustomNameVisible(true);
+//        troichanDisplays.put(target, itemDisplay);
     }
 
     // Xóa hiển thị đóng băng trên đầu mục tiêu
@@ -625,8 +625,8 @@ public class SkillManager {
     public static void applyTroiChan(LivingEntity target, long durationMillis) {
         if (target == null || !target.isValid() || target.isDead()) return;
 
-        removeTroiChanDisplay(target);
-        createTroiChanDisplay(target);
+//        removeTroiChanDisplay(target);
+//        createTroiChanDisplay(target);
         Buff troiChan = new Buff("Trói Chân", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
 
         if (target.getType() == EntityType.PLAYER) {
@@ -646,6 +646,7 @@ public class SkillManager {
             @Override
             public void run() {
                 if (target == null || !target.isValid() || PlayerDeathManager.isPlayerDead(target.getUniqueId())) {
+                    //removeTroiChanDisplay(target);
                     cancel();
                     return;
                 }
@@ -658,7 +659,7 @@ public class SkillManager {
                     target.setSilent(false);
                 }
 
-                removeTroiChanDisplay(target);
+                //removeTroiChanDisplay(target);
             }
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
@@ -959,6 +960,65 @@ public class SkillManager {
     public static int calculateReflectedDamage(int originalDamage) {
         // Giả sử phản damage chỉ phản lại 50% sát thương
         return (int) (originalDamage * 0.5);
+    }
+
+    // File: ItemDisplayUtil.java
+
+    public static void itemdisplaySkillWithHold(LivingEntity entity, Location targetLocation, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {
+        ItemStack itemstack = new ItemStack(material);
+        ItemMeta meta = itemstack.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(startModelID);
+            itemstack.setItemMeta(meta);
+        }
+
+        Location location = (targetLocation != null) ? targetLocation.clone() : entity.getLocation().clone();
+        location.setPitch(0);
+
+        ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setItemStack(itemstack);
+
+        Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(trucX))
+                .mul(new Quaternionf().rotateY((float) Math.toRadians(trucY)))
+                .mul(new Quaternionf().rotateZ((float) Math.toRadians(trucZ)));
+
+        Transformation transformation = new Transformation(
+                new Vector3f(0, 0, 0),
+                rotation,
+                new Vector3f((float) scale, (float) scale, (float) scale),
+                new Quaternionf()
+        );
+        itemDisplay.setTransformation(transformation);
+
+        new BukkitRunnable() {
+            int currentModelID = startModelID;
+            int ticksAfterEnd = 0;
+            final int holdRuns = duration * 10; // Mỗi lần run là 2 ticks = 0.1s
+
+            @Override
+            public void run() {
+                if (currentModelID <= endModelID) {
+                    ItemStack updatedStack = itemDisplay.getItemStack();
+                    ItemMeta updatedMeta = updatedStack.getItemMeta();
+                    if (updatedMeta != null) {
+                        updatedMeta.setCustomModelData(currentModelID);
+                        updatedStack.setItemMeta(updatedMeta);
+                        itemDisplay.setItemStack(updatedStack);
+                    }
+                    currentModelID++;
+                } else {
+                    if (ticksAfterEnd++ >= holdRuns) {
+                        itemDisplay.remove();
+                        cancel();
+                        return;
+                    }
+                }
+
+                Location newLocation = (targetLocation != null) ? targetLocation.clone() : entity.getLocation().add(0, 1.0, 0);
+                newLocation.setPitch(0);
+                itemDisplay.teleport(newLocation);
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L);
     }
 
     public static void itemdisplaySkill(LivingEntity entity, Location targetLocation, Material material, int startModelID, int endModelID, double scale, int trucX, int trucY, int trucZ, int duration) {

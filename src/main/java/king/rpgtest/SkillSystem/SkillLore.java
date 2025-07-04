@@ -1271,6 +1271,13 @@ public class SkillLore {
                             lore.add("&7 Mục tiêu bị kéo sẽ nhận sát thương và hiệu ứng nguy hiểm.");
                             lore.add("");
                             break;
+                        case "Huyết Phệ":
+                            lore.add("");
+                            lore.add("&7 Bắn ra 1 mũi tên ma thuật với sát ý mạnh mẽ");
+                            lore.add("&7 &eMục tiêu&7 dính phải sẽ bị gán hiệu ứng xấu");
+                            lore.add("");
+                            break;
+
                     }
 
                     int playerLevel = 0;

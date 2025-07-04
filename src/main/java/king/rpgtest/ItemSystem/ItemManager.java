@@ -795,6 +795,7 @@ public class ItemManager {
                 line = replacePlaceholder(line, "%required_stats_hp%", container, new NamespacedKey(plugin, "required_HP"), PersistentDataType.INTEGER, "N/A", "Required HP value not found");
                 line = replacePlaceholder(line, "%required_stats_mp%", container, new NamespacedKey(plugin, "required_MP"), PersistentDataType.INTEGER, "N/A", "Required MP value not found");
                 line = replacePlaceholder(line, "%required_stats_ap%", container, new NamespacedKey(plugin, "required_AP"), PersistentDataType.INTEGER, "N/A", "Required AP value not found");
+                line = replacePlaceholder(line, "%required_stats_spd%", container, new NamespacedKey(plugin, "required_SPD"), PersistentDataType.INTEGER, "N/A", "Required SPD value not found");
 
                 line = replacePlaceholder(line, "%element_fire%", container, new NamespacedKey(plugin, "FIRE"), PersistentDataType.INTEGER, "N/A", "FIRE value not found.");
                 line = replacePlaceholder(line, "%element_poison%", container, new NamespacedKey(plugin, "POISON"), PersistentDataType.INTEGER, "N/A", "POISON value not found.");
@@ -821,7 +822,7 @@ public class ItemManager {
                 if (enchantment != null) {
                     meta.addEnchant(enchantment, level, true);
                 } else {
-                    Bukkit.getLogger().info("⚠️ Lỗi: Không tìm thấy enchantment với key: " + key);
+                    Bukkit.getLogger().info("⚠ Lỗi: Không tìm thấy enchantment với key: " + key);
                 }
             }
         }
