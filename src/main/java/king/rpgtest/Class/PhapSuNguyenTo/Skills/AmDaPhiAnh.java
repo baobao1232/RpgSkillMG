@@ -8,6 +8,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import king.rpgtest.effect.VongTronBungRa;
 import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
@@ -18,6 +19,8 @@ import org.bukkit.util.Vector;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+import static king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener.phapsu_Color;
 
 public class AmDaPhiAnh extends Skill {
 
@@ -53,7 +56,8 @@ public class AmDaPhiAnh extends Skill {
         double radius = (levelskill == 1) ? 2 : (levelskill == 3) ? 3 : (levelskill == 5) ? 4 : (levelskill == 7) ? 5 : 2;
         int dura = 3;
         deactivateSkill(caster);
-        VongTronBungRa.VongTronBungRa(caster, radius, 0.4, 70, 186, 85, 211, 0);
+        Location loc = caster.getLocation().clone();
+        EffectManager.VongTronBungRa(caster, loc,  radius, 0.4, 70, phapsu_Color, 0);
 
         // Lấy vị trí của người chơi và bán kính tác động
         Location center = caster.getLocation();
@@ -143,7 +147,7 @@ public class AmDaPhiAnh extends Skill {
                     double offsetX = Math.cos(angle) * radius;
                     double offsetZ = Math.sin(angle) * radius;
                     Location particleLocation = updatedLocation.clone().add(offsetX, 0, offsetZ);
-                    world.spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1));
+                    world.spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(phapsu_Color, 1));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);

@@ -1,5 +1,6 @@
 package king.rpgtest.Class.Newbie;
 
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.DamageSystem;
@@ -36,6 +37,13 @@ public class NewbieListener implements Listener {
                 if (!ItemManager.checkAndWarn(player, item)) return;
                 if (!event.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) return;
 
+                if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
+                    player.sendMessage(org.bukkit.ChatColor.RED + "Bạn không thể tấn công trong khu vực an toàn!");
+                    event.setCancelled(true);
+                    return;
+                }
+
+
                 // Check nếu target là NEWBIE player thì không gây damage
                 if (event.getEntity() instanceof Player targetPlayer) {
                     String targetClass = PlayerDataManager.getPlayerClass(targetPlayer);
@@ -58,6 +66,10 @@ public class NewbieListener implements Listener {
                 }
 
                 LivingEntity target = (LivingEntity) event.getEntity();
+                if (target instanceof Player && !WorldGuardHook.isPvPEnabled(target.getLocation())) {
+                    player.sendMessage("Đối tượng trong khu vực an toàn");
+                    return;
+                }
                 event.setCancelled(true); // CANCEL Minecraft default damage luôn
 
                 DamageSystem.dealDamage(player, target, 0, false, false, 1.0);

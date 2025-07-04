@@ -12,19 +12,9 @@ import java.util.Random;
 public class VongTronBungRa {
     private static final Random random = new Random();
 
-    // Hàm chính để gọi hiệu ứng
-    public static void VongTronBungRa(Player player, double radius, double vantoc, int soluong, int color1, int color2, int color3, int duration) {
-        if (duration > 0) {
-            VongTronDuyTri(player, radius, vantoc, soluong, color1, color2, color3, duration);
-        } else {
-            VongTronMotLan(player, radius, vantoc, soluong, color1, color2, color3);
-        }
-    }
 
     // Hiệu ứng bung 1 lần
-    public static void VongTronMotLan(Player player, double maxRadius, double speed, int particleCount, int color1, int color2, int color3) {
-        Color color = Color.fromRGB(color1, color2, color3);
-        Location center = player.getLocation().clone();
+    public static void VongTronMotLan(Player player, Location center ,double maxRadius, double speed, int particleCount, Color color) {
 
         new BukkitRunnable() {
             double currentRadius = 0; // Bán kính bắt đầu từ 0
@@ -63,9 +53,7 @@ public class VongTronBungRa {
 
 
     // Hiệu ứng duy trì vòng tròn trong thời gian duration (tính theo tick)
-    private static void VongTronDuyTri(Player player, double radius, double vantoc, int soluong, int color1, int color2, int color3, int duration) {
-        Color color = Color.fromRGB(color1, color2, color3);
-        Location center = player.getLocation().clone();
+    public static void VongTronDuyTri(Player player, Location center, double radius, double vantoc, int soluong, Color color, int duration) {
 
         int totalTicks = duration * 20; // Chuyển đổi duration từ giây sang tick
 

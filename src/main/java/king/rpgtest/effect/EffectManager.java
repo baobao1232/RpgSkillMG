@@ -5,6 +5,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.World;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 
@@ -82,5 +83,52 @@ public class EffectManager {
             world.spawnParticle(Particle.REDSTONE, loc, 1, 0, 0, 0, 0, dust);
         }
     }
+
+    public static void VongTronBungRa(Player player,Location loc, double radius, double vantoc, int soluong, Color color, int duration) {
+        if (duration > 0) {
+            VongTronBungRa.VongTronDuyTri(player, loc, radius, vantoc, soluong, color, duration);
+        } else {
+            VongTronBungRa.VongTronMotLan(player, loc, radius, vantoc, soluong, color);
+        }
+    }
+
+    public static void VongTronThuLai(LivingEntity target, Location center, double startRadius, double speed, int particleCount, Color color) {
+        if (center == null || center.getWorld() == null) return;
+
+        Location fixedCenter = center.clone().add(0, 1, 0); // nâng lên 1 block để dễ thấy
+
+        new BukkitRunnable() {
+            double currentRadius = startRadius;
+
+            @Override
+            public void run() {
+                if (!target.isValid() || currentRadius <= 0) {
+                    cancel();
+                    return;
+                }
+
+                for (int i = 0; i < particleCount; i++) {
+                    double angle = (2 * Math.PI / particleCount) * i;
+                    double x = currentRadius * Math.cos(angle);
+                    double z = currentRadius * Math.sin(angle);
+
+                    Location particleLocation = fixedCenter.clone().add(x, 0, z);
+
+                    center.getWorld().spawnParticle(
+                            Particle.REDSTONE,
+                            particleLocation,
+                            0,
+                            new Particle.DustOptions(color, 1.0f)
+                    );
+                }
+
+                currentRadius -= speed;
+                if (currentRadius < 0) {
+                    currentRadius = 0;
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L);
+    }
+
 
 }

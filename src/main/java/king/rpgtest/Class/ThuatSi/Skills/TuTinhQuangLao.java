@@ -9,6 +9,7 @@ import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import org.bukkit.*;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -17,6 +18,8 @@ import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Map;
+
+import static king.rpgtest.Class.ThuatSi.ThuatSiListener.thuatsi_Color;
 
 public class TuTinhQuangLao extends Skill {
 
@@ -57,13 +60,11 @@ public class TuTinhQuangLao extends Skill {
         int durationInSeconds = freezeTimeTicks / 20; // Chuyển đổi ticks -> giây
 
         if (target != null) {
-            // Xác định level skill
-
-            // Hiển thị ItemDisplay trên đầu target
-            Buff troichan = new Buff("Trói Chân", "none", 0, durationInSeconds, Buff.BuffType.DEBUFF);
-            troichan.apply(target);
-            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 2500, 2500, 1, 0, 0, 0, durationInSeconds);
-
+            Location loc = target.getLocation();
+            EffectManager.VongTronThuLai(target, loc, 4, 1.0, 100, thuatsi_Color);
+            SkillManager.applyTroiChan(target, durationInSeconds);
+            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, 50, 0, durationInSeconds);
+            SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, -50, 0, durationInSeconds);
         }
 
         deactivateSkill(caster);

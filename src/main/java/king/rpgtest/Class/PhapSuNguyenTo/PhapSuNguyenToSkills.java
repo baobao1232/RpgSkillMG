@@ -2,7 +2,7 @@ package king.rpgtest.Class.PhapSuNguyenTo;
 
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.*;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.BuffSkills.ChuyenTamToanPhan;
-import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.MuaSaoBang;
+import king.rpgtest.Class.PhapSuNguyenTo.Skills.MuaSaoBang;
 import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;

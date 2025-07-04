@@ -1,5 +1,6 @@
 package king.rpgtest.Class.KiSi;
 
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.DamageSystem;
@@ -38,6 +39,13 @@ public class KiSiListener implements Listener {
             if (playerCLASS.equals("KISI")) {
                 if (!ItemManager.checkAndWarn(player, item)) return;
                 if (!event.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) return;
+
+                if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
+                    player.sendMessage(org.bukkit.ChatColor.RED + "Bạn không thể tấn công trong khu vực an toàn!");
+                    event.setCancelled(true);
+                    return;
+                }
+
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 
@@ -49,10 +57,16 @@ public class KiSiListener implements Listener {
                     }
                 }
                 LivingEntity target = (LivingEntity) event.getEntity();
+
+                if (target instanceof Player && !WorldGuardHook.isPvPEnabled(target.getLocation())) {
+                    player.sendMessage("Đối tượng trong khu vực an toàn");
+                    return;
+                }
+
                 event.setCancelled(true); // CANCEL Minecraft default damage luôn
 
                 // Tính toán và tự gây damage theo hệ thống custom
-                int finalDamage = DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
 
                 // Cập nhật cooldown
                 attackTimestamps.put(playerUUID, currentTime);

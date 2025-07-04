@@ -8,6 +8,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import king.rpgtest.effect.VongTronBungRa;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -22,6 +23,8 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+
+import static king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener.phapsu_Color;
 
 public class DiaNgucSamSet extends Skill {
     private static final int STRIKE_COUNT = 10; // Số lần đánh sấm sét
@@ -71,7 +74,7 @@ public class DiaNgucSamSet extends Skill {
         deactivateSkill(caster);
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
         // Triệu hồi sấm sét và gây sát thương liên tục sau khi chờ 5 giây
-        VongTronBungRa.VongTronBungRa(caster, RADIUS, 2.0, 100, 3,252,169, timecast);
+        EffectManager.VongTronBungRa(caster, center, RADIUS, 2.0, 100, phapsu_Color, timecast);
         new BukkitRunnable() {
             int elapsedTime = 0;
 

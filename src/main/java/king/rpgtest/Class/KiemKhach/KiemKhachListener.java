@@ -1,9 +1,11 @@
 package king.rpgtest.Class.KiemKhach;
 
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.SkillManager;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.entity.LivingEntity;
@@ -37,6 +39,12 @@ public class KiemKhachListener implements Listener {
             if (playerCLASS.equals("KIEMKHACH")) {
                 if (!ItemManager.checkAndWarn(player, item)) return;
                 if (!event.getCause().equals(EntityDamageEvent.DamageCause.ENTITY_ATTACK)) return;
+
+                if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
+                    player.sendMessage(ChatColor.RED + "Bạn không thể tấn công trong khu vực an toàn!");
+                    event.setCancelled(true);
+                    return;
+                }
                 long currentTime = System.currentTimeMillis();
                 double atkCooldown = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 
@@ -47,8 +55,15 @@ public class KiemKhachListener implements Listener {
                         return;
                     }
                 }
+
                 LivingEntity target = (LivingEntity) event.getEntity();
-                event.setCancelled(true); // CANCEL Minecraft default damage luôn
+
+                if (target instanceof Player && !WorldGuardHook.isPvPEnabled(target.getLocation())) {
+                    player.sendMessage("Đối tượng trong khu vực an toàn");
+                    return;
+                }
+
+                event.setCancelled(true);
                 SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2702, 2708, 2, 0, 0, 180, 0);
                 // Tính toán và tự gây damage theo hệ thống custom
                 DamageSystem.dealDamage(player, target, 0, false, false, 1.0);

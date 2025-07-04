@@ -1,4 +1,4 @@
-package king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills;
+package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
@@ -7,6 +7,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.EffectManager;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
@@ -25,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.concurrent.ThreadLocalRandom;
+
+import static king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener.phapsu_Color;
 
 public class MuaSaoBang extends Skill {
 
@@ -67,7 +70,7 @@ public class MuaSaoBang extends Skill {
         if (world == null) return;
 
         Location targetLoc = caster.getLocation().clone();
-
+        EffectManager.VongTronBungRa(caster, caster.getLocation().clone().add(0,1,0), radius,1.0, 100,phapsu_Color, 0);
 // 👉 Lấy hướng ngang (XZ) bỏ trục Y để không bị ảnh hưởng ngửa mặt
         Vector facing = caster.getLocation().getDirection();
         facing.setY(0).normalize(); // bỏ Y để giữ hướng ngang
@@ -156,7 +159,7 @@ public class MuaSaoBang extends Skill {
 
         // 🔥 Gọi hiệu ứng skill
         SkillManager.itemdisplaySkill(caster, targetLoc,
-                Material.PAPER, 2719, 2726, radius, 0, 0, 0, 0);
+                Material.PAPER, 2719, 2725, radius, 0, 0, 0, 0);
 
         display.remove();
     }

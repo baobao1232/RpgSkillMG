@@ -1,5 +1,6 @@
 package king.rpgtest.Class.ThuatSi;
 
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
@@ -21,11 +22,14 @@ import org.bukkit.util.Vector;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.HashMap;
+import java.util.UUID;
 
 public class ThuatSiListener implements Listener {
     public static Color thuatsi_Color = Color.fromRGB(186, 85, 211);
     public static net.md_5.bungee.api.ChatColor thuatsi_color_chat = net.md_5.bungee.api.ChatColor.of("#BA55D3");
-    private boolean canShoot = true;
+    private final HashMap<UUID, Long> attackTimestamps = new HashMap<>();
+    private final double baseCooldown = 3.0;
 
     @EventHandler
     public void onThuatSiClick(EntityDamageByEntityEvent event) {
@@ -67,84 +71,93 @@ public class ThuatSiListener implements Listener {
                 return;
             }
 
-            if (canShoot) {
-                player.swingMainHand();
-                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1, 1);
+            if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
+                player.sendMessage(org.bukkit.ChatColor.RED + "Bạn không thể tấn công trong khu vực an toàn!");
+                event.setCancelled(true);
+                return;
+            }
 
-                Location eyeLocation = player.getEyeLocation();
-                Vector direction = eyeLocation.getDirection().normalize();
-                double speed = 1.5;
-                double maxDistance = 20;
+            UUID playerUUID = player.getUniqueId();
+            long currentTime = System.currentTimeMillis();
+            double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, baseCooldown);
 
-                ItemDisplay itemDisplay = player.getWorld().spawn(eyeLocation.add(direction.multiply(0.5)), ItemDisplay.class);
-                itemDisplay.setItemStack(new ItemStack(Material.SKELETON_SKULL));
-                itemDisplay.setGravity(false);
-                itemDisplay.setPersistent(true);
+            if (attackTimestamps.containsKey(playerUUID)) {
+                long lastAttack = attackTimestamps.get(playerUUID);
+                if (currentTime - lastAttack < cooldownSeconds * 1000) {
+                    event.setCancelled(true);
+                    return;
+                }
+            }
 
-                new BukkitRunnable() {
-                    int ticks = 0;
+            player.swingMainHand();
+            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1, 1);
 
-                    @Override
-                    public void run() {
-                        if (ticks * speed >= maxDistance) {
-                            itemDisplay.remove();
-                            this.cancel();
-                            return;
-                        }
+            Location eyeLocation = player.getEyeLocation();
+            Vector direction = eyeLocation.getDirection().normalize();
+            double speed = 1.5;
+            double maxDistance = 20;
 
-                        Location newLoc = eyeLocation.clone().add(direction.clone().multiply(ticks * speed));
-                        itemDisplay.teleport(newLoc);
+            ItemDisplay itemDisplay = player.getWorld().spawn(eyeLocation.add(direction.multiply(0.5)), ItemDisplay.class);
+            itemDisplay.setItemStack(new ItemStack(Material.SKELETON_SKULL));
+            itemDisplay.setGravity(false);
+            itemDisplay.setPersistent(true);
 
-                        if (newLoc.getBlock().getType().isSolid()) {
-                            SkillManager.itemdisplaySkill(player, itemDisplay.getLocation(), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
-                            itemDisplay.remove();
-                            this.cancel();
-                            return;
-                        }
+            new BukkitRunnable() {
+                int ticks = 0;
 
-                        player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, newLoc, 1);
-                        player.getWorld().spawnParticle(Particle.SPELL_WITCH, newLoc, 1);
+                @Override
+                public void run() {
+                    if (ticks * speed >= maxDistance) {
+                        itemDisplay.remove();
+                        this.cancel();
+                        return;
+                    }
 
-                        for (Entity entity : newLoc.getWorld().getNearbyEntities(newLoc, 0.5, 0.5, 0.5)) {
-                            if (entity instanceof LivingEntity && !entity.equals(player)) {
-                                LivingEntity target = (LivingEntity) entity;
+                    Location newLoc = eyeLocation.clone().add(direction.clone().multiply(ticks * speed));
+                    itemDisplay.teleport(newLoc);
 
+                    if (newLoc.getBlock().getType().isSolid()) {
+                        SkillManager.itemdisplaySkill(player, itemDisplay.getLocation(), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
+                        itemDisplay.remove();
+                        this.cancel();
+                        return;
+                    }
 
-                                DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+                    player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, newLoc, 1);
+                    player.getWorld().spawnParticle(Particle.SPELL_WITCH, newLoc, 1);
 
-                                Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize().multiply(0.5);
-                                knockback.setY(0.4);
-                                target.setVelocity(knockback);
+                    for (Entity entity : newLoc.getWorld().getNearbyEntities(newLoc, 0.5, 0.5, 0.5)) {
+                        if (entity instanceof LivingEntity && !entity.equals(player)) {
+                            LivingEntity target = (LivingEntity) entity;
+
+                            if (target instanceof Player && !WorldGuardHook.isPvPEnabled(target.getLocation())) {
+                                player.sendMessage("Đối tượng trong khu vực an toàn");
+                                continue;
+                            }
+
+                            DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
+
+                            Vector knockback = target.getLocation().toVector().subtract(player.getLocation().toVector()).normalize().multiply(0.5);
+                            knockback.setY(0.4);
+                            target.setVelocity(knockback);
 
 //                                BigDecimal bdDamage = BigDecimal.valueOf(damage).setScale(1, RoundingMode.HALF_UP);
 //                                PlayerDataManager.showHologram(target, "attack", bdDamage.intValue());
 
-                                SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
+                            SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
 
-                                itemDisplay.remove();
-                                this.cancel();
-                                return;
-                            }
+                            itemDisplay.remove();
+                            this.cancel();
+                            return;
                         }
-
-                        ticks++;
                     }
-                }.runTaskTimer(Main.getPlugin(), 0L, 1L);
 
-                canShoot = false;
+                    ticks++;
+                }
+            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
 
-                double cooldownSeconds = PlayerDataManager.getAttackCooldown(player, 3.0);
-                player.setCooldown(itemInHand.getType(), (int)(cooldownSeconds * 20));
-                long cooldownTicks = (long) (cooldownSeconds * 20);
-                player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
-
-                new BukkitRunnable() {
-                    @Override
-                    public void run() {
-                        canShoot = true;
-                    }
-                }.runTaskLater(Main.getPlugin(), cooldownTicks);
-            }
+            attackTimestamps.put(playerUUID, currentTime);
+            player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
         }
     }
 

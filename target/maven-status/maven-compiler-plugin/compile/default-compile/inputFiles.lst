@@ -4,10 +4,13 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\CharacterData.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\SwordSlashEffect.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\XaThu\Skills\LoanKichTien.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\NhacCong\NhacCongSkills.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\ThuanKich.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\InventoryUtils.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerUntil.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhThanKiSi.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\NhacCong\Skills\SongXungKich.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\SkillManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PartySystem\PartyCommands.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\BuffSkills\PhanCongBaoTap.java
@@ -26,6 +29,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSys
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\Buff\Buff.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\XaThu\Skills\BocPha.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemManager.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinData.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\DichChuyen.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SelectCharacter\CharacterManager.java
@@ -37,6 +41,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\M
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\CircleMagicSpell.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\KhieuKhich.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\EffectManager.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\SetBonusManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiemKhach\Skills\TamDoanTram.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemCommand.java
@@ -68,6 +73,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PartySy
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\Buff\BuffCommands.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\DamageSystem.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Papi\ManaPlaceholderExpansion.java
@@ -94,8 +100,10 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\K
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\QuestsSystem\QuestsGuiListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\Skill.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinMetaData.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiemKhach\Skills\XienLien.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PartySystem\PartyGui.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\License\LicenseManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiemKhach\KiemKhachListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ClassListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\HinhVuong.java
@@ -105,6 +113,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerD
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\PlayerDataManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\MucSu\MucSuListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemIdentifyGUI.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\MuaSaoBang.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\MarketPlaceSystem\MarketPlaceCommand.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\XaThu\XaThuListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\PlayerDataListener.java
@@ -114,6 +123,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\FriendA
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\PassiveSkills\CoThu.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\SkillLore.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\XaThu\XaThuSkills.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\NhacCong\Skills\GiaiDieuTuThan.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\HorseSystem\HorseTaskClear.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\AdminItems\AdminItemListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\BaoLietHoa.java
@@ -123,6 +133,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\X
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerDeathSystem\SoulSystem\SoulManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerGUI\PlayerGuiStatsListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateGUI.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Hook\WorldGuardHook.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\SerializableLocation.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\SkillListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\ThuatSiSkills.java
@@ -135,6 +146,7 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerD
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\HorseSystem\HorseManager.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\AdminItems\AdminItemsGUI.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\Newbie\NewbieSkills.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\NhacCong\NhacCongListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\ThuatSi\Skills\QuyAm.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\FireBallEffect.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\SkillCommand.java
@@ -167,9 +179,9 @@ C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSys
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PartySystem\PartyListener.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PartySystem\PartyData.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\Newbie\Skills\ThuatHoiMau.java
-C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\DiChuyenNgamPhep.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\PlayerData\PlayerTopEntry.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\Class\KiSi\Skills\GamRu.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\effect\CastSkillParticles.java
+C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinGui.java
 C:\Users\Admin\IdeaProjects\untitled2\RPGTEST\src\main\java\king\rpgtest\SkillSystem\Cast\CastManager.java

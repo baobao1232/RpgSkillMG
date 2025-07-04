@@ -10,6 +10,7 @@ import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToSkills;
 import king.rpgtest.Class.ThuatSi.ThuatSiSkills;
 import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuSkills;
 import king.rpgtest.ConfigManager;
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
@@ -124,8 +125,17 @@ public class SkillManager {
 
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
         ItemStack item = player.getInventory().getItemInMainHand();
+
         if (!ItemManager.checkAndWarn(player, item)) return -1;
+
+        if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
+            player.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng trong khu vực an toàn!");
+            return -1;
+        }
+
         if (!isValidIndex(skillIndex, skillsList.size()) || !isValidIndex(hotbarSlot, 9)) return -1;
+
+
         Skill skill = skillsList.get(skillIndex);
         if (!skill.canActiveSkill(player)) return -1;
         if (isSkillLocked(player)) {
@@ -144,10 +154,9 @@ public class SkillManager {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_notenough_mana", null));
             return -1;
         }
-        characterData.setCURRENTMP(playerMana - manaCost);
         if (!hasCooldown(player, skill.getName())) {
             skill.use(player);
-
+            characterData.setCURRENTMP(playerMana - manaCost);
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
             setCooldown(player, skill.getName(), reducedCooldown);
             updateItemStack(player, skill, reducedCooldown, hotbarSlot);
@@ -600,7 +609,7 @@ public class SkillManager {
             itemStack.setItemMeta(meta); // Gán lại item meta đã cập nhật
         }
         itemDisplay.setItemStack(itemStack);
-        itemDisplay.setCustomName("Trói Chân!");
+        //itemDisplay.setCustomName("Trói Chân!");
         itemDisplay.setCustomNameVisible(true);
         troichanDisplays.put(target, itemDisplay);
     }
@@ -614,6 +623,8 @@ public class SkillManager {
     }
 
     public static void applyTroiChan(LivingEntity target, long durationMillis) {
+        if (target == null || !target.isValid() || target.isDead()) return;
+
         removeTroiChanDisplay(target);
         createTroiChanDisplay(target);
         Buff troiChan = new Buff("Trói Chân", "none", 0, (int) durationMillis, Buff.BuffType.DEBUFF);
@@ -622,22 +633,37 @@ public class SkillManager {
             Player player = (Player) target;
             troiChan.apply(player);
         } else {
-            target.setAI(false); // Tắt AI cho mob
+            target.setAI(false);
+            target.setVelocity(new Vector(0, 0, 0));
+            target.setGravity(false);
+            target.setSilent(true);
+            if (target instanceof Mob mob) {
+                mob.setTarget(null); // Ngăn nó đuổi player
+            }
         }
 
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (target.getType() == EntityType.PLAYER) {
-                    Player player = (Player) target;
-                    troiChan.remove(player);
-                } else {
-                    target.setAI(true); // Bật lại AI cho mob
+                if (target == null || !target.isValid() || PlayerDeathManager.isPlayerDead(target.getUniqueId())) {
+                    cancel();
+                    return;
                 }
-                removeTroiChanDisplay(target); // Xóa hiển thị đóng băng
+
+                if (target.getType() == EntityType.PLAYER) {
+                    troiChan.remove((Player) target);
+                } else {
+                    target.setAI(true);
+                    target.setGravity(true);
+                    target.setSilent(false);
+                }
+
+                removeTroiChanDisplay(target);
             }
         }.runTaskLater(Main.getPlugin(), durationMillis * 20L);
     }
+
+
 
     //ngu
     private static void createNguDisplay(LivingEntity target) {
@@ -1012,7 +1038,7 @@ public class SkillManager {
 
             @Override
             public void run() {
-                if (ticksElapsed >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
+                if (ticksElapsed * 2 >= duration * 20 || !entity.isValid() || !itemDisplay.isValid()) {
                     if (itemDisplay.isValid()) {
                         itemDisplay.remove();
                     }

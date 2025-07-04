@@ -1,5 +1,6 @@
 package king.rpgtest.SkillSystem.Cast;
 
+import king.rpgtest.Hook.WorldGuardHook;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.ActionBarManager;
@@ -15,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 import static king.rpgtest.PlayerData.ActionBarManager.startGlobalActionBarTask;
@@ -43,16 +45,13 @@ public class CastHandler {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         ItemStack item = caster.getInventory().getItemInMainHand();
 
-        if (!ItemManager.checkAndWarn(caster, item)) return;
-
-        // Nếu có buff đặc biệt -> bỏ qua cast
-        if (Buff.hasBuff(caster, "Tâm Thức Siêu Việt")) {
-            Buff.getActiveBuffForPlayer(caster).get("Tâm Thức Siêu Việt").remove(caster);
-            onSuccess.run();
+        if (!ItemManager.checkAndWarn(caster, item)){
+            stopCasting();
             return;
         }
-        if (Buff.hasBuff(caster, "Chuyên Tâm Toàn Phần")) {
-            Buff.getActiveBuffForPlayer(caster).get("Chuyên Tâm Toàn Phần").remove(caster);
+
+        // Nếu có buff đặc biệt -> bỏ qua cast
+        if (hasSkipCastBuff(caster)) {
             onSuccess.run();
             return;
         }
@@ -111,6 +110,17 @@ public class CastHandler {
             skill.deactivateSkill(caster); // Tắt kỹ năng khi cast bị hủy
         }
     }
+
+    private boolean hasSkipCastBuff(Player player) {
+        for (String buff : List.of("Tâm Thức Siêu Việt", "Chuyên Tâm Toàn Phần")) {
+            if (Buff.hasBuff(player, buff)) {
+                Buff.getActiveBuffForPlayer(player).get(buff).remove(player);
+                return true;
+            }
+        }
+        return false;
+    }
+
 
 
 }
