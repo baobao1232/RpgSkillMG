@@ -95,8 +95,6 @@ public class EffectManager {
     public static void VongTronThuLai(LivingEntity target, Location center, double startRadius, double speed, int particleCount, Color color) {
         if (center == null || center.getWorld() == null) return;
 
-        Location fixedCenter = center.clone().add(0, 1, 0); // nâng lên 1 block để dễ thấy
-
         new BukkitRunnable() {
             double currentRadius = startRadius;
 
@@ -112,7 +110,7 @@ public class EffectManager {
                     double x = currentRadius * Math.cos(angle);
                     double z = currentRadius * Math.sin(angle);
 
-                    Location particleLocation = fixedCenter.clone().add(x, 0, z);
+                    Location particleLocation = center.clone().add(x, 0, z);
 
                     center.getWorld().spawnParticle(
                             Particle.REDSTONE,

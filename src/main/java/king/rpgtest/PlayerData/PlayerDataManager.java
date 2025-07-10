@@ -79,97 +79,108 @@ public class PlayerDataManager {
         LocalDateTime currentTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = currentTime.format(formatter);
-        //Bukkit.getLogger().info("������ Player folder path: " + playerFolder.getAbsolutePath());
+
         PlayerData playerData;
+
         if (playerDataCache.containsKey(playerUUID)) {
             playerData = playerDataCache.get(playerUUID);
         } else {
             File playerFile = new File(playerFolder, playerUUID + ".json");
+
             if (playerFile.exists()) {
                 try {
                     String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
                     playerData = PlayerData.fromJson(jsonData);
                     playerDataCache.put(playerUUID, playerData);
                 } catch (IOException e) {
-                    //Bukkit.getLogger().severe("❌ Lỗi khi đọc dữ liệu từ file JSON!");
                     e.printStackTrace();
                     player.sendMessage(ChatColor.RED + "Đã xảy ra lỗi khi tải dữ liệu của bạn.");
                     return;
                 }
             } else {
-                //Bukkit.getLogger().info("������ Không tìm thấy dữ liệu, tạo nhân vật mới...");
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,0, 0);
-                Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0);
+                String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
+                Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
+
                 Map<String, Integer> defaultElements = new HashMap<>();
                 defaultElements.put("FIRE", 0);
                 defaultElements.put("POISON", 0);
                 defaultElements.put("WILTED", 0);
                 defaultElements.put("ICE", 0);
+
                 player.setHealth(10);
+
                 CharacterData characterData = new CharacterData(
                         player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
                         new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
                         spawnLocation, defaultInvBase64
                 );
+
                 Map<Integer, CharacterData> characters = new HashMap<>();
                 characters.put(1, characterData);
+
                 Map<Integer, String> deathInventory = new HashMap<>();
                 deathInventory.put(0, "1000000");
+
                 playerData = new PlayerData(
                         playerUUID, player.getName(), formattedTime, characters,
                         new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
                         0, 1000000, deathInventory, new ArrayList<>(), 1, 0
                 );
+
                 player.teleport(spawnLocation);
                 playerDataCache.put(playerUUID, playerData);
-                // Gọi savePlayerData với ID nhân vật hiện tại
                 savePlayerData(playerData, 1);
             }
         }
+
         int lastCharacterSelectId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+
         if (characterData == null) {
             player.sendMessage(ChatColor.RED + "❌ Lỗi: Không tìm thấy nhân vật được chọn.");
             return;
         }
-        //Bukkit.getLogger().info("������️ Loading inventory for character ID " + lastCharacterSelectId + " -> " + characterData.getNAME());
+
         player.getInventory().clear();
+
         if (characterData.getInventoryBase64() != null) {
             InventoryUtils.fromBase64(player.getInventory(), characterData.getInventoryBase64());
-            //Bukkit.getLogger().info("✅ Inventory loaded for character ID " + lastCharacterSelectId);
-        } else {
-            //Bukkit.getLogger().warning("⚠️ Không tìm thấy inventoryBase64 cho nhân vật ID: " + lastCharacterSelectId);
         }
-        // Kiểm tra và điều chỉnh CURRENTHP không vượt quá MAXHP
+
         int maxHP = characterData.getMAXHP();
-        player.sendMessage("CurrentHP cua ban la : " + characterData.getCURRENTHP());
-        player.sendMessage("max hp cua ban la : " + maxHP);
-        if (characterData.getCURRENTHP() > maxHP) {
-            characterData.setCURRENTHP(maxHP); // Điều chỉnh CURRENTHP về MAXHP
+        int currentHP = Math.min(characterData.getCURRENTHP(), maxHP);
 
-            AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
-            if (attr != null) {
-                attr.setBaseValue(maxHP); // Set Max HP bằng attribute
-            }
+        player.sendMessage("CurrentHP của bạn là: " + currentHP);
+        player.sendMessage("Max HP của bạn là: " + maxHP);
 
-            player.setHealth(maxHP); // Set máu hiện tại
-            // Bukkit.getLogger().info("⚠️ CURRENTHP đã được điều chỉnh về MAXHP cho nhân vật ID: " + lastCharacterSelectId);
+        characterData.setCURRENTHP(currentHP);
+
+        AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        if (attr != null) {
+            attr.setBaseValue(maxHP);
         }
+
+        player.setHealth(currentHP);
+        player.setHealthScaled(true);
+        player.setHealthScale(20.0);
 
         int maxMP = characterData.getMAXMP();
         if (characterData.getCURRENTMP() > maxMP) {
-            characterData.setCURRENTMP(maxMP); // Điều chỉnh CURRENTMP về MAXMP
-            //Bukkit.getLogger().info("⚠️ CURRENTMP đã được điều chỉnh về MAX
+            characterData.setCURRENTMP(maxMP);
+        } else {
+            characterData.setCURRENTMP(characterData.getCURRENTMP());
         }
+
         if (characterData.getLocation() != null) {
             player.teleport(characterData.getLocation());
-        } else {
-//            Bukkit.getLogger().warning("⚠️ Không tìm thấy vị trí lưu của nhân vật ID: " + lastCharacterSelectId);
         }
+
         player.setLevel(characterData.getLEVEL());
         displaySkills(player);
     }
+
 
     public static void setLastCharacterSelect(Player player, int newCharacterId) {
         UUID playerUUID = player.getUniqueId();
@@ -307,7 +318,7 @@ public class PlayerDataManager {
                     characterData.setLocation(player.getLocation());
                     characterData.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
                     characterData.setCURRENTHP((int) player.getHealth()); // ✅ Lưu HP hiện tại
-                    characterData.setCURRENTMP(player.getFoodLevel());   // ✅ Lưu MP (có thể đổi cách lưu)
+                    characterData.setCURRENTMP(characterData.getCURRENTMP());
                 }else{
                     Bukkit.getLogger().warning("⚠️ Không tìm thấy characterData cho UUID: " + playerUUID);
                     continue; // Bỏ qua nếu characterData không tồn tại
@@ -492,6 +503,7 @@ public class PlayerDataManager {
                 player.setMaxHealth(maxHP);
                 player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
                 player.setHealthScale(20.0);
+                player.setHealthScaled(true);
             }
             case "mp" -> {
                 int currentMP = stats.getMP() + (isAddition ? intValue : -intValue);
@@ -848,8 +860,10 @@ public class PlayerDataManager {
         ItemStack emptySlotItem = new ItemStack(Material.GLASS);
 
         for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
-            String rawSkillName = slotSkills.get(cacheSlot);
 
+            int invSlot = convertCacheslot(cacheSlot);
+            if (invSlot < 0 || invSlot > 8) continue; // chỉ cho phép trong hotbar
+            String rawSkillName = slotSkills.get(cacheSlot);
             if (rawSkillName != null && !rawSkillName.isEmpty()) {
                 String skillName = SkillManager.extractName(ChatColor.stripColor(rawSkillName));
 
@@ -882,15 +896,15 @@ public class PlayerDataManager {
                                 skill.getmaxLevel(), skill.getmodelId(), skill.getCast(),
                                 player, "skill", prereqString.toString());  // Truyền prereqString vào
 
-                        hotbar.setItem(convertCacheslot(cacheSlot), skillItem);
+                        hotbar.setItem(convertCacheslot(invSlot), skillItem);
                     } else {
-                        hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
+                        hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
                     }
                 } else {
-                    hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
+                    hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
                 }
             } else {
-                hotbar.setItem(convertCacheslot(cacheSlot), emptySlotItem);
+                hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
             }
         }
     }
@@ -910,25 +924,18 @@ public class PlayerDataManager {
         return item;
     }
 
-    public static int convertCacheslot(int cacheSlot){
+    public static int convertCacheslot(int cacheSlot) {
         switch (cacheSlot) {
-            case 45:
-                return 3;
-            case 46:
-                return 4;
-            case 47:
-                return 5;
-            case 48:
-                return 6;
-            case 49:
-                return 7;
-            case 50:
-                return 8;
-            default:
-                // Trả về giá trị ban đầu nếu không phải là các cacheSlot được chỉ định
-                return cacheSlot;
+            case 45: return 3; // phím 4
+            case 46: return 4; // phím 5
+            case 47: return 5; // phím 6
+            case 48: return 6; // phím 7
+            case 49: return 7; // phím 8
+            case 50: return 8; // phím 9 (slot 0)
+            default: return cacheSlot;
         }
     }
+
 
     public static void setPlayerSpeed(Player player, int spd) {
         // Tính toán tốc độ dựa trên điểm SPD

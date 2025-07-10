@@ -75,10 +75,11 @@ public class VongTronBungRa {
                     double angle = (2 * Math.PI / particleCount) * i;
                     double x = currentRadius * Math.cos(angle);
                     double z = currentRadius * Math.sin(angle);
-                    center.add(x, 0, z);
-                    target.getWorld().spawnParticle(Particle.REDSTONE, center, 0, new Particle.DustOptions(color, 1));
-                    center.subtract(x, 0, z);
+
+                    Location particleLoc = center.clone().add(x, 0, z);
+                    target.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, new Particle.DustOptions(color, 1));
                 }
+
 
                 // Tăng bán kính vòng tròn dần dần
                 if (currentRadius < radius) {

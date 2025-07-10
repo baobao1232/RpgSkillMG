@@ -105,6 +105,7 @@ public class PlayerDataListener implements Listener {
             player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
             player.setHealth(Math.min(player.getMaxHealth(), currentHP));
             player.setHealthScale(20.0);
+            player.setHealthScaled(true);
 
             PlayerDataManager.setPlayerSpeed(player, speed);
             updateMP(player, currentMP, maxMP);

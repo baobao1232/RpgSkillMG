@@ -86,67 +86,70 @@ public class ItemListener implements Listener {
         this.itemManager = itemManager;
     }
 
-    public static void startCheckVuKhi(ItemManager itemManager) {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    UUID playerUUID = player.getUniqueId();
-                    ItemStack mainHandItem = player.getInventory().getItemInMainHand();
-                    String itemRequiredClass = PlayerDataManager.getRequiredClass(mainHandItem);
-                    String playerClass = PlayerDataManager.getPlayerClass(player);
-
-                    // Kiểm tra item có hợp lệ không
-                    boolean isValidItem = mainHandItem != null &&
-                            itemRequiredClass != null &&
-                            ItemManager.isWeaponItem(mainHandItem) &&
-                            ItemManager.isClassAllowed(playerClass, itemRequiredClass) &&
-                            onCheckStatsRequierdWeap(player, mainHandItem) &&
-                            !itemManager.isItemUnidentified(mainHandItem);
-
-
-                    if (!isValidItem) {
-                        // Nếu item không hợp lệ => XÓA stats cũ nếu có
-                        if (playerWeapon.containsKey(playerUUID)) {
-                            playerWeapon.remove(playerUUID);
-                            if (previousPlayerStats.containsKey(playerUUID)) {
-                                removePlayerStats(playerUUID);
-                            }
-                        }
-                        continue;
-                    }
-
-                    // Nếu item hợp lệ
-                    ItemMeta meta = mainHandItem.getItemMeta();
-                    if (meta == null) continue;
-
-                    PersistentDataContainer container = meta.getPersistentDataContainer();
-                    NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
-
-                    if (!container.has(uuidKey, PersistentDataType.STRING)) continue;
-
-                    String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
-                    UUID itemUUID = UUID.fromString(itemUUIDString);
-
-                    if (playerWeapon.containsKey(playerUUID) && playerWeapon.get(playerUUID).equals(itemUUID)) {
-                        return;
-                    }
-
-                    // Remove stats cũ nếu có
-                    playerWeapon.remove(playerUUID);
-                    if (previousPlayerStats.containsKey(playerUUID)) {
-                        removePlayerStats(playerUUID);
-                    }
-
-                    HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
-                    previousPlayerStats.put(playerUUID, currentItemStats);
-                    player.sendMessage("Current Item Stats: " + currentItemStats);
-                    playerWeapon.put(playerUUID, itemUUID);
-                    CamVuKhi(player, mainHandItem, itemManager);
-                }
-            }
-        }.runTaskTimer(Main.getPlugin(), 60, 60);
-    }
+//    public static void startCheckVuKhi(ItemManager itemManager) {
+//        new BukkitRunnable() {
+//            @Override
+//            public void run() {
+//                for (Player player : Bukkit.getOnlinePlayers()) {
+//                    UUID playerUUID = player.getUniqueId();
+//                    ItemStack mainHandItem = player.getInventory().getItemInMainHand();
+//                    String itemRequiredClass = PlayerDataManager.getRequiredClass(mainHandItem);
+//                    String playerClass = PlayerDataManager.getPlayerClass(player);
+//
+//                    boolean isValidItem = mainHandItem != null &&
+//                            itemRequiredClass != null &&
+//                            ItemManager.isWeaponItem(mainHandItem) &&
+//                            ItemManager.isClassAllowed(playerClass, itemRequiredClass) &&
+//                            onCheckStatsRequierdWeap(player, mainHandItem) &&
+//                            !itemManager.isItemUnidentified(mainHandItem);
+//
+//                    if (!isValidItem) {
+//                        if (playerWeapon.containsKey(playerUUID)) {
+//                            playerWeapon.remove(playerUUID);
+//                            if (previousPlayerStats.containsKey(playerUUID)) {
+//                                removePlayerStats(playerUUID);
+//                            }
+//                        }
+//                        continue;
+//                    }
+//
+//                    ItemMeta meta = mainHandItem.getItemMeta();
+//                    if (meta == null) continue;
+//
+//                    PersistentDataContainer container = meta.getPersistentDataContainer();
+//                    NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
+//
+//                    if (!container.has(uuidKey, PersistentDataType.STRING)) continue;
+//
+//                    String itemUUIDString = container.get(uuidKey, PersistentDataType.STRING);
+//                    UUID itemUUID = UUID.fromString(itemUUIDString);
+//                    UUID oldUUID = playerWeapon.get(playerUUID);
+//
+//                    if (oldUUID == null) {
+//                        // Lần đầu cầm vũ khí hợp lệ
+//                        HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
+//                        previousPlayerStats.put(playerUUID, currentItemStats);
+//                        playerWeapon.put(playerUUID, itemUUID);
+//                        CamVuKhi(player, mainHandItem, itemManager);
+//                        continue;
+//                    }
+//
+//                    if (!oldUUID.equals(itemUUID)) {
+//                        // Đổi sang vũ khí khác
+//                        playerWeapon.remove(playerUUID);
+//                        if (previousPlayerStats.containsKey(playerUUID)) {
+//                            removePlayerStats(playerUUID);
+//                        }
+//
+//                        HashMap<String, Integer> currentItemStats = itemManager.getWeaponStats(mainHandItem);
+//                        previousPlayerStats.put(playerUUID, currentItemStats);
+//                        playerWeapon.put(playerUUID, itemUUID);
+//                        CamVuKhi(player, mainHandItem, itemManager);
+//                    }
+//                }
+//            }
+//        }.runTaskTimer(Main.getPlugin(), 60, 60);
+//    }
 
 
     public static void clearhash(Player player) {

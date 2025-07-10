@@ -222,7 +222,7 @@ public class Main extends JavaPlugin {
         PlayerDataListener.startInventoryCheckTask();
         PlayerDataListener.startAutoSaveTask();
         ActionBarManager.startGlobalActionBarTask();
-        ItemListener.startCheckVuKhi(itemManager);
+        //ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
         HorseListener.startMountMonitorTask(this);
 
@@ -294,13 +294,16 @@ public class Main extends JavaPlugin {
     }
 
     private void updatePlayerData() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            UUID playerUUID = player.getUniqueId();
-            if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-                PlayerDataManager.loadPlayerData(player);
+        Bukkit.getScheduler().runTask(this, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                UUID playerUUID = player.getUniqueId();
+                if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
+                    PlayerDataManager.loadPlayerData(player);
+                }
             }
-        }
+        });
     }
+
 
     private void checkArmorEquipEventPlugin() {
         if (getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null) {

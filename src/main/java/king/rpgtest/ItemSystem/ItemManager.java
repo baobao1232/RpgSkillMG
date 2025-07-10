@@ -273,25 +273,26 @@ public class ItemManager {
             ConfigurationSection statsSection = itemSection.getConfigurationSection("stats");
             if (statsSection != null) {
                 for (String key : statsSection.getKeys(false)) {
-                    if (statsSection.isInt(key)) {
-                        int statValue = statsSection.getInt(key);
-                        container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
-                    } else if (statsSection.isString(key)) {
-                        String statRange = statsSection.getString(key);
-                        String[] range = statRange.split("-");
-                        if (range.length == 2) {
-                            try {
-                                int min = Integer.parseInt(range[0]);
-                                int max = Integer.parseInt(range[1]);
-                                int randomValue = randomInRange(min, max);
-                                container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
-                            } catch (NumberFormatException e) {
-                                plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
-                            }
-                        } else {
-                            plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                    String value = statsSection.getString(key);
+                    if (value == null) continue;
+
+                    Pattern pattern = Pattern.compile("(-?\\d+)-(-?\\d+)");
+                    Matcher matcher = pattern.matcher(value);
+
+                    if (matcher.matches()) {
+                        int min = Integer.parseInt(matcher.group(1));
+                        int max = Integer.parseInt(matcher.group(2));
+                        int randomValue = randomInRange(min, max);
+                        container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
+                    } else {
+                        try {
+                            int fixedValue = Integer.parseInt(value);
+                            container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, fixedValue);
+                        } catch (NumberFormatException e) {
+                            plugin.getLogger().warning("Invalid stat format for '" + key + "' in file: " + file.getName() + ": " + value);
                         }
                     }
+
                 }
             }
         }
@@ -652,27 +653,25 @@ public class ItemManager {
         ConfigurationSection statsSection = config.getConfigurationSection("stats");
         if (statsSection != null) {
             for (String key : statsSection.getKeys(false)) {
-                if (statsSection.isInt(key)) {
-                    int statValue = statsSection.getInt(key);
-                    // Nếu giá trị là một con số nguyên, sử dụng giá trị từ file YAML
-                    plugin.getLogger().info("Loaded stat '" + key + "' with value: " + statValue);
-                    container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, statValue);
-                } else if (statsSection.isString(key)) {
-                    // Nếu giá trị là một chuỗi, giả sử đó là một phạm vi để random
-                    String statRange = statsSection.getString(key);
-                    String[] range = statRange.split("-");
-                    if (range.length == 2) {
-                        try {
-                            int min = Integer.parseInt(range[0]);
-                            int max = Integer.parseInt(range[1]);
-                            int randomValue = randomInRange(min, max);
-                            plugin.getLogger().info("Randomly generated stat '" + key + "' with value: " + randomValue);
-                            container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
-                        } catch (NumberFormatException e) {
-                            plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
-                        }
-                    } else {
-                        plugin.getLogger().warning("Invalid stat range format for '" + key + "' in file: " + file.getName());
+                String value = statsSection.getString(key);
+                if (value == null) continue;
+
+                Pattern pattern = Pattern.compile("(-?\\d+)-(-?\\d+)");
+                Matcher matcher = pattern.matcher(value);
+
+                if (matcher.matches()) {
+                    int min = Integer.parseInt(matcher.group(1));
+                    int max = Integer.parseInt(matcher.group(2));
+                    int randomValue = randomInRange(min, max);
+                    plugin.getLogger().info("Randomly generated stat '" + key + "' with value: " + randomValue);
+                    container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, randomValue);
+                } else {
+                    try {
+                        int fixedValue = Integer.parseInt(value);
+                        plugin.getLogger().info("Loaded stat '" + key + "' with fixed value: " + fixedValue);
+                        container.set(new NamespacedKey(plugin, key), PersistentDataType.INTEGER, fixedValue);
+                    } catch (NumberFormatException e) {
+                        plugin.getLogger().warning("Invalid stat value for '" + key + "' in file: " + file.getName() + ": " + value);
                     }
                 }
             }
@@ -1278,7 +1277,7 @@ public class ItemManager {
         return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
     }
 
-    public HashMap<String, Integer> getWeaponStats(ItemStack item) {
+    public static HashMap<String, Integer> getWeaponStats(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         if (meta != null && isWeapon(item)) {
             PersistentDataContainer container = meta.getPersistentDataContainer();
@@ -1316,7 +1315,7 @@ public class ItemManager {
         return new HashMap<>(); // Trả về một hash map trống nếu không có thông tin về thuộc tính
     }
 
-    private int getAttributeValue(PersistentDataContainer container, String attribute) {
+    public static int getAttributeValue(PersistentDataContainer container, String attribute) {
         NamespacedKey key = new NamespacedKey(Main.getPlugin(), attribute);
         NamespacedKey key_up = new NamespacedKey(Main.getPlugin(), attribute + "_UP");
 
@@ -1366,12 +1365,10 @@ public class ItemManager {
 
     private String replacePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> dataType, String defaultValue, String warningMessage) {
         if (line.contains(placeholder)) {
-            // Lấy giá trị từ PersistentDataContainer
             Object value = container.get(key, dataType);
             if (value != null) {
-                String valueString = value.toString(); // Chuyển giá trị thành String
+                String valueString = value.toString();
 
-                // Xử lý giá trị dựa trên key
                 if (key.equals(new NamespacedKey(plugin, "DEX"))) {
                     try {
                         double dexValue = Double.parseDouble(valueString);
@@ -1381,6 +1378,7 @@ public class ItemManager {
                     } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid DEX value: " + valueString);
                     }
+
                 } else if (key.equals(new NamespacedKey(plugin, "XPBONUS"))) {
                     try {
                         double xpBonusPercentage = Double.parseDouble(valueString);
@@ -1390,42 +1388,50 @@ public class ItemManager {
                     } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid XPBONUS value: " + valueString);
                     }
+
                 } else if (key.equals(new NamespacedKey(plugin, "HP"))) {
                     try {
                         int hpValue = Integer.parseInt(valueString);
                         int hpRatio = hpValue * 10;
-
-                        // Chuyển đổi số nguyên thành chuỗi
                         String hpPlaceholder = Integer.toString(hpRatio);
-
-                        // Debugging output
-                        Bukkit.getLogger().info("hpPlaceholder: " + hpPlaceholder); // Kiểm tra giá trị sau khi chuyển đổi
-
-                        // Thay thế placeholder trong dòng
                         line = line.replace("%stats_hp%", hpPlaceholder);
                     } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid HP value: " + valueString);
                     }
+
                 } else if (key.equals(new NamespacedKey(plugin, "MP"))) {
-                    try{
+                    try {
                         int mpValue = Integer.parseInt(valueString);
                         int mpRatio = mpValue * 5;
-
                         String mpPlaceholder = Integer.toString(mpRatio);
-
                         line = line.replace("%stats_mp%", mpPlaceholder);
-                    }catch (NumberFormatException e){
+                    } catch (NumberFormatException e) {
                         plugin.getLogger().warning("Invalid MP value: " + valueString);
-
                     }
+
                 } else if (key.equals(new NamespacedKey(plugin, "CLASS_REQUIRED"))) {
                     line = line.replace(placeholder, convertTypeToLore(valueString));
+
                 } else {
-                    // Thay thế placeholder với giá trị bình thường
+                    // Format có màu và dấu + cho số int thường
+                    if (value instanceof Integer) {
+                        int intVal = (Integer) value;
+                        String prefix = intVal >= 0 ? "+" : "";
+
+                        String color;
+                        if (intVal < 0) color = ChatColor.RED.toString();
+                        else if (intVal <= 30) color = ChatColor.WHITE.toString();
+                        else if (intVal <= 50) color = ChatColor.GREEN.toString();
+                        else if (intVal < 100) color = ChatColor.YELLOW.toString();
+                        else color = ChatColor.GOLD.toString();
+
+                        valueString = color + prefix + intVal;
+                    }
+
                     line = line.replace(placeholder, valueString);
                 }
+
             } else {
-                // Nếu không có giá trị, thay thế bằng giá trị mặc định và log cảnh báo
                 line = line.replace(placeholder, defaultValue);
                 plugin.getLogger().warning(warningMessage);
             }
@@ -1534,52 +1540,47 @@ public class ItemManager {
         player.getInventory().setArmorContents(armorContents);
     }
 
-    private static void updateLore(ItemMeta meta, int newDura, int oldDura) {
-        if (meta.hasLore()) {
-//            Bukkit.getLogger().info("1");
-            // Lấy danh sách lore hiện tại
-            List<String> lore = meta.getLore();
-            if (lore != null) {
-                boolean updated = false;
-                // Duyệt qua từng dòng của lore để tìm dòng chứa "Độ bền:"
-                for (int i = 0; i < lore.size(); i++) {
-                    String line = lore.get(i);
+    private static void updateLore(ItemMeta meta, int newDura, int maxDura) {
+        if (!meta.hasLore()) return;
 
-                    // Tìm dòng có chứa "Độ bền:"
-                    if (line.contains("Độ bền:")) {
+        List<String> lore = meta.getLore();
+        if (lore == null) return;
 
-                        // Tìm phần độ bền cũ (số độ bền) trong lore
-                        String oldDuraStr = ChatColor.stripColor(line.substring(line.indexOf("Độ bền:") + 8).trim()); // Lấy phần sau "Độ bền:" và bỏ màu sắc
+        boolean updated = false;
 
-                        // Kiểm tra xem phần số độ bền cũ có hợp lệ không
-                        try {
-                            Integer.parseInt(oldDuraStr); // Nếu có thể parse thì cập nhật
-                        } catch (NumberFormatException e) {
-                            oldDuraStr = "0"; // Nếu không hợp lệ thì dùng 0
-                        }
+        for (int i = 0; i < lore.size(); i++) {
+            String line = lore.get(i);
 
-                        // Cập nhật lại dòng lore để thay đổi số độ bền
-                        String updatedLine = line.replace(oldDuraStr, Integer.toString(newDura));
-
-                        // Dịch ký tự màu để áp dụng màu sắc
-                        updatedLine = ChatColor.translateAlternateColorCodes('&', updatedLine);
-
-                        // Cập nhật dòng lore đã sửa
-                        lore.set(i, updatedLine);
-                        updated = true;
-                        break; // Ngừng duyệt khi đã cập nhật
-                    }
+            if (line.contains("Độ bền:")) {
+                // Lấy phần sau dấu ":" và bỏ màu
+                String oldDuraStr = ChatColor.stripColor(line.substring(line.indexOf("Độ bền:") + 8).trim());
+                try {
+                    Integer.parseInt(oldDuraStr);
+                } catch (NumberFormatException e) {
+                    oldDuraStr = "0";
                 }
 
-                // Nếu đã cập nhật lore, gán lại lore mới vào meta
-                if (updated) {
-                    //Bukkit.getLogger().info("5");
-                    meta.setLore(lore);
-                }
+                // Tính % độ bền
+                double percent = (maxDura == 0) ? 0 : ((double) newDura / maxDura) * 100;
+
+                String color;
+                if (percent >= 100) color = ChatColor.GOLD.toString();       // &6
+                else if (percent >= 70) color = ChatColor.YELLOW.toString(); // &e
+                else if (percent >= 50) color = ChatColor.GREEN.toString();  // &a
+                else if (percent >= 30) color = ChatColor.WHITE.toString();  // &f
+                else color = ChatColor.RED.toString();                       // &c
+
+                String updatedLine = line.replace(oldDuraStr, color + newDura);
+                lore.set(i, ChatColor.translateAlternateColorCodes('&', updatedLine));
+                updated = true;
+                break;
             }
         }
-    }
 
+        if (updated) {
+            meta.setLore(lore);
+        }
+    }
 
     private int getLevelUpdateFromItem(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
@@ -2064,7 +2065,7 @@ public class ItemManager {
         int spd_up = getStatFromItem(armor, "SPD_UP");
         int atkspd_up = getStatFromItem(armor, "ATKSPD_UP");
         int ba_up = getStatFromItem(armor, "BA_UP");
-        double cdr_up =  getStatFromItem(armor, "CDR_UP");
+        double cdr_up = getStatFromItem(armor, "CDR_UP");
 
         str += str_up;
         hp += hp_up;
@@ -2076,19 +2077,19 @@ public class ItemManager {
         ba += ba_up;
         cdr += cdr_up;
 
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, false);
-        PlayerDataManager.modifyStat(playerUUID, "HP", hp, false);
-        PlayerDataManager.modifyStat(playerUUID, "DEF", def, false);
-        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, false);
-        PlayerDataManager.modifyStat(playerUUID, "MP", mp, false);
-        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, false);
-        PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
-        PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
-        PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, false);
+        PlayerDataManager.modifyStat(playerUUID, "STR", Math.abs(str), str < 0);
+        PlayerDataManager.modifyStat(playerUUID, "HP", Math.abs(hp), hp < 0);
+        PlayerDataManager.modifyStat(playerUUID, "DEF", Math.abs(def), def < 0);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", Math.abs(dex), dex < 0);
+        PlayerDataManager.modifyStat(playerUUID, "MP", Math.abs(mp), mp < 0);
+        PlayerDataManager.modifyStat(playerUUID, "SPD", Math.abs(spd), spd < 0);
+        PlayerDataManager.modifyStat(playerUUID, "ATKSPD", Math.abs(atkspd), atkspd < 0);
+        PlayerDataManager.modifyStat(playerUUID, "BA", Math.abs(ba), ba < 0);
+        PlayerDataManager.modifyStat(playerUUID, "CDR", Math.abs(cdr), cdr < 0);
 
         SetBonusManager.checkAndApplySetBonuses(player);
-
     }
+
 
     public static void MacGiap(Player player, ItemStack armor) {
         UUID playerUUID = player.getUniqueId();
@@ -2125,15 +2126,15 @@ public class ItemManager {
         cdr += cdr_up;
 
         // Cập nhật các stats từ item giáp vào stats của người chơi
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
-        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
-        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
-        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, true);
-        PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, false);
-        PlayerDataManager.modifyStat(playerUUID, "BA", ba, false);
-        PlayerDataManager.modifyStat(playerUUID,"CDR", cdr, false);
+        PlayerDataManager.modifyStat(playerUUID, "STR", str, str >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "HP", hp, hp >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "DEF", def, def >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, dex >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "MP", mp, mp >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "SPD", spd, spd >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "ATKSPD", atkspd, atkspd >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "BA", ba, ba >= 0);
+        PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, cdr >= 0);
 
         SetBonusManager.checkAndApplySetBonuses(player);
 

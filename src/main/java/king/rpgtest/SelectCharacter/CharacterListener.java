@@ -2,20 +2,23 @@ package king.rpgtest.SelectCharacter;
 
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.*;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.effect.EffectManager;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.*;
+
+import static king.rpgtest.Class.ThuatSi.ThuatSiListener.thuatsi_Color;
 
 public class CharacterListener implements Listener {
 
@@ -76,7 +79,8 @@ public class CharacterListener implements Listener {
 
         int newId = playerData.getCharacters().size() + 1;
         Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0);
-        Location spawnLocation = Bukkit.getWorld("maprework").getSpawnLocation();
+        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
+        Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
         String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
         CharacterData newCharacter = new CharacterData(
@@ -95,35 +99,82 @@ public class CharacterListener implements Listener {
 
         int currentCharacterId = playerData.getLastCharacterSelect();
 
-        // ✅ Lưu trạng thái nhân vật hiện tại trước khi đổi
+        // Lưu nhân vật hiện tại
         if (playerData.getCharacters().containsKey(currentCharacterId)) {
             CharacterData currentCharacter = playerData.getCharacters().get(currentCharacterId);
             if (currentCharacter != null) {
                 currentCharacter.setLocation(player.getLocation());
                 currentCharacter.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
-                currentCharacter.setCURRENTHP((int) player.getHealth()); // ✅ Lưu HP hiện tại
-                currentCharacter.setCURRENTMP(player.getFoodLevel());   // ✅ Lưu MP (có thể đổi cách lưu)
+                currentCharacter.setCURRENTHP((int) player.getHealth());
+                currentCharacter.setCURRENTMP(currentCharacter.getCURRENTMP());
             }
         }
 
-        // ✅ Chuyển sang nhân vật mới
-        playerData.setLastCharacterSelect(characterId);
-        PlayerDataManager.savePlayerData(playerData, currentCharacterId);
-        PlayerDataManager.loadPlayerData(player);
-
-        CharacterData characterData = playerData.getCharacters().get(characterId);
-        if (characterData != null) {
-            player.setLevel(characterData.getLEVEL());
-            player.setExp((float) characterData.getEXP() / characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL());
-
-            // ✅ Đặt HP & MP từ nhân vật mới
-            player.setHealth(Math.min(characterData.getCURRENTHP(), player.getMaxHealth()));
-            player.setFoodLevel(characterData.getCURRENTMP());
-        }
-
-        player.sendMessage(ChatColor.YELLOW + "Bạn đã chọn nhân vật mới!");
+        // Gửi title đếm ngược và khóa chuyển động
         player.closeInventory();
+        player.setMetadata("locked", new FixedMetadataValue(Main.getPlugin(), true));
+        player.setWalkSpeed(0f);
+        player.setFlySpeed(0f);
+        Location headLocation = player.getLocation().clone().add(0, 0.2, 0);
+        EffectManager.VongTronBungRa(player, headLocation, 1, 0.2, 30, thuatsi_Color, 5);
+        EffectManager.VongTronBungRa(player, player.getLocation(), 1, 0.2, 30, thuatsi_Color, 5);
+        new BukkitRunnable() {
+            int countdown = 5;
+
+            @Override
+            public void run() {
+                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                    this.cancel();
+                    unlockPlayer(player, playerData);
+                    return;
+                }
+
+
+
+                if (countdown <= 0) {
+                    this.cancel();
+
+                    unlockPlayer(player, playerData);
+
+                    // Load nhân vật
+                    playerData.setLastCharacterSelect(characterId);
+                    PlayerDataManager.savePlayerData(playerData, currentCharacterId);
+                    PlayerDataManager.loadPlayerData(player);
+
+                    CharacterData newChar = playerData.getCharacters().get(characterId);
+                    if (newChar != null) {
+                        player.setLevel(newChar.getLEVEL());
+                        player.setExp((float) newChar.getEXP() / newChar.getEXP_REQUIRED_FOR_NEXT_LEVEL());
+                        player.setHealth(Math.min(newChar.getCURRENTHP(), player.getMaxHealth()));
+                        player.setFoodLevel(newChar.getCURRENTMP());
+                    }
+
+                    player.sendTitle(ChatColor.GREEN + "Đã chuyển!", "", 10, 40, 10);
+                    player.removeMetadata("locked", Main.getPlugin());
+                    return;
+                }
+
+                // Hiệu ứng chuyển cảnh và title
+                player.getWorld().spawnParticle(Particle.PORTAL, player.getLocation(), 100, 0.5, 1, 0.5, 0.1);
+                player.sendTitle(ChatColor.YELLOW + "Đang chuyển trong " + countdown + "s", "", 0, 20, 0);
+                countdown--;
+            }
+        }.runTaskTimer(Main.getPlugin(), 0, 20); // Mỗi 1 giây
     }
+
+    public static void unlockPlayer(Player player, PlayerData data) {
+        player.removeMetadata("locked", Main.getPlugin());
+
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        int currentCharacterId = playerData.getLastCharacterSelect();
+
+        CharacterData currentCharacter = playerData.getCharacters().get(currentCharacterId);
+
+        int speed = currentCharacter.getSTATS().getSPD();
+        PlayerDataManager.setPlayerSpeed(player, speed);
+        player.setFlySpeed(0.1f);
+    }
+
 
     private void openDeleteConfirmationGUI(Player player, int characterId) {
         Inventory confirmGUI = Bukkit.createInventory(null, 9, ChatColor.RED + "Xác nhận xóa?");
@@ -173,4 +224,21 @@ public class CharacterListener implements Listener {
             }
         }
     }
+
+    @EventHandler
+    public void onMoveKhiSelectCharacter(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+
+        // Nếu đang locked thì chặn di chuyển
+        if (player.hasMetadata("locked")) {
+            Location from = event.getFrom();
+            Location to = event.getTo();
+
+            // Chỉ cancel nếu thực sự di chuyển vị trí (tránh lag khi nhìn)
+            if (from.getX() != to.getX() || from.getZ() != to.getZ() || from.getY() < to.getY()) {
+                event.setTo(from); // Khoá tại chỗ, không cho đi/jump
+            }
+        }
+    }
+
 }

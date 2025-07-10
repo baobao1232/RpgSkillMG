@@ -3,6 +3,7 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import king.rpgtest.ItemSystem.ItemManager;
+import king.rpgtest.Main;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastManager;
@@ -10,6 +11,7 @@ import king.rpgtest.SkillSystem.SkillManager;
 import net.citizensnpcs.api.CitizensAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
@@ -17,51 +19,68 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.HashMap;
 
 
 public class DamageSystem {
 
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
         if (CastManager.isCasting(attacker.getName())) return 0;
-
         if (CitizensAPI.getNPCRegistry().isNPC(target)) return 0;
 
         if (target instanceof Player) {
-            Player deathTarget = (Player) target; // Đảm bảo target là Player
+            Player deathTarget = (Player) target;
             if (PlayerDeathManager.isPlayerDead(deathTarget.getUniqueId())) return 0;
             if (SkillManager.isTargetInParty(attacker, target)) return 0;
-
         }
 
         CharacterData data = PlayerDataManager.getCharacterData(attacker);
         if (data == null) return 0;
 
-        int power = (data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG")) ? data.getSTATS().getAP() : data.getSTATS().getSTR();
-        int dex = data.getSTATS().getDEX();
-        int def = data.getSTATS().getDEF();
-        int id = data.getSTATS().getID();
+        boolean isMagicClass = data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG");
+
+        int basePower = isMagicClass ? data.getSTATS().getAP() : data.getSTATS().getSTR();
+        int dex       = data.getSTATS().getDEX();
+        int def       = data.getSTATS().getDEF();
+        int id        = data.getSTATS().getID();
+
+        WeaponStatBonus bonus = getWeaponStatBonus(attacker);
+        int bonusPower = bonus.getPower(isMagicClass);
+        int power = Math.max(1, basePower + bonusPower);
+        dex += bonus.dex;
+        def += bonus.def;
+        id  += bonus.id;
+
+        // Debug stats
+        Bukkit.getLogger().info("[DamageDebug] Player: " + attacker.getName());
+        Bukkit.getLogger().info("[DamageDebug] Base Power: " + basePower + ", Bonus Power: " + bonusPower + ", Final Power: " + power);
+        Bukkit.getLogger().info("[DamageDebug] DEX: base=" + data.getSTATS().getDEX() + ", bonus=" + bonus.dex + ", final=" + dex);
+        Bukkit.getLogger().info("[DamageDebug] DEF: base=" + data.getSTATS().getDEF() + ", bonus=" + bonus.def + ", final=" + def);
+        Bukkit.getLogger().info("[DamageDebug] ID:  base=" + data.getSTATS().getID()  + ", bonus=" + bonus.id  + ", final=" + id);
 
         int elementalBonus = isSkill ? data.getTotalElementalDamageBonus() : 0;
-
         double rawDamage = (baseDamage + power) * scale + elementalBonus;
 
         if (data.getCLASS().equalsIgnoreCase("KISI")) {
             rawDamage += def * 0.3;
         }
 
-        // Trừ DEF nếu target là player và không bỏ qua DEF
         if (!ignoreDef && target instanceof Player) {
             CharacterData targetData = PlayerDataManager.getCharacterData((Player) target);
             if (targetData != null) {
-                int targetdef = targetData.getSTATS().getDEF();
-                rawDamage -= targetdef;
+                rawDamage -= targetData.getSTATS().getDEF();
             }
         }
-        rawDamage = Math.max(0, rawDamage); // Đảm bảo không bị âm
+
+        rawDamage = Math.max(0, rawDamage);
 
         int finalDamage = PlayerUntil.crit(0, dex, id, (int) rawDamage, target, (isSkill ? "skill" : "normal") + (ignoreDef ? " ignoreDef" : ""));
-
         applyCustomDamage(attacker, target, finalDamage);
+
         return finalDamage;
     }
 
@@ -130,6 +149,45 @@ public class DamageSystem {
         dz = dz / magnitude * 0.4;
 
         target.setVelocity(target.getVelocity().add(new org.bukkit.util.Vector(dx, 0.25, dz)));
+    }
+
+    private static WeaponStatBonus getWeaponStatBonus(Player player) {
+        WeaponStatBonus bonus = new WeaponStatBonus();
+        ItemStack mainHand = player.getInventory().getItemInMainHand();
+
+        if (mainHand != null && ItemManager.isWeaponItem(mainHand) && !ItemManager.isItemUnidentified(mainHand)) {
+            HashMap<String, Integer> baseStats = ItemManager.getWeaponStats(mainHand);
+            ItemMeta meta = mainHand.getItemMeta();
+            if (meta == null) return bonus;
+
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+
+            for (String stat : new String[]{"AP", "STR", "DEX", "DEF", "ID"}) {
+                int base = baseStats.getOrDefault(stat, 0);
+                int up = 0;
+                NamespacedKey key = new NamespacedKey(Main.getPlugin(), stat + "_up");
+                if (container.has(key, PersistentDataType.INTEGER)) {
+                    up = container.get(key, PersistentDataType.INTEGER);
+                }
+
+                switch (stat) {
+                    case "AP"  -> bonus.ap  = base + up;
+                    case "STR" -> bonus.str = base + up;
+                    case "DEX" -> bonus.dex = base + up;
+                    case "DEF" -> bonus.def = base + up;
+                    case "ID"  -> bonus.id  = base + up;
+                }
+            }
+        }
+
+        return bonus;
+    }
+
+    private static class WeaponStatBonus {
+        int ap = 0, str = 0, dex = 0, def = 0, id = 0;
+        int getPower(boolean isMagic) {
+            return isMagic ? ap : str;
+        }
     }
 
 

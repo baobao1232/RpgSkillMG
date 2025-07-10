@@ -222,7 +222,8 @@ public class PlayerDeathListener implements Listener {
         int currentSoul = SoulManager.currentSoul(player);
         int newSoul = SoulManager.deductRandomSoulPoints(currentSoul);
         PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-        Location safeLocation = new Location(Bukkit.getWorld("maprework"), 932, 67, -1216);
+        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
+        Location safeLocation = new Location(Bukkit.getWorld(mainWorld), 932, 67, -1216);
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);

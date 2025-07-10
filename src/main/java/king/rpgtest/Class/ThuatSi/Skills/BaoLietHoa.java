@@ -50,7 +50,7 @@ public class BaoLietHoa extends Skill {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int radius = levelSkill + 1;
-        int scale = (levelSkill == 1) ? 1 : (levelSkill == 3 ) ? 2 : (levelSkill == 5) ? 3 : (levelSkill == 8) ? 4 : 1;
+        int scale = (levelSkill == 1) ? 1 : (levelSkill == 3 ) ? 2 : (levelSkill == 8) ? 4 : 1;
 
         Particle.DustOptions dustOptions = new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1.0F); // Màu đỏ với kích thước 1.0
 
