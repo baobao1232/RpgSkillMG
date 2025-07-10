@@ -57,6 +57,7 @@ king\rpgtest\effect\CircleEffect.class
 king\rpgtest\effect\EffectManager$1.class
 king\rpgtest\Class\TrieuHoiSu\Skills\SummonSoi.class
 king\rpgtest\effect\CircleEffect$1.class
+king\rpgtest\SelectCharacter\CharacterListener$1.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$4.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien$3.class
 king\rpgtest\Class\XaThu\Skills\ViemTienTruyTung$1.class
@@ -139,6 +140,7 @@ king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuSkills.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang$2.class
 king\rpgtest\PlayerData\ActionBarManager.class
 king\rpgtest\SkillSystem\SkillLore.class
+king\rpgtest\PlayerData\DamageSystem$WeaponStatBonus.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich$2.class
 king\rpgtest\SkillSystem\Buff\BuffCommands.class
@@ -313,7 +315,6 @@ king\rpgtest\Class\ThuatSi\Skills\QuyAm$1.class
 king\rpgtest\effect\HieuUngTest$1.class
 king\rpgtest\PlayerGUI\PlayerTopGui.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe$1.class
-king\rpgtest\ItemSystem\ItemListener$5.class
 king\rpgtest\Commands$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang.class
 king\rpgtest\effect\HinhVuong$1.class
