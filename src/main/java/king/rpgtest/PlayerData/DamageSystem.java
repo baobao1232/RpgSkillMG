@@ -47,6 +47,7 @@ public class DamageSystem {
         int dex       = data.getSTATS().getDEX();
         int def       = data.getSTATS().getDEF();
         int id        = data.getSTATS().getID();
+        int eva       = data.getSTATS().getEVA();
 
         WeaponStatBonus bonus = getWeaponStatBonus(attacker);
         int bonusPower = bonus.getPower(isMagicClass);
@@ -54,13 +55,14 @@ public class DamageSystem {
         dex += bonus.dex;
         def += bonus.def;
         id  += bonus.id;
+        eva += bonus.eva;
 
         // Debug stats
-        Bukkit.getLogger().info("[DamageDebug] Player: " + attacker.getName());
-        Bukkit.getLogger().info("[DamageDebug] Base Power: " + basePower + ", Bonus Power: " + bonusPower + ", Final Power: " + power);
-        Bukkit.getLogger().info("[DamageDebug] DEX: base=" + data.getSTATS().getDEX() + ", bonus=" + bonus.dex + ", final=" + dex);
-        Bukkit.getLogger().info("[DamageDebug] DEF: base=" + data.getSTATS().getDEF() + ", bonus=" + bonus.def + ", final=" + def);
-        Bukkit.getLogger().info("[DamageDebug] ID:  base=" + data.getSTATS().getID()  + ", bonus=" + bonus.id  + ", final=" + id);
+//        Bukkit.getLogger().info("[DamageDebug] Player: " + attacker.getName());
+//        Bukkit.getLogger().info("[DamageDebug] Base Power: " + basePower + ", Bonus Power: " + bonusPower + ", Final Power: " + power);
+//        Bukkit.getLogger().info("[DamageDebug] DEX: base=" + data.getSTATS().getDEX() + ", bonus=" + bonus.dex + ", final=" + dex);
+//        Bukkit.getLogger().info("[DamageDebug] DEF: base=" + data.getSTATS().getDEF() + ", bonus=" + bonus.def + ", final=" + def);
+//        Bukkit.getLogger().info("[DamageDebug] ID:  base=" + data.getSTATS().getID()  + ", bonus=" + bonus.id  + ", final=" + id);
 
         int elementalBonus = isSkill ? data.getTotalElementalDamageBonus() : 0;
         double rawDamage = (baseDamage + power) * scale + elementalBonus;
@@ -77,6 +79,12 @@ public class DamageSystem {
         }
 
         rawDamage = Math.max(0, rawDamage);
+        // Tính xác suất né: ví dụ EVA 100 thì 10% né
+        double evadeChance = Math.min(0.5, eva * 0.001); // Giới hạn max né là 50%
+        if (Math.random() < evadeChance) {
+            PlayerDataManager.showHologram(target, "Né", 0); // Hiển thị chữ "Evade" trên đầu target
+            return 0; // Né thành công, không gây damage
+        }
 
         int finalDamage = PlayerUntil.crit(0, dex, id, (int) rawDamage, target, (isSkill ? "skill" : "normal") + (ignoreDef ? " ignoreDef" : ""));
         applyCustomDamage(attacker, target, finalDamage);
@@ -162,7 +170,7 @@ public class DamageSystem {
 
             PersistentDataContainer container = meta.getPersistentDataContainer();
 
-            for (String stat : new String[]{"AP", "STR", "DEX", "DEF", "ID"}) {
+            for (String stat : new String[]{"AP", "STR", "DEX", "DEF", "ID", "EVA"}) {
                 int base = baseStats.getOrDefault(stat, 0);
                 int up = 0;
                 NamespacedKey key = new NamespacedKey(Main.getPlugin(), stat + "_up");
@@ -176,6 +184,7 @@ public class DamageSystem {
                     case "DEX" -> bonus.dex = base + up;
                     case "DEF" -> bonus.def = base + up;
                     case "ID"  -> bonus.id  = base + up;
+                    case "EVA" -> bonus.eva = base + up;
                 }
             }
         }
@@ -184,7 +193,7 @@ public class DamageSystem {
     }
 
     private static class WeaponStatBonus {
-        int ap = 0, str = 0, dex = 0, def = 0, id = 0;
+        int ap = 0, str = 0, dex = 0, def = 0, id = 0, eva = 0;
         int getPower(boolean isMagic) {
             return isMagic ? ap : str;
         }

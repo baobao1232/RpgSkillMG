@@ -2,11 +2,11 @@ package king.rpgtest.PlayerData;
 
 public class Stats {
 
-    private int HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, ATKSPD, ID, BA, totalPoints, skillPoints;
+    private int HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, ATKSPD, ID, BA, EVA, totalPoints, skillPoints;
     private double CDR;
 
     // Constructor
-    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int ATKSPD, int ID, int BA, double CDR, int totalPoints, int skillPoints) {
+    public Stats(int HP, int MP, int STR, int DEX, int AP, int SPD, int DEF, int XPBONUS, int ATKSPD, int ID, int BA, double CDR, int EVA, int totalPoints, int skillPoints) {
         this.HP = HP;
         this.MP = MP;
         this.STR = STR;
@@ -19,6 +19,7 @@ public class Stats {
         this.ID = ID;
         this.BA = BA;
         this.CDR = CDR;
+        this.EVA = EVA;
 
         this.totalPoints = totalPoints;
         this.skillPoints = skillPoints;
@@ -61,6 +62,9 @@ public class Stats {
     public double getCDR() { return CDR; }
     public void setCDR(double CDR) { this.CDR = CDR; }
 
+    public int getEVA() { return EVA; }
+    public void setEVA(int EVA) { this.EVA = EVA; }
+
     public int gettotalPoints() { return totalPoints; }
     public void settotalPoints(int totalPoints) { this.totalPoints = totalPoints; }
 
@@ -68,9 +72,9 @@ public class Stats {
     public void setSkillPoints(int skillPoints) { this.skillPoints = skillPoints; }
 
 
-    // Convert object to JSON string
-    public String toJSON() {
-        return String.format("{\"HP\":%d,\"MP\":%d,\"STR\":%d,\"DEX\":%d,\"AP\":%d,\"SPD\":%d,\"DEF\":%d,\"XPBONUS\":%d,\"totalPoints\":%d,\"skillPoints\":%d}",
-                HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, totalPoints, skillPoints);
-    }
+//    // Convert object to JSON string
+//    public String toJSON() {
+//        return String.format("{\"HP\":%d,\"MP\":%d,\"STR\":%d,\"DEX\":%d,\"AP\":%d,\"SPD\":%d,\"DEF\":%d,\"XPBONUS\":%d,\"totalPoints\":%d,\"skillPoints\":%d}",
+//                HP, MP, STR, DEX, AP, SPD, DEF, XPBONUS, totalPoints, skillPoints);
+//    }
 }

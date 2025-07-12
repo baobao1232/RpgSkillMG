@@ -342,103 +342,103 @@ public class ItemListener implements Listener {
         PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, true);
     }
 
-    private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
-        UUID playerUUID = player.getUniqueId();
-
-        int fire = itemManager.getStatsFromWeap(weapon, "FIRE");
-        int poison = itemManager.getStatsFromWeap(weapon, "POISON");
-        int wilted = itemManager.getStatsFromWeap(weapon, "WILTED");
-        int ice = itemManager.getStatsFromWeap(weapon, "ICE");
-
-        int str = itemManager.getStatsFromWeap(weapon, "STR");
-        int def = itemManager.getStatsFromWeap(weapon, "DEF");
-        int dex = itemManager.getStatsFromWeap(weapon, "DEX");
-        int ap = itemManager.getStatsFromWeap(weapon, "AP");
-        int mp = itemManager.getStatsFromWeap(weapon, "MP");
-        int hp = itemManager.getStatsFromWeap(weapon, "HP");
-        int ba = itemManager.getStatsFromWeap(weapon, "BA");
-        double cdr = itemManager.getStatsFromWeap(weapon, "CDR");
-
-        // Lấy stats UP từ item
-        int strUp = itemManager.getStatsFromWeap(weapon, "STR_UP");
-        int defUp = itemManager.getStatsFromWeap(weapon, "DEF_UP");
-        int dexUp = itemManager.getStatsFromWeap(weapon, "DEX_UP");
-        int apUp = itemManager.getStatsFromWeap(weapon, "AP_UP");
-        int mpUp = itemManager.getStatsFromWeap(weapon, "MP_UP");
-        int hpUp = itemManager.getStatsFromWeap(weapon, "HP_UP");
-        int baUp = itemManager.getStatsFromWeap(weapon, "BA_UP");
-        int cdrUp = itemManager.getStatsFromWeap(weapon, "CDR_UP");
-
-        // Cộng các stats UP vào stats chính
-        str += strUp;
-        def += defUp;
-        dex += dexUp;
-        ap += apUp;
-        mp += mpUp;
-        hp += hpUp;
-        ba += baUp;
-        cdr += cdrUp;
-
-        // Xử lý metadata rune
-        ItemMeta meta = weapon.getItemMeta();
-        if (meta != null) {
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            // Lấy số lượng slot rune từ PDC
-            NamespacedKey slotRuneKey = new NamespacedKey(Main.getPlugin(), "runeslot");
-            int slotRuneCount = 0;
-            if (container.has(slotRuneKey, PersistentDataType.INTEGER)) {
-                slotRuneCount = container.get(slotRuneKey, PersistentDataType.INTEGER);
-            }
-            int totalStrRune = 0;
-            int totalDefRune = 0;
-            int totalDexRune = 0;
-            int totalApRune = 0;
-            int totalMprune = 0;
-            int totalHpRune = 0;
-            double totalCdrRune = 0;
-
-            // Lặp qua số lượng slot rune đã được chỉ định
-            for (int i = 1; i <= slotRuneCount; i++) {
-                NamespacedKey key = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
-                if (container.has(key, PersistentDataType.STRING)) {
-                    String runeData = container.get(key, PersistentDataType.STRING);
-                    // Cộng giá trị rune vào các tổng tương ứng
-                    int[] runeValues = itemManager.processRuneData(runeData);
-                    totalStrRune += runeValues[0];
-                    totalDexRune += runeValues[1];
-                    totalApRune += runeValues[2];
-                    totalHpRune += runeValues[3];
-                    totalMprune += runeValues[4];
-                    totalDefRune += runeValues[5];
-                    totalCdrRune += runeValues[6];
-                }
-            }
-            // Cộng các stats từ rune vào stats chính
-            str += totalStrRune;
-            def += totalDefRune;
-            dex += totalDexRune;
-            ap += totalApRune;
-            mp += totalMprune;
-            hp += totalHpRune;
-            cdr += totalCdrRune;
-        }
-
-        // Cập nhật các stats từ item giáp vào stats của người chơi
-        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
-        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
-        PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
-        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
-        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
-        PlayerDataManager.modifyStat(playerUUID, "BA", ba, true);
-        PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, true);
-        PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, true);
-        PlayerDataManager.modifyStat(playerUUID, "POISON", poison, true);
-        PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, true);
-        PlayerDataManager.modifyStat(playerUUID, "ICE", ice, true);
-
-        HieuUngTest.StopHieuUng();
-    }
+//    private static void CamVuKhi(Player player, ItemStack weapon, ItemManager itemManager) {
+//        UUID playerUUID = player.getUniqueId();
+//
+//        int fire = itemManager.getStatsFromWeap(weapon, "FIRE");
+//        int poison = itemManager.getStatsFromWeap(weapon, "POISON");
+//        int wilted = itemManager.getStatsFromWeap(weapon, "WILTED");
+//        int ice = itemManager.getStatsFromWeap(weapon, "ICE");
+//
+//        int str = itemManager.getStatsFromWeap(weapon, "STR");
+//        int def = itemManager.getStatsFromWeap(weapon, "DEF");
+//        int dex = itemManager.getStatsFromWeap(weapon, "DEX");
+//        int ap = itemManager.getStatsFromWeap(weapon, "AP");
+//        int mp = itemManager.getStatsFromWeap(weapon, "MP");
+//        int hp = itemManager.getStatsFromWeap(weapon, "HP");
+//        int ba = itemManager.getStatsFromWeap(weapon, "BA");
+//        double cdr = itemManager.getStatsFromWeap(weapon, "CDR");
+//
+//        // Lấy stats UP từ item
+//        int strUp = itemManager.getStatsFromWeap(weapon, "STR_UP");
+//        int defUp = itemManager.getStatsFromWeap(weapon, "DEF_UP");
+//        int dexUp = itemManager.getStatsFromWeap(weapon, "DEX_UP");
+//        int apUp = itemManager.getStatsFromWeap(weapon, "AP_UP");
+//        int mpUp = itemManager.getStatsFromWeap(weapon, "MP_UP");
+//        int hpUp = itemManager.getStatsFromWeap(weapon, "HP_UP");
+//        int baUp = itemManager.getStatsFromWeap(weapon, "BA_UP");
+//        int cdrUp = itemManager.getStatsFromWeap(weapon, "CDR_UP");
+//
+//        // Cộng các stats UP vào stats chính
+//        str += strUp;
+//        def += defUp;
+//        dex += dexUp;
+//        ap += apUp;
+//        mp += mpUp;
+//        hp += hpUp;
+//        ba += baUp;
+//        cdr += cdrUp;
+//
+//        // Xử lý metadata rune
+//        ItemMeta meta = weapon.getItemMeta();
+//        if (meta != null) {
+//            PersistentDataContainer container = meta.getPersistentDataContainer();
+//            // Lấy số lượng slot rune từ PDC
+//            NamespacedKey slotRuneKey = new NamespacedKey(Main.getPlugin(), "runeslot");
+//            int slotRuneCount = 0;
+//            if (container.has(slotRuneKey, PersistentDataType.INTEGER)) {
+//                slotRuneCount = container.get(slotRuneKey, PersistentDataType.INTEGER);
+//            }
+//            int totalStrRune = 0;
+//            int totalDefRune = 0;
+//            int totalDexRune = 0;
+//            int totalApRune = 0;
+//            int totalMprune = 0;
+//            int totalHpRune = 0;
+//            double totalCdrRune = 0;
+//
+//            // Lặp qua số lượng slot rune đã được chỉ định
+//            for (int i = 1; i <= slotRuneCount; i++) {
+//                NamespacedKey key = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
+//                if (container.has(key, PersistentDataType.STRING)) {
+//                    String runeData = container.get(key, PersistentDataType.STRING);
+//                    // Cộng giá trị rune vào các tổng tương ứng
+//                    int[] runeValues = itemManager.processRuneData(runeData);
+//                    totalStrRune += runeValues[0];
+//                    totalDexRune += runeValues[1];
+//                    totalApRune += runeValues[2];
+//                    totalHpRune += runeValues[3];
+//                    totalMprune += runeValues[4];
+//                    totalDefRune += runeValues[5];
+//                    totalCdrRune += runeValues[6];
+//                }
+//            }
+//            // Cộng các stats từ rune vào stats chính
+//            str += totalStrRune;
+//            def += totalDefRune;
+//            dex += totalDexRune;
+//            ap += totalApRune;
+//            mp += totalMprune;
+//            hp += totalHpRune;
+//            cdr += totalCdrRune;
+//        }
+//
+//        // Cập nhật các stats từ item giáp vào stats của người chơi
+//        PlayerDataManager.modifyStat(playerUUID, "STR", str, true);
+//        PlayerDataManager.modifyStat(playerUUID, "DEF", def, true);
+//        PlayerDataManager.modifyStat(playerUUID, "DEX", dex, true);
+//        PlayerDataManager.modifyStat(playerUUID, "AP", ap, true);
+//        PlayerDataManager.modifyStat(playerUUID, "MP", mp, true);
+//        PlayerDataManager.modifyStat(playerUUID, "HP", hp, true);
+//        PlayerDataManager.modifyStat(playerUUID, "BA", ba, true);
+//        PlayerDataManager.modifyStat(playerUUID, "CDR", cdr, true);
+//        PlayerDataManager.modifyStat(playerUUID, "FIRE", fire, true);
+//        PlayerDataManager.modifyStat(playerUUID, "POISON", poison, true);
+//        PlayerDataManager.modifyStat(playerUUID, "WILTED", wilted, true);
+//        PlayerDataManager.modifyStat(playerUUID, "ICE", ice, true);
+//
+//        HieuUngTest.StopHieuUng();
+//    }
 
     private static void TruStats(Player player, HashMap<String, Integer> previousItemStats) {
         UUID playerUUID = player.getUniqueId();
