@@ -445,8 +445,49 @@ public class ItemManager {
             }
         }
 
+        if (itemSection.contains("Skill")) {
+            String skillName = itemSection.getString("Skill");
+            NamespacedKey skillKey = new NamespacedKey(plugin, "skill_name");
+            meta.getPersistentDataContainer().set(skillKey, PersistentDataType.STRING, skillName);
+        }
+
+        if (itemSection.contains("class_required")) {
+            List<String> classRequiredList = itemSection.getStringList("class_required");
+            if (!classRequiredList.isEmpty()) {
+                String joined = String.join(",", classRequiredList);
+                NamespacedKey classRequiredKey = new NamespacedKey(plugin, "class_required");
+                meta.getPersistentDataContainer().set(classRequiredKey, PersistentDataType.STRING, joined);
+            }
+        }
+
 
         replaceRunePlaceholders(coloredLore, meta);
+
+        for (int i = 0; i < coloredLore.size(); i++) {
+            String line = coloredLore.get(i);
+
+            if (line.contains("%skill_name%")) {
+                String skill = meta.getPersistentDataContainer().get(
+                        new NamespacedKey(plugin, "skill_name"), PersistentDataType.STRING);
+                line = line.replace("%skill_name%", skill != null ? skill : "N/A");
+            }
+
+            if (line.contains("%class_required%")) {
+                String classes = meta.getPersistentDataContainer().get(
+                        new NamespacedKey(plugin, "class_required"), PersistentDataType.STRING);
+
+                String formatted = "Class: " + (classes != null && !classes.isEmpty()
+                        ? Arrays.stream(classes.split(","))
+                        .map(ItemManager::convertTypeToLore)
+                        .collect(Collectors.joining(", "))
+                        : "Không yêu cầu");
+
+                line = line.replace("%class_required%", formatted);
+            }
+
+            coloredLore.set(i, ChatColor.translateAlternateColorCodes('&', line));
+        }
+
         meta.setLore(coloredLore);
         itemStack.setItemMeta(meta);
     }
@@ -2123,6 +2164,23 @@ public class ItemManager {
         if (container.has(isWeaponKey, PersistentDataType.STRING)) {
             String value = container.get(isWeaponKey, PersistentDataType.STRING);
             return "true".equalsIgnoreCase(value);
+        }
+
+        return false;
+    }
+
+    public static boolean isBookItem(ItemStack itemStack) {
+        if (itemStack == null || itemStack.getType() == Material.AIR) return false;
+
+        ItemMeta meta = itemStack.getItemMeta();
+        if (meta == null) return false;
+
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        NamespacedKey typeItemKey = new NamespacedKey(Main.getPlugin(), "type-item");
+
+        if (container.has(typeItemKey, PersistentDataType.STRING)) {
+            String value = container.get(typeItemKey, PersistentDataType.STRING);
+            return "skill_book".equalsIgnoreCase(value);
         }
 
         return false;

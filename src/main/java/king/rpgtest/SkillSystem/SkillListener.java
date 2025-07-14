@@ -165,7 +165,14 @@ public class SkillListener implements Listener {
                         Skill skill = SkillManager.getSkillFromItem(clickedItem);
 
                         if (skill != null) {
+
+                            if (!playerData.getSKILLS().containsKey(skill.getName())) {
+                                player.sendMessage(ChatColor.RED + "Bạn chưa học kỹ năng này, không thể tăng cấp!");
+                                return;
+                            }
+
                             if (playerData.getLEVEL() >= skill.getLevelRequired()) {
+
                                 Map<String, Integer> prerequisites = skill.getPrerequisites();
                                 boolean hasAllPrereqs = true;
 

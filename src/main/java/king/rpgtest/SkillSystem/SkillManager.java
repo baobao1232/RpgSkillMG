@@ -137,6 +137,7 @@ public class SkillManager {
 
 
         Skill skill = skillsList.get(skillIndex);
+
         if (!skill.canActiveSkill(player)) return -1;
         if (isSkillLocked(player)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_locked", null));
@@ -1384,6 +1385,26 @@ public class SkillManager {
 
         display.setTransformation(transformation);
         return display;
+    }
+
+    public static boolean learnSkillFromItem(Player player, ItemStack item) {
+        if (!isSkillItem(item)) return false;
+
+        Skill skill = getSkillFromItem(item);
+        if (skill == null) return false;
+
+        CharacterData data = PlayerDataManager.getCharacterData(player);
+        if (data == null) return false;
+
+        String skillName = skill.getName();
+        if (data.hasSkill(skillName)) {
+            player.sendMessage(ChatColor.YELLOW + "Bạn đã học kỹ năng này rồi.");
+            return false;
+        }
+
+        data.setSkillLevel(skillName, 1); // Học kỹ năng ở cấp 1
+        player.sendMessage(ChatColor.GREEN + "Đã học kỹ năng: " + skillName);
+        return true;
     }
 
 }
