@@ -45,7 +45,7 @@ public class ItemManager {
     private final JavaPlugin plugin;
     private static final Pattern GRADIENT_PATTERN = Pattern.compile("<gradient:((#?[A-Fa-f0-9]{6}:?)+)>(.*?)</gradient>");
     public static final List<String> VALID_STATS = Arrays.asList(
-            "STR", "DEX", "AP", "DEF", "ID", "HP", "MP", "SPD", "EVA", "BA", "XPBONUS", "ATKSPD"
+            "STR", "DEX", "AP", "DEF", "ID", "HP", "MP", "SPD", "EVA", "BA", "XPBONUS", "ATKSPD", "CDR"
     );
 
     public static final List<String> VALID_ELEMENTS = Arrays.asList(

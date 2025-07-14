@@ -10,7 +10,10 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class PlayerDeathGUI {
 
@@ -49,5 +52,37 @@ public class PlayerDeathGUI {
         player.openInventory(deathInventory); // Mở GUI
     }
 
+    public static Inventory DeathRecoveryGUI(UUID playerId) {
+        Inventory gui = Bukkit.createInventory(null, 9, "Chuộc lại EXP");
+
+        int lostExp = PlayerDeathListener.deathExpMap.getOrDefault(playerId, 0);
+        int halfExp = lostExp / 2;
+
+        // --- Option 1: Trả tiền chuộc 50% ---
+        ItemStack moneyOption = new ItemStack(Material.GOLD_INGOT);
+        ItemMeta mMeta = moneyOption.getItemMeta();
+        mMeta.setDisplayName("§6Trả tiền để chuộc 50% EXP");
+
+        List<String> moneyLore = new ArrayList<>();
+        moneyLore.add("§7Bạn sẽ nhận lại: §e" + halfExp + " EXP");
+        moneyLore.add("§7Chi phí dự kiến: §6200 tiền");
+        mMeta.setLore(moneyLore);
+        moneyOption.setItemMeta(mMeta);
+
+        // --- Option 2: Trả điểm chuộc 100% ---
+        ItemStack pointOption = new ItemStack(Material.EXPERIENCE_BOTTLE);
+        ItemMeta pMeta = pointOption.getItemMeta();
+        pMeta.setDisplayName("§aTrả điểm để chuộc 100% EXP");
+
+        List<String> pointLore = new ArrayList<>();
+        pointLore.add("§7Bạn sẽ nhận lại: §a" + lostExp + " EXP");
+        pointLore.add("§7Chi phí dự kiến: §b" + (lostExp / 10) + " điểm");
+        pMeta.setLore(pointLore);
+        pointOption.setItemMeta(pMeta);
+
+        gui.setItem(3, moneyOption);
+        gui.setItem(5, pointOption);
+        return gui;
+    }
 
 }

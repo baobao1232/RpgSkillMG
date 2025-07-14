@@ -31,6 +31,7 @@ public class PlayerDeathListener implements Listener {
     public static final Map<UUID, ArmorStand> armorStandMap = new HashMap<>();
     private final Map<UUID, Boolean> canRespawnMap = new HashMap<>();
     private final HashMap<UUID, UUID> lastDamagerMap = new HashMap<>();
+    public static final Map<UUID, Integer> deathExpMap = new HashMap<>();
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerTakeDamage(EntityDamageEvent event) {
@@ -184,6 +185,7 @@ public class PlayerDeathListener implements Listener {
         }
         armorStand.getEquipment().setHelmet(item);
         armorStandMap.put(player.getUniqueId(), armorStand);
+        TakePlayerExp(player, killer);
 
         // **Set chế độ Spectator**
         player.setGameMode(GameMode.SPECTATOR);
@@ -227,7 +229,6 @@ public class PlayerDeathListener implements Listener {
         player.teleport(safeLocation);
         player.setGameMode(GameMode.SURVIVAL);
         player.setHealth(player.getMaxHealth() / 2.0);
-        TakePlayerExp(player, killer);
         SoulManager.setSoul(player, newSoul);
         player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
         ArmorStand stand = armorStandMap.remove(player.getUniqueId());
@@ -271,44 +272,48 @@ public class PlayerDeathListener implements Listener {
 
     private static void TakePlayerExp(Player player, Player killer) {
         UUID playerUUID = player.getUniqueId();
-        if (PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-            CharacterData charData = PlayerDataManager.getCharacterData(player);
-            PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-            if (killer instanceof Player) {
-                if (killer != null) {
-                    // Thêm người giết vào danh sách kẻ thù của người chơi bị giết
-                    playerData.addEnemy(killer.getName());
-                    killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
-                }
-            }
 
-            // Trừ exp khi chết
-            int currentExp = charData.getEXP();
-            int expToSubtract = (int) (currentExp * 0.1);
-            int newExp = currentExp - expToSubtract;
-
-            // Đảm bảo exp không âm
-            if (newExp < 0) {
-                newExp = 0;
-            }
-
-            // Cập nhật exp mới cho người chơi
-            charData.setEXP(newExp);
-
-            // Cập nhật lại cache
-            PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
-
-            // Thông báo cho người chơi về việc mất exp
-            player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
-        } else {
-            // Người chơi không có trong cache
+        if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi trong cache.");
+            return;
         }
+
+        CharacterData charData = PlayerDataManager.getCharacterData(player);
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
+
+        if (killer != null) {
+            playerData.addEnemy(killer.getName());
+            killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
+        }
+
+        int currentExp = charData.getEXP();
+
+        if (currentExp <= 0) {
+            Bukkit.getLogger().info("⚠️ Người chơi " + player.getName() + " không có EXP để trừ.");
+            return;
+        }
+        Bukkit.getLogger().info("EXP trước khi trừ của " + player.getName() + " là: " + currentExp);
+
+        int expToSubtract = (int) (currentExp * 0.1);
+
+        // Lưu exp đã mất để chuộc lại sau
+        deathExpMap.merge(playerUUID, expToSubtract, Integer::sum);
+
+        // Trừ EXP thực tế
+        int newExp = Math.max(0, currentExp - expToSubtract);
+        charData.setEXP(newExp);
+
+        // Cập nhật cache
+        PlayerDataManager.getPlayerDataCache().put(playerUUID, playerData);
+
+        // Thông báo
+        player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
     }
 
     @EventHandler
     public void onPlayerQuitonDeath(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+        UUID uuid = player.getUniqueId();
 
         // Kiểm tra nếu người chơi đang chết
         if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
@@ -323,6 +328,11 @@ public class PlayerDeathListener implements Listener {
 //
 //            // Xóa dữ liệu về cái chết của player
 //            PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
+        }
+
+        if (deathExpMap.containsKey(uuid)) {
+            deathExpMap.remove(uuid);
+            Bukkit.getLogger().info("❌ EXP của " + player.getName() + " đã bị xóa do logout khi chưa chuộc.");
         }
     }
 
@@ -543,5 +553,50 @@ public class PlayerDeathListener implements Listener {
         if (soul < 90) return 1 + new Random().nextInt(2); // 1-2 món
         return 0;
     }
+
+    @EventHandler
+    public void onClickDeathRecovery(InventoryClickEvent event) {
+        if (!event.getView().getTitle().equals("Chuộc lại EXP")) return;
+
+        event.setCancelled(true);
+        Player player = (Player) event.getWhoClicked();
+        UUID uuid = player.getUniqueId();
+
+        int lostExp = deathExpMap.getOrDefault(uuid, 0);
+        if (lostExp <= 0) {
+            player.sendMessage(ChatColor.RED + "Không có EXP để chuộc lại!");
+            player.closeInventory();
+            return;
+        }
+
+        if (event.getSlot() == 3) {
+            double cost = lostExp * 5.0;
+            double currentMoney = PlayerDataManager.getPlayerMoney(player);
+
+            if (currentMoney < cost) {
+                player.sendMessage(ChatColor.RED + "Bạn không đủ tiền (" + cost + ") để chuộc lại EXP.");
+            } else {
+                PlayerDataManager.setPlayerMoney(player, currentMoney - cost);
+                PlayerDataManager.getCharacterData(player).addEXP(lostExp / 2);
+                player.sendMessage("§aChuộc thành công 50% EXP: +" + (lostExp / 2));
+                deathExpMap.remove(uuid);
+            }
+
+        } else if (event.getSlot() == 5) {
+            int points = PlayerDataManager.getPlayerPoints(player);
+            int required = lostExp / 10;
+            if (points < required) {
+                player.sendMessage(ChatColor.RED + "Bạn cần " + required + " điểm để chuộc 100% EXP.");
+            } else {
+                PlayerDataManager.setPlayerPoints(player, points - required);
+                PlayerDataManager.getCharacterData(player).addEXP(lostExp);
+                player.sendMessage("§aChuộc thành công toàn bộ EXP: +" + lostExp);
+                deathExpMap.remove(uuid);
+            }
+        }
+
+        player.closeInventory();
+    }
+
 
 }

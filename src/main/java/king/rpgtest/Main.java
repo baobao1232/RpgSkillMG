@@ -41,6 +41,7 @@ import king.rpgtest.PlayerData.ActionBarManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.PlayerDeathSystem.PlayerDeathCommands;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathListener;
 import king.rpgtest.PlayerDeathSystem.SoulSystem.SoulListener;
 import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;
@@ -67,9 +68,7 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class Main extends JavaPlugin {
     private static Economy econ = null;
@@ -255,6 +254,7 @@ public class Main extends JavaPlugin {
         getCommand("buff").setExecutor(new BuffCommands());
         getCommand("character").setExecutor(new CharacterCommands());
         getCommand("chat").setExecutor(new ChatCommand());
+        getCommand("death").setExecutor(new PlayerDeathCommands());
     }
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
@@ -348,6 +348,14 @@ public class Main extends JavaPlugin {
             return ChatColor.translateAlternateColorCodes('&', message);
         } else {
             return "§cMessage not found: " + path;
+        }
+    }
+
+    public List<String> getMessageList(String path) {
+        if (messageConfig.contains(path)) {
+            return messageConfig.getStringList(path);
+        } else {
+            return Collections.singletonList("§cMessage list not found: " + path);
         }
     }
 

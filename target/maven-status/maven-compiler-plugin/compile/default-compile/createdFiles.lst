@@ -27,7 +27,6 @@ king\rpgtest\Class\NhacCong\Skills\GiaiDieuTuThan.class
 king\rpgtest\PartySystem\PartyManager.class
 king\rpgtest\effect\CircleEffect$2.class
 king\rpgtest\effect\ThanhGia.class
-king\rpgtest\ItemSystem\ItemListener$4.class
 king\rpgtest\Class\KiemKhach\Skills\RutDaoTram$1$1.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien$2.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan.class
@@ -132,6 +131,7 @@ king\rpgtest\Hook\WorldGuardHook.class
 king\rpgtest\Class\Newbie\NewbieListener.class
 king\rpgtest\effect\CastSkillParticles$1.class
 king\rpgtest\Class\ThuatSi\ThuatSiListener.class
+king\rpgtest\PlayerDeathSystem\PlayerDeathCommands.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$1.class
 king\rpgtest\SkillSystem\Buff\Buff$BuffType.class
 king\rpgtest\PlayerGUI\PlayerGuiStatsListener.class

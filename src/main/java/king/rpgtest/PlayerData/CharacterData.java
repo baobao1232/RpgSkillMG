@@ -95,6 +95,11 @@ public class CharacterData {
         this.EXP = EXP;
     }
 
+    public void addEXP(int amount) {
+        if (amount <= 0) return;
+        this.EXP += amount;
+    }
+
     public int getEXP_REQUIRED_FOR_NEXT_LEVEL() {
         return EXP_REQUIRED_FOR_NEXT_LEVEL;
     }

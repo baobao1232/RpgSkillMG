@@ -49,7 +49,7 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("???");
             return false;
         }
-        List<String> helpMessages = Main.getPlugin().getConfig().getStringList("message.items.admin.help");
+        List<String> helpMessages = Main.getPlugin().getMessageList("message.items.admin.help");
         if (args.length == 0) {
 
             if (!helpMessages.isEmpty()) {
@@ -62,6 +62,26 @@ public class ItemCommand implements CommandExecutor {
 
             return false;
         }
+
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            if (!player.hasPermission("rpg.it.admin")) {
+                player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng lệnh này.");
+                return true;
+            }
+
+            if (helpMessages.isEmpty()) {
+                player.sendMessage(ChatColor.RED + "Không tìm thấy hướng dẫn trong message.yml.");
+                return true;
+            }
+
+            player.sendMessage(ChatColor.GOLD + "====== [ IT COMMANDS - ADMIN ] ======");
+            for (String line : helpMessages) {
+                player.sendMessage(ChatColor.YELLOW + ChatColor.translateAlternateColorCodes('&', line));
+            }
+
+            return true;
+        }
+
 
         if (args[0].equalsIgnoreCase("give")) {
             if (args.length < 3) {
@@ -78,9 +98,16 @@ public class ItemCommand implements CommandExecutor {
             }
 
             String fileName = args[2];
-            ItemStack itemStack = itemManager.loadItemFromFileWithName(fileName);
+            ItemStack itemStack;
+
+            if (args.length >= 4 && args[3].equals("0")) {
+                itemStack = itemManager.loadItemFromFileWithNameForGiamDinh(fileName);
+            } else {
+                itemStack = itemManager.loadItemFromFileWithName(fileName);
+            }
+
             if (itemStack == null) {
-                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound",null));
+                player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound", null));
                 return false;
             }
 
@@ -88,6 +115,7 @@ public class ItemCommand implements CommandExecutor {
             player.sendMessage("Given item " + fileName + " to " + target.getName() + ".");
             return true;
         }
+
 
         if (args[0].equalsIgnoreCase("load")) {
             File itemsFolder = new File(plugin.getDataFolder(), "items");
