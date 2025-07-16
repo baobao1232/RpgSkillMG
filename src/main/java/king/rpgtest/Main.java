@@ -235,17 +235,28 @@ public class Main extends JavaPlugin {
         ItemManager itemManager = new ItemManager(this);
         HorseManager horseManager = new HorseManager(this);
 
-        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager);
+        // Khởi tạo ItemSkinManager, skinLibrary và playerWeaponCache chỉ một lần
+        ItemSkinManager itemSkinManager = new ItemSkinManager(this);
+        Map<String, ItemSkinMetaData> skinLibrary = loadSkinYML(); // Hoặc phương thức khác để load skinLibrary
+        Map<UUID, ItemStack> playerWeaponCache = new HashMap<>(); // Khởi tạo map playerWeaponCache
+
+        // Khởi tạo ItemSkinGui với đầy đủ tham số
+        ItemSkinGui itemSkinGui = new ItemSkinGui(itemSkinManager, skinLibrary, playerWeaponCache);
+
+        // Đăng ký các lệnh và sự kiện
+        registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager, itemSkinGui);
         registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
     }
 
-    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
+    private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager, ItemSkinGui itemSkinGui) {
+        // Đăng ký các lệnh với các Executor
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
-        this.itemSkinManager = new ItemSkinManager(this);
-        this.skinLibrary = loadSkinYML();
-        getCommand("items").setExecutor(new ItemCommand(this, itemManager, itemSkinManager, skinLibrary));
+
+        // Đảm bảo itemSkinGui đã được khởi tạo và truyền vào, không cần khởi tạo lại itemSkinManager và skinLibrary
+        getCommand("items").setExecutor(new ItemCommand(this, itemManager, itemSkinManager, itemSkinGui, skinLibrary));
+
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
         getCommand("banbe").setExecutor(new FaECommand(this));
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
@@ -256,6 +267,7 @@ public class Main extends JavaPlugin {
         getCommand("chat").setExecutor(new ChatCommand());
         getCommand("death").setExecutor(new PlayerDeathCommands());
     }
+
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager, itemManager), this);
@@ -290,7 +302,7 @@ public class Main extends JavaPlugin {
         this.playerWeaponCache = new HashMap<>();
         this.itemSkinGui = new ItemSkinGui(itemSkinManager, skinLibrary, playerWeaponCache);
 
-        getServer().getPluginManager().registerEvents(new ItemSkinListener(itemSkinGui, playerWeaponCache), this);
+        getServer().getPluginManager().registerEvents(new ItemSkinListener(itemSkinGui, playerWeaponCache, itemSkinManager), this);
     }
 
     private void updatePlayerData() {

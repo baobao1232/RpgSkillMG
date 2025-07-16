@@ -59,3 +59,7 @@ commands:
     description: character
     usage: /character
     permission: rpgtest.character
+  death:
+    description: death
+    usage: /death
+    permission: rpgtest.death

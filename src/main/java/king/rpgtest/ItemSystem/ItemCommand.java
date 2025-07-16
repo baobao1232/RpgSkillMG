@@ -2,6 +2,7 @@ package king.rpgtest.ItemSystem;
 
 import king.rpgtest.ItemSystem.AdminItems.AdminItemsGUI;
 import king.rpgtest.ItemSystem.ItemSeller.SellerGui;
+import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinGui;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
 import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
@@ -26,12 +27,14 @@ public class ItemCommand implements CommandExecutor {
     private final Main plugin;
     private final ItemManager itemManager;
     private final ItemSkinManager itemSkinManager;
+    private final ItemSkinGui itemSkinGui;
     private final Map<String, ItemSkinMetaData> skinLibrary;
     private static final Map<UUID, Boolean> armorHiddenMap = new HashMap<>();
 
-    public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, Map<String, ItemSkinMetaData> skinLibrary) {
+    public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, ItemSkinGui itemSkinGui, Map<String, ItemSkinMetaData> skinLibrary) {
         this.plugin = plugin;
         this.itemManager = itemManager;
+        this.itemSkinGui = itemSkinGui;
         this.itemSkinManager = itemSkinManager;
         this.skinLibrary = skinLibrary;
     }
@@ -193,7 +196,14 @@ public class ItemCommand implements CommandExecutor {
 
         // /item skin give <player> <id-skin>
         if (args[0].equalsIgnoreCase("skin")) {
+            // Kiểm tra quyền và xử lý "give"
             if (args.length >= 2 && args[1].equalsIgnoreCase("give")) {
+                if (!player.hasPermission("rpgtest.admin.item")) {
+                    // Nếu không có quyền, yêu cầu người chơi chỉ sử dụng "skin"
+                    player.sendMessage(ChatColor.RED + "Bạn không có quyền sử dụng lệnh này. Hãy dùng /item skin để xem các skin của bạn.");
+                    return true;
+                }
+
                 if (args.length < 4) {
                     player.sendMessage(ChatColor.RED + "Cách dùng: /item skin give <player> <id-skin>");
                     return true;
@@ -214,6 +224,7 @@ public class ItemCommand implements CommandExecutor {
                     return true;
                 }
 
+                // Cấp skin cho người chơi
                 itemSkinManager.addSkin(target.getUniqueId(), skinId);
                 itemSkinManager.save(target.getUniqueId());
 
@@ -222,6 +233,10 @@ public class ItemCommand implements CommandExecutor {
 
                 return true;
             }
+
+            // Nếu không có "give", mở GUI hiển thị các skin người chơi đã sở hữu
+            itemSkinGui.openOwnedSkinGui(player);
+            return true;
         }
 
         if (args[0].equalsIgnoreCase("hidden")) {

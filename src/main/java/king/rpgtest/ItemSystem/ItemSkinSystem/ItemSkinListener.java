@@ -1,6 +1,7 @@
 package king.rpgtest.ItemSystem.ItemSkinSystem;
 
 import king.rpgtest.ItemSystem.ItemManager;
+import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,10 +20,12 @@ public class ItemSkinListener implements Listener {
 
     private final ItemSkinGui skinGui;
     private final Map<UUID, ItemStack> playerWeaponCache;
+    private final ItemSkinManager itemSkinManager;
 
-    public ItemSkinListener(ItemSkinGui skinGui, Map<UUID, ItemStack> playerWeaponCache) {
+    public ItemSkinListener(ItemSkinGui skinGui, Map<UUID, ItemStack> playerWeaponCache, ItemSkinManager itemSkinManager) {
         this.skinGui = skinGui;
         this.playerWeaponCache = playerWeaponCache;
+        this.itemSkinManager = itemSkinManager;
     }
 
     @EventHandler

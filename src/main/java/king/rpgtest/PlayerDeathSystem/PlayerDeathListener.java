@@ -271,31 +271,28 @@ public class PlayerDeathListener implements Listener {
     }
 
     private static void TakePlayerExp(Player player, Player killer) {
+        if (player == null) {
+            Bukkit.getLogger().info("Người chơi không hợp lệ.");
+            return;
+        }
         UUID playerUUID = player.getUniqueId();
-
         if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
             Bukkit.getLogger().info("Không tìm thấy dữ liệu của người chơi trong cache.");
             return;
         }
-
         CharacterData charData = PlayerDataManager.getCharacterData(player);
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
-
         if (killer != null) {
             playerData.addEnemy(killer.getName());
             killer.sendMessage(ChatColor.RED + "Bạn đã được thêm vào danh sách kẻ thù của " + player.getName());
         }
-
         int currentExp = charData.getEXP();
-
         if (currentExp <= 0) {
             Bukkit.getLogger().info("⚠️ Người chơi " + player.getName() + " không có EXP để trừ.");
             return;
         }
         Bukkit.getLogger().info("EXP trước khi trừ của " + player.getName() + " là: " + currentExp);
-
-        int expToSubtract = (int) (currentExp * 0.1);
-
+        int expToSubtract = (int) (currentExp * 0.1); // Tỉ lệ trừ EXP có thể thay đổi
         // Lưu exp đã mất để chuộc lại sau
         deathExpMap.merge(playerUUID, expToSubtract, Integer::sum);
 
