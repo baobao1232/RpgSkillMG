@@ -25,7 +25,7 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinGui;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinListener;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
-import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
+import king.rpgtest.ItemSystem.ItemSkinSystem.SkinLibrary;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateCommand;
 import king.rpgtest.ItemSystem.ItemUpdate.ItemUpdateListener;
 import king.rpgtest.ItemSystem.SetBonusManager;
@@ -57,9 +57,6 @@ import net.milkbowl.vault.economy.Economy;
 import net.milkbowl.vault.permission.Permission;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -82,7 +79,7 @@ public class Main extends JavaPlugin {
     private FileConfiguration messageConfig;
     private SkillManager skillManager;
     private ItemSkinManager itemSkinManager;
-    private Map<String, ItemSkinMetaData> skinLibrary;
+    private SkinLibrary skinLibrary; // Thay Map<String, ItemSkinMetaData>
     private Map<UUID, ItemStack> playerWeaponCache;
     private ItemSkinGui itemSkinGui;
 
@@ -100,14 +97,14 @@ public class Main extends JavaPlugin {
 
         getLogger().info("✅ License OK. Đang bật plugin...");
 
-        saveDefaultConfig(); // Đảm bảo rằng file config đã tồn tại
+        saveDefaultConfig();
 
         File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
         if (!itemsetsFile.exists()) {
-            saveResource("itemsets.yml", false); // Copy lần đầu nếu chưa có
+            saveResource("itemsets.yml", false);
         }
         FileConfiguration itemsetsConfig = YamlConfiguration.loadConfiguration(itemsetsFile);
-        SetBonusManager.loadSetBonuses(itemsetsConfig); // Load các bonus từ file
+        SetBonusManager.loadSetBonuses(itemsetsConfig);
 
         FileConfiguration config = getConfig();
         PlayerData.loadExpRequirements(config);
@@ -116,6 +113,13 @@ public class Main extends JavaPlugin {
         if (!itemsFolder.exists()) {
             itemsFolder.mkdirs();
         }
+
+        // Khởi tạo các thành phần skin system
+        createSkinFolderIfMissing();
+        this.skinLibrary = new SkinLibrary(this);
+        this.itemSkinManager = new ItemSkinManager(this, skinLibrary);
+        this.playerWeaponCache = new HashMap<>();
+        this.itemSkinGui = new ItemSkinGui(this, itemSkinManager, skinLibrary, playerWeaponCache);
 
         adminItemsGUI = new AdminItemsGUI(itemsFolder);
         initializeComponents();
@@ -128,40 +132,27 @@ public class Main extends JavaPlugin {
         }
 
         ChatManager.setup();
-//
-//        LicenseManager licenseManager = new LicenseManager(this);
-//        licenseManager.checkLicenseAsync(isValid -> {
-//            if (!isValid) {
-//                getLogger().warning("Plugin sẽ bị tắt vì license không hợp lệ.");
-//                getServer().getPluginManager().disablePlugin(this);
-//                return;
-//            }
-//
-//            // ✅ Chỉ chạy khi license hợp lệ
-//
-//        });
     }
-
 
     @Override
     public void onDisable() {
-        // Xóa stats trước khi lưu
         for (Player player : Bukkit.getOnlinePlayers()) {
             ItemListener.removePlayerStats(player.getUniqueId());
             ItemListener.clearhash(player);
         }
 
-        // Lưu tất cả dữ liệu người chơi
         PlayerDataManager.saveAllPlayerDataToJson();
-
-        // Xóa holograms
         PlayerDataManager.removeAllHolograms();
+
+        // Lưu tất cả dữ liệu skin
+        if (itemSkinManager != null) {
+            itemSkinManager.saveAll();
+        }
 
         getLogger().info("RPGTEST đã được tắt");
         instance = null;
         getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
     }
-
 
     public static Main getPlugin() {
         return instance;
@@ -213,7 +204,7 @@ public class Main extends JavaPlugin {
         ItemManager itemManager = new ItemManager(this);
         shopManager = new ShopManager(this);
         HorseManager horseManager = new HorseManager(this);
-
+        skillManager = new SkillManager(this);
 
         getLogger().info("RPGTEST đã được kích hoạt");
 
@@ -221,42 +212,26 @@ public class Main extends JavaPlugin {
         PlayerDataListener.startInventoryCheckTask();
         PlayerDataListener.startAutoSaveTask();
         ActionBarManager.startGlobalActionBarTask();
-        //ItemListener.startCheckVuKhi(itemManager);
         ItemListener.startcheckRingSlots(itemManager);
         HorseListener.startMountMonitorTask(this);
 
         new HorseTaskClear(this, horseManager).runTaskTimer(this, 0L, 20L * 60);
     }
 
-
     private void registerCommandsAndEvents() {
-        SkillManager skillManager = new SkillManager(this);
         PartyManager partyManager = new PartyManager(this);
         ItemManager itemManager = new ItemManager(this);
         HorseManager horseManager = new HorseManager(this);
 
-        // Khởi tạo ItemSkinManager, skinLibrary và playerWeaponCache chỉ một lần
-        ItemSkinManager itemSkinManager = new ItemSkinManager(this);
-        Map<String, ItemSkinMetaData> skinLibrary = loadSkinYML(); // Hoặc phương thức khác để load skinLibrary
-        Map<UUID, ItemStack> playerWeaponCache = new HashMap<>(); // Khởi tạo map playerWeaponCache
-
-        // Khởi tạo ItemSkinGui với đầy đủ tham số
-        ItemSkinGui itemSkinGui = new ItemSkinGui(itemSkinManager, skinLibrary, playerWeaponCache);
-
-        // Đăng ký các lệnh và sự kiện
         registerCommands(skillManager, partyManager, itemManager, shopManager, horseManager, itemSkinGui);
         registerEvents(skillManager, partyManager, itemManager, shopManager, horseManager);
     }
 
     private void registerCommands(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager, ItemSkinGui itemSkinGui) {
-        // Đăng ký các lệnh với các Executor
         getCommand("rpg").setExecutor(new Commands(skillManager));
         getCommand("chat").setExecutor(new Commands(skillManager));
         getCommand("party").setExecutor(new PartyCommands(partyManager));
-
-        // Đảm bảo itemSkinGui đã được khởi tạo và truyền vào, không cần khởi tạo lại itemSkinManager và skinLibrary
         getCommand("items").setExecutor(new ItemCommand(this, itemManager, itemSkinManager, itemSkinGui, skinLibrary));
-
         getCommand("cuonghoa").setExecutor(new ItemUpdateCommand(this, itemManager));
         getCommand("banbe").setExecutor(new FaECommand(this));
         getCommand("skill").setExecutor(new SkillCommand(this, skillManager));
@@ -267,7 +242,6 @@ public class Main extends JavaPlugin {
         getCommand("chat").setExecutor(new ChatCommand());
         getCommand("death").setExecutor(new PlayerDeathCommands());
     }
-
 
     private void registerEvents(SkillManager skillManager, PartyManager partyManager, ItemManager itemManager, ShopManager shopManager, HorseManager horseManager) {
         getServer().getPluginManager().registerEvents(new PlayerDataListener(this, partyManager, itemManager), this);
@@ -295,14 +269,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CharacterListener(), this);
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new SoulListener(), this);
-        // Hệ thống Skin Item
-        createSkinFolderIfMissing();
-        this.itemSkinManager = new ItemSkinManager(this);
-        this.skinLibrary = loadSkinYML();
-        this.playerWeaponCache = new HashMap<>();
-        this.itemSkinGui = new ItemSkinGui(itemSkinManager, skinLibrary, playerWeaponCache);
-
-        getServer().getPluginManager().registerEvents(new ItemSkinListener(itemSkinGui, playerWeaponCache, itemSkinManager), this);
+        getServer().getPluginManager().registerEvents(new ItemSkinListener(this, itemSkinGui, playerWeaponCache, itemSkinManager, skinLibrary), this);
     }
 
     private void updatePlayerData() {
@@ -316,7 +283,6 @@ public class Main extends JavaPlugin {
         });
     }
 
-
     private void checkArmorEquipEventPlugin() {
         if (getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null) {
             getLogger().info("Plugin ArmorEquipEvent đã được cài đặt");
@@ -327,37 +293,26 @@ public class Main extends JavaPlugin {
 
     public void loadMessage() {
         messageFile = new File(getDataFolder(), "message.yml");
-
-        // Kiểm tra xem file message.yml có tồn tại không, nếu không thì tạo mới
         if (!messageFile.exists()) {
             getDataFolder().mkdirs();
             try {
-                // Tạo file và sao chép nội dung từ file trong resources
-                saveResource("message.yml", false);  // Đây là cách dùng đúng
+                saveResource("message.yml", false);
                 getLogger().info("message.yml đã được tạo.");
             } catch (Exception e) {
                 getLogger().severe("Không thể tạo file message.yml: " + e.getMessage());
             }
         }
-
-        // Sau khi tạo hoặc file tồn tại, tải cấu hình từ file
         messageConfig = YamlConfiguration.loadConfiguration(messageFile);
         getLogger().info("Đã tải message.yml thành công!");
     }
 
     public String getMessage(String path, String replace) {
-        // Kiểm tra xem messageConfig có chứa path không
         if (messageConfig.contains(path)) {
-            // Lấy thông điệp từ file config
             String message = messageConfig.getString(path, "§cMessage not found: " + path);
-
-            // Nếu có giá trị replace, thay thế placeholder %c
             if (replace != null && !replace.isEmpty()) {
                 message = message.replace("%c", replace);
             }
-
-            // Chuyển mã màu từ '&' thành màu sắc Minecraft
-            return ChatColor.translateAlternateColorCodes('&', message);
+            return org.bukkit.ChatColor.translateAlternateColorCodes('&', message);
         } else {
             return "§cMessage not found: " + path;
         }
@@ -369,43 +324,6 @@ public class Main extends JavaPlugin {
         } else {
             return Collections.singletonList("§cMessage list not found: " + path);
         }
-    }
-
-    private Map<String, ItemSkinMetaData> loadSkinYML() {
-        Map<String, ItemSkinMetaData> map = new HashMap<>();
-
-        File folder = getDataFolder();
-        if (!folder.exists()) folder.mkdirs(); // tạo thư mục plugin nếu chưa có
-
-        File file = new File(folder, "skin.yml");
-        if (!file.exists()) {
-            saveResource("skin.yml", false); // copy từ src/main/resources nếu có
-            getLogger().info("Đã tạo file skin.yml mặc định.");
-        }
-
-        FileConfiguration config = YamlConfiguration.loadConfiguration(file);
-        ConfigurationSection section = config.getConfigurationSection("skins");
-        if (section == null) {
-            getLogger().warning("Không tìm thấy mục 'skins' trong skin.yml.");
-            return map;
-        }
-
-        for (String key : section.getKeys(false)) {
-            try {
-                ItemSkinMetaData meta = new ItemSkinMetaData();
-                meta.id = key;
-                meta.name = config.getString("skins." + key + ".name", key);
-                meta.material = Material.valueOf(config.getString("skins." + key + ".material", "STONE"));
-                meta.model = config.getInt("skins." + key + ".model", 0);
-                meta.lore = config.getStringList("skins." + key + ".lore");
-
-                map.put(key, meta);
-            } catch (Exception e) {
-                getLogger().warning("Lỗi khi load skin '" + key + "': " + e.getMessage());
-            }
-        }
-
-        return map;
     }
 
     private void createSkinFolderIfMissing() {

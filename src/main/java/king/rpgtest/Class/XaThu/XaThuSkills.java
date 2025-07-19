@@ -15,7 +15,7 @@ public class XaThuSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
-        skillMap.put("Phẫn Hỏa Tiễn", PhanHoaTien.class);
+        skillMap.put("Phẫn Hoả Tiễn", PhanHoaTien.class);
         skillMap.put("Loạn Kích Tiễn", LoanKichTien.class);
         skillMap.put("Cơn Thịnh Nộ", ConThinhNo.class);
         skillMap.put("Liên Hoàn Tiễn", LienHoanTien.class);

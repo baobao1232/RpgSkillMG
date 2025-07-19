@@ -2,24 +2,28 @@ package king.rpgtest.ItemSystem.ItemSkinSystem;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class ItemSkinManager {
     private final File skinFolder;
     private final Map<UUID, ItemSkinData> cache = new HashMap<>();
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
+    private final SkinLibrary skinLibrary;
+    private final Logger logger;
 
-    public ItemSkinManager(JavaPlugin plugin) {
+    public ItemSkinManager(JavaPlugin plugin, SkinLibrary skinLibrary) {
         this.skinFolder = new File(plugin.getDataFolder(), "skin");
-        if (!skinFolder.exists()) skinFolder.mkdirs();
+        this.skinLibrary = skinLibrary;
+        this.logger = plugin.getLogger();
+        if (!skinFolder.exists()) {
+            skinFolder.mkdirs();
+        }
     }
 
     public ItemSkinData get(UUID uuid) {
@@ -29,9 +33,29 @@ public class ItemSkinManager {
         return cache.get(uuid);
     }
 
-    public void addSkin(UUID uuid, String skinId) {
+    public boolean addSkin(UUID uuid, String skinId) {
+        // Kiểm tra xem skinId có tồn tại trong SkinLibrary
+        if (skinLibrary.get(skinId) == null) {
+            logger.warning("Attempted to add invalid skin ID: " + skinId + " for player UUID: " + uuid);
+            return false;
+        }
+
         ItemSkinData data = get(uuid);
+        if (data.hasSkin(skinId)) {
+            return false; // Skin đã tồn tại
+        }
+
         data.addSkin(skinId);
+        save(uuid); // Lưu ngay sau khi thêm
+        return true;
+    }
+
+    public boolean removeSkin(UUID uuid, String skinId) {
+        ItemSkinData data = get(uuid);
+        if (!data.hasSkin(skinId)) return false;
+        data.skins.remove(skinId);
+        save(uuid);
+        return true;
     }
 
     public boolean hasSkin(UUID uuid, String skinId) {
@@ -49,18 +73,23 @@ public class ItemSkinManager {
             ItemSkinData data = gson.fromJson(reader, ItemSkinData.class);
             cache.put(uuid, data != null ? data : new ItemSkinData());
         } catch (IOException e) {
+            logger.severe("Failed to load skin data for UUID: " + uuid);
             e.printStackTrace();
+            cache.put(uuid, new ItemSkinData());
         }
     }
 
     public void save(UUID uuid) {
         ItemSkinData data = cache.get(uuid);
-        if (data == null) return;
+        if (data == null) {
+            return;
+        }
 
         File file = new File(skinFolder, uuid.toString() + ".json");
         try (Writer writer = new FileWriter(file)) {
             gson.toJson(data, writer);
         } catch (IOException e) {
+            logger.severe("Failed to save skin data for UUID: " + uuid);
             e.printStackTrace();
         }
     }
@@ -72,7 +101,7 @@ public class ItemSkinManager {
     }
 
     public void unload(UUID uuid) {
+        save(uuid); // Lưu trước khi xóa khỏi cache
         cache.remove(uuid);
     }
-
 }

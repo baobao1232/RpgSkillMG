@@ -27,10 +27,13 @@ public class ThienHoaLoanTien extends Skill {
     int damage = super.getDamage();
     private final Set<UUID> affectedEntities = new HashSet<>(); // Lưu trữ các thực thể bị ảnh hưởng gần đây
     private final long cooldownTime = 20L; // Thời gian chờ trước khi một thực thể có thể bị ảnh hưởng lại (1 giây)
+    private static final long ENTITY_COOLDOWN_TICKS = 20L;
+    private static final int BULLET_COUNT_LIMIT = 50;
+    private static final int BULLET_RADIUS = 5;
+    private static final double BULLET_DROP_SPEED = -0.9;
 
     @Override
     public void use(Player caster) {
-        long timecast = 5000;
         if (!canActiveSkill(caster)) {
             caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
             return;
@@ -42,138 +45,120 @@ public class ThienHoaLoanTien extends Skill {
                 this,
                 getCast(),
                 caster,
-                () -> ThucHienSkill(caster),
+                () -> executeSkill(caster),
                 () -> deactivateSkill(caster),
-                timecast
+                5000
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
-
-        // Tạo ArmorStand cách người chơi 5m và ở độ cao 5m
+    private void executeSkill(Player caster) {
         Location spawnLocation = caster.getLocation().add(caster.getLocation().getDirection().multiply(5)).add(0, 5, 0);
         ArmorStand armorStand = spawnArmorStand(spawnLocation);
-        launchArmorStand(armorStand, caster);  // ArmorStand nhảy lên
+        armorStand.setVelocity(new Vector(0, 5, 0));
 
-        // Hiển thị vòng tròn particles liên tục khi ArmorStand tồn tại
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!armorStand.isValid()) { // Hủy task nếu ArmorStand bị xóa
-                    cancel();
-                    return;
-                }
-                displayDamageRadius(armorStand.getLocation(), 5);  // Vòng tròn với bán kính 5 block
-            }
-        }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Hiển thị mỗi 5 tick
-
-        // Theo dõi ArmorStand và bắt đầu mưa đạn 3 giây sau khi nó chạm đất
-        monitorArmorStand(armorStand, caster);
+        playSound(armorStand.getLocation(), Sound.ENTITY_SLIME_JUMP);
+        displayParticles(armorStand);
+        monitorLanding(armorStand, caster);
     }
 
     private ArmorStand spawnArmorStand(Location location) {
-        World world = location.getWorld();
-        ArmorStand armorStand = (ArmorStand) world.spawnEntity(location, EntityType.ARMOR_STAND);
-        armorStand.setVisible(false);
-        armorStand.setGravity(true); // Bật trọng lực ngay từ đầu
-        armorStand.setInvulnerable(true);
-
-        // Đặt item giấy với CustomModelData
+        ArmorStand stand = (ArmorStand) location.getWorld().spawnEntity(location, EntityType.ARMOR_STAND);
+        stand.setVisible(false);
+        stand.setGravity(true);
+        stand.setInvulnerable(true);
         ItemStack paper = new ItemStack(Material.PAPER);
         ItemMeta meta = paper.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(181001); // CustomModelData cho giấy
+            meta.setCustomModelData(181001);
             paper.setItemMeta(meta);
         }
-        armorStand.getEquipment().setHelmet(paper); // Đặt item lên đầu ArmorStand
-        return armorStand;
+        stand.getEquipment().setHelmet(paper);
+        return stand;
     }
 
-    private void launchArmorStand(ArmorStand armorStand, Player caster) {
-        // Tính vị trí 5m phía trước người chơi
-        Location playerLocation = caster.getLocation();
-        Location targetLocation = playerLocation.add(playerLocation.getDirection().normalize().multiply(5));
-
-        // Quăng ArmorStand lên cao với một vận tốc hướng lên
-        Vector upwardVelocity = new Vector(0, 5, 0); // Tăng độ cao lên 5m
-        armorStand.setVelocity(upwardVelocity);
-
-        // Phát âm thanh ném
-        armorStand.getWorld().playSound(armorStand.getLocation(), Sound.ENTITY_SLIME_JUMP, 1.0f, 1.0f);
-    }
-
-    private void monitorArmorStand(ArmorStand armorStand, Player caster) {
+    private void displayParticles(ArmorStand stand) {
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (armorStand.isOnGround()) { // Kiểm tra xem ArmorStand đã chạm đất chưa
-                    armorStand.getWorld().playSound(armorStand.getLocation(), Sound.BLOCK_ANVIL_LAND, 1.0f, 1.0f); // Âm thanh đáp đất
+                if (!stand.isValid()) {
+                    cancel();
+                    return;
+                }
+                displayCircle(stand.getLocation(), BULLET_RADIUS);
+            }
+        }.runTaskTimer(Main.getPlugin(), 0L, 5L);
+    }
 
-                    // Sau khi đáp đất 3 giây, bắt đầu mưa đạn
+    private void displayCircle(Location center, int radius) {
+        World world = center.getWorld();
+        for (int angle = 0; angle < 360; angle += 15) {
+            double rad = Math.toRadians(angle);
+            double x = radius * Math.cos(rad);
+            double z = radius * Math.sin(rad);
+            Location loc = center.clone().add(x, 0, z);
+            world.spawnParticle(Particle.REDSTONE, loc, 1, new Particle.DustOptions(Color.RED, 1));
+        }
+    }
+
+    private void monitorLanding(ArmorStand armorStand, Player caster) {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (armorStand.isOnGround()) {
+                    playSound(armorStand.getLocation(), Sound.BLOCK_ANVIL_LAND);
                     new BukkitRunnable() {
                         @Override
                         public void run() {
                             deactivateSkill(caster);
-                            rainBullets(caster, armorStand);  // Triệu hồi mưa đạn
+                            rainBullets(caster, armorStand);
                         }
-                    }.runTaskLater(Main.getPlugin(), 60L); // 3 giây sau khi ArmorStand đáp đất
-
-                    cancel(); // Dừng theo dõi khi ArmorStand chạm đất
+                    }.runTaskLater(Main.getPlugin(), 60L);
+                    cancel();
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Kiểm tra mỗi tick (1 tick = 1/20 giây)
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
     private void rainBullets(Player caster, ArmorStand armorStand) {
-        Location center = armorStand.getLocation().clone().add(0, 10, 0); // Bắt đầu mưa đạn từ 10m
+        Location center = armorStand.getLocation().clone().add(0, 10, 0);
         List<ItemDisplay> bullets = new ArrayList<>();
 
-        // Task thả đạn liên tục trong 5 giây
         new BukkitRunnable() {
             int bulletCount = 0;
 
             @Override
             public void run() {
-                if (bulletCount >= 50 || !armorStand.isValid()) { // Hủy nếu đạt giới hạn hoặc ArmorStand bị xóa
+                if (bulletCount >= BULLET_COUNT_LIMIT || !armorStand.isValid()) {
                     cancel();
-                    cleanup(armorStand, bullets);  // Xóa đạn và ArmorStand
+                    cleanup(armorStand, bullets);
                     return;
                 }
 
-                // Tạo viên đạn mới và thêm vào danh sách
-                Location dropLocation = center.clone().add(randomOffset(5), 0, randomOffset(5));
-                ItemDisplay bullet = spawnBullet(dropLocation);
+                Location dropLoc = center.clone().add(randomOffset(BULLET_RADIUS), 0, randomOffset(BULLET_RADIUS));
+                ItemDisplay bullet = spawnBullet(dropLoc);
                 bullets.add(bullet);
-
-                // Di chuyển viên đạn xuống và gây sát thương nếu cần
-                moveAndDamageBullet(bullet, caster, 5, armorStand);
-
-                bulletCount++; // Tăng số lượng đạn đã rơi
+                moveAndDamageBullet(bullet, caster, armorStand);
+                bulletCount++;
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 2L); // Cứ mỗi 2 tick lại thả 1 viên đạn
+        }.runTaskTimer(Main.getPlugin(), 0L, 2L);
     }
 
-    private ItemDisplay spawnBullet(Location location) {
-        ItemStack itemStack = new ItemStack(Material.PAPER); // Tạo item
-        ItemMeta meta = itemStack.getItemMeta();
+    private ItemDisplay spawnBullet(Location loc) {
+        ItemStack item = new ItemStack(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            meta.setCustomModelData(90106); // CustomModelData cho đạn
-            itemStack.setItemMeta(meta);
+            meta.setCustomModelData(90106);
+            item.setItemMeta(meta);
         }
-
-        ItemDisplay bullet = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
-        bullet.setItemStack(itemStack); // Đặt item cho ItemDisplay
-
-        // Thêm xoay ItemDisplay theo XYZ
-        EulerAngle rotation = new EulerAngle(Math.toRadians(0), Math.toRadians(90), Math.toRadians(0));
-        bullet.setRotation((float) Math.toDegrees(rotation.getX()), (float) Math.toDegrees(rotation.getY()));
-
+        ItemDisplay bullet = (ItemDisplay) loc.getWorld().spawn(loc, ItemDisplay.class);
+        bullet.setItemStack(item);
+        bullet.setRotation(0f, 90f);
         return bullet;
     }
 
-    private void moveAndDamageBullet(ItemDisplay bullet, Player caster, int radius, ArmorStand armorstand) {
+    private void moveAndDamageBullet(ItemDisplay bullet, Player caster, ArmorStand armorStand) {
         new BukkitRunnable() {
-            Vector previousVelocity = new Vector(0, -0.9, 0); // Hướng di chuyển ban đầu
+            final Vector velocity = new Vector(0, BULLET_DROP_SPEED, 0);
 
             @Override
             public void run() {
@@ -182,63 +167,36 @@ public class ThienHoaLoanTien extends Skill {
                     return;
                 }
 
-                // Di chuyển đạn xuống mỗi tick
-                Location loc = bullet.getLocation();
-                loc.add(previousVelocity);
+                Location loc = bullet.getLocation().add(velocity);
                 bullet.teleport(loc);
 
-                // Kiểm tra va chạm với tất cả LivingEntity trong bán kính
-                List<Entity> nearbyEntities = bullet.getNearbyEntities(radius, radius, radius);
-                for (Entity entity : nearbyEntities) {
-                    if (entity instanceof LivingEntity target && !target.equals(caster) && !target.equals(armorstand)) {
+                for (Entity entity : bullet.getNearbyEntities(BULLET_RADIUS, BULLET_RADIUS, BULLET_RADIUS)) {
+                    if (entity instanceof LivingEntity target &&
+                            !target.equals(caster) &&
+                            !target.equals(armorStand) &&
+                            !(target instanceof ArmorStand) &&
+                            (!(target instanceof Player) || !SkillManager.isTargetInParty(caster, target))) {
 
-                        if (target instanceof ArmorStand) continue;
-                        if (target instanceof Player && SkillManager.isTargetInParty(caster, target)) continue;
-
-                        // Kiểm tra xem thực thể có trong danh sách bị ảnh hưởng gần đây không
-                        if (!affectedEntities.contains(target.getUniqueId())) {
-                            DamageSystem.dealDamage(caster, target, damage, true, false, 2.0);
-
-
-                            affectedEntities.add(target.getUniqueId());
-                            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> affectedEntities.remove(target.getUniqueId()), cooldownTime);
+                        UUID uuid = target.getUniqueId();
+                        if (!affectedEntities.contains(uuid)) {
+                            DamageSystem.dealDamage(caster, target, getDamage(), true, false, 2.0);
+                            affectedEntities.add(uuid);
+                            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> affectedEntities.remove(uuid), ENTITY_COOLDOWN_TICKS);
                         }
                     }
                 }
 
-                // Kiểm tra va chạm với khối
-                Block block = loc.getBlock();
-                if (!block.getType().isAir()) {
-                    // Lùi viên đạn lại một chút để không bị mắc kẹt trong block
-                    loc.subtract(previousVelocity.clone().normalize().multiply(0.3));
-
-                    // Hiển thị hiệu ứng vụ nổ
+                if (!loc.getBlock().getType().isAir()) {
+                    bullet.remove();
                     SkillManager.itemdisplaySkill(caster, loc, Material.PAPER, 2726, 2731, 2, 0, 0, 0, 0);
-                    bullet.remove();  // Xóa viên đạn
                     cancel();
                 }
             }
-        }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Di chuyển và kiểm tra mỗi tick
+        }.runTaskTimer(Main.getPlugin(), 0L, 1L);
     }
 
-
-    private void explode(Location location) {
-        location.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, location, 1);
-        location.getWorld().playSound(location, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
-    }
-
-    private void displayDamageRadius(Location center, int radius) {
-        World world = center.getWorld();
-        if (world != null) {
-            for (int angle = 0; angle < 360; angle += 15) {
-                double rad = Math.toRadians(angle);
-                double x = radius * Math.cos(rad);
-                double z = radius * Math.sin(rad);
-                center.add(x, 0, z);
-                world.spawnParticle(Particle.REDSTONE, center, 1, new Particle.DustOptions(Color.RED, 1));
-                center.subtract(x, 0, z);
-            }
-        }
+    private void playSound(Location location, Sound sound) {
+        location.getWorld().playSound(location, sound, 1.0f, 1.0f);
     }
 
     private double randomOffset(int range) {
@@ -246,7 +204,7 @@ public class ThienHoaLoanTien extends Skill {
     }
 
     private void cleanup(ArmorStand armorStand, List<ItemDisplay> bullets) {
-        bullets.forEach(Entity::remove);  // Xóa tất cả đạn
-        armorStand.remove();  // Xóa ArmorStand
+        bullets.forEach(Entity::remove);
+        armorStand.remove();
     }
 }

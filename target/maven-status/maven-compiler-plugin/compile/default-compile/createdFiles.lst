@@ -298,6 +298,7 @@ king\rpgtest\effect\VongTronBungRa$2.class
 king\rpgtest\Class\KiSi\Skills\KhieuKhich.class
 king\rpgtest\Class\ThuatSi\Skills\MuiTenNguyenRua.class
 king\rpgtest\SkillSystem\Cast\CastHandler$1.class
+king\rpgtest\ItemSystem\ItemSkinSystem\SkinLibrary.class
 king\rpgtest\MarketPlaceSystem\Shop.class
 king\rpgtest\Class\KiSi\Skills\ThuanKich.class
 king\rpgtest\PartySystem\PartyGui.class

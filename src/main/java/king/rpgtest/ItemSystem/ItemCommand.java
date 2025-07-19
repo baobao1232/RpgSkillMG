@@ -5,6 +5,7 @@ import king.rpgtest.ItemSystem.ItemSeller.SellerGui;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinGui;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinManager;
 import king.rpgtest.ItemSystem.ItemSkinSystem.ItemSkinMetaData;
+import king.rpgtest.ItemSystem.ItemSkinSystem.SkinLibrary;
 import king.rpgtest.ItemSystem.RuneSystem.RuneGUI;
 import king.rpgtest.Main;
 import org.bukkit.ChatColor;
@@ -28,14 +29,14 @@ public class ItemCommand implements CommandExecutor {
     private final ItemManager itemManager;
     private final ItemSkinManager itemSkinManager;
     private final ItemSkinGui itemSkinGui;
-    private final Map<String, ItemSkinMetaData> skinLibrary;
+    private final SkinLibrary skinLibrary; // Thay Map<String, ItemSkinMetaData>
     private static final Map<UUID, Boolean> armorHiddenMap = new HashMap<>();
 
-    public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, ItemSkinGui itemSkinGui, Map<String, ItemSkinMetaData> skinLibrary) {
+    public ItemCommand(Main plugin, ItemManager itemManager, ItemSkinManager itemSkinManager, ItemSkinGui itemSkinGui, SkinLibrary skinLibrary) {
         this.plugin = plugin;
         this.itemManager = itemManager;
-        this.itemSkinGui = itemSkinGui;
         this.itemSkinManager = itemSkinManager;
+        this.itemSkinGui = itemSkinGui;
         this.skinLibrary = skinLibrary;
     }
 
@@ -266,8 +267,9 @@ public class ItemCommand implements CommandExecutor {
                 Material mat = Material.valueOf(args[1].toUpperCase());
                 int modelItem = Integer.parseInt(args[2]);
                 int modelEffect = Integer.parseInt(args[3]);
+                float giatri = Float.parseFloat(args[4]);
 
-                itemManager.spawnItemWithEffectDrop(player, mat, modelItem, modelEffect);
+                itemManager.spawnItemWithEffectDrop(player, mat, modelItem, modelEffect, giatri);
                 player.sendMessage(ChatColor.GREEN + "✔ Dropped " + mat + " | Model: " + modelItem + " | Effect: " + modelEffect);
             } catch (IllegalArgumentException e) {
                 player.sendMessage(ChatColor.RED + "❌ Sai cú pháp hoặc giá trị. Dùng: /command test <material> <modelIdItem> <modelIdEffect>");

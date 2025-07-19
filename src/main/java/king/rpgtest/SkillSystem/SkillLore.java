@@ -29,7 +29,7 @@ public class SkillLore {
         skillInfoMap.put("Xung Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Thuật Hồi Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         // XATHU
-        skillInfoMap.put("Liệt Hoả Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        skillInfoMap.put("Phẫn Hoả Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Loạn Kích Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Cơn Thịnh Nộ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
         skillInfoMap.put("Liên Hoàn Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
@@ -197,7 +197,7 @@ public class SkillLore {
                             break;
 
                         //xathu
-                        case "Phẫn Hỏa Tiễn":
+                        case "Phẫn Hoả Tiễn":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");
@@ -858,7 +858,7 @@ public class SkillLore {
                 case "skillTree":
                     switch (skillNoColor){
                         //xathu
-                        case "Phẫn Hỏa Tiễn":
+                        case "Phẫn Hoả Tiễn":
                             lore.add("&8ᴀᴄᴛɪᴠᴇ sᴋɪʟʟ");
                             lore.add("");
                             lore.add(" &7Bắn ra một viên đạn về phía mục tiêu.");

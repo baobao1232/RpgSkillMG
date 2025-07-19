@@ -5,6 +5,7 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.Pair;
+import com.sk89q.worldedit.math.Vector3;
 import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -12,6 +13,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -29,6 +31,8 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 import java.io.File;
 import java.math.BigDecimal;
@@ -2395,7 +2399,7 @@ public class ItemManager {
         }
     }
 
-    public void spawnItemWithEffectDrop(Player player, Material material, int modelIdItem, int modelIdEffect) {
+    public void spawnItemWithEffectDrop(Player player, Material material, int modelIdItem, int modelIdEffect, float  giatri) {
         Location loc = player.getEyeLocation();
         World world = loc.getWorld();
         if (world == null) return;
@@ -2413,7 +2417,7 @@ public class ItemManager {
         droppedItem.setVelocity(player.getLocation().getDirection().normalize().multiply(0.5).add(new Vector(0.0, 0.3, 0.0)));
 
         // 2. Hiệu ứng ItemDisplay theo kèm
-        ItemStack effectItem = new ItemStack(Material.STICK); // model effect
+        ItemStack effectItem = new ItemStack(Material.POTION); // model effect
         ItemMeta effectMeta = effectItem.getItemMeta();
         if (effectMeta != null) {
             effectMeta.setCustomModelData(modelIdEffect);
@@ -2425,6 +2429,25 @@ public class ItemManager {
         display.setBillboard(Display.Billboard.FIXED);
         display.setShadowRadius(0f);
         display.setBrightness(new Display.Brightness(15, 15));
+
+        Transformation transformation = display.getTransformation();
+
+        Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(0))
+                .mul(new Quaternionf().rotateY((float) Math.toRadians(0)))
+                .mul(new Quaternionf().rotateZ((float) Math.toRadians(0)));
+
+        Vector3f newTrans = new Vector3f(transformation.getTranslation());
+        newTrans.y += giatri;
+
+        Transformation newTransformation = new Transformation(
+                newTrans, // Giữ nguyên vị trí (Translation)
+                rotation, // Cập nhật Rotation
+                new Vector3f((float) 1, (float) 1, (float) 1), // Scale
+                transformation.getRightRotation() // Giữ nguyên Right Rotation
+        );
+
+        display.setTransformation(newTransformation);
+
 
         // 3. Bám theo item thật
         Bukkit.getScheduler().runTaskTimer(plugin, task -> {
@@ -2441,5 +2464,6 @@ public class ItemManager {
             if (display.isValid()) display.remove();
         }, 20 * 30);
     }
+
 
 }
