@@ -257,28 +257,31 @@ public class ItemCommand implements CommandExecutor {
             return true;
         }
 
-        if (args.length >= 4 && args[0].equalsIgnoreCase("test")) {
-            if (!(sender instanceof Player)) {
-                sender.sendMessage("Chỉ người chơi mới dùng được lệnh này.");
-                return true;
-            }
-
+        if (args.length >= 5 && args[0].equalsIgnoreCase("test")) {
             try {
                 Material mat = Material.valueOf(args[1].toUpperCase());
                 int modelItem = Integer.parseInt(args[2]);
                 int modelEffect = Integer.parseInt(args[3]);
                 float giatri = Float.parseFloat(args[4]);
 
-                itemManager.spawnItemWithEffectDrop(player, mat, modelItem, modelEffect, giatri);
+                // Tạo item
+                ItemStack item = new ItemStack(mat);
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    meta.setCustomModelData(modelItem);
+                    item.setItemMeta(meta);
+                }
+
+                // Gọi hàm spawn
+                itemManager.spawnItemWithEffectDrop(player.getLocation(), item, modelEffect, giatri);
+
                 player.sendMessage(ChatColor.GREEN + "✔ Dropped " + mat + " | Model: " + modelItem + " | Effect: " + modelEffect);
-            } catch (IllegalArgumentException e) {
-                player.sendMessage(ChatColor.RED + "❌ Sai cú pháp hoặc giá trị. Dùng: /command test <material> <modelIdItem> <modelIdEffect>");
+            } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
+                player.sendMessage(ChatColor.RED + "❌ Sai cú pháp hoặc giá trị. Dùng: /command test <material> <modelIdItem> <modelIdEffect> <offset>");
             }
 
             return true;
         }
-
-
 
         return true;
     }

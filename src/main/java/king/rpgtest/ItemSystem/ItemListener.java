@@ -19,10 +19,8 @@ import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
+import org.bukkit.entity.*;
 import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -616,27 +614,30 @@ public class ItemListener implements Listener {
     @EventHandler
     public void onMythicMobDeath(MythicMobDeathEvent event){
         String mobName = event.getMobType().getInternalName();
-        LivingEntity entity = event.getKiller();
 
-        if(entity instanceof Player){
-            Player player = (Player) entity;
-            //player.sendMessage("Bạn đã giết " + mobName);
-        }
+        Entity entity = event.getEntity();
+        if (!(entity instanceof LivingEntity mob)) return;
 
+        Player player = LastDamagerTracker.getLastDamager(mob);
+
+        Bukkit.getLogger().info("[DEBUG] Mob chết: " + mobName + " | Killer: " + (player != null ? player.getName() : "null"));
 
         List<String> dropsConfig = readMobDropsConfig(mobName);
         for (String dropConfig : dropsConfig) {
             String[] parts = dropConfig.split("\\s+");
             if (parts.length >= 3) {
                 String fileName = parts[0];
-                ItemStack itemStack = itemManager.loadItemFromFileWithName(fileName);
-                double chance = Double.parseDouble(parts[2]);
+                Bukkit.getLogger().info("[DEBUG] Đang xử lý item file: " + fileName);
 
-                // Kiểm tra xác suất rơi
+                ItemStack itemStack = itemManager.loadItemFromFileWithName(fileName);
+                if (itemStack == null) {
+                    Bukkit.getLogger().warning("[DEBUG] Không load được item từ file: " + fileName);
+                    continue;
+                }
+
+                double chance = Double.parseDouble(parts[2]);
                 if (Math.random() < chance) {
-                    // Lấy giá trị minAmount và maxAmount từ cấu hình
-                    int minAmount = 1;
-                    int maxAmount = 1;
+                    int minAmount = 1, maxAmount = 1;
                     String[] amountParts = parts[1].split("-");
                     if (amountParts.length > 1) {
                         minAmount = Integer.parseInt(amountParts[0]);
@@ -645,19 +646,59 @@ public class ItemListener implements Listener {
                         minAmount = maxAmount = Integer.parseInt(parts[1]);
                     }
 
-                    // Tạo số lượng ngẫu nhiên trong khoảng minAmount đến maxAmount
                     int amount = minAmount + (int) (Math.random() * (maxAmount - minAmount + 1));
 
-                    // Thả từng item riêng lẻ
                     for (int i = 0; i < amount; i++) {
                         ItemStack singleItem = itemStack.clone();
                         singleItem.setAmount(1);
-                        event.getEntity().getWorld().dropItem(event.getEntity().getLocation(), singleItem);
+
+                        String rarity = "normal";
+                        ItemMeta meta = singleItem.getItemMeta();
+                        if (meta != null && meta.getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "rarity"), PersistentDataType.STRING)) {
+                            rarity = meta.getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "rarity"), PersistentDataType.STRING);
+                        }
+
+                        Bukkit.getLogger().info("[DEBUG] Item: " + fileName + " | rarity: " + rarity);
+
+                        if (rarity.equalsIgnoreCase("normal")) {
+                            Item dropped = event.getEntity().getWorld().dropItem(event.getEntity().getLocation(), singleItem);
+                            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                                if (dropped.isValid()) dropped.remove();
+                            }, 20L * 30);
+                            Bukkit.getLogger().info("[DEBUG] Rarity normal -> không spawn hiệu ứng.");
+                        } else {
+                            int modelEffect = switch (rarity.toLowerCase()) {
+                                case "epic" -> 113;
+                                case "rare"   -> 113;
+                                case "legend"   -> 12104;
+                                default       -> -1;
+                            };
+
+                            Location dropLoc = event.getEntity().getLocation();
+                            Bukkit.getLogger().info("[DEBUG] modelEffect: " + modelEffect);
+
+                            if (modelEffect != -1) {
+                                itemManager.spawnItemWithEffectDrop(dropLoc, singleItem, modelEffect, 0.55f);
+                                Bukkit.getLogger().info("[DEBUG] Đã gọi spawnItemWithEffectDrop() với modelId=" + modelEffect);
+                            } else {
+                                Item dropped = event.getEntity().getWorld().dropItem(dropLoc, singleItem);
+                                Bukkit.getLogger().info("[DEBUG] Không có model effect hợp lệ, drop bình thường.");
+                                Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                                    if (dropped.isValid()) dropped.remove();
+                                }, 20L * 30);
+                            }
+                        }
                     }
+                } else {
+                    Bukkit.getLogger().info("[DEBUG] Không rơi do không đủ % tỉ lệ.");
                 }
             }
         }
+
+        LastDamagerTracker.clear(mob);
     }
+
+
 
     @EventHandler
     public void onMythicMobLootDrop(MythicMobLootDropEvent event) {
@@ -731,10 +772,18 @@ public class ItemListener implements Listener {
             Player killer = Bukkit.getPlayer(killerId);
             if (killer == null || !PartyManager.getPartyMembers(killer).contains(player)) {
                 event.setCancelled(true);
-                //player.sendMessage("§cBạn không được phép nhặt vật phẩm này.");
+                return;
             }
         }
+
+        // Xóa hiệu ứng nếu có
+        ItemDisplay display = itemManager.getEffectDisplay(item.getUniqueId());
+        if (display != null && display.isValid()) {
+            display.remove();
+            itemManager.removeEffectDisplay(item.getUniqueId());
+        }
     }
+
 
     //Giam dinh
     @EventHandler

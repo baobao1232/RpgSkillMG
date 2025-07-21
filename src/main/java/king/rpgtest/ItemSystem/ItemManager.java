@@ -6,6 +6,8 @@ import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.Pair;
 import com.sk89q.worldedit.math.Vector3;
+import eu.decentsoftware.holograms.api.DHAPI;
+import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -13,15 +15,12 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
+import org.bukkit.entity.*;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.Display;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -47,6 +46,7 @@ import static org.bukkit.Bukkit.getLogger;
 
 public class ItemManager {
     private final JavaPlugin plugin;
+    private static final Map<UUID, ItemDisplay> itemEffectMap = new HashMap<>();
     private static final Pattern GRADIENT_PATTERN = Pattern.compile("<gradient:((#?[A-Fa-f0-9]{6}:?)+)>(.*?)</gradient>");
     public static final List<String> VALID_STATS = Arrays.asList(
             "STR", "DEX", "AP", "DEF", "ID", "HP", "MP", "SPD", "EVA", "BA", "XPBONUS", "ATKSPD", "CDR"
@@ -138,6 +138,16 @@ public class ItemManager {
                         // Handle normal item without rate
                         setGeneralItemMeta(itemSection, meta, itemStack, file);
                     }
+
+                    if (itemSection.contains("rarity")) {
+                        String rarity = itemSection.getString("rarity");
+                        if (rarity != null) {
+                            NamespacedKey rarityKey = new NamespacedKey(plugin, "rarity");
+                            meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
+                            plugin.getLogger().info("[DEBUG] Đã set rarity: " + rarity + " cho item từ file " + file.getName());
+                        }
+                    }
+
                     itemStack.setItemMeta(meta);
                 }
             } else {
@@ -329,6 +339,10 @@ public class ItemManager {
             }
         }
 
+        NamespacedKey rarityKey = new NamespacedKey(plugin, "rarity");
+        String rarity = itemSection.getString("rarity", "normal");
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
+
         itemStack.setItemMeta(meta);
     }
 
@@ -381,6 +395,10 @@ public class ItemManager {
                 meta.getPersistentDataContainer().set(manaRegenKey, PersistentDataType.INTEGER, manaRegen);
             }
         }
+
+        NamespacedKey rarityKey = new NamespacedKey(plugin, "rarity");
+        String rarity = itemSection.getString("rarity", "normal"); // nếu không có thì mặc định là normal
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
 
         boolean isStack = itemSection.getBoolean("stack", false);
         if (!isStack) {
@@ -635,6 +653,10 @@ public class ItemManager {
             NamespacedKey setKey = new NamespacedKey(plugin, "item_set");
             meta.getPersistentDataContainer().set(setKey, PersistentDataType.STRING, itemSetId);
         }
+
+        NamespacedKey rarityKey = new NamespacedKey(plugin, "rarity");
+        String rarity = config.getString("rarity", "normal"); // nếu không có thì mặc định là normal
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.STRING, rarity);
 
         if (config.contains("durability")){
             String durabilityConfig = config.getString("durability");
@@ -897,6 +919,7 @@ public class ItemManager {
                 container.set(new NamespacedKey(plugin, stat + "_UP"), PersistentDataType.INTEGER, 0);
             }
         }
+
 
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
@@ -2399,70 +2422,109 @@ public class ItemManager {
         }
     }
 
-    public void spawnItemWithEffectDrop(Player player, Material material, int modelIdItem, int modelIdEffect, float  giatri) {
-        Location loc = player.getEyeLocation();
-        World world = loc.getWorld();
-        if (world == null) return;
-
-        // 1. Item thật (có thể nhặt)
-        ItemStack realItem = new ItemStack(material);
-        ItemMeta realMeta = realItem.getItemMeta();
-        if (realMeta != null) {
-            realMeta.setCustomModelData(modelIdItem);
-            realItem.setItemMeta(realMeta);
+    public void spawnItemWithEffectDrop(Location dropLocation, ItemStack item, int modelIdEffect, float heightOffset) {
+        World world = dropLocation.getWorld();
+        if (world == null) {
+            Bukkit.getLogger().warning("[DEBUG] World null khi spawn item effect.");
+            return;
         }
 
-        org.bukkit.entity.Item droppedItem = world.dropItem(loc, realItem);
+        ItemStack realItem = item.clone();
+        org.bukkit.entity.Item droppedItem = world.dropItem(dropLocation, realItem);
         droppedItem.setPickupDelay(10);
-        droppedItem.setVelocity(player.getLocation().getDirection().normalize().multiply(0.5).add(new Vector(0.0, 0.3, 0.0)));
 
-        // 2. Hiệu ứng ItemDisplay theo kèm
-        ItemStack effectItem = new ItemStack(Material.POTION); // model effect
+        Vector velocity = new Vector(
+                (Math.random() - 0.5) * 0.5,
+                0.3 + Math.random() * 0.2,
+                (Math.random() - 0.5) * 0.5
+        );
+        droppedItem.setVelocity(velocity);
+
+        Bukkit.getLogger().info("[DEBUG] Spawned item: " + realItem.getType() +
+                " | model: " + (realItem.hasItemMeta() && realItem.getItemMeta().hasCustomModelData() ? realItem.getItemMeta().getCustomModelData() : "none"));
+
+        ItemStack effectItem = new ItemStack(Material.POTION);
         ItemMeta effectMeta = effectItem.getItemMeta();
         if (effectMeta != null) {
             effectMeta.setCustomModelData(modelIdEffect);
             effectItem.setItemMeta(effectMeta);
         }
 
-        ItemDisplay display = (ItemDisplay) world.spawnEntity(loc, EntityType.ITEM_DISPLAY);
+        ItemDisplay display = (ItemDisplay) world.spawnEntity(dropLocation, EntityType.ITEM_DISPLAY);
         display.setItemStack(effectItem);
         display.setBillboard(Display.Billboard.FIXED);
         display.setShadowRadius(0f);
         display.setBrightness(new Display.Brightness(15, 15));
 
+        Bukkit.getLogger().info("[DEBUG] Spawned ItemDisplay with modelId: " + modelIdEffect +
+                " at " + dropLocation.getX() + ", " + dropLocation.getY() + ", " + dropLocation.getZ());
+
+        // Tạo hologram với tên item
+        ItemMeta meta = realItem.getItemMeta();
+        String name = (meta != null && meta.hasDisplayName()) ? meta.getDisplayName() : realItem.getType().name();
+
+        // Tạo hologram tại dropLocation trước, sẽ update vị trí sau
+        Location holoLocation = dropLocation.clone().add(0, heightOffset + 1.0, 0);
+        Bukkit.getLogger().info("[DEBUG] Hologram created with text: " + name + " at " + holoLocation);
+        final Hologram holo = DHAPI.createHologram("holo_" + droppedItem.getUniqueId(), holoLocation, Collections.singletonList(name));
+
         Transformation transformation = display.getTransformation();
-
-        Quaternionf rotation = new Quaternionf().rotateX((float) Math.toRadians(0))
-                .mul(new Quaternionf().rotateY((float) Math.toRadians(0)))
-                .mul(new Quaternionf().rotateZ((float) Math.toRadians(0)));
-
         Vector3f newTrans = new Vector3f(transformation.getTranslation());
-        newTrans.y += giatri;
+        newTrans.y += heightOffset;
 
         Transformation newTransformation = new Transformation(
-                newTrans, // Giữ nguyên vị trí (Translation)
-                rotation, // Cập nhật Rotation
-                new Vector3f((float) 1, (float) 1, (float) 1), // Scale
-                transformation.getRightRotation() // Giữ nguyên Right Rotation
+                newTrans,
+                new Quaternionf().rotateX(0).rotateY(0).rotateZ(0),
+                new Vector3f(1f, 1f, 1f),
+                transformation.getRightRotation()
         );
-
         display.setTransformation(newTransformation);
 
-
-        // 3. Bám theo item thật
-        Bukkit.getScheduler().runTaskTimer(plugin, task -> {
+        // Task timer để update vị trí - chạy sau 3 tick để đảm bảo item đã có velocity
+        Bukkit.getScheduler().runTaskTimer(Main.getPlugin(), task -> {
             if (!droppedItem.isValid() || droppedItem.isDead()) {
+                // Cleanup khi item bị pickup hoặc bị remove
                 display.remove();
+                DHAPI.removeHologram(holo.getName());
+                itemEffectMap.remove(droppedItem.getUniqueId());
                 task.cancel();
+                Bukkit.getLogger().info("[DEBUG] Item or effect removed early due to pickup or death.");
             } else {
-                display.teleport(droppedItem.getLocation().clone().add(0, 0.1, 0));
-            }
-        }, 1L, 1L);
+                // Update vị trí cho cả hologram và display
+                Location itemLoc = droppedItem.getLocation();
 
-        // 4. Tự hủy nếu lâu quá không nhặt
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (display.isValid()) display.remove();
-        }, 20 * 30);
+                // Dùng DHAPI.moveHologram thay vì setLocation
+                Location newHoloLoc = itemLoc.clone().add(0, heightOffset + 1.0, 0);
+                DHAPI.moveHologram(holo.getName(), newHoloLoc);
+
+                // Update display location
+                display.teleport(itemLoc.clone().add(0, heightOffset, 0));
+            }
+        }, 3L, 1L); // Bắt đầu sau 3 tick, chạy mỗi tick
+
+        // Task cleanup sau 30 giây
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+            if (droppedItem.isValid()) {
+                droppedItem.remove();
+                Bukkit.getLogger().info("[DEBUG] Item auto removed after 30s.");
+            }
+            if (display.isValid()) {
+                display.remove();
+                Bukkit.getLogger().info("[DEBUG] Display auto removed after 30s.");
+            }
+            if (holo != null) DHAPI.removeHologram(holo.getName());
+            itemEffectMap.remove(droppedItem.getUniqueId());
+        }, 20L * 30);
+
+        itemEffectMap.put(droppedItem.getUniqueId(), display);
+    }
+
+    public ItemDisplay getEffectDisplay(UUID itemId) {
+        return itemEffectMap.get(itemId);
+    }
+
+    public void removeEffectDisplay(UUID itemId) {
+        itemEffectMap.remove(itemId);
     }
 
 
