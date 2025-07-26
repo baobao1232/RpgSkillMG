@@ -6,6 +6,8 @@ import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -98,7 +100,7 @@ public class KhucHatRuNuThan extends Skill {
                 continue;
             }
 
-            SkillManager.applyNgu((LivingEntity) entity, timeNgu);
+            StatusEffect.apply((LivingEntity) entity, timeNgu, SkillEffects.NGU);
         }
 
 

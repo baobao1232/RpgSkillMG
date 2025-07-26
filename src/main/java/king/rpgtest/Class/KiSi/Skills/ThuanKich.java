@@ -7,6 +7,8 @@ import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -86,7 +88,7 @@ public class ThuanKich extends Skill {
 
                 // Nếu có mục tiêu trúng, xử lý ngay
                 if (target != null) {
-                    if (target instanceof Player) SkillManager.applyStun(target, timeStun);
+                    if (target instanceof Player) StatusEffect.apply(target, timeStun, SkillEffects.STUN);
 
                     SkillManager.itemdisplaySkill(player, target.getLocation().add(0, 1, 0), Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
                     DamageSystem.dealDamage(player, target, damage, true, false, 1.3);

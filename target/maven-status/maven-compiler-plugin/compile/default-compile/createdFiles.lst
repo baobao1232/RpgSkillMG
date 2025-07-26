@@ -1,7 +1,6 @@
 king\rpgtest\Class\KiemKhach\Skills\LuoiKiemBaoTap$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich$1.class
 king\rpgtest\SkillSystem\Cast\CastHandler.class
-king\rpgtest\SkillSystem\SkillManager$11.class
 king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat.class
 king\rpgtest\Class\KiemKhach\Skills\HoiPhongThuc$1.class
@@ -29,8 +28,10 @@ king\rpgtest\effect\CircleEffect$2.class
 king\rpgtest\effect\ThanhGia.class
 king\rpgtest\Class\KiemKhach\Skills\RutDaoTram$1$1.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien$2.class
+king\rpgtest\SkillSystem\Buff\StatusEffect$3.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan.class
 king\rpgtest\effect\SlashEffect$1.class
+king\rpgtest\SkillSystem\Buff\StatusEffect.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop.class
 king\rpgtest\Commands$2.class
 king\rpgtest\Class\KiSi\Skills\GamRu$1.class
@@ -60,13 +61,12 @@ king\rpgtest\SelectCharacter\CharacterListener$1.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$4.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien$3.class
 king\rpgtest\Class\XaThu\Skills\ViemTienTruyTung$1.class
-king\rpgtest\SkillSystem\SkillManager$9.class
 king\rpgtest\Class\KiSi\Skills\AnhDungBatNhay$1.class
 king\rpgtest\PlayerData\PlayerData.class
 king\rpgtest\SkillSystem\Buff\Buff$2.class
-king\rpgtest\SkillSystem\SkillManager$10.class
 king\rpgtest\Commands$3.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener$1.class
+king\rpgtest\MovementBlockerListener.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathListener.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhNhuNuocDong$1.class
 king\rpgtest\effect\MagicEffect.class
@@ -126,6 +126,7 @@ king\rpgtest\effect\CircleMagicSpell$1.class
 king\rpgtest\Class\ThuatSi\Skills\CanhCuaTuvong$2.class
 king\rpgtest\PlayerData\ActionBarManager$1.class
 king\rpgtest\SkillSystem\Skill.class
+king\rpgtest\SkillSystem\Buff\StatusEffect$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$1.class
 king\rpgtest\Hook\WorldGuardHook.class
 king\rpgtest\Class\Newbie\NewbieListener.class
@@ -148,6 +149,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi$2.class
 king\rpgtest\effect\HieuUngTest.class
 king\rpgtest\ItemSystem\ItemSkinSystem\ItemSkinManager.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$2.class
+king\rpgtest\SkillSystem\Buff\StatusEffect$1.class
 king\rpgtest\Class\MucSu\MucSuSkills.class
 king\rpgtest\Class\KiSi\Skills\ThuanPhan.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\AmDaPhiAnh$2.class
@@ -224,6 +226,7 @@ king\rpgtest\Commands$4.class
 king\rpgtest\effect\MagicEffect$1.class
 king\rpgtest\effect\VongTronBungRa.class
 king\rpgtest\PlayerGUI\PlayerGuiStats.class
+king\rpgtest\SkillSystem\Buff\StatusEffect$DisplayType.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\Class\ThuatSi\Skills\BaoLietHoa.class
 king\rpgtest\ItemSystem\ItemListener$2.class
@@ -256,7 +259,6 @@ king\rpgtest\effect\CastSkillParticles.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien.class
 king\rpgtest\PlayerData\PlayerDataManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$2.class
-king\rpgtest\SkillSystem\SkillManager$8.class
 king\rpgtest\Main.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathGUI.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$3.class
@@ -305,6 +307,7 @@ king\rpgtest\PartySystem\PartyGui.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1.class
 king\rpgtest\License\LicenseManager.class
 king\rpgtest\SelectCharacter\CharacterCommands.class
+king\rpgtest\SkillSystem\Buff\SkillEffects.class
 king\rpgtest\SkillSystem\SkillManager$6.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$1.class
 king\rpgtest\effect\VongTronBungRa$1.class
@@ -322,7 +325,6 @@ king\rpgtest\effect\HinhVuong$1.class
 king\rpgtest\PlayerUntil.class
 king\rpgtest\Commands.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich.class
-king\rpgtest\SkillSystem\SkillManager$7.class
 king\rpgtest\HorseSystem\HorseTaskClear.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$4.class

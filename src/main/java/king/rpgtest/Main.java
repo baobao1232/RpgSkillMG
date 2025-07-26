@@ -1,5 +1,6 @@
 package king.rpgtest;
 
+import com.comphenix.protocol.ProtocolLibrary;
 import king.rpgtest.ChatSystem.ChatCommand;
 import king.rpgtest.ChatSystem.ChatListener;
 import king.rpgtest.ChatSystem.ChatManager;
@@ -82,6 +83,7 @@ public class Main extends JavaPlugin {
     private SkinLibrary skinLibrary; // Thay Map<String, ItemSkinMetaData>
     private Map<UUID, ItemStack> playerWeaponCache;
     private ItemSkinGui itemSkinGui;
+    private MovementBlockerListener movementBlocker;
 
     @Override
     public void onEnable() {
@@ -147,6 +149,10 @@ public class Main extends JavaPlugin {
         // Lưu tất cả dữ liệu skin
         if (itemSkinManager != null) {
             itemSkinManager.saveAll();
+        }
+
+        if (movementBlocker != null) {
+            movementBlocker.unregister();
         }
 
         getLogger().info("RPGTEST đã được tắt");
@@ -270,6 +276,8 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new ChatListener(), this);
         getServer().getPluginManager().registerEvents(new SoulListener(), this);
         getServer().getPluginManager().registerEvents(new ItemSkinListener(this, itemSkinGui, playerWeaponCache, itemSkinManager, skinLibrary), this);
+        movementBlocker = new MovementBlockerListener(this);
+
     }
 
     private void updatePlayerData() {

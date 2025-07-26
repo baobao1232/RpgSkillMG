@@ -2,8 +2,11 @@ package king.rpgtest.ItemSystem.AdminItems;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -12,6 +15,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class AdminItemsGUI {
     private final File itemsFile;
@@ -35,7 +39,9 @@ public class AdminItemsGUI {
                 if (customModelData != -1) {
                     meta.setCustomModelData(customModelData);
                 }
-                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
+                applyDummyAttributeHide(meta);
+                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_UNBREAKABLE);
+
                 List<String> lore = new ArrayList<>();
                 lore.add("Right click để lấy items");
                 meta.setLore(lore);
@@ -71,7 +77,8 @@ public class AdminItemsGUI {
                     ItemMeta meta = item.getItemMeta();
                     if (meta != null) {
                         meta.setDisplayName(file.getName());
-                        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
+                        applyDummyAttributeHide(meta);
+                        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_UNBREAKABLE);
                         item.setItemMeta(meta);
                         gui.addItem(item);
                     }
@@ -94,7 +101,9 @@ public class AdminItemsGUI {
                                 if (customModelData != -1) {
                                     meta.setCustomModelData(customModelData);
                                 }
-                                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
+                                applyDummyAttributeHide(meta);
+                                meta.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_UNBREAKABLE);
+
                                 List<String> lore = new ArrayList<>();
                                 lore.add("Right click để lấy items");
                                 meta.setLore(lore);
@@ -122,6 +131,14 @@ public class AdminItemsGUI {
         }
 
         player.openInventory(gui);
+    }
+
+    private static void applyDummyAttributeHide(ItemMeta meta) {
+        AttributeModifier dummy = new AttributeModifier(
+                UUID.randomUUID(), "dummy_hide", 0.0, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlot.HAND
+        );
+        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+        meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
     }
 
 }

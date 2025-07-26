@@ -11,6 +11,8 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathGUI;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.PlayerGUI.PlayerTopGui;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
 import king.rpgtest.effect.EffectManager;
@@ -507,20 +509,23 @@ public class Commands implements CommandExecutor {
                 // Áp dụng hiệu ứng dựa trên tên buff
                 switch (buffName.toLowerCase()) {
                     case "choang":
-                        SkillManager.applyStun(targetPlayer, timeInSeconds);
+                        StatusEffect.apply(targetPlayer, timeInSeconds, SkillEffects.STUN);
                         sender.sendMessage("§aĐã áp dụng hiệu ứng choáng lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
                         break;
 
                     case "dongbang":
-                        SkillManager.applyFreeze(targetPlayer, timeInSeconds);
+                        StatusEffect.apply(targetPlayer, timeInSeconds, SkillEffects.FREEZE);
                         sender.sendMessage("§aĐã áp dụng hiệu ứng đóng băng lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
                         break;
 
                     case "troichan":
-                        SkillManager.applyTroiChan(targetPlayer, timeInSeconds);
+                        StatusEffect.apply(targetPlayer, timeInSeconds, SkillEffects.TROICHAN);
                         sender.sendMessage("§aĐã áp dụng hiệu ứng trói chân lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
                         break;
-
+                    case "ngu":
+                        StatusEffect.apply(targetPlayer, timeInSeconds, SkillEffects.NGU);
+                        sender.sendMessage("§aĐã áp dụng hiệu ứng ngủ lên " + targetPlayer.getName() + " trong " + timeInSeconds + " giây.");
+                        break;
                     default:
                         sender.sendMessage("§cBuff không hợp lệ: " + buffName);
                         break;

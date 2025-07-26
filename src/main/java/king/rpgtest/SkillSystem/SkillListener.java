@@ -1,5 +1,9 @@
 package king.rpgtest.SkillSystem;
 
+import com.comphenix.protocol.PacketType;
+import com.comphenix.protocol.ProtocolLibrary;
+import com.comphenix.protocol.events.ListenerPriority;
+import com.comphenix.protocol.events.PacketAdapter;
 import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
@@ -411,26 +415,29 @@ public class SkillListener implements Listener {
         }
     }
 
-    @EventHandler
-    public void onjump(PlayerJumpEvent event) {
-        Player player = event.getPlayer();
-        if(CastManager.isCasting(player.getName())){
-            event.setCancelled(true);
-        }
-        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
-            event.setCancelled(true);
-        }
-    }
+    // làm cái pcaket stun ở đây
 
-    @EventHandler
-    public void onmove(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
-
-
-        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
-            event.setCancelled(true);
-        }
-    }
+//
+//    @EventHandler
+//    public void onjump(PlayerJumpEvent event) {
+//        Player player = event.getPlayer();
+//        if(CastManager.isCasting(player.getName())){
+//            event.setCancelled(true);
+//        }
+//        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
+//            event.setCancelled(true);
+//        }
+//    }
+//
+//    @EventHandler
+//    public void onmove(PlayerMoveEvent event) {
+//        Player player = event.getPlayer();
+//
+//
+//        if (Buff.hasBuff(player, "Choáng") || Buff.hasBuff(player, "Đóng Băng") || Buff.hasBuff(player, "Trói Chân")) {
+//            event.setCancelled(true);
+//        }
+//    }
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;

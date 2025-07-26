@@ -6,6 +6,8 @@ import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -64,7 +66,7 @@ public class TuTinhQuangLao extends Skill {
             Location loc = target.getLocation();
             EffectManager.VongTronThuLai(target, loc, 3, 0.5, 100, thuatsi_Color);
             VongTronBungRa.VongTronDuyTri(target, loc.clone().add(0,1,0), 1, 0.5, 10, thuatsi_Color, durationInSeconds);
-            SkillManager.applyTroiChan(target, durationInSeconds);
+            StatusEffect.apply(target, durationInSeconds, SkillEffects.TROICHAN);
             SkillManager.itemdisplaySkillWithHold(target,loc.clone().add(0,1,0),Material.PAPER, 167809,167812,5,0,50,0,durationInSeconds);
             SkillManager.itemdisplaySkillWithHold(target,loc.clone().add(0,1,0),Material.PAPER, 167809,167812,5,0,-50,0,durationInSeconds);
             //SkillManager.itemdisplaySkill(target,null, Material.PAPER, 167813, 167813, 2, 0, 50, 0, durationInSeconds);

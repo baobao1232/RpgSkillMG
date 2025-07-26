@@ -15,7 +15,10 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.*;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.bukkit.configuration.ConfigurationSection;
@@ -198,20 +201,29 @@ public class ItemManager {
             }
         }
 
-        // Item Flags
         if (itemSection.contains("flags")) {
             ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
             if (flagsSection != null) {
                 for (String key : flagsSection.getKeys(false)) {
                     try {
-                        // Đọc giá trị của flag từ config
                         boolean flagValue = flagsSection.getBoolean(key);
+                        if (!flagValue) continue;
 
-                        // Kiểm tra và thêm các ItemFlag tương ứng
-                        if (flagValue) {
-                            ItemFlag itemFlag = ItemFlag.valueOf(key);
-                            meta.addItemFlags(itemFlag);
+                        ItemFlag itemFlag = ItemFlag.valueOf(key);
+
+                        if (itemFlag == ItemFlag.HIDE_ATTRIBUTES) {
+                            // Bắt buộc phải add ít nhất 1 AttributeModifier
+                            AttributeModifier dummyModifier = new AttributeModifier(
+                                    UUID.randomUUID(),
+                                    "dummy_hide",
+                                    0.0,
+                                    AttributeModifier.Operation.ADD_NUMBER,
+                                    EquipmentSlot.HAND
+                            );
+                            meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummyModifier);
                         }
+
+                        meta.addItemFlags(itemFlag);
                     } catch (IllegalArgumentException e) {
                         plugin.getLogger().warning("Invalid ItemFlag '" + key + "' specified in file: " + file.getName());
                     }
@@ -434,7 +446,25 @@ public class ItemManager {
             ConfigurationSection flagsSection = itemSection.getConfigurationSection("flags");
             if (flagsSection != null) {
                 for (String key : flagsSection.getKeys(false)) {
-                    meta.addItemFlags(ItemFlag.valueOf(key));
+                    try {
+                        ItemFlag flag = ItemFlag.valueOf(key);
+
+                        if (flag == ItemFlag.HIDE_ATTRIBUTES) {
+                            AttributeModifier dummy = new AttributeModifier(
+                                    UUID.randomUUID(),
+                                    "dummy_hide",
+                                    0.0,
+                                    AttributeModifier.Operation.ADD_NUMBER,
+                                    EquipmentSlot.HAND
+                            );
+                            meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+                        }
+
+                        meta.addItemFlags(flag);
+
+                    } catch (IllegalArgumentException e) {
+                        plugin.getLogger().warning("Invalid ItemFlag '" + key + "' specified in file: " + file.getName());
+                    }
                 }
             }
         }
@@ -900,7 +930,21 @@ public class ItemManager {
             for (String key : flagsSection.getKeys(false)) {
                 try {
                     ItemFlag flag = ItemFlag.valueOf(key);
+
+                    if (flag == ItemFlag.HIDE_ATTRIBUTES) {
+                        // Bắt buộc add dummy AttributeModifier để có thể ẩn
+                        AttributeModifier dummy = new AttributeModifier(
+                                UUID.randomUUID(),
+                                "dummy_hide",
+                                0.0,
+                                AttributeModifier.Operation.ADD_NUMBER,
+                                EquipmentSlot.HAND
+                        );
+                        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+                    }
+
                     meta.addItemFlags(flag);
+
                 } catch (IllegalArgumentException e) {
                     plugin.getLogger().warning("Invalid ItemFlag '" + key + "' specified in config. Skipping...");
                 }
@@ -1394,36 +1438,39 @@ public class ItemManager {
             if (!line.contains(placeholder)) continue;
 
             int val = getAttributeValue(container, stat);
+            String prefix = val >= 0 ? "+" : "";
+            String color = ChatColor.WHITE.toString();
+
+            if (val < 0) color = ChatColor.RED.toString();
+            else if (val <= 30) color = ChatColor.WHITE.toString();
+            else if (val <= 50) color = ChatColor.GREEN.toString();
+            else if (val < 100) color = ChatColor.YELLOW.toString();
+            else color = ChatColor.GOLD.toString();
 
             switch (stat) {
                 case "DEX" -> {
                     double dexRatio = val * 0.30;
-                    String dexPlaceholder = String.format("%.2f", dexRatio);
-                    line = line.replace(placeholder, dexPlaceholder);
+                    String formatted = color + prefix + String.format("%.2f", dexRatio);
+                    line = line.replace(placeholder, formatted);
                 }
                 case "XPBONUS" -> {
                     double xpRatio = val * 0.10;
-                    String xpPlaceholder = String.format("%.2f", xpRatio);
-                    line = line.replace(placeholder, xpPlaceholder);
+                    String formatted = color + prefix + String.format("%.2f", xpRatio);
+                    line = line.replace(placeholder, formatted);
                 }
                 case "HP" -> {
-                    line = line.replace(placeholder, String.valueOf(val * 10));
+                    String formatted = color + prefix + (val * 10);
+                    line = line.replace(placeholder, formatted);
                 }
                 case "MP" -> {
-                    line = line.replace(placeholder, String.valueOf(val * 5));
+                    String formatted = color + prefix + (val * 5);
+                    line = line.replace(placeholder, formatted);
                 }
                 case "EVA" -> {
-                    line = line.replace(placeholder, ChatColor.AQUA.toString() + val + "%");
+                    String formatted = ChatColor.AQUA.toString() + prefix + val + "%";
+                    line = line.replace(placeholder, formatted);
                 }
                 default -> {
-                    String prefix = val >= 0 ? "+" : "";
-                    String color = ChatColor.WHITE.toString();
-                    if (val < 0) color = ChatColor.RED.toString();
-                    else if (val <= 30) color = ChatColor.WHITE.toString();
-                    else if (val <= 50) color = ChatColor.GREEN.toString();
-                    else if (val < 100) color = ChatColor.YELLOW.toString();
-                    else color = ChatColor.GOLD.toString();
-
                     String formatted = color + prefix + val;
                     line = line.replace(placeholder, formatted);
                 }
@@ -1431,6 +1478,7 @@ public class ItemManager {
         }
         return line;
     }
+
 
 //    private String replacePlaceholder(String line, String placeholder, PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> dataType, String defaultValue, String warningMessage) {
 //        if (line.contains(placeholder)) {
@@ -2455,68 +2503,58 @@ public class ItemManager {
         display.setBillboard(Display.Billboard.FIXED);
         display.setShadowRadius(0f);
         display.setBrightness(new Display.Brightness(15, 15));
-
-        Bukkit.getLogger().info("[DEBUG] Spawned ItemDisplay with modelId: " + modelIdEffect +
-                " at " + dropLocation.getX() + ", " + dropLocation.getY() + ", " + dropLocation.getZ());
-
-        // Tạo hologram với tên item
-        ItemMeta meta = realItem.getItemMeta();
-        String name = (meta != null && meta.hasDisplayName()) ? meta.getDisplayName() : realItem.getType().name();
-
-        // Tạo hologram tại dropLocation trước, sẽ update vị trí sau
-        Location holoLocation = dropLocation.clone().add(0, heightOffset + 1.0, 0);
-        Bukkit.getLogger().info("[DEBUG] Hologram created with text: " + name + " at " + holoLocation);
-        final Hologram holo = DHAPI.createHologram("holo_" + droppedItem.getUniqueId(), holoLocation, Collections.singletonList(name));
+        display.setVelocity(velocity);
 
         Transformation transformation = display.getTransformation();
         Vector3f newTrans = new Vector3f(transformation.getTranslation());
         newTrans.y += heightOffset;
-
         Transformation newTransformation = new Transformation(
                 newTrans,
-                new Quaternionf().rotateX(0).rotateY(0).rotateZ(0),
+                new Quaternionf(),
                 new Vector3f(1f, 1f, 1f),
                 transformation.getRightRotation()
         );
         display.setTransformation(newTransformation);
 
-        // Task timer để update vị trí - chạy sau 3 tick để đảm bảo item đã có velocity
-        Bukkit.getScheduler().runTaskTimer(Main.getPlugin(), task -> {
-            if (!droppedItem.isValid() || droppedItem.isDead()) {
-                // Cleanup khi item bị pickup hoặc bị remove
-                display.remove();
+        ItemMeta meta = realItem.getItemMeta();
+        String name = (meta != null && meta.hasDisplayName()) ? meta.getDisplayName() : realItem.getType().name();
+
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+            if (!droppedItem.isValid()) return;
+
+            Location startLoc = droppedItem.getLocation().clone().add(0, heightOffset + 1.0, 0);
+            final Hologram holo = DHAPI.createHologram("holo_" + droppedItem.getUniqueId(), startLoc, Collections.singletonList(name));
+
+            itemEffectMap.put(droppedItem.getUniqueId(), display);
+
+            Bukkit.getScheduler().runTaskTimer(Main.getPlugin(), task -> {
+                if (!droppedItem.isValid() || droppedItem.isDead()) {
+                    display.remove();
+                    DHAPI.removeHologram(holo.getName());
+                    itemEffectMap.remove(droppedItem.getUniqueId());
+                    task.cancel();
+                    Bukkit.getLogger().info("[DEBUG] Item or effect removed early due to pickup or death.");
+                } else {
+                    Location itemLoc = droppedItem.getLocation();
+                    DHAPI.moveHologram(holo.getName(), itemLoc.clone().add(0, heightOffset + 1.0, 0));
+                    display.teleport(itemLoc.clone().add(0, heightOffset, 0));
+                }
+            }, 1L, 1L);
+
+            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                if (droppedItem.isValid()) {
+                    droppedItem.remove();
+                    Bukkit.getLogger().info("[DEBUG] Item auto removed after 30s.");
+                }
+                if (display.isValid()) {
+                    display.remove();
+                    Bukkit.getLogger().info("[DEBUG] Display auto removed after 30s.");
+                }
                 DHAPI.removeHologram(holo.getName());
                 itemEffectMap.remove(droppedItem.getUniqueId());
-                task.cancel();
-                Bukkit.getLogger().info("[DEBUG] Item or effect removed early due to pickup or death.");
-            } else {
-                // Update vị trí cho cả hologram và display
-                Location itemLoc = droppedItem.getLocation();
+            }, 20L * 30);
 
-                // Dùng DHAPI.moveHologram thay vì setLocation
-                Location newHoloLoc = itemLoc.clone().add(0, heightOffset + 1.0, 0);
-                DHAPI.moveHologram(holo.getName(), newHoloLoc);
-
-                // Update display location
-                display.teleport(itemLoc.clone().add(0, heightOffset, 0));
-            }
-        }, 3L, 1L); // Bắt đầu sau 3 tick, chạy mỗi tick
-
-        // Task cleanup sau 30 giây
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            if (droppedItem.isValid()) {
-                droppedItem.remove();
-                Bukkit.getLogger().info("[DEBUG] Item auto removed after 30s.");
-            }
-            if (display.isValid()) {
-                display.remove();
-                Bukkit.getLogger().info("[DEBUG] Display auto removed after 30s.");
-            }
-            if (holo != null) DHAPI.removeHologram(holo.getName());
-            itemEffectMap.remove(droppedItem.getUniqueId());
-        }, 20L * 30);
-
-        itemEffectMap.put(droppedItem.getUniqueId(), display);
+        }, 2L);
     }
 
     public ItemDisplay getEffectDisplay(UUID itemId) {

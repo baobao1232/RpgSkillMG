@@ -6,6 +6,8 @@ import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -117,7 +119,7 @@ public class HoiPhongThuc extends Skill {
 
                         caster.swingMainHand();
                         int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.7);
-                        SkillManager.applyStun(finalTarget, timestun);
+                        StatusEffect.apply(finalTarget, timestun, SkillEffects.STUN);
                         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 2201, 2204, levelSkill* 2, 90, 0, 0, 0);
                         caster.getWorld().playSound(
                                 caster.getLocation(),                 // Vị trí phát âm thanh

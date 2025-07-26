@@ -6,6 +6,8 @@ import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
+import king.rpgtest.SkillSystem.Buff.SkillEffects;
+import king.rpgtest.SkillSystem.Buff.StatusEffect;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
@@ -102,8 +104,7 @@ public class KhongDoTuyetDoi extends Skill {
                         LivingEntity target = (LivingEntity) entity;
 
                         // Áp dụng hiệu ứng đóng băng
-                        SkillManager.applyFreeze(target, dura); // Đóng băng mục tiêu trong 5 giây
-
+                        StatusEffect.apply(target,dura, SkillEffects.FREEZE);
                         // Thay block dưới chân mục tiêu thành băng ngẫu nhiên
                         replaceGroundBlocksRandomly(target.getLocation(), Material.ICE, radius, dura);
 
