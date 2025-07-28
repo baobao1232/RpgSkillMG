@@ -498,10 +498,14 @@ public class PlayerDataManager {
 
         switch (key) {
             case "hp" -> {
-                stats.setHP(Math.max(0, stats.getHP() + (isAddition ? intValue : -intValue)));
+                int newHP = stats.getHP() + (isAddition ? intValue : -intValue);
+                stats.setHP(Math.max(0, newHP));
+
                 int maxHP = characterData.getMAXHP();
-                player.setMaxHealth(maxHP);
-                player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+                double safeMaxHP = Math.max(1.0, maxHP);
+
+                player.setMaxHealth(safeMaxHP);
+                player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(safeMaxHP);
                 player.setHealthScale(20.0);
                 player.setHealthScaled(true);
             }

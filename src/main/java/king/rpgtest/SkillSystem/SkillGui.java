@@ -28,72 +28,51 @@ public class SkillGui {
         int playerLevel = playerData.getLEVEL();
         Inventory skillTree = Bukkit.createInventory(player, 54, "Cây Kỹ Năng: " + className);
 
-        // Các vị trí mong muốn cho các skill
         int[] desiredSlots = {0, 2, 4, 6, 19, 21, 23, 36, 38, 41};
-
-        // Biến đếm để duyệt qua danh sách skill
         int slot = 0;
 
-        // Lấy danh sách kỹ năng đã học của người chơi, nếu null thì khởi tạo một HashMap mới
         Map<String, Integer> playerSkills = playerData.getSKILLS();
         if (playerSkills == null) {
             playerSkills = new HashMap<>();
-            playerData.setSKILLS(playerSkills); // Cập nhật lại vào PlayerData
+            playerData.setSKILLS(playerSkills);
         }
 
-        // Tạo một Set để lưu trữ các kỹ năng đã được thêm vào
         Set<String> addedSkills = new HashSet<>();
 
-        // Duyệt qua danh sách skill và đặt chúng vào GUI
         for (Skill skill : skillList) {
-            if (skill.getclassNAME().equals(className)) {
-                // Kiểm tra nếu kỹ năng này đã được thêm vào GUI chưa
-                if (!addedSkills.contains(skill.getName())) {
-                    if (slot < desiredSlots.length) {
-                        int targetSlot = desiredSlots[slot];
-                        ItemStack skillItem = createSkillItem(skill.getName());
-                        Map<String, Integer> prerequisites = skill.getPrerequisites();
-                        StringBuilder prereqString = new StringBuilder();
-                        if (prerequisites != null && !prerequisites.isEmpty()) {
-                            for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
-                                prereqString.append(entry.getKey())
-                                        .append(" cấp ")
-                                        .append(entry.getValue())
-                                        .append(", ");
-                            }
-                            // Xoá dấu phẩy cuối
-                            prereqString.setLength(prereqString.length() - 2);
-                        } else {
-                            prereqString.append("Không có");
-                        }
+            if (!skill.getclassNAME().equals(className)) continue;
+            if (addedSkills.contains(skill.getName())) continue;
+            if (slot >= desiredSlots.length) break;
 
-                        // Kiểm tra xem người chơi đã học kỹ năng này chưa
-                        if (!playerSkills.containsKey(skill.getName())) {
-                            // Nếu chưa học
-                            int unlearnedModelId = 9999;
-                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
-                                    skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(),
-                                    unlearnedModelId, skill.getCast(), player, "skillTree", prereqString.toString());
-                        } else {
-                            // Nếu đã học
-                            skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
-                                    skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(),
-                                    skill.getmodelId(), skill.getCast(), player, "skillTree", prereqString.toString());
-                        }
+            int targetSlot = desiredSlots[slot];
+            ItemStack skillItem = createSkillItem(skill.getName());
 
-                        skillTree.setItem(targetSlot, skillItem);
-                        slot++;
-
-                        // Đánh dấu kỹ năng đã thêm vào GUI
-                        addedSkills.add(skill.getName());
-                    } else {
-                        break; // Đã điền đầy các slot cần thiết
+            // Nếu đã học → thêm full lore
+            if (playerSkills.containsKey(skill.getName())) {
+                Map<String, Integer> prerequisites = skill.getPrerequisites();
+                StringBuilder prereqString = new StringBuilder();
+                if (prerequisites != null && !prerequisites.isEmpty()) {
+                    for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
+                        prereqString.append(entry.getKey()).append(" cấp ").append(entry.getValue()).append(", ");
                     }
+                    prereqString.setLength(prereqString.length() - 2);
+                } else {
+                    prereqString.append("Không có");
                 }
+
+                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
+                        skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(),
+                        skill.getmodelId(), skill.getCast(), player, "skillTree", prereqString.toString());
+            } else {
+                // ❗ Nếu chưa học → lore đơn giản
+                skillItem = SkillLore.addSimpleLore(skillItem, "§cChưa học");
             }
+
+            skillTree.setItem(targetSlot, skillItem);
+            slot++;
+            addedSkills.add(skill.getName());
         }
 
-        // Các item cố định
         skillTree.setItem(53, acceptSkillHotBar());
         skillTree.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
         skillTree.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
@@ -101,111 +80,86 @@ public class SkillGui {
         return skillTree;
     }
 
+
     public static Inventory createSkillGui(Player player, String title) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         String className = playerData.getCLASS();
         int playerLevel = playerData.getLEVEL();
         Inventory gui = Bukkit.createInventory(player, 54, title + " (" + className + ")");
 
-        // Cập nhật vị trí các skill mới
-        int[] skillGuiSlots = {0,1,2,3,4,5,6,9,10,11,12,13,14,15}; // Các slot mới cho skill GUI
-
-        // Lấy danh sách kỹ năng của người chơi
+        int[] skillGuiSlots = {0,1,2,3,4,5,6,9,10,11,12,13,14,15};
         Map<String, Integer> playerSkills = playerData.getSKILLS();
-
         int slotIndex = 0;
 
-        // Duyệt qua danh sách kỹ năng đã học của người chơi và thêm chúng vào GUI
         for (Map.Entry<String, Integer> entry : playerSkills.entrySet()) {
-            if (slotIndex >= skillGuiSlots.length) {
-                break; // Dừng lại nếu đã sử dụng hết các slot mong muốn
-            }
+            if (slotIndex >= skillGuiSlots.length) break;
 
             String skillName = SkillManager.extractName(entry.getKey());
             int skillLevel = entry.getValue();
+            if (skillLevel <= 0) continue; // ❗ Skip kỹ năng chưa học
 
-            // Lấy thông tin kỹ năng từ tên kỹ năng
             Skill skill = getSkillByName(skillName);
-
-            // Kiểm tra nếu người chơi đạt yêu cầu về cấp độ cho kỹ năng
             if (skill != null && playerLevel >= skill.getLevelRequired()) {
                 ItemStack skillItem = createSkillItem(skill.getName());
+
                 Map<String, Integer> prerequisites = skill.getPrerequisites();
                 StringBuilder prereqString = new StringBuilder();
                 if (prerequisites != null && !prerequisites.isEmpty()) {
                     for (Map.Entry<String, Integer> enty : prerequisites.entrySet()) {
-                        prereqString.append(enty.getKey())
-                                .append(" cấp ")
-                                .append(enty.getValue())
-                                .append(", ");
+                        prereqString.append(enty.getKey()).append(" cấp ").append(enty.getValue()).append(", ");
                     }
-                    // Xoá dấu phẩy cuối
                     prereqString.setLength(prereqString.length() - 2);
                 } else {
                     prereqString.append("Không có");
                 }
 
-                // Thêm lore cho item
                 skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
                         skill.getMana(), skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(),
                         skill.getCast(), player, "skill", prereqString.toString());
 
-                // Đặt item vào slot mong muốn
-                int desiredSlot = skillGuiSlots[slotIndex];
-                gui.setItem(desiredSlot, skillItem);
+                gui.setItem(skillGuiSlots[slotIndex], skillItem);
                 slotIndex++;
             }
         }
 
-        // Đặt các kỹ năng trong slot 45 đến 50 (Hotbar)
         Map<Integer, String> slotSkills = playerData.getSLOTSKILL();
         for (Map.Entry<Integer, String> entry : slotSkills.entrySet()) {
             int cacheSlot = entry.getKey();
             String skillName = SkillManager.extractName(entry.getValue());
 
             if (!skillName.isEmpty() && cacheSlot >= 45 && cacheSlot <= 50) {
-                // Lấy thông tin kỹ năng từ tên kỹ năng
                 Skill skill = getSkillByName(skillName);
-                if (skill != null && playerLevel >= skill.getLevelRequired()) {
+                int skillLevel = playerSkills.getOrDefault(skillName, 0);
+                if (skill != null && playerLevel >= skill.getLevelRequired() && skillLevel > 0) {
                     ItemStack skillItem = createSkillItem(skillName);
 
-                    // Tạo chuỗi prerequisites
                     Map<String, Integer> prerequisites = skill.getPrerequisites();
                     StringBuilder prereqString = new StringBuilder();
                     if (prerequisites != null && !prerequisites.isEmpty()) {
                         for (Map.Entry<String, Integer> enty : prerequisites.entrySet()) {
-                            prereqString.append(enty.getKey())  // Lấy key
-                                    .append(" cấp ")
-                                    .append(enty.getValue()) // Lấy value
-                                    .append(", ");
+                            prereqString.append(enty.getKey()).append(" cấp ").append(enty.getValue()).append(", ");
                         }
-                        // Xoá dấu phẩy cuối
                         prereqString.setLength(prereqString.length() - 2);
                     } else {
                         prereqString.append("Không có");
                     }
 
-                    // Thêm lore cho item và truyền prereqString vào
-                    int skillLevel = playerSkills.getOrDefault(skill.getName(), 0);
                     skillItem = SkillLore.addLore(skillItem, skillName, skill.getDamage(), skill.getCooldown(), skill.getMana(),
                             skill.getLevelRequired(), skillLevel, skill.getmaxLevel(), skill.getmodelId(), skill.getCast(),
-                            player, "skill", prereqString.toString()); // Truyền prereqString vào đây
+                            player, "skill", prereqString.toString());
 
                     gui.setItem(cacheSlot, skillItem);
                 }
             }
         }
 
-        // Thêm các item vào các vị trí cuối (Hotbar và các item khác)
-        ItemStack clearHotbarItem = createClearHotbarItem();
         gui.setItem(53, acceptSkillHotBar());
-        gui.setItem(44, clearHotbarItem);
+        gui.setItem(44, createClearHotbarItem());
         gui.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
         gui.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
 
         return gui;
     }
-
 
 
 //    public static Inventory createSkillGui(Player player, List<Skill> skillsList, String title) {

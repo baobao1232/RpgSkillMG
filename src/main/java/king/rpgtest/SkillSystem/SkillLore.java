@@ -15,10 +15,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class SkillLore {
     private static final Map<String, String[]> skillInfoMap = new HashMap<>();
@@ -1321,6 +1318,16 @@ public class SkillLore {
         }
         return item;
     }
+
+    public static ItemStack addSimpleLore(ItemStack item, String line) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setLore(Collections.singletonList(line));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
 
 }
 

@@ -14,6 +14,7 @@ import king.rpgtest.Class.PhapSuNguyenTo.Skills.PassiveSkills.TinhHoaPhapThuat;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.CharacterData;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
@@ -27,10 +28,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerItemHeldEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -882,6 +880,48 @@ public class SkillListener implements Listener {
         } catch (Exception e) {
             Bukkit.getLogger().severe("Failed to delete hologram: " + hologramName);
             e.printStackTrace();
+        }
+    }
+
+    @EventHandler
+    public void onCommand(PlayerCommandPreprocessEvent event) {
+        String msg = event.getMessage();
+        String[] args = msg.split(" ");
+
+        if (args.length == 0) return;
+
+        String cmd = args[0].toLowerCase();
+        if (!cmd.equals("/thor") && !cmd.equals("/smite")) return;
+
+        event.setCancelled(true);
+        Player sender = event.getPlayer();
+
+        if (args.length < 2) {
+            sender.sendMessage("§cCú pháp: " + cmd + " <player>");
+            return;
+        }
+
+        Player target = Bukkit.getPlayerExact(args[1]);
+        if (target == null) {
+            sender.sendMessage("§cKhông tìm thấy người chơi tên: §e" + args[1]);
+            return;
+        }
+
+        // xử lý riêng từng command
+        if (cmd.equals("/thor")) {
+            // ✅ Hiển thị hiệu ứng riêng cho THOR
+            SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2686, 2694, 3, 0, 0, 0, 0);
+            DamageSystem.dealDamage(sender, target, 3, true, false, 1.6);
+
+            target.getWorld().playSound(target.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1f, 1.2f);
+            sender.getWorld().playSound(sender.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 2f);
+
+        } else if (cmd.equals("/smite")) {
+            // ✅ Hiệu ứng riêng cho SMITE
+            target.getWorld().strikeLightningEffect(target.getLocation());
+            DamageSystem.dealDamage(sender, target, 5, true, false, 1.8);
+
+            sender.sendMessage("§6⚡ Bạn đã giáng sét vào §e" + target.getName());
         }
     }
 
