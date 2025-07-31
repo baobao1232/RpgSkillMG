@@ -1,8 +1,10 @@
 package king.rpgtest.Class.PhapSuNguyenTo.Skills;
 
 import king.rpgtest.Main;
+import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
+import king.rpgtest.SkillSystem.SkillManager;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
@@ -13,7 +15,6 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
-import java.util.List;
 import java.util.Map;
 
 public class HoaDiemBaoDan extends Skill {
@@ -49,11 +50,7 @@ public class HoaDiemBaoDan extends Skill {
         World world = caster.getWorld();
         Location baseLoc = caster.getLocation().clone().add(0, 1, 0);
 
-        final Entity target = caster.getNearbyEntities(10, 6, 10).stream()
-                .filter(e -> e instanceof LivingEntity le && le != caster && !le.isDead()
-                        && baseLoc.getDirection().dot(le.getLocation().toVector().subtract(baseLoc.toVector()).normalize()) > 0.9)
-                .findFirst()
-                .orElse(null);
+        LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 10);
 
         if (target == null) {
             caster.sendMessage("§cKhông tìm thấy mục tiêu.");
@@ -63,11 +60,29 @@ public class HoaDiemBaoDan extends Skill {
         Vector backDir = baseLoc.getDirection().normalize().multiply(-1);
         Location spawnLoc = baseLoc.clone().add(backDir.clone().multiply(1.5));
 
-        Vector[] curveOffsets = new Vector[]{
-                new Vector(-1.5, 0, 2), // trái vòng ra trước
-                new Vector(0, 1.8, 2),  // trên vòng ra trước
-                new Vector(1.5, 0, 2)   // phải vòng ra trước
-        };
+        Vector facingDir = baseLoc.getDirection().normalize();
+        Vector[] curveOffsets = new Vector[3];
+
+        for (int i = 0; i < 3; i++) {
+            if (i == 1) {
+                Vector mid = spawnLoc.clone()
+                        .add(new Vector(0, 6.5, 0))
+                        .toVector();
+                curveOffsets[i] = mid.subtract(spawnLoc.toVector());
+            } else {
+                double angleOffset = (i - 1) * 45;
+                double radians = Math.toRadians(angleOffset);
+                Vector rotatedDir = rotateVectorAroundY(facingDir.clone(), radians).normalize();
+
+                double outwardDistance = 8.0;
+                double upwardHeight = 3.5;
+                Vector mid = spawnLoc.clone()
+                        .add(rotatedDir.multiply(outwardDistance))
+                        .add(new Vector(0, upwardHeight, 0)).toVector();
+
+                curveOffsets[i] = mid.subtract(spawnLoc.toVector());
+            }
+        }
 
         for (int i = 0; i < 3; i++) {
             final int index = i;
@@ -76,33 +91,50 @@ public class HoaDiemBaoDan extends Skill {
                 public void run() {
                     ItemDisplay fireball = (ItemDisplay) world.spawnEntity(spawnLoc, EntityType.ITEM_DISPLAY);
                     fireball.setItemStack(createFireballModel());
-                    fireball.setInterpolationDuration(0);
+                    fireball.setInterpolationDuration(10);
+                    fireball.setInterpolationDelay(0);
                     fireball.setTransformation(new Transformation(
                             new Vector3f(), new Quaternionf(), new Vector3f(1, 1, 1), new Quaternionf()
                     ));
 
+                    world.spawnParticle(Particle.FLAME, spawnLoc, 10, 0.1, 0.1, 0.1, 0.01);
+
                     final Location from = spawnLoc.clone();
                     final Location mid = spawnLoc.clone().add(curveOffsets[index]);
-                    final Location to = ((LivingEntity) target).getEyeLocation().clone();
 
                     new BukkitRunnable() {
                         int tick = 0;
+                        final int totalTick = 20; // <-- chỉnh ở đây để tăng tốc bay (gốc là 40, giờ giảm còn 20)
+                        Location lastLoc = from.clone();
 
                         @Override
                         public void run() {
-                            if (tick > 40 || fireball.isDead() || target.isDead()) {
+                            if (tick > totalTick || fireball.isDead() || ((LivingEntity) target).isDead()) {
                                 fireball.remove();
                                 cancel();
                                 return;
                             }
 
-                            double progress = tick / 40.0;
-                            Vector arc = getDoubleArcPosition(from, mid, to, progress);
-                            fireball.teleport(from.clone().add(arc));
+                            double progress = tick / (double) totalTick; // <-- tốc độ bay phụ thuộc vào số tick chia này
+                            Location currentTargetLoc = (target).getEyeLocation().clone();
+                            Vector arc = getDoubleArcPosition(from, mid, currentTargetLoc, progress);
+                            Location currentLoc = from.clone().add(arc);
+                            fireball.teleport(currentLoc);
 
-                            if (fireball.getLocation().distanceSquared(to) < 1.4) {
-                                ((LivingEntity) target).damage(damage, caster);
-                                caster.playSound(fireball.getLocation(), Sound.ENTITY_BLAZE_HURT, 1f, 1.5f);
+                            Particle.DustOptions redDust = new Particle.DustOptions(Color.RED, 1.2f);
+                            world.spawnParticle(Particle.REDSTONE, currentLoc, 3, 0.05, 0.05, 0.05, 0, redDust);
+
+                            Vector motion = currentLoc.toVector().subtract(lastLoc.toVector()).normalize();
+                            if (motion.lengthSquared() > 0.001) {
+                                fireball.setRotation((float) Math.toDegrees(Math.atan2(-motion.getX(), motion.getZ())), 0);
+                            }
+                            lastLoc = currentLoc;
+
+                            if (currentLoc.distanceSquared(currentTargetLoc) < 1.4) {
+                                ( target).damage(damage, caster);
+                                caster.playSound(currentLoc, Sound.ENTITY_BLAZE_HURT, 1f, 1.5f);
+                                DamageSystem.dealDamage(caster, target, damage, true, false, 1.3);
+                                SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
                                 fireball.remove();
                                 cancel();
                             }
@@ -133,5 +165,13 @@ public class HoaDiemBaoDan extends Skill {
         Vector b = p1.clone().multiply(2 * (1 - t) * t);
         Vector c = p2.clone().multiply(t * t);
         return a.add(b).add(c).subtract(p0);
+    }
+
+    private Vector rotateVectorAroundY(Vector vec, double radians) {
+        double cos = Math.cos(radians);
+        double sin = Math.sin(radians);
+        double x = vec.getX() * cos - vec.getZ() * sin;
+        double z = vec.getX() * sin + vec.getZ() * cos;
+        return new Vector(x, vec.getY(), z);
     }
 }

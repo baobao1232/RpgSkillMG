@@ -1079,20 +1079,32 @@ public class PlayerDataManager {
             DHAPI.addHologramLine(hologram, message);
             activeHolograms.add(hologramName);
 
-            // Xóa hologram sau 2 giây
-            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                Hologram holo = DHAPI.getHologram(hologramName);
-                if (holo != null) {
-                    holo.delete();
-                    activeHolograms.remove(hologramName);
+            Location startLoc = hologram.getLocation().clone();
+            double stepY = 0.1;
+            double targetYOffset = 2.0; // Bay lên 2 block
+            new BukkitRunnable() {
+                double movedY = 0;
+
+                @Override
+                public void run() {
+                    if (movedY >= targetYOffset) {
+                        hologram.delete();
+                        activeHolograms.remove(hologramName);
+                        cancel();
+                        return;
+                    }
+
+                    hologram.setLocation(hologram.getLocation().add(0, stepY, 0));
+                    movedY += stepY;
                 }
-            }, 40L);
+            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+
         } catch (Exception e) {
             Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
             e.printStackTrace();
         }
-    }
 
+    }
 
     public static void removeAllHolograms() {
         for (String holoName : new HashSet<>(activeHolograms)) {

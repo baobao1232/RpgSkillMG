@@ -183,6 +183,7 @@ king\rpgtest\Class\PhapSuNguyenTo\Skills\BuffSkills\ChuyenTamToanPhan.class
 king\rpgtest\Class\ThuatSi\ThuatSiSkills.class
 king\rpgtest\SkillSystem\SkillManager.class
 king\rpgtest\effect\FireBallEffect.class
+king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$1$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\AnhSangPhuocLanh$1.class
 king\rpgtest\Class\XaThu\Skills\ViemTienTruyTung.class
 king\rpgtest\Papi\ManaPlaceholderExpansion.class
@@ -238,6 +239,7 @@ king\rpgtest\PlayerDeathSystem\SoulSystem\SoulListener.class
 king\rpgtest\Class\Newbie\Skills\XungKich.class
 king\rpgtest\Class\PhapSuNguyenTo\PhapSuNguyenToListener.class
 king\rpgtest\SkillSystem\Buff\Buff$1.class
+king\rpgtest\PlayerData\PlayerDataManager$1.class
 king\rpgtest\PlayerData\PlayerTopEntry.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat$1$2$1.class
 king\rpgtest\Class\XaThu\Skills\TrongLucTien.class
@@ -258,7 +260,6 @@ king\rpgtest\Class\KiemKhach\Skills\BuffSkills\KiemDinhThienHa$1.class
 king\rpgtest\effect\CastSkillParticles.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien.class
 king\rpgtest\PlayerData\PlayerDataManager.class
-king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$2.class
 king\rpgtest\Main.class
 king\rpgtest\PlayerDeathSystem\PlayerDeathGUI.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$3.class
