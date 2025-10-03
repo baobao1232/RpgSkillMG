@@ -23,8 +23,8 @@ public class XuyenVanTien extends Skill {
 
     // Lưu trữ trạng thái của các block đã biến thành băng
 
-    public XuyenVanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
+    public XuyenVanTien(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites, String sound) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites, sound);
     }
     private Map<Location, Material> originalBlocks = new HashMap<>();
     String name = super.getName();

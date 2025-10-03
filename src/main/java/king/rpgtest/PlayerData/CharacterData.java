@@ -252,7 +252,7 @@ public class CharacterData {
         return PlayerData.getExpRequirementForLevel(this.LEVEL + 1);  // Trả về EXP yêu cầu cho cấp độ tiếp theo
     }
 
-    public void consumeFoodToRestoreMP(int foodLevel, Player player) {
+    public void consumeFoodToRestoreMP(int foodLevel, Player player, CharacterData data) {
         int mpRestoreAmount = 0;
         if (foodLevel >= 10 && foodLevel < 20) {
             mpRestoreAmount = 1;
@@ -260,10 +260,17 @@ public class CharacterData {
             mpRestoreAmount = 2;
         }
 
+        // Lấy MP Regen từ stats và chuẩn hóa: mỗi 10 điểm regen = +1 MP/s
+        int rawMpRegen = data.getSTATS().getMpRegen();
+        int mpRegenBonus = (int)(rawMpRegen * 0.1); // chuẩn hóa lại
+
+        mpRestoreAmount += mpRegenBonus;
+
         if (mpRestoreAmount > 0) {
             restoreMP(mpRestoreAmount, player, foodLevel);
         }
     }
+
 
     public void restoreMP(int mpRestoreAmount, Player player, int foodLevel) {
         int currentMP = getCURRENTMP();
@@ -289,6 +296,26 @@ public class CharacterData {
             setCURRENTMP(newMP);
         }
     }
+
+    public void autoRegenHP(Player player, CharacterData data) {
+        int rawHpRegen = data.getSTATS().getHpRegen();
+
+        if (rawHpRegen <= 1) {
+            return;
+        }
+
+        int hpRegenBonus = (int)(rawHpRegen * 0.1);
+        int currentHP = (int) player.getHealth();
+        int maxHP = getMAXHP();
+
+
+        if (currentHP < maxHP && hpRegenBonus > 0) {
+            int newHP = Math.min(currentHP + hpRegenBonus, maxHP);
+            player.setHealth(newHP);
+            PlayerDataManager.showHologram(player, "buff", hpRegenBonus);
+        }
+    }
+
 
     // Getter và Setter cho Location
     public Location getLocation() {

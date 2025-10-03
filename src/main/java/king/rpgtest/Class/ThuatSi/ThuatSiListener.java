@@ -57,10 +57,14 @@ public class ThuatSiListener implements Listener {
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         CharacterData data = PlayerDataManager.getCharacterData(player);
 
-        if (ItemManager.isWeaponItem(itemInHand) && event.getAction().isLeftClick()) {
-            event.setCancelled(true);
-            return;
+        if (ItemManager.isWeaponItem(itemInHand)) {
+            Action action = event.getAction();
+            if (action == Action.LEFT_CLICK_AIR || action == Action.LEFT_CLICK_BLOCK) {
+                event.setCancelled(true);
+                return;
+            }
         }
+
         if (ItemManager.isWeaponItem(itemInHand) && event.getAction() == Action.RIGHT_CLICK_AIR) {
 
             if (data == null || !data.getCLASS().equalsIgnoreCase("THUATSI")) return;

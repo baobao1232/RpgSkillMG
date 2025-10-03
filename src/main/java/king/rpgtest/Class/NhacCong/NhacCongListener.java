@@ -50,7 +50,8 @@ public class NhacCongListener {
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         CharacterData data = PlayerDataManager.getCharacterData(player);
 
-        if (ItemManager.isWeaponItem(itemInHand) && event.getAction().isLeftClick()) {
+        if (ItemManager.isWeapon(itemInHand) &&
+                (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK)) {
             event.setCancelled(true);
             return;
         }

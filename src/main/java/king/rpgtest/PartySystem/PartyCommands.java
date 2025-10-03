@@ -1,7 +1,10 @@
 package king.rpgtest.PartySystem;
 
 import king.rpgtest.ChatSystem.ChatListener;
+import king.rpgtest.ChatSystem.ChatManager;
 import net.kyori.adventure.text.Component;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
@@ -9,6 +12,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -181,6 +186,13 @@ public class PartyCommands implements CommandExecutor {
                     player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả");
                     return true;
                 }
+                UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
+                List<Player> partyMembers = partyManager.getPartyLeader(Bukkit.getPlayer(leaderUUID));
+
+                if(leaderUUID == null){
+                    player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
+                    return true;
+                }
 
                 StringBuilder messageBuilder  = new StringBuilder();
                 for(int i = 1; i < args.length; i++){
@@ -190,22 +202,31 @@ public class PartyCommands implements CommandExecutor {
                 String message = messageBuilder.toString().trim();
 
                 // Xử lý chèn item nếu có [i]
-                Component finalMessage;
+                BaseComponent[] finalMessage;
                 if (message.contains("[i]")) {
-                    Component itemComponent = ChatListener.getItemComponent(player);
+                    BaseComponent[] itemComponent = ChatManager.getItemComponent(player);
                     if (itemComponent == null) {
                         player.sendMessage(PartyManager.prefix + "Bạn cần cầm vật phẩm để chèn [i] vào tin nhắn.");
                         return true;
                     }
 
                     String[] parts = message.split("\\[i\\]", 2);
-                    finalMessage = Component.text()
-                            .append(Component.text(parts[0]))
-                            .append(itemComponent)
-                            .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
-                            .build();
+
+                    List<BaseComponent> components = new ArrayList<>();
+                    components.addAll(Arrays.asList(TextComponent.fromLegacyText(parts[0])));
+                    components.addAll(Arrays.asList(itemComponent));
+                    if (parts.length > 1) {
+                        components.addAll(Arrays.asList(TextComponent.fromLegacyText(parts[1])));
+                    }
+
+                    finalMessage = components.toArray(new BaseComponent[0]);
                 } else {
-                    finalMessage = Component.text(message);
+                    finalMessage = TextComponent.fromLegacyText(message);
+                }
+
+                // Gửi message
+                for (Player member : partyMembers) {
+                    member.spigot().sendMessage(finalMessage);
                 }
 
                 // Gửi tin nhắn Component tới party

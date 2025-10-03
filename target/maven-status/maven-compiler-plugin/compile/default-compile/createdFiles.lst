@@ -98,6 +98,7 @@ king\rpgtest\Class\KiSi\Skills\LacPhuongKich$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$1$1.class
+king\rpgtest\PlayerData\Camfires\CampfireData$1.class
 king\rpgtest\SkillSystem\SkillManager$2.class
 king\rpgtest\Class\Newbie\NewbieSkills.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich.class
@@ -194,6 +195,7 @@ king\rpgtest\Class\ThuatSi\Skills\BongLua.class
 king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam$1.class
 king\rpgtest\PartySystem\PartyData.class
 king\rpgtest\Class\XaThu\Skills\XuyenVanTien$1.class
+king\rpgtest\PlayerData\Camfires\CampfireData.class
 king\rpgtest\Class\XaThu\Skills\LoanKichTien$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang$2.class
 king\rpgtest\SkillSystem\SkillListener.class
@@ -231,6 +233,7 @@ king\rpgtest\SkillSystem\Buff\StatusEffect$DisplayType.class
 king\rpgtest\ItemSystem\Item.class
 king\rpgtest\Class\ThuatSi\Skills\BaoLietHoa.class
 king\rpgtest\ItemSystem\ItemListener$2.class
+king\rpgtest\PlayerData\PlayerDataListener$4.class
 king\rpgtest\effect\HinhThoi$1.class
 king\rpgtest\effect\SlashEffect.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\PhanCongBaoTap$1.class
@@ -283,6 +286,7 @@ king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$3.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$3.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$3.class
+king\rpgtest\effect\CircleRun$1.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\ItemSystem\ItemManager.class
 king\rpgtest\SelectCharacter\CharacterManager.class
@@ -320,12 +324,14 @@ king\rpgtest\Class\ThuatSi\Skills\QuyAm$1.class
 king\rpgtest\effect\HieuUngTest$1.class
 king\rpgtest\PlayerGUI\PlayerTopGui.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe$1.class
+king\rpgtest\PlayerData\Camfires\CampfireManager.class
 king\rpgtest\Commands$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang.class
 king\rpgtest\effect\HinhVuong$1.class
 king\rpgtest\PlayerUntil.class
 king\rpgtest\Commands.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\LietDiemXungKich.class
+king\rpgtest\effect\CircleRun.class
 king\rpgtest\HorseSystem\HorseTaskClear.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$2.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet$4.class

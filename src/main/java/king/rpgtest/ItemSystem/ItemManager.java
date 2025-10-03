@@ -5,14 +5,11 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.Pair;
-import com.sk89q.worldedit.math.Vector3;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
@@ -52,7 +49,8 @@ public class ItemManager {
     private static final Map<UUID, ItemDisplay> itemEffectMap = new HashMap<>();
     private static final Pattern GRADIENT_PATTERN = Pattern.compile("<gradient:((#?[A-Fa-f0-9]{6}:?)+)>(.*?)</gradient>");
     public static final List<String> VALID_STATS = Arrays.asList(
-            "STR", "DEX", "AP", "DEF", "ID", "HP", "MP", "SPD", "EVA", "BA", "XPBONUS", "ATKSPD", "CDR"
+            "STR", "DEX", "AP", "DEF", "ID", "HP", "MP", "SPD", "EVA", "BA", "XPBONUS", "ATKSPD", "CDR",
+            "HPREGEN", "MPREGEN"
     );
 
     public static final List<String> VALID_ELEMENTS = Arrays.asList(
@@ -342,7 +340,7 @@ public class ItemManager {
 
             for (String stat : VALID_STATS) {
                 boolean applyToItem =
-                        (isArmor(itemStack) && Arrays.asList("STR", "HP", "DEF", "DEX", "MP", "SPD", "BA").contains(stat)) ||
+                        (isArmor(itemStack) && Arrays.asList("STR", "HP", "DEF", "DEX", "MP", "SPD", "BA", "HPREGEN", "MPREGEN").contains(stat)) ||
                                 ((isWeapon(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) && Arrays.asList("STR", "DEX", "AP", "ID", "BA").contains(stat));
 
                 if (applyToItem) {
@@ -956,7 +954,7 @@ public class ItemManager {
 
             for (String stat : VALID_STATS) {
                 if (isArmor(itemStack)) {
-                    if (!Arrays.asList("STR", "HP", "DEF", "DEX", "MP", "SPD", "BA").contains(stat)) continue;
+                    if (!Arrays.asList("STR", "HP", "DEF", "DEX", "MP", "SPD", "BA", "HPREGEN", "MPREGEN").contains(stat)) continue;
                 } else if (isWeapon(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
                     if (!Arrays.asList("STR", "DEX", "AP", "ID", "BA").contains(stat)) continue;
                 }
@@ -1094,7 +1092,7 @@ public class ItemManager {
         }
 
         // Trả về null nếu không tìm thấy tệp YAML phù hợp
-        plugin.getLogger().info("File not found: " + fileName);
+        plugin.getLogger().info("1: File not found: " + fileName);
         return null;
     }
 
@@ -1117,7 +1115,7 @@ public class ItemManager {
         }
 
         // Trả về null nếu không tìm thấy tệp YAML phù hợp
-        plugin.getLogger().info("File not found: " + fileName);
+        plugin.getLogger().info("2 File not found: " + fileName);
         return null;
     }
 
@@ -1464,6 +1462,16 @@ public class ItemManager {
                 }
                 case "MP" -> {
                     String formatted = color + prefix + (val * 5);
+                    line = line.replace(placeholder, formatted);
+                }
+                case "HPREGEN" -> {
+                    double regenRatio = ((double) val) * 0.1;
+                    String formatted = ChatColor.GREEN.toString() + prefix + String.format("%.1f", regenRatio) + "/s";
+                    line = line.replace(placeholder, formatted);
+                }
+                case "MPREGEN" -> {
+                    double regenRatio = ((double) val) * 0.1;
+                    String formatted = ChatColor.AQUA.toString() + prefix + String.format("%.1f", regenRatio) + "/s";
                     line = line.replace(placeholder, formatted);
                 }
                 case "EVA" -> {
@@ -2565,5 +2573,14 @@ public class ItemManager {
         itemEffectMap.remove(itemId);
     }
 
+    public static void cleanupAllDrops() {
+        for (UUID itemId : itemEffectMap.keySet()) {
+            Display display = itemEffectMap.get(itemId);
+            if (display != null && display.isValid()) {
+                display.remove();
+            }
+        }
+        itemEffectMap.clear();
+    }
 
 }

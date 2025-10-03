@@ -1,7 +1,10 @@
 package king.rpgtest.PartySystem;
 
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -148,24 +151,29 @@ public class PartyManager {
         }
     }
 
-    public void sendPartyChat(Player sender, Component message) {
+    public void sendPartyChat(Player sender, BaseComponent[] message) {
         UUID senderUUID = getLeaderUUIDByPlayer(sender);
         if (senderUUID != null) {
             List<Player> partyMembers = parties.get(senderUUID);
             if (partyMembers != null) {
-                for (Player member : partyMembers) {
-                    Component partyPrefix = Component.text("[Party] ")
-                            .color(NamedTextColor.AQUA)
-                            .append(Component.text(sender.getName() + ": ").color(NamedTextColor.WHITE));
+                // Tạo prefix dạng String và convert sang BaseComponent[]
+                String prefixText = "§b[Party] §f" + sender.getName() + ": ";
+                BaseComponent[] prefixComponents = TextComponent.fromLegacyText(prefixText);
 
-                    member.sendMessage(partyPrefix.append(message));
+                // Kết hợp prefix + message
+                BaseComponent[] finalMessage = new BaseComponent[prefixComponents.length + message.length];
+                System.arraycopy(prefixComponents, 0, finalMessage, 0, prefixComponents.length);
+                System.arraycopy(message, 0, finalMessage, prefixComponents.length, message.length);
+
+                for (Player member : partyMembers) {
+                    member.spigot().sendMessage(finalMessage);
                 }
                 return;
             }
         }
-        sender.sendMessage(Component.text(prefix + "Bạn không có trong một nhóm."));
-    }
 
+        sender.sendMessage(prefix + "Bạn không có trong một nhóm.");
+    }
 
     public static int getPartySize(Player player) {
         UUID leaderUUID = getLeaderUUIDByPlayer(player);

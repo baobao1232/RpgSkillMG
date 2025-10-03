@@ -10,10 +10,8 @@ import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.LastDamagerTracker;
-import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.effect.HealParticles;
-import king.rpgtest.effect.HieuUngTest;
 import king.rpgtest.effect.MagicEffect;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -25,14 +23,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.player.PlayerAttemptPickupItemEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
@@ -763,8 +757,9 @@ public class ItemListener implements Listener {
     }
 
     @EventHandler
-    public void onItemPickup(PlayerAttemptPickupItemEvent event) {
-        Player player = event.getPlayer();
+    public void onItemPickup(EntityPickupItemEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+
         Item item = event.getItem();
         UUID killerId = dropOwnershipMap.get(item.getUniqueId());
 
@@ -783,7 +778,6 @@ public class ItemListener implements Listener {
             itemManager.removeEffectDisplay(item.getUniqueId());
         }
     }
-
 
     //Giam dinh
     @EventHandler

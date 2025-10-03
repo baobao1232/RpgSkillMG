@@ -24,8 +24,8 @@ import static king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener.phapsu_Co
 
 public class AmDaPhiAnh extends Skill {
 
-    public AmDaPhiAnh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites);
+    public AmDaPhiAnh(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites, String sound) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission,level, maxlevel, modelId, cast, prerequisites, sound);
     }
     private final String name = super.getName();
 

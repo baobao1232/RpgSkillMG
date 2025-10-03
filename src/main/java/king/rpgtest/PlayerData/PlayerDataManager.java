@@ -98,7 +98,7 @@ public class PlayerDataManager {
                     return;
                 }
             } else {
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0);
+                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,0,0);
                 String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
                 Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
                 String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
@@ -504,6 +504,11 @@ public class PlayerDataManager {
                 int maxHP = characterData.getMAXHP();
                 double safeMaxHP = Math.max(1.0, maxHP);
 
+                // Gán lại CURRENTHP nếu đang cao hơn MAXHP
+                if (characterData.getCURRENTHP() > safeMaxHP) {
+                    characterData.setCURRENTHP((int) safeMaxHP);
+                }
+
                 player.setMaxHealth(safeMaxHP);
                 player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(safeMaxHP);
                 player.setHealthScale(20.0);
@@ -539,6 +544,8 @@ public class PlayerDataManager {
                 characterData.setSOUL(Math.min(newSoul, 100));
             }
             case "id" -> stats.setID(Math.max(0, stats.getID() + (isAddition ? intValue : -intValue)));
+            case "hpregen" -> stats.setHpRegen(Math.max(0, stats.getHpRegen() + (isAddition ? intValue : -intValue)));
+            case "mpregen" -> stats.setMpRegen(Math.max(0, stats.getMpRegen() + (isAddition ? intValue : -intValue)));
             case "fire", "poison", "wilted", "ice" -> {
                 int currentElement = elements.getOrDefault(key.toUpperCase(), 0);
                 elements.put(key.toUpperCase(), Math.max(0, currentElement + (isAddition ? intValue : -intValue)));
@@ -547,13 +554,13 @@ public class PlayerDataManager {
                 double newCDR = stats.getCDR() + (isAddition ? doubleValue : -doubleValue);
                 stats.setCDR(Math.max(0.0, newCDR));
             }
+
             default -> Bukkit.getLogger().info("Loại chỉ số không hợp lệ: " + statType);
         }
 
         characterData.setSTATS(stats);
         Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
     }
-
 
 //    public static void modifyStat(UUID playerUUID, String statType, Number value, boolean isAddition) {
 //        PlayerData playerData = playerDataCache.get(playerUUID);
@@ -805,7 +812,7 @@ public class PlayerDataManager {
                 characterData.setCLASS("NEWBIE");  // Lớp mặc định
                 characterData.setSUBCLASS(new ArrayList<>());
                 characterData.setSTATS(new Stats( // Reset tất cả stats về mặc định
-                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0,0, 0
+                        1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0,0, 0,0,0
                 ));
                 characterData.setMAXHP(10);
                 characterData.setMAXMP(5);      // Max MP
@@ -1037,25 +1044,22 @@ public class PlayerDataManager {
 
     public static void showHologram(Entity entity, String type, int amount) {
         Location entityLocation = entity.getLocation();
-        double yOffset = 1.0; // Độ cao của hologram
-        double distanceOffset = 1.0; // Khoảng cách sau lưng entity
+        double yOffset = 1.0;
+        double distanceOffset = 1.0;
 
-        // Lấy hướng của entity và đảo ngược lại để đặt hologram sau lưng
         Vector direction = entityLocation.getDirection().normalize().multiply(-distanceOffset);
 
-        // Thêm yếu tố random để không xuất hiện cố định một chỗ
-        double randomOffsetX = (Math.random() * 0.6) - 0.3; // Ngẫu nhiên trong khoảng [-0.3, 0.3]
+        double randomOffsetX = (Math.random() * 0.6) - 0.3;
         double randomOffsetZ = (Math.random() * 0.6) - 0.3;
 
         Location location = entityLocation.clone()
-                .add(direction) // Đưa ra sau lưng
-                .add(randomOffsetX, yOffset, randomOffsetZ); // Thêm độ lệch ngẫu nhiên và chiều cao
+                .add(direction)
+                .add(randomOffsetX, yOffset, randomOffsetZ);
 
-        // Tạo thông điệp hologram dựa trên type
         String message;
         switch (type.toLowerCase()) {
             case "attack":
-                message = "§fᎈ§c " + amount;
+                message = "§fᏈ§c " + amount;
                 break;
             case "buff":
                 message = ChatColor.of("#36ff94") + "+ " + amount;
@@ -1067,7 +1071,7 @@ public class PlayerDataManager {
                 message = ChatColor.of("#d7f542") + " " + amount + " Exp";
                 break;
             case "phandon":
-                message = "§fᎤ " + ChatColor.of("#d7f542") + "ᎍ " + amount;
+                message = "§fᎤ " + ChatColor.of("#d7f542") + "Ꮝ " + amount;
                 break;
             default:
                 return;
@@ -1080,8 +1084,9 @@ public class PlayerDataManager {
             activeHolograms.add(hologramName);
 
             Location startLoc = hologram.getLocation().clone();
-            double stepY = 0.1;
-            double targetYOffset = 2.0; // Bay lên 2 block
+            double stepY = 0.05;              // Chậm hơn để dễ thấy
+            double targetYOffset = 1.2;       // Trôi lên khoảng 1.2 block
+
             new BukkitRunnable() {
                 double movedY = 0;
 
@@ -1103,7 +1108,6 @@ public class PlayerDataManager {
             Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
             e.printStackTrace();
         }
-
     }
 
     public static void removeAllHolograms() {
@@ -1471,14 +1475,14 @@ public class PlayerDataManager {
     public static void removePlayerSuffix(Player player) {
         Team team = scoreboard.getTeam(player.getName());
         if (team != null) {
-            team.removeEntry(player.getName());
-            team.unregister();
+            team.setSuffix(""); // Chỉ xoá suffix
+            // KHÔNG xoá team, giữ nguyên prefix
         }
 
-        // Xóa suffix trong TAB
-        player.setPlayerListName(player.getName());
+        player.setPlayerListName(team != null
+                ? team.getPrefix() + player.getName() // Giữ nguyên prefix
+                : player.getName());
 
-        // Cập nhật Scoreboard cho tất cả người chơi
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             onlinePlayer.setScoreboard(scoreboard);
         }
@@ -1538,4 +1542,5 @@ public class PlayerDataManager {
             player.sendMessage("Player data not found.");
         }
     }
+
 }

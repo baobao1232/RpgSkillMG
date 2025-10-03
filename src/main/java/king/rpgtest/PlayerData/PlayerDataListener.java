@@ -8,6 +8,8 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.PartySystem.PartyGui;
 import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.Camfires.CampfireData;
+import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.QuestsSystem.QuestsGui;
 import king.rpgtest.QuestsSystem.QuestsGuiListener;
@@ -149,12 +151,32 @@ public class PlayerDataListener implements Listener {
                     if (playerData != null) {
                         // Gọi phương thức consumeFoodToRestoreMP với foodLevel của người chơi
                         int foodLevel = player.getFoodLevel();
-                        playerData.consumeFoodToRestoreMP(foodLevel, player);
+                        playerData.consumeFoodToRestoreMP(foodLevel, player, playerData);
                     }
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 20, 20); // Chạy mỗi 1 giây (20 ticks)
     }
+
+    public static void startHPRegenTask() {
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                for (Player player : Bukkit.getOnlinePlayers()) {
+                    double currentHP = player.getHealth();
+                    double maxHP = player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue();
+
+                    if (currentHP >= maxHP) continue;
+
+                    CharacterData data = PlayerDataManager.getCharacterData(player);
+                    if (data != null) {
+                        data.autoRegenHP(player, data);
+                    }
+                }
+            }
+        }.runTaskTimer(Main.getPlugin(), 20L, 20L); // mỗi giây
+    }
+
 
 
     // Phương thức cập nhật MP
@@ -185,44 +207,83 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onExpChange(PlayerExpChangeEvent event) {
         Player player = event.getPlayer();
-        int totalExpChange = event.getAmount();
+        int baseExp = event.getAmount();
 
-        // Tính toán tỷ lệ exp cần chia cho mỗi thành viên trong nhóm
-        double expPercentage = 0.10; // 2% exp
-        int expToShare = (int) (totalExpChange * expPercentage); // Tính exp cần chia sẻ
-        for (Player member : partyManager.getPartyMembers(player)) {
-            // Loại bỏ việc chia sẻ exp cho chính người gửi
-            if (member.equals(player)) {
-                continue;
-            }
-            // Kiểm tra khoảng cách giữa người chơi gửi và thành viên trong nhóm
-            double distance = player.getLocation().distance(member.getLocation());
-            if (distance <= 30) { // Nếu khoảng cách nhỏ hơn hoặc bằng 30m
-                // Gọi phương thức cập nhật kinh nghiệm và cấp độ của thành viên trong nhóm
+        // ====== Party share ======
+        double sharePercent = 0.10; // 10%
+        int expToShare = (int) (baseExp * sharePercent);
+
+        for (Player member : PartyManager.getPartyMembers(player)) {
+            if (!member.equals(player)
+                    && member.getWorld().equals(player.getWorld())
+                    && member.getLocation().distance(player.getLocation()) <= 30) {
+
                 PlayerDataManager.updatePlayerExpAndLevel(member, expToShare);
                 PlayerDataManager.showHologram(member, "exp", expToShare);
-                // Gửi tin nhắn thông báo về số exp mà họ nhận được
-                //member.sendMessage(ChatColor.GREEN + "Bạn đã nhận được " + expToShare + " exp.");
-            } else {
-                // Không chia sẻ exp nếu khoảng cách lớn hơn 30m
-                //member.sendMessage(ChatColor.RED + "Bạn đang ở quá xa để nhận được exp từ thành viên " + player.getName());
             }
         }
+
+        // ====== Bonus cá nhân (XPBONUS) ======
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int xpBonus = playerData.getSTATS().getXPBONUS();
-        if (xpBonus > 0){
-            double xpBonusPercentage = xpBonus * 0.10 / 100.0;
-            int bonusExp = (int) (totalExpChange * xpBonusPercentage);
-            totalExpChange += bonusExp;
-            PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
-//            player.sendMessage("a");
-//            player.sendMessage("Bonus: " + bonusExp);
-        }else{
-            PlayerDataManager.updatePlayerExpAndLevel(player, totalExpChange);
-            //player.sendMessage("b");
+        int finalExp = baseExp;
+
+        if (xpBonus > 0) {
+            double bonusRate = xpBonus * 0.10 / 100.0; // 10 xpbonus = +1%
+            int bonusExp = (int) (baseExp * bonusRate);
+            finalExp += bonusExp;
         }
-        PlayerDataManager.showHologram(player, "exp", totalExpChange);
+
+        // ====== Bonus từ lửa trại ======
+        List<Player> partyMembers = PartyManager.getPartyMembers(player);
+        double radius = 20.0;
+
+        if (partyMembers == null || partyMembers.size() <= 1) {
+            // --- Không có party: chỉ check campfire của chính chủ ---
+            CampfireData campfire = CampfireManager.getCampfire(player.getUniqueId());
+            if (campfire != null && campfire.getCampfireEntity() != null && campfire.getCampfireEntity().isValid()) {
+                if (player.getWorld().equals(campfire.getCampfireEntity().getWorld())
+                        && player.getLocation().distance(campfire.getCampfireEntity().getLocation()) <= radius) {
+
+                    int campfireBonus = (int) (finalExp * 0.20); // +20%
+                    finalExp += campfireBonus;
+                    PlayerDataManager.showHologram(player, "exp", campfireBonus);
+                }
+            }
+        } else {
+            // --- Có party: chỉ cần 1 campfire active ---
+            CampfireData activeCampfire = null;
+
+            for (Player member : partyMembers) {
+                CampfireData campfire = CampfireManager.getCampfire(member.getUniqueId());
+                if (campfire != null && campfire.getCampfireEntity() != null && campfire.getCampfireEntity().isValid()) {
+                    activeCampfire = campfire;
+                    break;
+                }
+            }
+
+            if (activeCampfire != null) {
+                for (Player member : partyMembers) {
+                    if (member.getWorld().equals(activeCampfire.getCampfireEntity().getWorld())
+                            && member.getLocation().distance(activeCampfire.getCampfireEntity().getLocation()) <= radius) {
+
+                        int campfireBonus = (int) (finalExp * 0.20); // +20%
+                        if (member.equals(player)) {
+                            finalExp += campfireBonus; // tăng cho người nhặt exp
+                        } else {
+                            PlayerDataManager.updatePlayerExpAndLevel(member, campfireBonus);
+                        }
+                        PlayerDataManager.showHologram(member, "exp", campfireBonus);
+                    }
+                }
+            }
+        }
+
+        // set exp cuối cùng cho người nhặt
+        event.setAmount(finalExp);
+        PlayerDataManager.showHologram(player, "exp", finalExp);
     }
+
 
     @EventHandler
     public void onPlayerLevelup(PlayerLevelChangeEvent event) {

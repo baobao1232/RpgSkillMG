@@ -39,6 +39,7 @@ import king.rpgtest.PartySystem.PartyCommands;
 import king.rpgtest.PartySystem.PartyListener;
 import king.rpgtest.PartySystem.PartyManager;
 import king.rpgtest.PlayerData.ActionBarManager;
+import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -145,7 +146,8 @@ public class Main extends JavaPlugin {
 
         PlayerDataManager.saveAllPlayerDataToJson();
         PlayerDataManager.removeAllHolograms();
-
+        CampfireManager.cleanupAll();
+        ItemManager.cleanupAllDrops();
         // Lưu tất cả dữ liệu skin
         if (itemSkinManager != null) {
             itemSkinManager.saveAll();
@@ -157,6 +159,7 @@ public class Main extends JavaPlugin {
 
         getLogger().info("RPGTEST đã được tắt");
         instance = null;
+
         getLogger().info(String.format("[%s] Disabled Version %s", getDescription().getName(), getDescription().getVersion()));
     }
 
@@ -215,6 +218,7 @@ public class Main extends JavaPlugin {
         getLogger().info("RPGTEST đã được kích hoạt");
 
         PlayerDataListener.startMPRegenerationTask();
+        PlayerDataListener.startHPRegenTask();
         PlayerDataListener.startInventoryCheckTask();
         PlayerDataListener.startAutoSaveTask();
         ActionBarManager.startGlobalActionBarTask();

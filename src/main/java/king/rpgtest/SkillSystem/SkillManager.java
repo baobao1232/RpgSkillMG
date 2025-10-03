@@ -92,6 +92,7 @@ public class SkillManager {
                 int maxLevel = config.getInt(key + ".max_level");
                 int modelId = config.getInt(key + ".model_id");
                 String skillOrder = config.getString(key + ".skill_order", "");
+                String sound = config.getString(key + ".sound", "ENTITY_GENERIC_EXPLODE"); // default nếu không có
 
                 Map<String, Integer> prerequisites = new HashMap<>();
                 if (config.contains(key + ".prerequisites")) {
@@ -103,10 +104,11 @@ public class SkillManager {
                 Skill skill = skillClass.getConstructor(
                         String.class, int.class, int.class, int.class, int.class,
                         String.class, int.class, int.class, int.class,
-                        String.class, Map.class
-                ).newInstance(name, level, damage , cooldown, mana, className,
-                        skillLevel, maxLevel, modelId, skillOrder, prerequisites);
-                Bukkit.getLogger().info("Skill: " + name + ", Level: " + level + ", Mana: " + mana + ", Damage: " + damage);
+                        String.class, Map.class, String.class
+                ).newInstance(name, level, damage, cooldown, mana, className,
+                        skillLevel, maxLevel, modelId, skillOrder, prerequisites, sound);
+
+                Bukkit.getLogger().info("Skill: " + name + " | Sound: " + sound);
 
                 SkillManager.getSkillsList().add(skill);
             } catch (Exception e) {
@@ -115,6 +117,7 @@ public class SkillManager {
             }
         }
     }
+
 
     public static List<Skill> getSkillsList() {
         return skillsList;
@@ -126,16 +129,12 @@ public class SkillManager {
 
     public long useSkill(Player player, int skillIndex, int hotbarSlot) {
         ItemStack item = player.getInventory().getItemInMainHand();
-
         if (!ItemManager.checkAndWarn(player, item)) return -1;
-
         if (!WorldGuardHook.isPvPEnabled(player.getLocation())) {
             player.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng trong khu vực an toàn!");
             return -1;
         }
-
         if (!isValidIndex(skillIndex, skillsList.size()) || !isValidIndex(hotbarSlot, 9)) return -1;
-
 
         Skill skill = skillsList.get(skillIndex);
 
@@ -162,7 +161,6 @@ public class SkillManager {
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
             setCooldown(player, skill.getName(), reducedCooldown);
             updateItemStack(player, skill, reducedCooldown, hotbarSlot);
-
             new BukkitRunnable() {
                 @Override
                 public void run() {
@@ -1086,5 +1084,7 @@ public class SkillManager {
         player.sendMessage(ChatColor.GREEN + "Đã học kỹ năng: " + skillName);
         return true;
     }
+
+
 
 }

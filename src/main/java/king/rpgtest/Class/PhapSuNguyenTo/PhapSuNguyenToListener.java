@@ -63,7 +63,8 @@ public class PhapSuNguyenToListener implements Listener {
         CharacterData data = PlayerDataManager.getCharacterData(player);
 
         // Nếu là vũ khí và click trái thì huỷ
-        if (ItemManager.isWeapon(itemInHand) && event.getAction().isLeftClick()) {
+        if (ItemManager.isWeapon(itemInHand) &&
+                (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK)) {
             event.setCancelled(true);
             return;
         }

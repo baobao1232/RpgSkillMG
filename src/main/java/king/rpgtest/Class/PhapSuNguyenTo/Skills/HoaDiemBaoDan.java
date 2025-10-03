@@ -5,6 +5,7 @@ import king.rpgtest.PlayerData.DamageSystem;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.CircleRun;
 import org.bukkit.*;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
@@ -17,10 +18,12 @@ import org.joml.Vector3f;
 
 import java.util.Map;
 
+import static king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener.phapsu_Color;
+
 public class HoaDiemBaoDan extends Skill {
 
-    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites) {
-        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast, prerequisites);
+    public HoaDiemBaoDan(String name, int levelreq, int damage, int cooldown, int mana, String getClassPermission, int level, int maxlevel, int modelId, String cast, Map<String, Integer> prerequisites, String sound) {
+        super(name, levelreq, damage, cooldown, mana, getClassPermission, level, maxlevel, modelId, cast, prerequisites, sound);
     }
 
     private final String name = super.getName();
@@ -47,6 +50,7 @@ public class HoaDiemBaoDan extends Skill {
     }
 
     private void ThucHienSkill(Player caster) {
+
         World world = caster.getWorld();
         Location baseLoc = caster.getLocation().clone().add(0, 1, 0);
 
@@ -56,6 +60,13 @@ public class HoaDiemBaoDan extends Skill {
             caster.sendMessage("§cKhông tìm thấy mục tiêu.");
             return;
         }
+
+        CircleRun.drawFastCircle(
+                caster.getLocation().clone().add(0, 0.1, 0),
+                1.0,  // bán kính
+                20,   // số điểm trên vòng
+                phapsu_Color
+        );
 
         Vector backDir = baseLoc.getDirection().normalize().multiply(-1);
         Location spawnLoc = baseLoc.clone().add(backDir.clone().multiply(1.5));
@@ -85,10 +96,12 @@ public class HoaDiemBaoDan extends Skill {
         }
 
         for (int i = 0; i < 3; i++) {
+
             final int index = i;
             new BukkitRunnable() {
                 @Override
                 public void run() {
+                    playSound(caster, caster.getLocation());
                     ItemDisplay fireball = (ItemDisplay) world.spawnEntity(spawnLoc, EntityType.ITEM_DISPLAY);
                     fireball.setItemStack(createFireballModel());
                     fireball.setInterpolationDuration(10);

@@ -1,18 +1,17 @@
 package king.rpgtest.ChatSystem;
 
-//import king.kongguilds.GuildManager;
-//import king.kongguilds.Main;
 import king.kongguilds.Main;
 import king.kongguilds.Manager.GuildManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.hover.content.Item;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -20,43 +19,31 @@ import org.bukkit.event.player.AsyncPlayerChatEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
+
+import static net.md_5.bungee.api.ChatColor.*;
 
 public class ChatListener implements Listener {
 
     @EventHandler
     public void onPlayerChat(AsyncPlayerChatEvent event) {
         Player player = event.getPlayer();
-        
-        Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");
 
-        if (plugin != null && plugin instanceof Main){
+        Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");
+        if (plugin != null && plugin instanceof Main) {
             Main kongGuilds = (Main) plugin;
             GuildManager gm = kongGuilds.getGuildManager();
 
-            if (gm != null){
+            if (gm != null) {
                 if (gm.isInGuildChat(player.getUniqueId())) {
                     event.setCancelled(true);
                     return;
                 }
-            }else{
+            } else {
                 Bukkit.getLogger().warning("GuildManager is null!");
             }
-        }else{
+        } else {
             Bukkit.getLogger().warning("KongGuilds plugin not found or invalid!");
         }
-
-//        Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");
-//        if (plugin == null || !(plugin instanceof Main)) {
-//            player.sendMessage("§cKhông thể truy cập plugin KongGuilds.");
-//            return;
-//        }
-//        Main kongMain = (Main) plugin;
-//        GuildManager guildManager = kongMain.getGuildManager();
-//
-//        if (guildManager.isInGuildChat(player.getUniqueId())) {
-//            // Đang trong chế độ chat Guild, đừng xử lý chat global
-//            return;
 
         if (ChatManager.isMuted(player)) {
             player.sendMessage("§cBạn đã bị mute và không thể chat.");
@@ -79,71 +66,53 @@ public class ChatListener implements Listener {
         String colorLevel = PlayerDataManager.ColorLevel(playerLV);
         ChatColor classChatColor = PlayerDataManager.displayClassColor(playerData.getCLASS());
         String classColorHex = classChatColor.getName().startsWith("#") ? classChatColor.getName() : "#ffffff";
-        TextColor classColor = TextColor.fromHexString(classColorHex);
 
-        Component formattedPrefix = Component.text()
-                .append(Component.text("[").color(NamedTextColor.GRAY))
-                .append(Component.text(colorLevel).color(NamedTextColor.WHITE))
-                .append(Component.text("] [").color(NamedTextColor.GRAY))
-                .append(Component.text(PlayerDataManager.displayClass(playerData.getCLASS())).color(classColor))
-                .append(Component.text("] ").color(NamedTextColor.GRAY))
-                .append(Component.text(playerName).color(NamedTextColor.GRAY))
-                .append(Component.text(": "))
-                .build();
+        // Tạo formattedPrefix dạng String thay vì Component
+        String classColorCode = ChatManager.getColorCode(classChatColor);
+        String formattedPrefix = "§7[" + colorLevel + "§7] [" + classColorCode +
+                PlayerDataManager.displayClass(playerData.getCLASS()) + "§7] " +
+                playerName + "§7: ";
 
         double range = 30;
-        Component finalMessage;
 
         if (message.contains("[i]")) {
-            Component itemComponent = getItemComponent(player);
+            BaseComponent[] itemComponent = ChatManager.getItemComponent(player);
             if (itemComponent == null) return;
 
             String[] parts = message.split("\\[i\\]", 2);
-            finalMessage = Component.text()
-                    .append(formattedPrefix)
-                    .append(Component.text(parts[0]))
-                    .append(itemComponent)
-                    .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
-                    .build();
-        } else {
-            finalMessage = Component.text()
-                    .append(formattedPrefix)
-                    .append(Component.text(message))
-                    .build();
-        }
 
-        for (Player recipient : Bukkit.getOnlinePlayers()) {
-            if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
-                recipient.sendMessage(finalMessage);
+            TextComponent finalMessage = new TextComponent();
+
+            // Sửa dòng này - chuyển từ mảng thành từng component
+            BaseComponent[] prefixComponents = TextComponent.fromLegacyText(formattedPrefix);
+            for (BaseComponent component : prefixComponents) {
+                finalMessage.addExtra(component);
+            }
+
+            finalMessage.addExtra(new TextComponent(parts[0]));
+            finalMessage.addExtra(itemComponent[0]); // Vì itemComponent chỉ có 1 phần tử
+            if (parts.length > 1) {
+                finalMessage.addExtra(new TextComponent(parts[1]));
+            }
+
+            for (Player recipient : Bukkit.getOnlinePlayers()) {
+                if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
+                    recipient.spigot().sendMessage(finalMessage);
+                }
+            }
+        } else {
+            BaseComponent[] finalMessage = TextComponent.fromLegacyText(formattedPrefix + message);
+
+            for (Player recipient : Bukkit.getOnlinePlayers()) {
+                if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
+                    recipient.spigot().sendMessage(finalMessage);
+                }
             }
         }
-        Bukkit.getLogger().info(player.getName() + ": " + event.getMessage());
 
+        Bukkit.getLogger().info(player.getName() + ": " + event.getMessage());
         event.setCancelled(true);
     }
 
-    public static Component getItemComponent(Player player) {
-        ItemStack item = player.getInventory().getItemInMainHand();
-        if (item.getType().isAir()) {
-            player.sendMessage("§cBạn không có item trong tay!");
-            return null;
-        }
 
-        ItemMeta meta = item.getItemMeta();
-        String rawName = PlainTextComponentSerializer.plainText().serialize(
-                meta != null && meta.hasDisplayName()
-                        ? meta.displayName()
-                        : Component.translatable(item.getType().translationKey())
-        );
-
-        String filtered = rawName.replaceAll("[^a-zA-Z0-9+\\s]", "");
-        Component itemName = Component.text(filtered);
-
-        return Component.text()
-                .append(Component.text("[").color(NamedTextColor.YELLOW))
-                .append(itemName.color(NamedTextColor.GOLD))
-                .append(Component.text("]").color(NamedTextColor.YELLOW))
-                .hoverEvent(item.asHoverEvent())
-                .build();
-    }
 }

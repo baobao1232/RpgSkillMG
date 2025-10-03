@@ -78,7 +78,7 @@ public class CharacterListener implements Listener {
         }
 
         int newId = playerData.getCharacters().size() + 1;
-        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,0, 0);
+        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,0, 0,0,0);
         String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
         Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
         String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());

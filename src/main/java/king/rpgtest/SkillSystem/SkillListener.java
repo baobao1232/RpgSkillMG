@@ -1,10 +1,5 @@
 package king.rpgtest.SkillSystem;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.events.ListenerPriority;
-import com.comphenix.protocol.events.PacketAdapter;
-import com.destroystokyo.paper.event.player.PlayerJumpEvent;
 import eu.decentsoftware.holograms.api.DHAPI;
 import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.Class.XaThu.Skills.PassiveSkills.KhiTheBungNo;
@@ -729,22 +724,22 @@ public class SkillListener implements Listener {
     private void applySkillPassive(Player player, String itemName, int newlevel){
         // Gọi phương thức applyPassiveKiemVuTinhThong
         if (itemName.equals("Kiếm Vũ Tinh Thông")) { // Thay đổi tên nếu cần
-            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123, "", null);
+            KiemVuTinhThong skill = new KiemVuTinhThong("Kiếm Vũ Tinh Thông", 15, 0, 0, 0, "KIEMKHACH", newlevel, 5, 123, "", null, null);
             skill.applyPassiveKiemVuTinhThong(player);
         }
 
         if (itemName.equals("Khí Thế Bùng Nổ")){
-            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "XATHU", newlevel, 5, 123, "", null);
+            KhiTheBungNo skill = new KhiTheBungNo("Khí Thế Bùng Nổ", 20,0,0,0, "XATHU", newlevel, 5, 123, "", null, null);
             skill.applyPassiveKhiTheBungNo(player);
         }
 
         if (itemName.equals("Cố Thủ")){
-            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123, "", null);
+            CoThu skill = new CoThu("Cố Thủ", 20, 0,0,0, "KISI", newlevel, 5, 123, "", null, null);
             skill.applyCoThu(player);
         }
 
         if (itemName.equals("Tinh Hoa Pháp Thuật")){
-            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123, "", null);
+            TinhHoaPhapThuat skill = new TinhHoaPhapThuat("Tinh Hoa Pháp Thuật", 40, 0,0,0, "PHAPSUNGUYENTO", newlevel, 10, 123, "", null, null);
             skill.applyTinhHoaPhapThuat(player);
 
         }

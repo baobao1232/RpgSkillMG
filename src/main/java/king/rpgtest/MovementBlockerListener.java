@@ -6,11 +6,15 @@ import com.comphenix.protocol.events.ListenerPriority;
 import com.comphenix.protocol.events.PacketAdapter;
 import com.comphenix.protocol.events.PacketEvent;
 import king.rpgtest.SkillSystem.Buff.Buff;
+import net.md_5.bungee.api.ChatMessageType;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -153,7 +157,7 @@ public class MovementBlockerListener extends PacketAdapter implements Listener {
 
         // Chỉ gửi action bar mỗi 500ms
         if (lastTime == null || currentTime - lastTime > 500) {
-            player.sendActionBar(message);
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(message));
             lastActionBarTime.put(player, currentTime);
         }
     }

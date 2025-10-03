@@ -5,6 +5,8 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.md_5.bungee.api.ChatColor;
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -125,6 +127,7 @@ public class ChatCommand implements CommandExecutor {
                 String playerClass = PlayerDataManager.displayClass(playerData.getCLASS());
                 int playerLV = playerData.getLEVEL();
                 String colorLevel = PlayerDataManager.ColorLevel(playerLV);
+                ChatColor classChatColor = PlayerDataManager.displayClassColor(playerData.getCLASS());
 
                 StringBuilder messageBuilder = new StringBuilder();
                 for (int i = 1; i < args.length; i++) {
@@ -132,42 +135,42 @@ public class ChatCommand implements CommandExecutor {
                 }
                 String message = messageBuilder.toString().trim();
 
-                Component prefix = Component.text()
-                        .append(Component.text("[").color(NamedTextColor.LIGHT_PURPLE))
-                        .append(Component.text("A").color(NamedTextColor.RED))
-                        .append(Component.text("L").color(NamedTextColor.DARK_PURPLE))
-                        .append(Component.text("L").color(NamedTextColor.DARK_PURPLE))
-                        .append(Component.text("] ").color(NamedTextColor.LIGHT_PURPLE))
-                        .build(); // ✅ phải build ở đây
+                // Tạo prefix dạng String thay vì Component
+                String classColorCode = ChatManager.getColorCode(classChatColor);
+                String playerName = player.isOp() ? "§9" + player.getName() : "§7" + player.getName();
+                String formattedPrefix = "§d[A§5L§5L§d] §7[" + colorLevel + "§7] [" + classColorCode +
+                        playerClass + "§7] " + playerName + "§7: ";
 
-
-                Component base = Component.text()
-                        .append(prefix)
-                        .append(Component.text(PlayerDataManager.formatChat(player.getName(), colorLevel, playerClass, "")).color(NamedTextColor.GRAY))
-                        .build();
-
-                Component finalMessage;
                 if (message.contains("[i]")) {
-                    Component itemComponent = ChatListener.getItemComponent(player);
+                    BaseComponent[] itemComponent = ChatManager.getItemComponent(player);
                     if (itemComponent == null) return true;
 
                     String[] parts = message.split("\\[i\\]", 2);
-                    finalMessage = Component.text()
-                            .append(base)
-                            .append(Component.text(parts[0]))
-                            .append(itemComponent)
-                            .append(parts.length > 1 ? Component.text(parts[1]) : Component.empty())
-                            .build();
+
+                    TextComponent finalMessage = new TextComponent();
+
+                    // Sửa dòng này - chuyển từ mảng thành từng component
+                    BaseComponent[] prefixComponents = TextComponent.fromLegacyText(formattedPrefix);
+                    for (BaseComponent component : prefixComponents) {
+                        finalMessage.addExtra(component);
+                    }
+
+                    finalMessage.addExtra(new TextComponent(parts[0]));
+                    finalMessage.addExtra(itemComponent[0]); // Vì itemComponent chỉ có 1 phần tử
+                    if (parts.length > 1) {
+                        finalMessage.addExtra(new TextComponent(parts[1]));
+                    }
+
+                    for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                        onlinePlayer.spigot().sendMessage(finalMessage);
+                    }
                 } else {
-                    finalMessage = Component.text()
-                            .append(base)
-                            .append(Component.text(message))
-                            .build();
+                    BaseComponent[] finalMessage = TextComponent.fromLegacyText(formattedPrefix + message);
+                    for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                        onlinePlayer.spigot().sendMessage(finalMessage);
+                    }
                 }
 
-                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    onlinePlayer.sendMessage(finalMessage);
-                }
                 return true;
 
             default:

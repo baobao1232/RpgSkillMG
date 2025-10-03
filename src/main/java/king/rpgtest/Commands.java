@@ -4,6 +4,8 @@ import com.comphenix.protocol.PacketType;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.ProtocolManager;
 import com.comphenix.protocol.events.PacketContainer;
+import king.rpgtest.PlayerData.Camfires.CampfireData;
+import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataListener;
@@ -40,6 +42,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
+import static king.rpgtest.PlayerData.PlayerDataManager.removePlayerSuffix;
 
 public class Commands implements CommandExecutor {
     private final SkillManager skillManager;
@@ -481,6 +484,21 @@ public class Commands implements CommandExecutor {
                 return true; // Kết thúc xử lý cho lệnh "model"
             }
 
+            if (args.length == 3 && args[0].equalsIgnoreCase("suffix")){
+                if (args[1].equalsIgnoreCase("remove")){
+                    Player target = Bukkit.getPlayerExact(args[2]);
+                    if (target == null || !target.isOnline()){
+                        player.sendMessage("Người dùng không tồn tại");
+                        return true;
+                    }
+
+                    removePlayerSuffix(target);
+                    sender.sendMessage(ChatColor.GREEN + "Đã xoá suffix của " + target.getName() + ".");
+                    return true;
+                }
+                return true;
+            }
+
             if (args.length == 4 && args[0].equalsIgnoreCase("debuff")) {
                 String playerName = args[1];
                 String buffName = args[2];
@@ -532,6 +550,14 @@ public class Commands implements CommandExecutor {
                 }
                 return true;
             }
+
+            if (args[0].equalsIgnoreCase("luatrai")) {
+                Player p = (Player) sender;
+                CampfireManager.createCampfire(p, 20 * 60 * 1000L); // 20 phút
+                return true;
+            }
+
+
 
         }
         player.sendMessage(PlayerDataManager.rpgprefix + "Lệnh không hợp lệ. Sử dụng §b/rpg help §fđể xem danh sách các lệnh.");
