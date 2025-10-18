@@ -365,6 +365,7 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("test")) {
+                drawHand(player, 2.0);
                 return true;
             }
 
@@ -813,5 +814,115 @@ public class Commands implements CommandExecutor {
             }
         }.runTaskTimer(Main.getPlugin(), 0, time * 20 / totalSteps); // Chạy theo thời gian đã cho
     }
+
+    public static void drawHand(Player player, double scale) {
+        World world = player.getWorld();
+        Location eyeLoc = player.getEyeLocation();
+
+        // Vị trí trung tâm (trước mặt người chơi)
+        Location center = eyeLoc.clone().add(eyeLoc.getDirection().normalize().multiply(1.2 * scale));
+
+        // Chiều dài mỗi ngón tay (scale tác động ở đây)
+        double baseFingerLength = 0.6; // cơ bản
+        double fingerLength = baseFingerLength * scale;
+        int particlesPerFinger = (int) Math.max(20, 20 * scale); // mật độ particle cao hơn khi scale lớn
+
+        // Vector gốc cho các ngón (đã phóng to theo scale)
+        Vector[] fingerDirs = new Vector[]{
+                new Vector(0.45 * scale, 0.12 * scale, 0.0 * scale),    // ngón cái (phía trái trong hệ to)
+                new Vector(0.28 * scale, 0.2 * scale, 0.22 * scale),   // ngón trỏ
+                new Vector(0.15 * scale, 0.24 * scale, 0.38 * scale),  // ngón giữa (dài nhất)
+                new Vector(-0.08 * scale, 0.2 * scale, 0.28 * scale),  // ngón áp út
+                new Vector(-0.28 * scale, 0.12 * scale, 0.14 * scale)  // ngón út
+        };
+
+        // Màu particle (màu da)
+        Particle.DustOptions color = new Particle.DustOptions(Color.fromRGB(255, 210, 170), (float) (1.2f * scale));
+
+        // Lớp particle để làm "dày" ngón (vẽ 2 layer với offset nhẹ)
+        double thicknessOffset = 0.03 * scale;
+
+        // Góc xoay từ hướng nhìn của player
+        float yaw = eyeLoc.getYaw();
+        float pitch = eyeLoc.getPitch();
+
+        // Chuyển sang radian (hàm rotateVector dùng yawRad, pitchRad)
+        double yawRad = Math.toRadians(-yaw - 90);
+        double pitchRad = Math.toRadians(-pitch);
+
+        // Vẽ từng ngón, với 2 layer để dày hơn
+        for (Vector dir : fingerDirs) {
+            Vector baseRotated = rotateVector(dir.clone(), yawRad, pitchRad);
+            // layer chính
+            for (int i = 0; i <= particlesPerFinger; i++) {
+                double t = (double) i / particlesPerFinger;
+                Location point = center.clone().add(baseRotated.clone().multiply(t * fingerLength));
+                world.spawnParticle(Particle.REDSTONE, point, 1, color);
+            }
+            // layer phụ (bên cạnh) tạo cảm giác dày - offset theo vector ngang
+            Vector sideOffset = baseRotated.clone().crossProduct(new Vector(0, 1, 0)).normalize().multiply(thicknessOffset);
+            for (int i = 0; i <= particlesPerFinger; i++) {
+                double t = (double) i / particlesPerFinger;
+                Location point = center.clone().add(baseRotated.clone().multiply(t * fingerLength)).add(sideOffset);
+                world.spawnParticle(Particle.REDSTONE, point, 1, color);
+            }
+        }
+
+        // Lòng bàn tay: làm 2 vòng quanh center (ngoài + trong) để to hơn
+        double palmRadius = 0.18 * scale;
+        double palmInnerRadius = 0.09 * scale;
+        int palmSteps = (int) Math.max(20, 20 * scale);
+        for (int step = 0; step < palmSteps; step++) {
+            double angle = (Math.PI * 2) * step / palmSteps;
+            double x = Math.cos(angle) * palmRadius;
+            double z = Math.sin(angle) * palmRadius;
+            Vector circle = new Vector(x, -0.06 * scale, z);
+            Vector rotated = rotateVector(circle, yawRad, pitchRad);
+            Location palmPoint = center.clone().add(rotated);
+            world.spawnParticle(Particle.REDSTONE, palmPoint, 1, color);
+        }
+        for (int step = 0; step < palmSteps; step++) {
+            double angle = (Math.PI * 2) * step / palmSteps;
+            double x = Math.cos(angle) * palmInnerRadius;
+            double z = Math.sin(angle) * palmInnerRadius;
+            Vector circle = new Vector(x, -0.06 * scale, z);
+            Vector rotated = rotateVector(circle, yawRad, pitchRad);
+            Location palmPoint = center.clone().add(rotated);
+            world.spawnParticle(Particle.REDSTONE, palmPoint, 1, color);
+        }
+
+        // Một vài điểm ngẫu nhiên ở lòng tay để lấp đầy
+        int fill = (int) (10 * scale);
+        for (int i = 0; i < fill; i++) {
+            double rx = (Math.random() - 0.5) * palmInnerRadius * 2;
+            double rz = (Math.random() - 0.5) * palmInnerRadius * 2;
+            Vector rand = new Vector(rx, -0.05 * scale, rz);
+            Vector rotated = rotateVector(rand, yawRad, pitchRad);
+            world.spawnParticle(Particle.REDSTONE, center.clone().add(rotated), 1, color);
+        }
+    }
+
+    // Hàm xoay vector theo yaw & pitch (giữ nguyên của bạn)
+    private static Vector rotateVector(Vector v, double yaw, double pitch) {
+        double cosYaw = Math.cos(yaw);
+        double sinYaw = Math.sin(yaw);
+        double cosPitch = Math.cos(pitch);
+        double sinPitch = Math.sin(pitch);
+
+        double x = v.getX();
+        double y = v.getY();
+        double z = v.getZ();
+
+        // Xoay theo yaw (trục Y)
+        double x1 = x * cosYaw - z * sinYaw;
+        double z1 = x * sinYaw + z * cosYaw;
+
+        // Xoay theo pitch (trục X)
+        double y2 = y * cosPitch - z1 * sinPitch;
+        double z2 = y * sinPitch + z1 * cosPitch;
+
+        return new Vector(x1, y2, z2);
+    }
+
 
 }

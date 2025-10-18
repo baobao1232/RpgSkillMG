@@ -18,6 +18,7 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
 
 import java.util.List;
 import java.util.Map;
@@ -125,12 +126,18 @@ public class LietDiemXungKich extends Skill {
 
                     // Hất tung mục tiêu và tất cả LivingEntity trong radius
                     for (LivingEntity entity : entitiesInRadius) {
-                        if (entity instanceof ArmorStand){
-                            continue;
-                        }
-                        DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
-                        entity.setVelocity(entity.getLocation().getDirection().multiply(1.5).setY(1)); // Điều chỉnh lực hất tung
+                        if (entity instanceof ArmorStand) continue;
+
+                        // Gây damage đúng entity
+                        DamageSystem.dealDamage(caster, entity, damage, true, false, 1.7);
+
+                        // Vector hướng từ target -> entity (đẩy ra ngoài)
+                        Vector knockback = entity.getLocation().toVector().subtract(targetLocation.toVector()).normalize().multiply(1.5);
+                        knockback.setY(1.0); // Tăng lực hất lên
+
+                        entity.setVelocity(knockback);
                     }
+
 
                     // Thông báo cho người chơi
                     caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!");
