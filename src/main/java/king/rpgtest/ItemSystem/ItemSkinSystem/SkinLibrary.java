@@ -25,7 +25,7 @@ public class SkinLibrary {
     }
 
     private void loadSkins() {
-        File configFile = new File(plugin.getDataFolder(), "skins.yml");
+        File configFile = new File(plugin.getDataFolder(), "weapon_skins.yml");
         // Kiểm tra và tạo file skins.yml mặc định nếu không tồn tại
         if (!configFile.exists()) {
             try {
@@ -40,9 +40,9 @@ public class SkinLibrary {
                         "&6Limited Edition"
                 ));
                 config.save(configFile);
-                logger.info("Created default skins.yml");
+                logger.info("Created default weapon_skins.yml");
             } catch (IOException e) {
-                logger.severe("Failed to create default skins.yml");
+                logger.severe("Failed to create default weapon_skins.yml");
                 e.printStackTrace();
             }
         }
@@ -50,7 +50,7 @@ public class SkinLibrary {
         FileConfiguration config = YamlConfiguration.loadConfiguration(configFile);
         // Kiểm tra section "skins"
         if (!config.contains("skins")) {
-            logger.warning("No 'skins' section found in skins.yml");
+            logger.warning("No 'skins' section found in weapon_skins.yml");
             return;
         }
 
@@ -70,9 +70,9 @@ public class SkinLibrary {
             skins.put(skinId, skinMeta);
         }
         if (skins.isEmpty()) {
-            logger.warning("No skins loaded from skins.yml");
+            logger.warning("No skins loaded from weapon_skins.yml");
         } else {
-            logger.info("Loaded " + skins.size() + " skins from skins.yml");
+            logger.info("Loaded " + skins.size() + " skins from weapon_skins.yml");
         }
     }
 

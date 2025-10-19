@@ -56,7 +56,7 @@
             </snapshots>
         </repository>
         <repository>
-            <id>codemc</id>
+            <id>codemc1</id>
             <url>https://repo.codemc.org/repository/maven-public</url>
             <releases>
                 <enabled>true</enabled>
@@ -74,10 +74,6 @@
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
-        </repository>
-        <repository>
-            <id>betonquest-repo</id>
-            <url>https://nexus.betonquest.org/repository/betonquest/</url>
         </repository>
         <repository>
             <id>dmulloy2-repo</id>
@@ -100,6 +96,11 @@
             <id>elMakers</id>
             <url>http://maven.elmakers.com/repository/</url>
         </repository>
+        <repository>
+            <id>codemc</id>
+            <url>https://repo.codemc.org/repository/skytasul</url>
+        </repository>
+
     </repositories>
 
     <dependencies>
@@ -175,12 +176,6 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.betonquest</groupId>
-            <artifactId>betonquest</artifactId>
-            <version>2.2.1</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
             <groupId>net.citizensnpcs</groupId>
             <artifactId>citizensapi</artifactId>
             <version>2.0.33-SNAPSHOT</version>
@@ -199,7 +194,12 @@
             <version>10.2</version>
             <scope>compile</scope>
         </dependency>
-
+        <dependency>
+            <groupId>fr.skytasul</groupId>
+            <artifactId>beautyquests-api</artifactId>
+            <version>1.0.5-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>

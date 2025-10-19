@@ -11,18 +11,19 @@ import java.util.UUID;
 import java.util.logging.Logger;
 
 public class ItemSkinManager {
-    private final File skinFolder;
+    private final File weaponSkinFolder;
     private final Map<UUID, ItemSkinData> cache = new HashMap<>();
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private final SkinLibrary skinLibrary;
     private final Logger logger;
 
     public ItemSkinManager(JavaPlugin plugin, SkinLibrary skinLibrary) {
-        this.skinFolder = new File(plugin.getDataFolder(), "skin");
+        this.weaponSkinFolder = new File(plugin.getDataFolder(), "skin/weapon");
         this.skinLibrary = skinLibrary;
         this.logger = plugin.getLogger();
-        if (!skinFolder.exists()) {
-            skinFolder.mkdirs();
+        if (!weaponSkinFolder.exists()) {
+            weaponSkinFolder.mkdirs();
+            logger.info("Created weapon skin folder: " + weaponSkinFolder.getPath());
         }
     }
 
@@ -63,7 +64,7 @@ public class ItemSkinManager {
     }
 
     public void load(UUID uuid) {
-        File file = new File(skinFolder, uuid.toString() + ".json");
+        File file = new File(weaponSkinFolder, uuid.toString() + ".json");
         if (!file.exists()) {
             cache.put(uuid, new ItemSkinData());
             return;
@@ -85,7 +86,7 @@ public class ItemSkinManager {
             return;
         }
 
-        File file = new File(skinFolder, uuid.toString() + ".json");
+        File file = new File(weaponSkinFolder, uuid.toString() + ".json");
         try (Writer writer = new FileWriter(file)) {
             gson.toJson(data, writer);
         } catch (IOException e) {

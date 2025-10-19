@@ -544,55 +544,69 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler
     public void onClickInventoryCuaPlayer(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player)) {
-            return;
-        }
+        if (!(event.getWhoClicked() instanceof Player)) return;
 
         Player player = (Player) event.getWhoClicked();
 
-        // Kiểm tra xem inventory đang được click có phải là inventory chính của người chơi hay không
         if (event.getClickedInventory() != null && event.getClickedInventory().equals(player.getInventory())) {
             int slot = event.getSlot();
 
-            if (slot == 13 || slot == 17) {
-                event.setCancelled(true);
+            // Chỉ xử lý khi slot thuộc [13..17]
+            if (slot < 13 || slot > 17) return;
+
+            event.setCancelled(true);
+            ItemStack cursor = event.getCursor();
+
+            // Nếu đang cầm item → trả lại inventory
+            if (cursor != null && cursor.getType() != Material.AIR) {
+                HashMap<Integer, ItemStack> leftovers = player.getInventory().addItem(cursor);
+                event.setCursor(null);
+                leftovers.values().forEach(item -> player.getWorld().dropItemNaturally(player.getLocation(), item));
+            } else {
+                // Không cầm item → xoá item "ảo" nếu có
+                event.setCursor(null);
             }
 
-            if (slot == 14) {
-                event.setCancelled(true);
-                player.setItemOnCursor(null);
-                player.closeInventory();
-                PlayerGuiStats.openStatsGUI(player, player);
-            }
-
-            if (slot == 15) {
-                event.setCancelled(true);
-                player.setItemOnCursor(null);
-                player.closeInventory();
-                QuestsGui.openQuestGUI(player);
-            }
-
-            if (slot == 16) {
-                event.setCancelled(true);
-                if (!partyManager.isPlayerInAnyParty(player)) {
-                    player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
+            // Xử lý từng slot
+            switch (slot) {
+                case 13:
                     return;
-                }
 
-                UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
-                if (leaderUUID != null) {
-                    Player leader = Bukkit.getPlayer(leaderUUID);
-                    if (leader != null) {
-                        List<Player> partyMembers = partyManager.getPartyLeader(leader);
-                        player.setItemOnCursor(null);
-                        player.closeInventory();
-                        PartyGui.openPartyGui(player, partyMembers);
+                case 14:
+                    player.closeInventory();
+                    PlayerGuiStats.openStatsGUI(player, player);
+                    return;
+
+                case 15:
+                    player.closeInventory();
+                    player.performCommand("quests");
+                    return;
+
+                case 16:
+                    if (!partyManager.isPlayerInAnyParty(player)) {
+                        player.sendMessage(PartyManager.prefix + "Bạn không ở trong party nào cả!");
+                        return;
+                    }
+
+                    UUID leaderUUID = partyManager.getLeaderUUIDByPlayer(player);
+                    if (leaderUUID != null) {
+                        Player leader = Bukkit.getPlayer(leaderUUID);
+                        if (leader != null) {
+                            List<Player> partyMembers = partyManager.getPartyLeader(leader);
+                            player.closeInventory();
+                            PartyGui.openPartyGui(player, partyMembers);
+                        } else {
+                            player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
+                        }
                     } else {
                         player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
                     }
-                } else {
-                    player.sendMessage(PartyManager.prefix + "Không tìm thấy thông tin về nhóm của bạn.");
-                }
+                    return;
+
+                case 17:
+                    player.closeInventory();
+                    boolean success = player.performCommand("g info");
+                    return;
             }
         }
     }

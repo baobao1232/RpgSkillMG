@@ -138,9 +138,7 @@ public class LietDiemXungKich extends Skill {
                         entity.setVelocity(knockback);
                     }
 
-
-                    // Thông báo cho người chơi
-                    caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!");
+                    //caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!");
 
                 }
             }.runTaskLater(Main.getPlugin(), 3 * 20); // Kích hoạt sau 3 giây (3 giây * 20 ticks)

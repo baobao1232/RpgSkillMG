@@ -5,6 +5,7 @@ king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThienPhat.class
 king\rpgtest\Class\KiemKhach\Skills\HoiPhongThuc$1.class
 king\rpgtest\Class\XaThu\Skills\ConThinhNo$1.class
+king\rpgtest\MarketPlaceSystem\MarketSkinSystem\MarketSkinManager.class
 king\rpgtest\ClassListener.class
 king\rpgtest\Class\NhacCong\NhacCongSkills.class
 king\rpgtest\SkillSystem\SkillManager$4.class
@@ -114,6 +115,7 @@ king\rpgtest\Class\KiSi\Skills\BuffSkills\PhanCongBaoTap.class
 king\rpgtest\Class\ThuatSi\Skills\BongLua$1.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhThanKiSi$1.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\ThanhQuang$3.class
+king\rpgtest\MarketPlaceSystem\ShopManager$ShopRepository.class
 king\rpgtest\ItemSystem\ItemUpdate\ItemUpdateListener.class
 king\rpgtest\SkillSystem\Buff\Buff.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LinhHonBatDiet.class
@@ -194,9 +196,11 @@ king\rpgtest\Class\ThuatSi\Skills\BongLua.class
 king\rpgtest\Class\ThuatSi\Skills\UHonDeoBam$1.class
 king\rpgtest\PartySystem\PartyData.class
 king\rpgtest\Class\XaThu\Skills\XuyenVanTien$1.class
+king\rpgtest\MarketPlaceSystem\ShopManager$ShopDeletionLog.class
 king\rpgtest\PlayerData\Camfires\CampfireData.class
 king\rpgtest\Class\XaThu\Skills\LoanKichTien$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang$2.class
+king\rpgtest\MarketPlaceSystem\MarketSkinSystem\MarketSkinListener.class
 king\rpgtest\SkillSystem\SkillListener.class
 king\rpgtest\ItemSystem\ItemListener$1.class
 king\rpgtest\PlayerData\PlayerDataListener$3.class
@@ -252,6 +256,7 @@ king\rpgtest\Class\KiSi\Skills\PassiveSkills\CoThu.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$4.class
 king\rpgtest\ItemSystem\AdminItems\AdminItemListener.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\LoiChucPhucCuaThan.class
+king\rpgtest\MarketPlaceSystem\MarketSkinSystem\MarketSkinData.class
 king\rpgtest\Class\MucSu\Skills\MucSu1\KhucHatRuNuThan.class
 king\rpgtest\Class\NhacCong\NhacCongListener.class
 king\rpgtest\Class\XaThu\Skills\PhanHoaTien$1.class
@@ -290,6 +295,7 @@ king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$3.class
 king\rpgtest\effect\CircleRun$1.class
 king\rpgtest\MarketPlaceSystem\ShopManager.class
 king\rpgtest\ItemSystem\ItemManager.class
+king\rpgtest\MarketPlaceSystem\SkinMarket\MarketSkinLibrary.class
 king\rpgtest\SelectCharacter\CharacterManager.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\KhongDoTuyetDoi.class
 king\rpgtest\effect\HinhChuX.class
@@ -318,9 +324,11 @@ king\rpgtest\SkillSystem\Buff\SkillEffects.class
 king\rpgtest\SkillSystem\SkillManager$6.class
 king\rpgtest\Class\XaThu\Skills\ThienHoaLoanTien$1.class
 king\rpgtest\effect\VongTronBungRa$1.class
+king\rpgtest\MarketPlaceSystem\ShopManager$ShopException.class
 king\rpgtest\Class\KiemKhach\Skills\NganQuangLacNhan$1.class
 king\rpgtest\PartySystem\PartyCommands.class
 king\rpgtest\SkillSystem\Buff\BuffCommands$1.class
+king\rpgtest\MarketPlaceSystem\ShopManager$ShopEntityManager.class
 king\rpgtest\Class\KiemKhach\Skills\BuffSkills\KiemDinhThienHa.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$1.class
 king\rpgtest\effect\HieuUngTest$1.class
@@ -328,6 +336,7 @@ king\rpgtest\PlayerGUI\PlayerTopGui.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe$1.class
 king\rpgtest\PlayerData\Camfires\CampfireManager.class
 king\rpgtest\Commands$1.class
+king\rpgtest\MarketPlaceSystem\MarketSkinSystem\MarketSkinGui.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang.class
 king\rpgtest\effect\HinhVuong$1.class
 king\rpgtest\PlayerUntil.class

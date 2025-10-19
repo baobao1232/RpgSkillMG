@@ -1,5 +1,6 @@
 package king.rpgtest.MarketPlaceSystem;
 
+import king.rpgtest.MarketPlaceSystem.MarketSkinSystem.MarketSkinGui;
 import org.bukkit.*;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -19,10 +20,12 @@ import java.util.logging.Level;
 public class MarketPlaceCommand implements CommandExecutor {
 
     private ShopManager shopManager;
-
-    public MarketPlaceCommand(ShopManager shopManager){
+    private MarketSkinGui MarketSkingui;
+    public MarketPlaceCommand(ShopManager shopManager, MarketSkinGui marketSkingui) {
         this.shopManager = shopManager;
+        this.MarketSkingui = marketSkingui;
     }
+
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
@@ -74,6 +77,12 @@ public class MarketPlaceCommand implements CommandExecutor {
 
             return true;
         }
+
+        if (args[0].equalsIgnoreCase("skin")) {
+            MarketSkingui.openMarketSkinGui(player);
+            return true;
+        }
+
 
         // Command: /marketplace delete
         if (args[0].equalsIgnoreCase("delete")) {
