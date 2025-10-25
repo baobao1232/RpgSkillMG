@@ -8,19 +8,12 @@ import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import net.md_5.bungee.api.ChatColor;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.TextComponent;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.hover.content.Item;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
-
-import static net.md_5.bungee.api.ChatColor.*;
 
 public class ChatListener implements Listener {
 
@@ -38,11 +31,7 @@ public class ChatListener implements Listener {
                     event.setCancelled(true);
                     return;
                 }
-            } else {
-                Bukkit.getLogger().warning("GuildManager is null!");
             }
-        } else {
-            Bukkit.getLogger().warning("KongGuilds plugin not found or invalid!");
         }
 
         if (ChatManager.isMuted(player)) {
@@ -58,61 +47,106 @@ public class ChatListener implements Listener {
         }
 
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        if (playerData == null) return;
+        if (playerData == null) {
+            return;
+        }
 
         String playerName = player.isOp() ? "§9" + player.getName() : "§7" + player.getName();
         String message = event.getMessage();
         int playerLV = playerData.getLEVEL();
         String colorLevel = PlayerDataManager.ColorLevel(playerLV);
         ChatColor classChatColor = PlayerDataManager.displayClassColor(playerData.getCLASS());
-        String classColorHex = classChatColor.getName().startsWith("#") ? classChatColor.getName() : "#ffffff";
+        String classColorCode = classChatColor.toString();
 
-        // Tạo formattedPrefix dạng String thay vì Component
-        String classColorCode = ChatManager.getColorCode(classChatColor);
         String formattedPrefix = "§7[" + colorLevel + "§7] [" + classColorCode +
                 PlayerDataManager.displayClass(playerData.getCLASS()) + "§7] " +
                 playerName + "§7: ";
 
         double range = 30;
 
-        if (message.contains("[i]")) {
-            BaseComponent[] itemComponent = ChatManager.getItemComponent(player);
-            if (itemComponent == null) return;
-
-            String[] parts = message.split("\\[i\\]", 2);
-
-            TextComponent finalMessage = new TextComponent();
-
-            // Sửa dòng này - chuyển từ mảng thành từng component
-            BaseComponent[] prefixComponents = TextComponent.fromLegacyText(formattedPrefix);
-            for (BaseComponent component : prefixComponents) {
-                finalMessage.addExtra(component);
-            }
-
-            finalMessage.addExtra(new TextComponent(parts[0]));
-            finalMessage.addExtra(itemComponent[0]); // Vì itemComponent chỉ có 1 phần tử
-            if (parts.length > 1) {
-                finalMessage.addExtra(new TextComponent(parts[1]));
-            }
-
-            for (Player recipient : Bukkit.getOnlinePlayers()) {
-                if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
-                    recipient.spigot().sendMessage(finalMessage);
-                }
-            }
-        } else {
-            BaseComponent[] finalMessage = TextComponent.fromLegacyText(formattedPrefix + message);
-
-            for (Player recipient : Bukkit.getOnlinePlayers()) {
-                if (player.isOp() || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
-                    recipient.spigot().sendMessage(finalMessage);
-                }
-            }
-        }
-
-        Bukkit.getLogger().info(player.getName() + ": " + event.getMessage());
+        // ✅ CANCEL EVENT CHO TẤT CẢ - xử lý manual hoàn toàn
         event.setCancelled(true);
+
+        try {
+            if (message.contains("[i]")) {
+                BaseComponent[] itemComponent = ChatManager.getItemComponent(player);
+                if (itemComponent == null) {
+                    return;
+                }
+
+                String[] parts = message.split("\\[i\\]", 2);
+                TextComponent finalMessage = new TextComponent();
+
+                // Parse gradient cho prefix
+                String gradientPrefix = ChatManager.parseGradient(formattedPrefix);
+                BaseComponent[] prefixComponents = TextComponent.fromLegacyText(gradientPrefix);
+                for (BaseComponent component : prefixComponents) {
+                    finalMessage.addExtra(component);
+                }
+
+                // Parse gradient cho các phần text
+                if (parts[0] != null && !parts[0].isEmpty()) {
+                    String gradientPart0 = ChatManager.parseGradient(parts[0]);
+                    BaseComponent[] part0Components = TextComponent.fromLegacyText(gradientPart0);
+                    for (BaseComponent component : part0Components) {
+                        finalMessage.addExtra(component);
+                    }
+                }
+
+                finalMessage.addExtra(itemComponent[0]);
+
+                if (parts.length > 1 && parts[1] != null && !parts[1].isEmpty()) {
+                    String gradientPart1 = ChatManager.parseGradient(parts[1]);
+                    BaseComponent[] part1Components = TextComponent.fromLegacyText(gradientPart1);
+                    for (BaseComponent component : part1Components) {
+                        finalMessage.addExtra(component);
+                    }
+                }
+
+                // ✅ Gửi manual message cho players trong range + bypassers
+                for (Player recipient : Bukkit.getOnlinePlayers()) {
+                    boolean canBypassDistance = recipient.isOp() ||
+                            recipient.hasPermission("rpgtest.chat.bypass");
+
+                    if (canBypassDistance || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
+                        recipient.spigot().sendMessage(finalMessage);
+                    }
+                }
+
+                // ✅ Gửi console message (đơn giản, không format)
+                String consoleMessage = "[" + player.getName() + ": " + message + "]";
+                Bukkit.getConsoleSender().sendMessage(consoleMessage);
+
+            } else {
+                // Parse gradient cho message thường
+                String gradientMessage = ChatManager.parseGradient(formattedPrefix + message);
+                BaseComponent[] finalMessage = TextComponent.fromLegacyText(gradientMessage);
+
+                // ✅ Gửi manual message cho players trong range + bypassers
+                for (Player recipient : Bukkit.getOnlinePlayers()) {
+                    boolean canBypassDistance = recipient.isOp() ||
+                            recipient.hasPermission("rpgtest.chat.bypass");
+
+                    if (canBypassDistance || player.getLocation().distanceSquared(recipient.getLocation()) <= range * range) {
+                        recipient.spigot().sendMessage(finalMessage);
+                    }
+                }
+
+                // ✅ Gửi console message (đơn giản, không format)
+                String consoleMessage = "[" + player.getName() + ": " + message + "]";
+                Bukkit.getConsoleSender().sendMessage(consoleMessage);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            // Fallback: gửi message bình thường
+            String fallbackMessage = formattedPrefix + message;
+            player.sendMessage(fallbackMessage);
+
+            // ✅ Console fallback
+            //String consoleMessage = "[" + player.getName() + ": " + message + "]";
+            String consoleMessage = player.getName() + ": " + message;
+            Bukkit.getConsoleSender().sendMessage(consoleMessage);
+        }
     }
-
-
 }

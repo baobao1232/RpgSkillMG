@@ -54,12 +54,14 @@ import java.text.DecimalFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
 public class PlayerDataManager {
-    private static final Map<UUID, PlayerData> playerDataCache = new HashMap<>();
+    private static final Map<UUID, PlayerData> playerDataCache = new ConcurrentHashMap<>();
     public static Map<UUID, PlayerData> getPlayerDataCache() {
         return playerDataCache;
     }
@@ -71,70 +73,83 @@ public class PlayerDataManager {
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
-    private static final Set<String> activeHolograms = new HashSet<>();
+    private static final Set<String> ACTIVE_HOLOGRAMS = ConcurrentHashMap.newKeySet();
     private static final Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard(); // Scoreboard dùng chung cho toàn server
+    private static final ItemStack EMPTY_SLOT_ITEM = new ItemStack(Material.GLASS);
 
     public static void loadPlayerData(Player player) {
         UUID playerUUID = player.getUniqueId();
+
+        // ✅ OPTIMIZED: Early cache check
+        if (playerDataCache.containsKey(playerUUID)) {
+            applyPlayerData(player, playerDataCache.get(playerUUID));
+            return;
+        }
+
+        File playerFile = new File(playerFolder, playerUUID + ".json");
+        PlayerData playerData;
+
+        if (playerFile.exists()) {
+            try {
+                // ✅ OPTIMIZED: Use Files.readString for better performance
+                String jsonData = Files.readString(playerFile.toPath(), StandardCharsets.UTF_8);
+                playerData = PlayerData.fromJson(jsonData);
+                playerDataCache.put(playerUUID, playerData);
+            } catch (IOException e) {
+                Bukkit.getLogger().severe("❌ Lỗi khi tải dữ liệu cho " + player.getName() + ": " + e.getMessage());
+                return;
+            }
+        } else {
+            // ✅ OPTIMIZED: Create new data without redundant operations
+            playerData = createNewPlayerData(player);
+            playerDataCache.put(playerUUID, playerData);
+        }
+
+        applyPlayerData(player, playerData);
+    }
+
+    private static PlayerData createNewPlayerData(Player player) {
+        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0);
+        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
+        Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
+        String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
+
+        Map<String, Integer> defaultElements = new HashMap<>();
+        defaultElements.put("FIRE", 0);
+        defaultElements.put("POISON", 0);
+        defaultElements.put("WILTED", 0);
+        defaultElements.put("ICE", 0);
+
+        player.setHealth(10);
+
+        CharacterData characterData = new CharacterData(
+                player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
+                new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
+                spawnLocation, defaultInvBase64
+        );
+
+        Map<Integer, CharacterData> characters = new HashMap<>();
+        characters.put(1, characterData);
+
+        Map<Integer, String> deathInventory = new HashMap<>();
+        deathInventory.put(0, "1000000");
+
         LocalDateTime currentTime = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
         String formattedTime = currentTime.format(formatter);
 
-        PlayerData playerData;
+        PlayerData playerData = new PlayerData(
+                player.getUniqueId(), player.getName(), formattedTime, characters,
+                new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+                0, 1000000, deathInventory, new ArrayList<>(), 1, 0
+        );
 
-        if (playerDataCache.containsKey(playerUUID)) {
-            playerData = playerDataCache.get(playerUUID);
-        } else {
-            File playerFile = new File(playerFolder, playerUUID + ".json");
+        player.teleport(spawnLocation);
+        return playerData;
+    }
 
-            if (playerFile.exists()) {
-                try {
-                    String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
-                    playerData = PlayerData.fromJson(jsonData);
-                    playerDataCache.put(playerUUID, playerData);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                    player.sendMessage(ChatColor.RED + "Đã xảy ra lỗi khi tải dữ liệu của bạn.");
-                    return;
-                }
-            } else {
-                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,0,0);
-                String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
-                Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
-                String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
-
-                Map<String, Integer> defaultElements = new HashMap<>();
-                defaultElements.put("FIRE", 0);
-                defaultElements.put("POISON", 0);
-                defaultElements.put("WILTED", 0);
-                defaultElements.put("ICE", 0);
-
-                player.setHealth(10);
-
-                CharacterData characterData = new CharacterData(
-                        player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                        new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
-                        spawnLocation, defaultInvBase64
-                );
-
-                Map<Integer, CharacterData> characters = new HashMap<>();
-                characters.put(1, characterData);
-
-                Map<Integer, String> deathInventory = new HashMap<>();
-                deathInventory.put(0, "1000000");
-
-                playerData = new PlayerData(
-                        playerUUID, player.getName(), formattedTime, characters,
-                        new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                        0, 1000000, deathInventory, new ArrayList<>(), 1, 0
-                );
-
-                player.teleport(spawnLocation);
-                playerDataCache.put(playerUUID, playerData);
-                savePlayerData(playerData, 1);
-            }
-        }
-
+    // ✅ OPTIMIZED: Tách method apply data để tái sử dụng
+    private static void applyPlayerData(Player player, PlayerData playerData) {
         int lastCharacterSelectId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
 
@@ -152,8 +167,11 @@ public class PlayerDataManager {
         int maxHP = characterData.getMAXHP();
         int currentHP = Math.min(characterData.getCURRENTHP(), maxHP);
 
-        player.sendMessage("CurrentHP của bạn là: " + currentHP);
-        player.sendMessage("Max HP của bạn là: " + maxHP);
+        // ✅ OPTIMIZED: Reduce debug messages in production
+        if (Main.getPlugin().getConfig().getBoolean("debug-mode", false)) {
+            player.sendMessage("CurrentHP: " + currentHP);
+            player.sendMessage("Max HP: " + maxHP);
+        }
 
         characterData.setCURRENTHP(currentHP);
 
@@ -167,11 +185,7 @@ public class PlayerDataManager {
         player.setHealthScale(20.0);
 
         int maxMP = characterData.getMAXMP();
-        if (characterData.getCURRENTMP() > maxMP) {
-            characterData.setCURRENTMP(maxMP);
-        } else {
-            characterData.setCURRENTMP(characterData.getCURRENTMP());
-        }
+        characterData.setCURRENTMP(Math.min(characterData.getCURRENTMP(), maxMP));
 
         if (characterData.getLocation() != null) {
             player.teleport(characterData.getLocation());
@@ -180,6 +194,113 @@ public class PlayerDataManager {
         player.setLevel(characterData.getLEVEL());
         displaySkills(player);
     }
+
+//    public static void loadPlayerData(Player player) {
+//        UUID playerUUID = player.getUniqueId();
+//        LocalDateTime currentTime = LocalDateTime.now();
+//        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+//        String formattedTime = currentTime.format(formatter);
+//
+//        PlayerData playerData;
+//
+//        if (playerDataCache.containsKey(playerUUID)) {
+//            playerData = playerDataCache.get(playerUUID);
+//        } else {
+//            File playerFile = new File(playerFolder, playerUUID + ".json");
+//
+//            if (playerFile.exists()) {
+//                try {
+//                    String jsonData = new String(Files.readAllBytes(Paths.get(playerFile.getPath())));
+//                    playerData = PlayerData.fromJson(jsonData);
+//                    playerDataCache.put(playerUUID, playerData);
+//                } catch (IOException e) {
+//                    e.printStackTrace();
+//                    player.sendMessage(ChatColor.RED + "Đã xảy ra lỗi khi tải dữ liệu của bạn.");
+//                    return;
+//                }
+//            } else {
+//                Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0,0,0);
+//                String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
+//                Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
+//                String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
+//
+//                Map<String, Integer> defaultElements = new HashMap<>();
+//                defaultElements.put("FIRE", 0);
+//                defaultElements.put("POISON", 0);
+//                defaultElements.put("WILTED", 0);
+//                defaultElements.put("ICE", 0);
+//
+//                player.setHealth(10);
+//
+//                CharacterData characterData = new CharacterData(
+//                        player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
+//                        new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
+//                        spawnLocation, defaultInvBase64
+//                );
+//
+//                Map<Integer, CharacterData> characters = new HashMap<>();
+//                characters.put(1, characterData);
+//
+//                Map<Integer, String> deathInventory = new HashMap<>();
+//                deathInventory.put(0, "1000000");
+//
+//                playerData = new PlayerData(
+//                        playerUUID, player.getName(), formattedTime, characters,
+//                        new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
+//                        0, 1000000, deathInventory, new ArrayList<>(), 1, 0
+//                );
+//
+//                player.teleport(spawnLocation);
+//                playerDataCache.put(playerUUID, playerData);
+//                savePlayerData(playerData, 1);
+//            }
+//        }
+//
+//        int lastCharacterSelectId = playerData.getLastCharacterSelect();
+//        CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+//
+//        if (characterData == null) {
+//            player.sendMessage(ChatColor.RED + "❌ Lỗi: Không tìm thấy nhân vật được chọn.");
+//            return;
+//        }
+//
+//        player.getInventory().clear();
+//
+//        if (characterData.getInventoryBase64() != null) {
+//            InventoryUtils.fromBase64(player.getInventory(), characterData.getInventoryBase64());
+//        }
+//
+//        int maxHP = characterData.getMAXHP();
+//        int currentHP = Math.min(characterData.getCURRENTHP(), maxHP);
+//
+//        player.sendMessage("CurrentHP của bạn là: " + currentHP);
+//        player.sendMessage("Max HP của bạn là: " + maxHP);
+//
+//        characterData.setCURRENTHP(currentHP);
+//
+//        AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+//        if (attr != null) {
+//            attr.setBaseValue(maxHP);
+//        }
+//
+//        player.setHealth(currentHP);
+//        player.setHealthScaled(true);
+//        player.setHealthScale(20.0);
+//
+//        int maxMP = characterData.getMAXMP();
+//        if (characterData.getCURRENTMP() > maxMP) {
+//            characterData.setCURRENTMP(maxMP);
+//        } else {
+//            characterData.setCURRENTMP(characterData.getCURRENTMP());
+//        }
+//
+//        if (characterData.getLocation() != null) {
+//            player.teleport(characterData.getLocation());
+//        }
+//
+//        player.setLevel(characterData.getLEVEL());
+//        displaySkills(player);
+//    }
 
 
     public static void setLastCharacterSelect(Player player, int newCharacterId) {
@@ -483,83 +604,178 @@ public class PlayerDataManager {
         Player player = Bukkit.getPlayer(playerUUID);
 
         if (playerData == null) {
-            Bukkit.getLogger().info("Không tìm thấy người chơi có UUID " + playerUUID);
+            Bukkit.getLogger().warning("Không tìm thấy người chơi có UUID " + playerUUID);
             return;
         }
 
         int selectedCharacterId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
+
+        if (characterData == null) {
+            return;
+        }
+
         Stats stats = characterData.getSTATS();
         Map<String, Integer> elements = characterData.getELEMENTS();
-
         String key = statType.toLowerCase();
         int intValue = value.intValue();
         double doubleValue = value.doubleValue();
 
-        switch (key) {
-            case "hp" -> {
-                int newHP = stats.getHP() + (isAddition ? intValue : -intValue);
-                stats.setHP(Math.max(0, newHP));
+        // ✅ OPTIMIZED: Sử dụng Map lookup thay vì switch case dài
+        StatModifier modifier = STAT_MODIFIERS.get(key);
+        if (modifier != null) {
+            modifier.modify(player, stats, elements, characterData, intValue, doubleValue, isAddition);
+        } else {
+            Bukkit.getLogger().warning("Loại chỉ số không hợp lệ: " + statType);
+        }
+    }
 
-                int maxHP = characterData.getMAXHP();
-                double safeMaxHP = Math.max(1.0, maxHP);
+    // ✅ OPTIMIZED: Functional interface cho stat modifiers
+    @FunctionalInterface
+    private interface StatModifier {
+        void modify(Player player, Stats stats, Map<String, Integer> elements, CharacterData characterData,
+                    int intValue, double doubleValue, boolean isAddition);
+    }
 
-                // Gán lại CURRENTHP nếu đang cao hơn MAXHP
-                if (characterData.getCURRENTHP() > safeMaxHP) {
-                    characterData.setCURRENTHP((int) safeMaxHP);
-                }
+    // ✅ OPTIMIZED: Stat modifiers map
+    private static final Map<String, StatModifier> STAT_MODIFIERS = new HashMap<>();
+    static {
+        STAT_MODIFIERS.put("hp", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newHP = stats.getHP() + (isAddition ? intValue : -intValue);
+            stats.setHP(Math.max(0, newHP));
+            updatePlayerMaxHealth(player, characterData);
+        });
 
-                player.setMaxHealth(safeMaxHP);
-                player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(safeMaxHP);
-                player.setHealthScale(20.0);
-                player.setHealthScaled(true);
+        STAT_MODIFIERS.put("mp", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newMP = stats.getMP() + (isAddition ? intValue : -intValue);
+            stats.setMP(Math.max(0, newMP));
+            if (!isAddition && newMP < 0 && characterData.getMAXMP() > 5) {
+                characterData.setMAXMP(characterData.getMAXMP() - 5);
             }
-            case "mp" -> {
-                int currentMP = stats.getMP() + (isAddition ? intValue : -intValue);
-                stats.setMP(Math.max(0, currentMP));
-                if (!isAddition && currentMP < 0 && characterData.getMAXMP() > 5) {
-                    characterData.setMAXMP(characterData.getMAXMP() - 5);
-                }
-            }
-            case "str" -> stats.setSTR(Math.max(1, stats.getSTR() + (isAddition ? intValue : -intValue)));
-            case "dex" -> stats.setDEX(Math.max(1, stats.getDEX() + (isAddition ? intValue : -intValue)));
-            case "ap" -> stats.setAP(Math.max(1, stats.getAP() + (isAddition ? intValue : -intValue)));
-            case "spd" -> {
-                int newSPD = Math.max(1, stats.getSPD() + (isAddition ? intValue : -intValue));
-                stats.setSPD(newSPD);
-                setPlayerSpeed(player, newSPD);
-            }
-            case "def" -> stats.setDEF(Math.max(1, stats.getDEF() + (isAddition ? intValue : -intValue)));
-            case "xpbonus" -> stats.setXPBONUS(Math.max(0, stats.getXPBONUS() + (isAddition ? intValue : -intValue)));
-            case "totalpoints" -> stats.settotalPoints(Math.max(0, stats.gettotalPoints() + (isAddition ? intValue : -intValue)));
-            case "skillpoints" -> stats.setSkillPoints(Math.max(0, stats.getSkillPoints() + (isAddition ? intValue : -intValue)));
-            case "atkspd" -> stats.setATKSPD(Math.max(1, stats.getATKSPD() + (isAddition ? intValue : -intValue)));
-            case "level" -> {
-                int newLevel = characterData.getLEVEL() + (isAddition ? intValue : 0);
+        });
+
+        STAT_MODIFIERS.put("str", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newSTR = stats.getSTR() + (isAddition ? intValue : -intValue);
+            stats.setSTR(Math.max(1, newSTR));
+        });
+
+        STAT_MODIFIERS.put("dex", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newDEX = stats.getDEX() + (isAddition ? intValue : -intValue);
+            stats.setDEX(Math.max(1, newDEX));
+        });
+
+        STAT_MODIFIERS.put("ap", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newAP = stats.getAP() + (isAddition ? intValue : -intValue);
+            stats.setAP(Math.max(1, newAP));
+        });
+
+        STAT_MODIFIERS.put("spd", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newSPD = stats.getSPD() + (isAddition ? intValue : -intValue);
+            stats.setSPD(Math.max(1, newSPD));
+            setPlayerSpeed(player, newSPD);
+        });
+
+        STAT_MODIFIERS.put("def", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newDEF = stats.getDEF() + (isAddition ? intValue : -intValue);
+            stats.setDEF(Math.max(1, newDEF));
+        });
+
+        STAT_MODIFIERS.put("xpbonus", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newXPBonus = stats.getXPBONUS() + (isAddition ? intValue : -intValue);
+            stats.setXPBONUS(Math.max(0, newXPBonus));
+        });
+
+        STAT_MODIFIERS.put("totalpoints", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newTotalPoints = stats.gettotalPoints() + (isAddition ? intValue : -intValue);
+            stats.settotalPoints(Math.max(0, newTotalPoints));
+        });
+
+        STAT_MODIFIERS.put("skillpoints", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newSkillPoints = stats.getSkillPoints() + (isAddition ? intValue : -intValue);
+            stats.setSkillPoints(Math.max(0, newSkillPoints));
+        });
+
+        STAT_MODIFIERS.put("atkspd", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newAtkSPD = stats.getATKSPD() + (isAddition ? intValue : -intValue);
+            stats.setATKSPD(Math.max(1, newAtkSPD));
+        });
+
+        STAT_MODIFIERS.put("level", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            if (isAddition) {
+                int newLevel = characterData.getLEVEL() + intValue;
                 characterData.setLEVEL(newLevel);
-                player.setLevel(newLevel);
+                if (player != null) {
+                    player.setLevel(newLevel);
+                }
             }
-            case "soul" -> {
-                int newSoul = characterData.getSOUL() + (isAddition ? intValue : 0);
+        });
+
+        STAT_MODIFIERS.put("soul", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            if (isAddition) {
+                int newSoul = characterData.getSOUL() + intValue;
                 characterData.setSOUL(Math.min(newSoul, 100));
             }
-            case "id" -> stats.setID(Math.max(0, stats.getID() + (isAddition ? intValue : -intValue)));
-            case "hpregen" -> stats.setHpRegen(Math.max(0, stats.getHpRegen() + (isAddition ? intValue : -intValue)));
-            case "mpregen" -> stats.setMpRegen(Math.max(0, stats.getMpRegen() + (isAddition ? intValue : -intValue)));
-            case "fire", "poison", "wilted", "ice" -> {
-                int currentElement = elements.getOrDefault(key.toUpperCase(), 0);
-                elements.put(key.toUpperCase(), Math.max(0, currentElement + (isAddition ? intValue : -intValue)));
-            }
-            case "cdr" -> {
-                double newCDR = stats.getCDR() + (isAddition ? doubleValue : -doubleValue);
-                stats.setCDR(Math.max(0.0, newCDR));
+        });
+
+        STAT_MODIFIERS.put("id", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newID = stats.getID() + (isAddition ? intValue : -intValue);
+            stats.setID(Math.max(0, newID));
+        });
+
+        STAT_MODIFIERS.put("hpregen", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newHpRegen = stats.getHpRegen() + (isAddition ? intValue : -intValue);
+            stats.setHpRegen(Math.max(0, newHpRegen));
+        });
+
+        STAT_MODIFIERS.put("mpregen", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int newMpRegen = stats.getMpRegen() + (isAddition ? intValue : -intValue);
+            stats.setMpRegen(Math.max(0, newMpRegen));
+        });
+
+        STAT_MODIFIERS.put("fire", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int currentFire = elements.getOrDefault("FIRE", 0);
+            elements.put("FIRE", Math.max(0, currentFire + (isAddition ? intValue : -intValue)));
+        });
+
+        STAT_MODIFIERS.put("poison", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int currentPoison = elements.getOrDefault("POISON", 0);
+            elements.put("POISON", Math.max(0, currentPoison + (isAddition ? intValue : -intValue)));
+        });
+
+        STAT_MODIFIERS.put("wilted", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int currentWilted = elements.getOrDefault("WILTED", 0);
+            elements.put("WILTED", Math.max(0, currentWilted + (isAddition ? intValue : -intValue)));
+        });
+
+        STAT_MODIFIERS.put("ice", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            int currentIce = elements.getOrDefault("ICE", 0);
+            elements.put("ICE", Math.max(0, currentIce + (isAddition ? intValue : -intValue)));
+        });
+
+        STAT_MODIFIERS.put("cdr", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
+            double newCDR = stats.getCDR() + (isAddition ? doubleValue : -doubleValue);
+            stats.setCDR(Math.max(0.0, newCDR));
+        });
+    }
+
+    // ✅ OPTIMIZED: Helper method
+    private static void updatePlayerMaxHealth(Player player, CharacterData characterData) {
+        if (player != null) {
+            int maxHP = characterData.getMAXHP();
+            double safeMaxHP = Math.max(1.0, maxHP);
+
+            // Gán lại CURRENTHP nếu đang cao hơn MAXHP
+            if (characterData.getCURRENTHP() > safeMaxHP) {
+                characterData.setCURRENTHP((int) safeMaxHP);
             }
 
-            default -> Bukkit.getLogger().info("Loại chỉ số không hợp lệ: " + statType);
+            AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+            if (attr != null) {
+                attr.setBaseValue(safeMaxHP);
+            }
+            player.setHealthScaled(true);
+            player.setHealthScale(20.0);
         }
-
-        characterData.setSTATS(stats);
-        Bukkit.getLogger().info((isAddition ? "Đã thêm " : "Đã trừ ") + value + " từ " + statType.toUpperCase() + " cho người chơi có UUID " + playerUUID);
     }
 
 //    public static void modifyStat(UUID playerUUID, String statType, Number value, boolean isAddition) {
@@ -848,32 +1064,24 @@ public class PlayerDataManager {
     public static void displaySkills(Player player) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData == null) {
-            player.sendMessage("❌ Không tìm thấy dữ liệu nhân vật.");
             return;
         }
 
         int selectedCharacterId = playerData.getLastCharacterSelect();
         CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
 
-        if (characterData == null) {
-            player.sendMessage("❌ Không tìm thấy nhân vật đã chọn.");
-            return;
-        }
-
-        if (player.getGameMode() == GameMode.CREATIVE) {
+        if (characterData == null || player.getGameMode() == GameMode.CREATIVE) {
             return;
         }
 
         Inventory hotbar = player.getInventory();
         Map<Integer, String> slotSkills = characterData.getSLOTSKILL();
 
-        // ✅ Chuẩn bị item GLASS để tránh tạo lại nhiều lần
-        ItemStack emptySlotItem = new ItemStack(Material.GLASS);
-
+        // ✅ OPTIMIZED: Sử dụng constant thay vì tạo mới
         for (int cacheSlot = 45; cacheSlot <= 53; cacheSlot++) {
-
             int invSlot = convertCacheslot(cacheSlot);
-            if (invSlot < 0 || invSlot > 8) continue; // chỉ cho phép trong hotbar
+            if (invSlot < 0 || invSlot > 8) continue;
+
             String rawSkillName = slotSkills.get(cacheSlot);
             if (rawSkillName != null && !rawSkillName.isEmpty()) {
                 String skillName = SkillManager.extractName(ChatColor.stripColor(rawSkillName));
@@ -884,9 +1092,8 @@ public class PlayerDataManager {
 
                     if (skill != null) {
                         ItemStack skillItem = createSkillItem(skillName);
-
-                        // Tạo prereqString từ các yêu cầu kỹ năng
                         Map<String, Integer> prerequisites = skill.getPrerequisites();
+
                         StringBuilder prereqString = new StringBuilder();
                         if (prerequisites != null && !prerequisites.isEmpty()) {
                             for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
@@ -895,31 +1102,27 @@ public class PlayerDataManager {
                                         .append(entry.getValue())
                                         .append(", ");
                             }
-                            // Xóa dấu phẩy cuối
-                            prereqString.setLength(prereqString.length() - 2);
+                            if (prereqString.length() > 2) {
+                                prereqString.setLength(prereqString.length() - 2);
+                            }
                         } else {
                             prereqString.append("Không có yêu cầu");
                         }
 
-                        // Thêm lore vào item
                         skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
                                 skill.getMana(), skill.getLevelRequired(), skillLevel,
                                 skill.getmaxLevel(), skill.getmodelId(), skill.getCast(),
-                                player, "skill", prereqString.toString());  // Truyền prereqString vào
+                                player, "skill", prereqString.toString());
 
-                        hotbar.setItem(convertCacheslot(invSlot), skillItem);
-                    } else {
-                        hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
+                        hotbar.setItem(invSlot, skillItem);
+                        continue; // ✅ Skip empty slot if skill exists
                     }
-                } else {
-                    hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
                 }
-            } else {
-                hotbar.setItem(convertCacheslot(invSlot), emptySlotItem);
             }
+            // ✅ Set empty slot once at the end
+            hotbar.setItem(invSlot, EMPTY_SLOT_ITEM);
         }
     }
-
 
     private static ItemStack createSkillItem(String name) {
         ItemStack item;
@@ -1013,6 +1216,45 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
+    public static void showHologram(Entity entity, String type, int amount) {
+        Location entityLocation = entity.getLocation();
+        double yOffset = 1.0;
+        double distanceOffset = 1.0;
+
+        Vector direction = entityLocation.getDirection().normalize().multiply(-distanceOffset);
+        double randomOffsetX = (Math.random() * 0.6) - 0.3;
+        double randomOffsetZ = (Math.random() * 0.6) - 0.3;
+
+        Location location = entityLocation.clone()
+                .add(direction)
+                .add(randomOffsetX, yOffset, randomOffsetZ);
+
+        String message = switch (type.toLowerCase()) {
+            case "attack" -> "§fᏈ§c " + amount;
+            case "buff" -> ChatColor.of("#36ff94") + "+ " + amount;
+            case "mp" -> ChatColor.of("#31c9f7") + "Ꭴ " + amount;
+            case "exp" -> ChatColor.of("#d7f542") + " " + amount + " Exp";
+            case "phandon" -> "§fᎤ " + ChatColor.of("#d7f542") + "Ꮝ " + amount;
+            default -> null;
+        };
+
+        if (message == null) return;
+
+        String hologramName = "Holo_" + System.currentTimeMillis() + "_" + ThreadLocalRandom.current().nextInt(1000);
+
+        try {
+            Hologram hologram = DHAPI.createHologram(hologramName, location);
+            DHAPI.addHologramLine(hologram, message);
+            ACTIVE_HOLOGRAMS.add(hologramName);
+
+            // ✅ OPTIMIZED: Sử dụng static inner class để tránh memory leak
+            new HologramTask(hologram, hologramName).runTaskTimer(Main.getPlugin(), 0L, 1L);
+
+        } catch (Exception e) {
+            Bukkit.getLogger().warning("⚠️ Không thể tạo hologram: " + e.getMessage());
+        }
+    }
+
     public static void showHoloSkill(Player player, String message) {
         // Tạo vị trí cho hologram
         Location playerLocation = player.getLocation();
@@ -1036,88 +1278,49 @@ public class PlayerDataManager {
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
-            }, 20L); // 40 ticks tương đương 2 giây
+            }, 40L); // 40 ticks tương đương 2 giây
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
-    public static void showHologram(Entity entity, String type, int amount) {
-        Location entityLocation = entity.getLocation();
-        double yOffset = 1.0;
-        double distanceOffset = 1.0;
+    // ✅ OPTIMIZED: Static inner class để tránh memory leak
+    private static class HologramTask extends BukkitRunnable {
+        private final Hologram hologram;
+        private final String hologramName;
+        private double movedY = 0;
+        private static final double STEP_Y = 0.05;
+        private static final double TARGET_Y_OFFSET = 1.2;
 
-        Vector direction = entityLocation.getDirection().normalize().multiply(-distanceOffset);
-
-        double randomOffsetX = (Math.random() * 0.6) - 0.3;
-        double randomOffsetZ = (Math.random() * 0.6) - 0.3;
-
-        Location location = entityLocation.clone()
-                .add(direction)
-                .add(randomOffsetX, yOffset, randomOffsetZ);
-
-        String message;
-        switch (type.toLowerCase()) {
-            case "attack":
-                message = "§fᏈ§c " + amount;
-                break;
-            case "buff":
-                message = ChatColor.of("#36ff94") + "+ " + amount;
-                break;
-            case "mp":
-                message = ChatColor.of("#31c9f7") + "Ꭴ " + amount;
-                break;
-            case "exp":
-                message = ChatColor.of("#d7f542") + " " + amount + " Exp";
-                break;
-            case "phandon":
-                message = "§fᎤ " + ChatColor.of("#d7f542") + "Ꮝ " + amount;
-                break;
-            default:
-                return;
+        public HologramTask(Hologram hologram, String hologramName) {
+            this.hologram = hologram;
+            this.hologramName = hologramName;
         }
 
-        String hologramName = "Holo_" + System.currentTimeMillis() + "_" + new Random().nextInt(1000);
-        try {
-            Hologram hologram = DHAPI.createHologram(hologramName, location);
-            DHAPI.addHologramLine(hologram, message);
-            activeHolograms.add(hologramName);
-
-            Location startLoc = hologram.getLocation().clone();
-            double stepY = 0.05;              // Chậm hơn để dễ thấy
-            double targetYOffset = 1.2;       // Trôi lên khoảng 1.2 block
-
-            new BukkitRunnable() {
-                double movedY = 0;
-
-                @Override
-                public void run() {
-                    if (movedY >= targetYOffset) {
-                        hologram.delete();
-                        activeHolograms.remove(hologramName);
-                        cancel();
-                        return;
-                    }
-
-                    hologram.setLocation(hologram.getLocation().add(0, stepY, 0));
-                    movedY += stepY;
+        @Override
+        public void run() {
+            if (movedY >= TARGET_Y_OFFSET || hologram == null) {
+                if (hologram != null) {
+                    hologram.delete();
                 }
-            }.runTaskTimer(Main.getPlugin(), 0L, 1L);
+                ACTIVE_HOLOGRAMS.remove(hologramName);
+                cancel();
+                return;
+            }
 
-        } catch (Exception e) {
-            Bukkit.getLogger().severe("Failed to create hologram: " + e.getMessage());
-            e.printStackTrace();
+            hologram.setLocation(hologram.getLocation().add(0, STEP_Y, 0));
+            movedY += STEP_Y;
         }
     }
 
     public static void removeAllHolograms() {
-        for (String holoName : new HashSet<>(activeHolograms)) {
+        for (String holoName : new HashSet<>(ACTIVE_HOLOGRAMS)) {
             Hologram hologram = DHAPI.getHologram(holoName);
             if (hologram != null) {
                 hologram.delete();
             }
         }
-        activeHolograms.clear();
+        ACTIVE_HOLOGRAMS.clear();
     }
 
     public static Hologram getHologram(Player player) {
