@@ -19,6 +19,10 @@ public class CoThu extends Skill {
         // Tăng giap cho player
     }
 
+    public void ThucHienSkill(Player player){
+        applyCoThu(player);
+    }
+
     public void applyCoThu(Player player){
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int currentLevel = playerData.getSkillLevel(super.getName());

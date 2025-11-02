@@ -49,7 +49,7 @@ public class AnhDungBatNhay extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
 
         // Nhảy về phía trước (3m)
         Vector jumpDirection = player.getLocation().getDirection().multiply(1.5).setY(1);

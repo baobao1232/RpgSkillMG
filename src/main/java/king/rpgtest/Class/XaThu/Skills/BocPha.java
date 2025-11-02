@@ -46,7 +46,7 @@ public class BocPha extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player) {
+    public void ThucHienSkill(Player player) {
         // Tạo ItemDisplay
         ItemStack displayItem = createCustomItem(Material.FIREWORK_STAR, 151519);
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));

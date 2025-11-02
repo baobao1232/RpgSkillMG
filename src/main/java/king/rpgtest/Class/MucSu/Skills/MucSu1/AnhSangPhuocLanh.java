@@ -58,7 +58,7 @@ public class AnhSangPhuocLanh extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
         skillLocation = player.getLocation(); // Cập nhật biến trường
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Integer skillLevel = playerData.getSkillLevel(name);

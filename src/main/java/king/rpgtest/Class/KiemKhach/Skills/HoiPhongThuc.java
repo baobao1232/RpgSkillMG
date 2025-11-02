@@ -49,7 +49,7 @@ public class HoiPhongThuc extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         Vector direction = caster.getLocation().getDirection().normalize();
         Location eyeLocation = caster.getEyeLocation();
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);

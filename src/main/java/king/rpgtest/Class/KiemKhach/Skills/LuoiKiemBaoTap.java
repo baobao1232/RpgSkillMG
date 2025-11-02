@@ -50,7 +50,7 @@ public class LuoiKiemBaoTap extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         deactivateSkill(caster);
         caster.swingMainHand();
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);

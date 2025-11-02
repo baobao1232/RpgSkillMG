@@ -48,7 +48,7 @@ public class XungKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         // Kiểm tra xem player có mục tiêu không
         int range = SkillManager.getLevelSkill(caster, name) + 4;
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, range); // Lấy LivingEntity mà player đang nhìn trong khoảng cách 10m

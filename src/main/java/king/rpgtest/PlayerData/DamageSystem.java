@@ -30,7 +30,12 @@ public class DamageSystem {
 
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
         if (CastManager.isCasting(attacker.getName())) return 0;
-        if (CitizensAPI.getNPCRegistry().isNPC(target)) return 0;
+        if (CitizensAPI.getNPCRegistry().isNPC(target)) {
+            if (!target.hasMetadata("NPC")) {
+                return 0;
+            }
+        }
+
 
         if (target instanceof Player) {
             Player deathTarget = (Player) target;

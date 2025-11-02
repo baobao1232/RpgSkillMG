@@ -40,7 +40,7 @@ public class ThanhQuangTriLieu extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         for (Player member : PartyManager.getPartyMembers(caster)) {
             // Loại bỏ việc hồi máu cho chính người gửi
             if (member.equals(caster)) {

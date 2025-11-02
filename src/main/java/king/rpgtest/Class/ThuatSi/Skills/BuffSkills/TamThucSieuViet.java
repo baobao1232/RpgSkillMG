@@ -41,7 +41,7 @@ public class TamThucSieuViet extends Skill {
     }
 
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         if (Buff.hasBuff(caster, getName())) {
             caster.sendMessage("Bạn đã có buff " + name + ", không thể nhận thêm.");
             return;

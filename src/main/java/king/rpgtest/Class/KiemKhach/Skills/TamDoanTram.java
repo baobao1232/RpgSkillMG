@@ -50,7 +50,7 @@ public class TamDoanTram extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         PlayerDataManager.showHoloSkill(caster, "Tam Đoạn Trảm");
         dealDamage(caster); // Gọi phương thức gây sát thương
     }

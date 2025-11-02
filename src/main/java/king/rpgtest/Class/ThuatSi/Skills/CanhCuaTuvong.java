@@ -48,7 +48,7 @@ public class CanhCuaTuvong extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster) {
+    public void ThucHienSkill(Player caster) {
         double maxHeight = 3.0; // Độ cao tối đa mà ArmorStand có thể chồi lên
         double yIncrement = 0.2; // Mỗi tick tăng thêm 0.2 block
         int duration = 5 * 20; // Thời gian chồi lên (5 giây)

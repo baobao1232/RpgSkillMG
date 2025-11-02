@@ -50,7 +50,7 @@ public class GamRu extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
         deactivateSkill(player);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
@@ -62,6 +62,14 @@ public class GamRu extends Skill {
                 .filter(entity -> entity instanceof LivingEntity && !(entity instanceof ArmorStand))
                 .map(entity -> (LivingEntity) entity)
                 .toList();
+
+        // Khóa skill của các player trong danh sách ngay lập tức
+        for (LivingEntity entity : nearbyEntities) {
+            if (entity instanceof Player) {
+                Player targetPlayer = (Player) entity;
+                SkillManager.lockAllSkills(targetPlayer, cuongcheTime); // Khóa skill trong cuongcheTime giây
+            }
+        }
 
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
         SkillManager.itemdisplaySkill(player, null, Material.PAPER, 2815, 2821, 4, 90,0,0,0);
@@ -90,12 +98,6 @@ public class GamRu extends Skill {
                                 // Tính toán vector hướng đến player và kéo entity về phía player
                                 Vector direction = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
                                 entity.setVelocity(direction.multiply(0.2)); // Điều chỉnh lực kéo
-                            }
-
-                            // Nếu là player, khoá skill của họ trong 3 giây
-                            if (entity instanceof Player) {
-                                Player targetPlayer = (Player) entity;
-                                SkillManager.lockAllSkills(targetPlayer, cuongcheTime); // 3 giây khoá skill
                             }
                         }
                     }

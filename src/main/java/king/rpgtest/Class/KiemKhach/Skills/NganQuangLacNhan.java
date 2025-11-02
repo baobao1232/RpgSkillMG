@@ -49,7 +49,7 @@ public class NganQuangLacNhan extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
 
         // Kiểm tra xem người chơi có đang ở trên không
         if (player.isOnGround()) {

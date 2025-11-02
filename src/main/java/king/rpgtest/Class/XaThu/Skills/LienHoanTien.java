@@ -50,7 +50,7 @@ public class LienHoanTien extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
 
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int numBullets = playerData.getSkillLevel(name) * 3; // Số đạn sẽ bằng level của skill * 3

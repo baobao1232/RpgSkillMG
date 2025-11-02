@@ -39,7 +39,7 @@ public class SongXungKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
         int maxDistance = 10; // tầm bắn
         double damage = getDamage(); // từ hệ thống skill
         World world = player.getWorld();

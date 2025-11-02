@@ -42,7 +42,7 @@ public class TinhNhuNuocDong extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         int levelSkill = SkillManager.getLevelSkill(caster, name);
 
         timebuff = (levelSkill == 1) ? 9 : (levelSkill == 2) ? 15 : (levelSkill == 3) ? 25 : 9;

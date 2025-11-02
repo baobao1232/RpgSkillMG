@@ -10,6 +10,8 @@ import king.rpgtest.ItemSystem.ItemUpdate.*;
 import king.rpgtest.ItemSystem.SetBonusManager;
 import king.rpgtest.MarketPlaceSystem.*;
 import king.rpgtest.MarketPlaceSystem.MarketSkinSystem.*;
+import king.rpgtest.NPCSystem.NPCManager;
+import king.rpgtest.NPCSystem.NPCSkillSystem;
 import king.rpgtest.Papi.ManaPlaceholderExpansion;
 import king.rpgtest.PartySystem.*;
 import king.rpgtest.PlayerData.*;
@@ -57,6 +59,8 @@ public class Main extends JavaPlugin {
     private Map<UUID, ItemStack> playerWeaponCache;
     private ItemSkinGui itemSkinGui;
     private MovementBlockerListener movementBlocker;
+    private NPCManager npcManager;
+    private NPCSkillSystem npcSkillSystem;
 
     // --- Market Skin System ---
     private MarketSkinManager marketSkinManager;
@@ -140,6 +144,10 @@ public class Main extends JavaPlugin {
 
         if (movementBlocker != null) {
             movementBlocker.unregister();
+        }
+
+        if (npcSkillSystem != null) {
+            npcSkillSystem.onDisable();
         }
 
         instance = null;
@@ -246,6 +254,8 @@ public class Main extends JavaPlugin {
         this.marketSkinLibrary = new king.rpgtest.MarketPlaceSystem.SkinMarket.MarketSkinLibrary(this);
         this.marketSkinManager = new MarketSkinManager(this, marketSkinLibrary);
         this.marketSkinGui = new MarketSkinGui(this, marketSkinManager, marketSkinLibrary);
+        this.npcManager = NPCManager.getInstance();
+        this.npcSkillSystem = new NPCSkillSystem();
 
         // Initialize Admin GUI
         adminItemsGUI = new AdminItemsGUI(new File(getDataFolder(), "items"));
@@ -308,6 +318,7 @@ public class Main extends JavaPlugin {
             commands.put("character", new CharacterCommands());
             commands.put("death", new PlayerDeathCommands());
             commands.put("vantieu", new VanTieuCommands());
+            commands.put("spawnnpc", npcSkillSystem); // Thêm command spawn NPC
 
             for (Map.Entry<String, Object> entry : commands.entrySet()) {
                 if (getCommand(entry.getKey()) != null) {
@@ -525,6 +536,7 @@ public class Main extends JavaPlugin {
         private HorseManager horseManager;
         private SkillManager skillManager;
         private PartyManager partyManager;
+        private NPCManager npcManager;
 
         public PluginContext(Main plugin) {
             this.plugin = plugin;
@@ -558,6 +570,13 @@ public class Main extends JavaPlugin {
                 partyManager = new PartyManager(plugin);
             }
             return partyManager;
+        }
+
+        public NPCManager getNPCManager() {
+            if (npcManager == null) {
+                npcManager = NPCManager.getInstance();
+            }
+            return npcManager;
         }
     }
 }

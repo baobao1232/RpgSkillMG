@@ -63,3 +63,7 @@ commands:
     description: death
     usage: /death
     permission: rpgtest.death
+  spawnnpc:
+    description: Spawn an NPC with specific class and skills
+    usage: /<command> <class> <name> [level]
+    permission: rpgtest.npc

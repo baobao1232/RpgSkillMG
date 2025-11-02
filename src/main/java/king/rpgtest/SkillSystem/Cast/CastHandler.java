@@ -42,6 +42,13 @@ public class CastHandler {
     }
 
     public void start() {
+        // 🎯 THÊM CHECK NPC - BỎ QUA CAST NẾU LÀ NPC
+        if (isNPC(caster)) {
+            Bukkit.getLogger().info("🎭 CastHandler bypassed for NPC: " + caster.getName());
+            onSuccess.run();
+            return;
+        }
+
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         ItemStack item = caster.getInventory().getItemInMainHand();
 
@@ -121,6 +128,25 @@ public class CastHandler {
         return false;
     }
 
+    // 🎯 THÊM METHOD KIỂM TRA NPC
+    private boolean isNPC(Player player) {
+        // CÁCH 1: KIỂM TRA METADATA
+        if (player.hasMetadata("NPC")) {
+            return true;
+        }
 
+        // CÁCH 2: KIỂM TRA CITIZENS NPC
+        try {
+            if (net.citizensnpcs.api.CitizensAPI.getNPCRegistry().isNPC(player)) {
+                return true;
+            }
+        } catch (Exception e) {
+            // Citizens không có sẵn, bỏ qua
+        }
+
+        // CÁCH 3: KIỂM TRA TÊN (FALLBACK)
+        String playerName = player.getName().toLowerCase();
+        return playerName.contains("bot") || playerName.contains("npc");
+    }
 
 }

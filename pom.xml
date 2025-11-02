@@ -100,7 +100,6 @@
             <id>codemc</id>
             <url>https://repo.codemc.org/repository/skytasul</url>
         </repository>
-
     </repositories>
 
     <dependencies>

@@ -122,7 +122,7 @@ public class ShopGui {
         // Load items từ config
         if (config.contains("shops.items")) {
             ConfigurationSection itemsSection = config.getConfigurationSection("shops.items");
-            if (itemsSection != null) { // ✅ THÊM NULL CHECK
+            if (itemsSection != null) {
                 for (String slotString : itemsSection.getKeys(false)) {
                     try {
                         int slot = Integer.parseInt(slotString);
@@ -143,6 +143,9 @@ public class ShopGui {
                             }
 
                             List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+
+                            // ✅ FIX: Xóa các lore về giá cũ trước khi thêm mới
+                            lore.removeIf(line -> line.contains("Giá:") || line.contains("Right click để mua item") || line.trim().isEmpty());
 
                             lore.add(" ");
                             lore.add(ChatColor.GRAY + "Giá: " + price + "$");
@@ -184,6 +187,9 @@ public class ShopGui {
                             ItemMeta meta = displayItem.getItemMeta();
                             List<String> lore = meta != null && meta.hasLore() ?
                                     new ArrayList<>(meta.getLore()) : new ArrayList<>();
+
+                            // ✅ FIX: Xóa các lore về giá cũ trước khi thêm mới
+                            lore.removeIf(line -> line.contains("Price:") || line.trim().isEmpty());
 
                             lore.add(" ");
                             lore.add(ChatColor.GRAY + "Price: " + price);

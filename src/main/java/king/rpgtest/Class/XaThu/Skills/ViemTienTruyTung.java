@@ -53,7 +53,7 @@ public class ViemTienTruyTung extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster) {
+    public void ThucHienSkill(Player caster) {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int skillLevel = playerData.getSkillLevel(name);
         int radius = 3 * skillLevel;

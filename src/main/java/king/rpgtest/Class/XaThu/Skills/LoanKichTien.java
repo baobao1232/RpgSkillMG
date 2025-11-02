@@ -51,7 +51,7 @@ public class LoanKichTien extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
 
         // Tạo ItemStack với CustomModelData cho ItemDisplay
         ItemStack displayItem = new ItemStack(Material.FIREWORK_STAR); // Chọn item để hiển thị

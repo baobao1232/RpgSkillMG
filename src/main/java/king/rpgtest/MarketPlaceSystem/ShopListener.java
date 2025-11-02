@@ -36,38 +36,6 @@ public class ShopListener implements Listener {
     }
 
     @EventHandler
-    public void InteractArmorStand(PlayerInteractAtEntityEvent e) {
-        Player player = e.getPlayer();
-        if (!(e.getRightClicked() instanceof ArmorStand)) return;
-
-        ArmorStand armorStand = (ArmorStand) e.getRightClicked();
-        UUID ownerUUID = shopManager.getOwnerUUID(armorStand);
-
-        if (ownerUUID == null) return;
-
-        e.setCancelled(true);
-
-        // Nếu player là chủ shop, mở giao diện shop editor
-        if (shopManager.isOwner(player, armorStand)) {
-            ShopGui.openShopGui(player, marketplaceDir);
-            return;
-        }
-
-        // Kiểm tra cửa hàng có mở không
-        YamlConfiguration config = shopManager.loadShopConfig(ownerUUID);
-        if (config == null) {
-            player.sendMessage(ChatColor.RED + "Không thể tải thông tin shop.");
-            return;
-        }
-
-        if (config.getBoolean("shops.open", false)) {
-            ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID);
-        } else {
-            player.sendMessage(ChatColor.RED + "Cửa hàng này hiện đang đóng.");
-        }
-    }
-
-    @EventHandler
     public void ClickGuiShop(InventoryClickEvent e) {
         Player player = (Player) e.getWhoClicked();
         String title = e.getView().getOriginalTitle();
@@ -228,15 +196,23 @@ public class ShopListener implements Listener {
             }
 
         } else if (isValidSlot) {
-            // Retrieve item from shop
+            // Retrieve item from shop - ✅ FIX: Xóa lore price trước khi trả item cho player
             String itemPath = "shops.items." + slot + ".item";
-            if (moveItemToPlayerInventory(player, playerUUID, itemPath)) {
-                config.set("shops.items." + slot, null);
-                saveConfig(config, playerFile);
-                e.getInventory().setItem(slot, new ItemStack(Material.AIR));
-                player.sendMessage(ChatColor.GREEN + "Đã lấy item từ shop");
-            } else {
-                player.sendMessage(ChatColor.RED + "Không thể nhận item, kho đồ đã đầy!");
+            ItemStack originalItem = config.getItemStack(itemPath);
+
+            if (originalItem != null) {
+                // ✅ FIX: Lấy item gốc từ config (không có lore price)
+                ItemStack itemToGive = removePriceFromLore(clickedItem);
+
+                HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(itemToGive);
+                if (leftover.isEmpty()) {
+                    config.set("shops.items." + slot, null);
+                    saveConfig(config, playerFile);
+                    e.getInventory().setItem(slot, new ItemStack(Material.AIR));
+                    player.sendMessage(ChatColor.GREEN + "Đã lấy item từ shop");
+                } else {
+                    player.sendMessage(ChatColor.RED + "Không thể nhận item, kho đồ đã đầy!");
+                }
             }
         }
     }
@@ -417,7 +393,11 @@ public class ShopListener implements Listener {
 
         List<String> newLore = new ArrayList<>();
         for (String line : meta.getLore()) {
-            if (!line.contains("Giá:")) {
+            // ✅ FIX: Xóa cả các dòng liên quan đến price và hướng dẫn mua hàng
+            if (!line.contains("Giá:") &&
+                    !line.contains("Price:") &&
+                    !line.contains("Right click để mua item") &&
+                    !line.trim().isEmpty()) {
                 newLore.add(line);
             }
         }
@@ -433,6 +413,81 @@ public class ShopListener implements Listener {
             config.save(file);
         } catch (IOException e) {
             plugin.getLogger().severe("Failed to save config: " + file.getName());
+        }
+    }
+
+    @EventHandler
+    public void InteractShopEntity(PlayerInteractAtEntityEvent e) {
+        Player player = e.getPlayer();
+
+        // Kiểm tra NPC trước
+        if (isCitizensNPC(e.getRightClicked())) {
+            net.citizensnpcs.api.npc.NPC npc = net.citizensnpcs.api.CitizensAPI.getNPCRegistry().getNPC(e.getRightClicked());
+            if (npc == null) return;
+
+            e.setCancelled(true);
+
+            // Tìm shop dựa trên NPC ID
+            UUID ownerUUID = findOwnerUUIDByNPC(npc.getId());
+            if (ownerUUID == null) return;
+
+            // Kiểm tra và mở shop tương ứng
+            openShopByUUID(player, ownerUUID);
+            return;
+        }
+
+        // Kiểm tra ArmorStand
+        if (e.getRightClicked() instanceof ArmorStand) {
+            ArmorStand armorStand = (ArmorStand) e.getRightClicked();
+            UUID ownerUUID = shopManager.getOwnerUUID(armorStand);
+
+            if (ownerUUID == null) return;
+
+            e.setCancelled(true);
+            openShopByUUID(player, ownerUUID);
+        }
+    }
+
+    private boolean isCitizensNPC(org.bukkit.entity.Entity entity) {
+        return net.citizensnpcs.api.CitizensAPI.getNPCRegistry().isNPC(entity);
+    }
+
+    private UUID findOwnerUUIDByNPC(int npcId) {
+        File[] shopFiles = marketplaceDir.listFiles((dir, name) -> name.endsWith(".yml"));
+        if (shopFiles == null) return null;
+
+        for (File shopFile : shopFiles) {
+            try {
+                YamlConfiguration config = YamlConfiguration.loadConfiguration(shopFile);
+                if (config.contains("shops.npc_id") && config.getInt("shops.npc_id") == npcId) {
+                    String fileName = shopFile.getName().replace(".yml", "");
+                    return UUID.fromString(fileName);
+                }
+            } catch (Exception e) {
+                plugin.getLogger().warning("Error checking NPC ID in file: " + shopFile.getName());
+            }
+        }
+        return null;
+    }
+
+    private void openShopByUUID(Player player, UUID ownerUUID) {
+        // Nếu player là chủ shop, mở giao diện shop editor
+        if (player.getUniqueId().equals(ownerUUID)) {
+            ShopGui.openShopGui(player, marketplaceDir);
+            return;
+        }
+
+        // Kiểm tra cửa hàng có mở không
+        YamlConfiguration config = shopManager.loadShopConfig(ownerUUID);
+        if (config == null) {
+            player.sendMessage(ChatColor.RED + "Không thể tải thông tin shop.");
+            return;
+        }
+
+        if (config.getBoolean("shops.open", false)) {
+            ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID);
+        } else {
+            player.sendMessage(ChatColor.RED + "Cửa hàng này hiện đang đóng.");
         }
     }
 }

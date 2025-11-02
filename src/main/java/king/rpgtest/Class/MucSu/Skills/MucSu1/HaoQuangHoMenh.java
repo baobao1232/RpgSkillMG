@@ -41,7 +41,7 @@ public class HaoQuangHoMenh extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
 
         HealParticles.createHealParticles(caster);

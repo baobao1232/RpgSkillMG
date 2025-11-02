@@ -41,7 +41,7 @@ public class ThuatHoiMau extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
 
         int totalHeal = SkillManager.healAmout(caster, 3, 0.5, name);
         double newHealth = Math.min(caster.getHealth() + totalHeal, caster.getMaxHealth());

@@ -49,7 +49,7 @@ public class KiemDinhThienHa extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
 
         // Lấy danh sách thành viên trong party
         List<Player> partyMembers = PartyManager.getPartyMembers(caster);

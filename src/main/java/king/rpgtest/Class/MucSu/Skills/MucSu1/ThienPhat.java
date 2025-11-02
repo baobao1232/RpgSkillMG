@@ -53,7 +53,7 @@ public class ThienPhat extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
         deactivateSkill(player);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Integer skillLevel = playerData.getSkillLevel(name);

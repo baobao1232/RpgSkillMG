@@ -15,6 +15,8 @@ import king.rpgtest.Class.ThuatSi.ThuatSiListener;
 import king.rpgtest.ItemSystem.ItemListener;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import king.rpgtest.NPCSystem.NPCManager;
+import king.rpgtest.NPCSystem.NPCSkillUser;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Buff.Buff;
@@ -1642,6 +1644,12 @@ public class PlayerDataManager {
     }
 
     public static CharacterData getCharacterData(Player player) {
+        if (player.hasMetadata("NPC")) {
+            NPCSkillUser npcUser = NPCManager.getInstance().getNPC(player);
+            if (npcUser != null) {
+                return npcUser.getCharacterData();
+            }
+        }
         PlayerData playerData = PlayerDataManager.playerDataCache.get(player.getUniqueId());
 
         // Kiểm tra xem playerData có tồn tại không

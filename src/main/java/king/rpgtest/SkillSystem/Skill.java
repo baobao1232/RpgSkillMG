@@ -90,6 +90,36 @@ public abstract class Skill {
         return true;
     }
 
+    public void useForNPC(Player npcPlayer) {
+        Bukkit.getLogger().info("🎯 === SKILL.useForNPC() CALLED ===");
+        Bukkit.getLogger().info("🎯 Skill: " + this.getName());
+        Bukkit.getLogger().info("🎯 NPC Player: " + npcPlayer.getName());
+
+        try {
+            // Thử gọi ThucHienSkill bằng reflection
+            java.lang.reflect.Method thucHienMethod = this.getClass().getDeclaredMethod("ThucHienSkill", Player.class);
+            thucHienMethod.setAccessible(true);
+            thucHienMethod.invoke(this, npcPlayer);
+            Bukkit.getLogger().info("🎯 ✅ ThucHienSkill completed");
+        } catch (NoSuchMethodException e) {
+            Bukkit.getLogger().warning("🎯 ❌ ThucHienSkill method not found, trying use()...");
+            // Nếu không có ThucHienSkill, gọi use() và bắt lỗi
+            try {
+                this.use(npcPlayer);
+            } catch (Exception ex) {
+                Bukkit.getLogger().warning("🎯 ❌ use() also failed: " + ex.getMessage());
+            }
+        } catch (Exception e) {
+            Bukkit.getLogger().warning("🎯 ❌ ThucHienSkill failed: " + e.getMessage());
+            // Thử gọi use() nếu ThucHienSkill thất bại
+            try {
+                this.use(npcPlayer);
+            } catch (Exception ex) {
+                Bukkit.getLogger().warning("🎯 ❌ use() also failed: " + ex.getMessage());
+            }
+        }
+    }
+
     public String getCast(){
         return cast;
     }
@@ -125,7 +155,6 @@ public abstract class Skill {
                     + getName() + " -> " + soundName);
         }
     }
-
 
     public abstract void use(Player player);
 }

@@ -47,7 +47,7 @@ public class SongAnhSang extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
+    public void ThucHienSkill(Player player){
         SkillManager.itemdisplaySkill(player,player.getLocation(), Material.PAPER, 2752, 2760, 2, 0, 0, 0, 0);
         // Tạo hiệu ứng swing cho người chơi
         player.swingMainHand();

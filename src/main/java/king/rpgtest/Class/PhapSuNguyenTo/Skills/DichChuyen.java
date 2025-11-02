@@ -41,7 +41,7 @@ public class DichChuyen extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int[] distanceTable = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10};

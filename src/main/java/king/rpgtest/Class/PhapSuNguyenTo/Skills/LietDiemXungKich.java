@@ -54,7 +54,7 @@ public class LietDiemXungKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
 
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, RANGE);
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
@@ -128,14 +128,25 @@ public class LietDiemXungKich extends Skill {
                     for (LivingEntity entity : entitiesInRadius) {
                         if (entity instanceof ArmorStand) continue;
 
-                        // Gây damage đúng entity
                         DamageSystem.dealDamage(caster, entity, damage, true, false, 1.7);
 
-                        // Vector hướng từ target -> entity (đẩy ra ngoài)
-                        Vector knockback = entity.getLocation().toVector().subtract(targetLocation.toVector()).normalize().multiply(1.5);
-                        knockback.setY(1.0); // Tăng lực hất lên
+                        // Tính hướng hất ra
+                        Vector knockback = entity.getLocation().toVector().subtract(targetLocation.toVector());
 
-                        entity.setVelocity(knockback);
+                        // Nếu vector độ dài = 0, tức trùng vị trí -> bỏ qua normalize để tránh NaN
+                        if (knockback.lengthSquared() == 0) {
+                            knockback = new Vector(0, 1, 0); // Hất thẳng lên nhẹ để tránh NaN
+                        } else {
+                            knockback.normalize().multiply(1.5);
+                            knockback.setY(1.0);
+                        }
+
+                        // Kiểm tra xem vector có giá trị hợp lệ không trước khi set
+                        if (Double.isFinite(knockback.getX()) &&
+                                Double.isFinite(knockback.getY()) &&
+                                Double.isFinite(knockback.getZ())) {
+                            entity.setVelocity(knockback);
+                        }
                     }
 
                     //caster.sendMessage("Kỹ năng đã được kích hoạt, tất cả đã bị hất tung!");

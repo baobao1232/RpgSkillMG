@@ -56,7 +56,7 @@ public class ThuanKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player) {
+    public void ThucHienSkill(Player player) {
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
         ItemStack shieldItem = createCustomItem(Material.SHIELD, 123456); // Tạo item shield
         Location spawnLocation = player.getEyeLocation().add(player.getEyeLocation().getDirection().multiply(1.5));

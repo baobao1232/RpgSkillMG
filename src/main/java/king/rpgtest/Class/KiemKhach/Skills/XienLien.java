@@ -50,7 +50,7 @@ public class XienLien extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelskill = playerData.getSkillLevel(name);
         int baseDamage = damage + levelskill * 3;

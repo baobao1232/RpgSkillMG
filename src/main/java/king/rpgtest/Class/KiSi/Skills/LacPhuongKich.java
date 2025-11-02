@@ -8,10 +8,7 @@ import king.rpgtest.PlayerData.PlayerDataManager;
 import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillManager;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
@@ -52,8 +49,8 @@ public class LacPhuongKich extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player player){
-
+    public void ThucHienSkill(Player player){
+        Bukkit.getLogger().info("CC ga qua");
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         Integer skillLevel = playerData.getSkillLevel(name);
 

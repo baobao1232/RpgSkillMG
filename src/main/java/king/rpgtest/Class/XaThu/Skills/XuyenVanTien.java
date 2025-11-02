@@ -49,7 +49,7 @@ public class XuyenVanTien extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster) {
+    public void ThucHienSkill(Player caster) {
         Location startLocation = caster.getEyeLocation();
         Vector direction = startLocation.getDirection().normalize();
 

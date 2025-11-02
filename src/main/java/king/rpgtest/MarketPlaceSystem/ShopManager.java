@@ -1,6 +1,7 @@
 package king.rpgtest.MarketPlaceSystem;
 
 import king.rpgtest.Main;
+import net.citizensnpcs.api.npc.NPC;
 import org.bukkit.*;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -69,6 +70,9 @@ public class ShopManager {
                 shopRepository.saveShop(playerId, shop, playerShopName);
                 shopCache.put(playerId, shop);
 
+                // ✅ THÊM: Tạo NPC
+                createShopNPC(location, playerId, playerShopName);
+
                 player.sendMessage(ChatColor.GREEN + "Shop của bạn đã được tạo thành công!");
             } catch (ShopException e) {
                 player.sendMessage(ChatColor.RED + "Lỗi khi tạo shop: " + e.getMessage());
@@ -104,6 +108,10 @@ public class ShopManager {
             shopRepository.logShopDeletion(log);
 
             entityManager.removeShopEntity(shop.getArmorStand());
+
+            // ✅ THÊM: Xóa NPC
+            removeShopNPC(playerId);
+
             shopRepository.deleteShop(playerId);
             shopCache.remove(playerId);
 
@@ -429,6 +437,88 @@ public class ShopManager {
             Entity entity = Bukkit.getEntity(armorStandUUID);
             return (entity instanceof ArmorStand) ? (ArmorStand) entity : null;
         }
+    }
+
+    // === NPC METHODS ===
+    private void createShopNPC(Location location, UUID ownerUUID, String shopName) {
+        try {
+            if (Bukkit.getPluginManager().getPlugin("Citizens") == null) {
+                plugin.getLogger().warning("Citizens plugin not found, skipping NPC creation");
+                return;
+            }
+
+            Player ownerPlayer = Bukkit.getPlayer(ownerUUID);
+            if (ownerPlayer == null) {
+                plugin.getLogger().warning("Player not found for UUID: " + ownerUUID);
+                return;
+            }
+
+            // Tạo NPC
+            net.citizensnpcs.api.npc.NPC npc = net.citizensnpcs.api.CitizensAPI.getNPCRegistry().createNPC(
+                    org.bukkit.entity.EntityType.PLAYER,
+                    ownerPlayer.getName(),
+                    location.clone().add(0, 0.5, 0)
+            );
+
+            // Set các thuộc tính
+            npc.setProtected(true);
+            npc.data().setPersistent(NPC.Metadata.NAMEPLATE_VISIBLE, false);
+
+            // ✅ QUAN TRỌNG: Clear goals để NPC có thể nhìn theo player
+            npc.getDefaultGoalController().clear();
+
+            // Spawn NPC
+            npc.spawn(location.clone().add(0, 0.5, 0));
+
+            // Lưu NPC ID vào file shop
+            saveNPCID(ownerUUID, npc.getId());
+
+            plugin.getLogger().info("Created shop NPC for player: " + ownerPlayer.getName());
+
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to create shop NPC: " + e.getMessage());
+        }
+    }
+
+    private void removeShopNPC(UUID ownerUUID) {
+        try {
+            if (Bukkit.getPluginManager().getPlugin("Citizens") == null) return;
+
+            Integer npcId = loadNPCID(ownerUUID);
+            if (npcId != null) {
+                net.citizensnpcs.api.npc.NPC npc = net.citizensnpcs.api.CitizensAPI.getNPCRegistry().getById(npcId);
+                if (npc != null) {
+                    npc.destroy();
+                    plugin.getLogger().info("Removed shop NPC with ID: " + npcId);
+                }
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to remove shop NPC: " + e.getMessage());
+        }
+    }
+
+    private void saveNPCID(UUID ownerUUID, int npcId) {
+        try {
+            YamlConfiguration config = shopRepository.loadShopConfig(ownerUUID);
+            if (config != null) {
+                config.set("shops.npc_id", npcId);
+                shopRepository.saveConfig(config, shopRepository.getPlayerFile(ownerUUID));
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to save NPC ID: " + e.getMessage());
+        }
+    }
+
+    private Integer loadNPCID(UUID ownerUUID) {
+        try {
+            YamlConfiguration config = shopRepository.loadShopConfig(ownerUUID);
+            if (config != null && config.contains("shops.npc_id")) {
+                return config.getInt("shops.npc_id");
+            }
+        } catch (Exception e) {
+            plugin.getLogger().warning("Failed to load NPC ID: " + e.getMessage());
+        }
+        return null;
     }
 
     // === EXCEPTION & DATA CLASSES ===

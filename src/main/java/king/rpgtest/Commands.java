@@ -1,10 +1,5 @@
 package king.rpgtest;
 
-import com.comphenix.protocol.PacketType;
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.ProtocolManager;
-import com.comphenix.protocol.events.PacketContainer;
-import king.rpgtest.PlayerData.Camfires.CampfireData;
 import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
@@ -15,9 +10,9 @@ import king.rpgtest.PlayerGUI.PlayerGuiStats;
 import king.rpgtest.PlayerGUI.PlayerTopGui;
 import king.rpgtest.SkillSystem.Buff.SkillEffects;
 import king.rpgtest.SkillSystem.Buff.StatusEffect;
+import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillGui;
 import king.rpgtest.SkillSystem.SkillManager;
-import king.rpgtest.effect.EffectManager;
 import me.clip.placeholderapi.PlaceholderAPI;
 
 import net.md_5.bungee.api.ChatColor;
@@ -26,7 +21,6 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
@@ -34,9 +28,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -47,6 +38,7 @@ import static king.rpgtest.PlayerData.PlayerDataManager.removePlayerSuffix;
 public class Commands implements CommandExecutor {
     private final SkillManager skillManager;
     private long lastChatTime = 0;
+    private Map<UUID, Integer> playerNPCs = new HashMap<>(); // Thêm field này
 
     public Commands(SkillManager skillManager) {
         this.skillManager = skillManager;
@@ -365,7 +357,7 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("test")) {
-                drawHand(player, 2.0);
+
                 return true;
             }
 
@@ -923,6 +915,5 @@ public class Commands implements CommandExecutor {
 
         return new Vector(x1, y2, z2);
     }
-
 
 }

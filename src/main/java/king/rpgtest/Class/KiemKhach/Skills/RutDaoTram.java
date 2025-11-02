@@ -50,7 +50,7 @@ public class RutDaoTram extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
         // Lấy target trong phạm vi 2m phía trước mặt caster
         LivingEntity target = SkillManager.LayTargetTrongTamNhin(caster, 2);
 

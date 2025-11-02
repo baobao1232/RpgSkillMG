@@ -45,7 +45,7 @@ public class ChanDong extends Skill {
         ).start();
     }
 
-    private void ThucHienSkill(Player caster){
+    public void ThucHienSkill(Player caster){
 
         Location playerLoc = caster.getLocation(); // Lấy vị trí người chơi
         Vector direction = playerLoc.getDirection(); // Hướng mà người chơi đang nhìn
