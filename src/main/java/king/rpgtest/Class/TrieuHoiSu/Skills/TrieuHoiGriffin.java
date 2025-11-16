@@ -1,9 +1,7 @@
 package king.rpgtest.Class.TrieuHoiSu.Skills;
 
 import io.lumine.mythic.api.exceptions.InvalidMobTypeException;
-import io.lumine.mythic.api.mobs.MythicMob;
 import io.lumine.mythic.bukkit.MythicBukkit;
-import io.lumine.mythic.core.mobs.ActiveMob;
 import king.rpgtest.Class.TrieuHoiSu.PetManager;
 import king.rpgtest.Main;
 import king.rpgtest.SkillSystem.Skill;
@@ -13,15 +11,14 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Map;
 
-public class TrieuHoiTest extends Skill {
+public class TrieuHoiGriffin extends Skill {
 
-    public TrieuHoiTest(String name, int levelreq, int damage, int cooldown, int mana,
-                       String getClassPermission, int level, int maxlevel, int modelId,
-                       String cast, Map<String, Integer> prerequisites, String sound) {
+    public TrieuHoiGriffin(String name, int levelreq, int damage, int cooldown, int mana,
+                           String getClassPermission, int level, int maxlevel, int modelId,
+                           String cast, Map<String, Integer> prerequisites, String sound) {
 
         super(name, levelreq, damage, cooldown, mana, getClassPermission,
                 level, maxlevel, modelId, cast, prerequisites, sound);

@@ -31,9 +31,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 import static io.lumine.mythic.core.utils.RandomUtil.random;
 import static king.rpgtest.PlayerData.PlayerDataManager.removePlayerSuffix;
@@ -64,20 +62,85 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("help")) {
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b===== §6[RPG Plugin] §b=====");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§7Danh sách các lệnh:");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg skills: §7Mở GUI hiển thị kỹ năng.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg class: §7Mở GUI để chọn lớp nhân vật.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg saveallcache: §7Lưu toàn bộ dữ liệu người chơi vào tệp JSON.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg removeallcache: §7Xoá toàn bộ cache người chơi đang online.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg showstats: §7Hiển thị thống kê thông tin.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg stats [tên_người_chơi]: §7Hiển thị thông tin chỉ số của người chơi. Nếu không có tên người chơi được chỉ định, sẽ hiển thị thông tin của chính bạn.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg add <tên_người_chơi> <loại_chỉ_số> <giá_trị>: §7Thêm giá trị chỉ số cho người chơi.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg reset <tên_người_chơi>: §7Reset stats của player về mặc định.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b/rpg updatecache <tên_người_chơi>: §7Cập nhật cache cho người chơi cụ thể.");
-                player.sendMessage(PlayerDataManager.rpgprefix + "§b==========================");
+
+                // ==== DANH SÁCH HELP – CHỈ CẦN EDIT Ở ĐÂY ====
+                List<String> help = Arrays.asList(
+                        "§e★ §fLỆNH NGƯỜI CHƠI:",
+                        "§b/rpg skills §7→ Mở GUI kỹ năng.",
+                        "§b/rpg stats §7→ Xem chỉ số bản thân.",
+                        "§b/rpg stats <player> §7→ Xem chỉ số người khác.",
+
+                        "§e★ §fCLASS:",
+                        "§b/rpg class §7→ Mở GUI chọn class.",
+                        "§b/rpg class set <player> <class> §7→ Set class.",
+
+                        "§e★ §fCACHE & DỮ LIỆU:",
+                        "§b/rpg saveallcache §7→ Lưu cache.",
+                        "§b/rpg removeallcache §7→ Xoá cache.",
+                        "§b/rpg load <player> §7→ Load dữ liệu.",
+                        "§b/rpg updatecache <player> §7→ Update cache.",
+                        "§b/rpg reset <player> <all/skill/points> §7→ Reset dữ liệu.",
+
+                        "§e★ §fCHỈ SỐ:",
+                        "§b/rpg add <player> <stat> <value> §7→ Cộng stat.",
+                        "§b/rpg level <player> <value> §7→ Set level.",
+                        "§b/rpg heal <player> §7→ Hồi máu & mana.",
+
+                        "§e★ §fDEBUFF:",
+                        "§b/rpg debuff <player> <buff> <time> §7→ Gây debuff.",
+
+                        "§e★ §fTIỆN ÍCH:",
+                        "§b/rpg show §7→ Xem CustomModelData.",
+                        "§b/rpg suffix remove <player> §7→ Xoá suffix.",
+
+                        "§e★ §fTOP & COSTUME:",
+                        "§b/rpg top §7→ Bảng xếp hạng.",
+                        "§b/rpg costume §7→ Tủ đồ trang phục.",
+                        "§b/rpg costume give <player> <modelId> §7→ Cho costume.",
+
+                        "§e★ §fTEST / DEBUG:",
+                        "§b/rpg test §7→ Spawn model test.",
+                        "§b/rpg model <...> §7→ Test ItemDisplay.",
+                        "§b/rpg thor §7→ Bão sét.",
+                        "§b/rpg phaobong §7→ Pháo bông.",
+                        "§b/rpg luatrai §7→ Lửa trại."
+                );
+
+                int linesPerPage = 8; // số dòng mỗi trang
+                int page = 1;
+
+                if (args.length >= 2) {
+                    try {
+                        page = Integer.parseInt(args[1]);
+                    } catch (NumberFormatException e) {
+                        player.sendMessage(PlayerDataManager.rpgprefix + "§cTrang phải là số!");
+                        return true;
+                    }
+                }
+
+                int totalPages = (int) Math.ceil((double) help.size() / linesPerPage);
+                if (page < 1 || page > totalPages) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "§cTrang không tồn tại! (§e1-" + totalPages + "§c)");
+                    return true;
+                }
+
+                player.sendMessage(PlayerDataManager.rpgprefix +
+                        "§b===== §6[RPG Plugin – Help " + page + "/" + totalPages + "] §b=====");
+
+                int start = (page - 1) * linesPerPage;
+                int end = Math.min(start + linesPerPage, help.size());
+
+                for (int i = start; i < end; i++) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + help.get(i));
+                }
+
+                if (page < totalPages) {
+                    player.sendMessage(PlayerDataManager.rpgprefix + "§7Gõ §e/rpg help " + (page + 1) + " §7để xem tiếp →");
+                }
+
                 return true;
             }
+
 
 
             if (args[0].equalsIgnoreCase("skills")) {
@@ -920,14 +983,9 @@ public class Commands implements CommandExecutor {
     }
 
     public void test(Player player, Location location) {
-        // Spawn a new entity
         Pig pig = location.getWorld().spawn(location, Pig.class);
-        // Create a new ModeledEntity from the spawned entity
         ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(pig);
-        // Create a new ActiveModel using the ID of a model
-        // Will throw an error if the model does not exist
         ActiveModel activeModel = ModelEngineAPI.createActiveModel("lr_gryffin");
-        // Add the model to the entity
         modeledEntity.addModel(activeModel, true);
 
     }
