@@ -1,6 +1,8 @@
 package king.rpgtest;
 
 import king.rpgtest.ChatSystem.*;
+import king.rpgtest.Class.TrieuHoiSu.PetManager;
+import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener;
 import king.rpgtest.FriendAndEnemySystem.*;
 import king.rpgtest.HorseSystem.*;
 import king.rpgtest.ItemSystem.*;
@@ -61,6 +63,8 @@ public class Main extends JavaPlugin {
     private MovementBlockerListener movementBlocker;
     private NPCManager npcManager;
     private NPCSkillSystem npcSkillSystem;
+    private PetManager petManager;
+    private TrieuHoiSuListener trieuHoiSuListener;
 
     // --- Market Skin System ---
     private MarketSkinManager marketSkinManager;
@@ -134,6 +138,7 @@ public class Main extends JavaPlugin {
             UUID playerId = player.getUniqueId();
             ItemListener.removePlayerStats(playerId);
             ItemListener.clearhash(player);
+            trieuHoiSuListener.onPlayerQuit(player);
         }
 
         // Save data
@@ -149,6 +154,8 @@ public class Main extends JavaPlugin {
         if (npcSkillSystem != null) {
             npcSkillSystem.onDisable();
         }
+
+        npcManager.deleteAllNPCs();
 
         instance = null;
 
@@ -369,7 +376,7 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.Newbie.NewbieListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.ThuatSi.ThuatSiListener(), this);
-        getServer().getPluginManager().registerEvents(new king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener(), this);
+        getServer().getPluginManager().registerEvents(new king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener(petManager), this);
 
         getLogger().info("✅ Đã đăng ký 8 class listeners - Tối ưu hiệu năng");
     }

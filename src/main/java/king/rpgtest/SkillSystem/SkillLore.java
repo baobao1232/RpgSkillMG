@@ -1,6 +1,7 @@
 package king.rpgtest.SkillSystem;
 
 import king.rpgtest.Class.NhacCong.NhacCongListener;
+import king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener;
 import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
 import king.rpgtest.Class.KiemKhach.KiemKhachListener;
@@ -8,9 +9,11 @@ import king.rpgtest.Class.MucSu.MucSuListener;
 import king.rpgtest.Class.Newbie.NewbieListener;
 import king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener;
 import king.rpgtest.Class.ThuatSi.ThuatSiListener;
+import king.rpgtest.ConfigManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerDataManager;
-import org.bukkit.ChatColor;
+import net.md_5.bungee.api.ChatColor;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -19,83 +22,44 @@ import java.util.*;
 
 public class SkillLore {
     private static final Map<String, String[]> skillInfoMap = new HashMap<>();
+    private static final Map<String, ChatColor> CLASS_COLORS = new HashMap<>();
 
     static {
-        //Newbie
-        skillInfoMap.put("Chấn Động", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Xung Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thuật Hồi Máu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        // XATHU
-        skillInfoMap.put("Phẫn Hoả Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Loạn Kích Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Cơn Thịnh Nộ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Liên Hoàn Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Bộc Phá", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thiên Hoả Loạn Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Viêm Tiễn Truy Tung", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Xuyên Vân Tiễn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Trọng Lực Tiẽn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Khống Chế Hoả Lực", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Khí Thế Bùng Nổ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        //KIEMKHACH
-        skillInfoMap.put("Xiên Liên", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Đâm Liên Chớp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Ngân Quang Lạc Nhẫn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Rút Đao Trảm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("KIếm Vũ Tinh Thông", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Tam Đoạn Trảm", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Kiếm Định Thiên Hạ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Lưỡi Kiếm Bão Táp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Hồi Phong Thức", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Lưu Tinh Thức", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        //PHAPSUNGUYENTO
-        skillInfoMap.put("Vòng Quang Điện", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Hoả Diễm Bạo Đạn", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Ám Dạ Phi Ảnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Chuyên Tâm Toàn Phần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Dịch Chuyển", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Địa Ngục Sấm Sét", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Không Độ Tuyệt Đối", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Liệt Diễm Xung Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        //MUCSU
-        skillInfoMap.put("Hào Quang Hộ Mệnh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thánh Quang Trị Liệu", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Ánh Sáng Phước Lành", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thiên Phạt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Lời Chúc Phúc Của Thần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Sóng Ánh Sáng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Ngọn Lửa Thần Thánh", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Linh Hồn Bất Diệt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Khúc Hát Ru Nữ Thần", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thánh Quang", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        loadSkillInfoFromConfig();
+    }
 
-        //TRIEUHOISU
-        skillInfoMap.put("Triệu Hồi Sói", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+    static {
+        CLASS_COLORS.put("kiemkhach", KiemKhachListener.kiemkhach_Color_chat);
+        CLASS_COLORS.put("mucsu", MucSuListener.mucSu_Color_chat);
+        CLASS_COLORS.put("phapsunguyento", PhapSuNguyenToListener.phapsu_color_chat);
+        CLASS_COLORS.put("kisi", KiSiListener.kiSi_color_chat);
+        CLASS_COLORS.put("thuatsi", ThuatSiListener.thuatsi_color_chat);
+        CLASS_COLORS.put("xathu", XaThuListener.xathu_Color_chat);
+        CLASS_COLORS.put("nhaccong", XaThuListener.xathu_Color_chat);
+        CLASS_COLORS.put("trieuhoisu", TrieuHoiSuListener.trieuhoisu_Color_chat);
+    }
 
-        //KISI
-        skillInfoMap.put("Lạc Phượng Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thuẫn Kích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Gầm Rú", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Khiêu Khích", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Anh Dũng Bật Nhảy", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Thuẫn Phản", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Cố Thủ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Phản Công Bão Táp", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Tinh Thần Kị Sĩ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Tĩnh Như Nước Đọng", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
 
-        //THUATSI
+    private static void loadSkillInfoFromConfig() {
+        // Danh sách các file config cần load
+        String[] configFiles = {"newbie", "xathu", "kiemkhach", "phapsunguyento", "mucsu", "thuatsi", "kisi", "nhaccong", "trieuhoisu"};
 
-        skillInfoMap.put("Bóng Lửa", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Làn Sóng Hắc Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Tứ Tinh Lao Quang", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Mũi Tên Nguyền Rủa", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Tâm Thức Siêu Việt", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Huyết Phệ", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Quỷ Ám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Huyết Linh Thuật", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("U Hồn Đeo Bám", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
-        skillInfoMap.put("Cánh Cửa Tử Vong", new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+        for (String fileName : configFiles) {
+            FileConfiguration config = ConfigManager.getCustomConfig(fileName);
+            if (config == null) {
+                continue;
+            }
+
+            // Duyệt qua tất cả các key trong config
+            for (String key : config.getKeys(false)) {
+                // Lấy tên skill từ config, giả sử mỗi skill có key là "name"
+                String skillName = config.getString(key + ".name");
+                if (skillName != null) {
+                    // Put vào map với value là mảng các thuộc tính cố định
+                    skillInfoMap.put(skillName, new String[]{"Damage", "Cooldown", "Mana", "Level", "Maxlevel", "ModelId", "Cast"});
+                }
+            }
+        }
     }
 
     public static ItemStack addLore(ItemStack item, String skillName, int damage, int cooldown, int mana,
@@ -124,26 +88,13 @@ public class SkillLore {
             String playerClass = playerData.getCLASS();
             int totalCD = (int) ((cooldown * (1.0 - Math.min(level * 0.04, 0.5))) * (1.0 - Math.min(playerData.getSTATS() != null ? playerData.getSTATS().getCDR() : 0.0, 0.4)));
 
-            if(guiType.equalsIgnoreCase("skilltree")){
-                skillDisplayName = KiSiListener.kiSi_color_chat+skillName;
-            }else{
-                if (playerClass.equals("XATHU")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + XaThuListener.xathu_Color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("KISI")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiSiListener.kiSi_color_chat+skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("PHAPSUNGUYENTO")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + PhapSuNguyenToListener.phapsu_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("KIEMKHACH")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + KiemKhachListener.kiemkhach_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("MUCSU")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + MucSuListener.mucSu_Color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("THUATSI")) {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + ThuatSiListener.thuatsi_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else if (playerClass.equals("NHACCONG")){
-                    skillDisplayName = "&8[&c&lSKILL&8] " + NhacCongListener.nhaccong_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                } else {
-                    skillDisplayName = "&8[&c&lSKILL&8] " + NewbieListener.newbie_color_chat + skillName + " &8[&bMana &f" + mana + " &8&o/ &fLevel &a" + level + "&8/&a" + maxlevel + "&8 &8/ &eCD &c" + totalCD + "s&8]";
-                }
+            ChatColor classColor = CLASS_COLORS.getOrDefault(playerClass, NewbieListener.newbie_color_chat);
+
+            if (guiType.equalsIgnoreCase("skilltree")) {
+                skillDisplayName = classColor + skillName;
+            } else {
+                skillDisplayName = String.format("&8[&c&lSKILL&8] %s%s &8[&bMana &f%d &8&o/ &fLevel &a%d&8/&a%d&8 &8/ &eCD &c%ds&8]",
+                        classColor, skillName, mana, level, maxlevel, totalCD);
             }
 
             meta.setDisplayName(ChatColor.translateAlternateColorCodes('&',skillDisplayName));

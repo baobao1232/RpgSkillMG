@@ -1,6 +1,6 @@
 package king.rpgtest.Class.TrieuHoiSu;
 
-import king.rpgtest.Class.TrieuHoiSu.Skills.SummonSoi;
+import king.rpgtest.Class.TrieuHoiSu.Skills.TrieuHoiSoi;
 import king.rpgtest.SkillSystem.Skill;
 import org.bukkit.entity.Player;
 
@@ -11,7 +11,7 @@ public class TrieuHoiSuSkills extends Skill {
     private static final Map<String, Class<? extends Skill>> skillMap = new HashMap<>();
 
     static {
-        skillMap.put("Triệu Hồi Sói", SummonSoi.class);
+        skillMap.put("Triệu Hồi Sói", TrieuHoiSoi.class);
         // Bạn có thể thêm các kỹ năng khác ở đây nếu có
     }
 

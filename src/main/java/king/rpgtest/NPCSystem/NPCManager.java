@@ -557,4 +557,11 @@ public class NPCManager {
             }
         }
     }
+
+    public void deleteAllNPCs() {
+        for (LivingEntity entity : new HashSet<>(activeNPCs.keySet())) {
+            removeNPC(entity);
+        }
+        Bukkit.getLogger().info("All NPCs were deleted on server shutdown.");
+    }
 }
