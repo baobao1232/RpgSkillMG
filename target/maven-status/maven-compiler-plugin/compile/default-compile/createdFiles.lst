@@ -14,6 +14,7 @@ king\rpgtest\PlayerData\InventoryUtils.class
 king\rpgtest\Class\XaThu\Skills\PassiveSkills\KhiTheBungNo.class
 king\rpgtest\Class\XaThu\XaThuSkills.class
 king\rpgtest\FriendAndEnemySystem\FaEGUI.class
+king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuListener$2.class
 king\rpgtest\Class\ThuatSi\Skills\BuffSkills\TamThucSieuViet.class
 king\rpgtest\PlayerData\Stats.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$3.class
@@ -44,6 +45,7 @@ king\rpgtest\Class\Newbie\Skills\XungKich$1.class
 king\rpgtest\Class\KiSi\Skills\BuffSkills\TinhThanKiSi.class
 king\rpgtest\SkillSystem\SkillCommand.class
 king\rpgtest\Class\Newbie\Skills\ChanDong.class
+king\rpgtest\Class\TrieuHoiSu\TrieuHoiSuListener$1.class
 king\rpgtest\Class\XaThu\Skills\BocPha$3.class
 king\rpgtest\effect\HealParticles.class
 king\rpgtest\HorseSystem\HorseCommand.class
@@ -56,7 +58,6 @@ king\rpgtest\ChatSystem\ChatCommand.class
 king\rpgtest\QuestsSystem\QuestsGuiListener.class
 king\rpgtest\effect\CircleEffect.class
 king\rpgtest\effect\EffectManager$1.class
-king\rpgtest\Class\TrieuHoiSu\Skills\SummonSoi.class
 king\rpgtest\effect\CircleEffect$1.class
 king\rpgtest\SelectCharacter\CharacterListener$1.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm$4.class
@@ -83,6 +84,7 @@ king\rpgtest\Class\MucSu\Skills\MucSu1\NgonLuaThanThanh.class
 king\rpgtest\FriendAndEnemySystem\FaECommand.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang$1.class
 king\rpgtest\Class\KiemKhach\Skills\DamLiemChop$2.class
+king\rpgtest\Class\TrieuHoiSu\PetManager.class
 king\rpgtest\VanTieuSystem\VanTieuCommands.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan$1.class
 king\rpgtest\Class\XaThu\XaThuListener.class
@@ -97,6 +99,7 @@ king\rpgtest\ItemSystem\ItemManager$ItemEntry.class
 king\rpgtest\Class\XaThu\Skills\PhanHoaTien.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\HoaDiemBaoDan.class
 king\rpgtest\effect\SwordSlashEffect.class
+king\rpgtest\Class\TrieuHoiSu\Skills\TrieuHoiSoi$1.class
 king\rpgtest\Class\KiSi\Skills\LacPhuongKich$1.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\PassiveSkills\TinhHoaPhapThuat.class
 king\rpgtest\Class\ThuatSi\Skills\QuyAm.class
@@ -345,6 +348,7 @@ king\rpgtest\PlayerGUI\PlayerTopGui.class
 king\rpgtest\Class\ThuatSi\Skills\HuyetPhe$1.class
 king\rpgtest\PlayerData\Camfires\CampfireManager.class
 king\rpgtest\Commands$1.class
+king\rpgtest\Class\TrieuHoiSu\Skills\TrieuHoiSoi.class
 king\rpgtest\MarketPlaceSystem\MarketSkinSystem\MarketSkinGui.class
 king\rpgtest\Class\PhapSuNguyenTo\Skills\MuaSaoBang.class
 king\rpgtest\effect\HinhVuong$1.class
