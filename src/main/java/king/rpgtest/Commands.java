@@ -1,5 +1,8 @@
 package king.rpgtest;
 
+import com.ticxo.modelengine.api.ModelEngineAPI;
+import com.ticxo.modelengine.api.model.ActiveModel;
+import com.ticxo.modelengine.api.model.ModeledEntity;
 import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
@@ -357,7 +360,7 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("test")) {
-
+                test(player, player.getLocation());
                 return true;
             }
 
@@ -914,6 +917,19 @@ public class Commands implements CommandExecutor {
         double z2 = y * sinPitch + z1 * cosPitch;
 
         return new Vector(x1, y2, z2);
+    }
+
+    public void test(Player player, Location location) {
+        // Spawn a new entity
+        Pig pig = location.getWorld().spawn(location, Pig.class);
+        // Create a new ModeledEntity from the spawned entity
+        ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(pig);
+        // Create a new ActiveModel using the ID of a model
+        // Will throw an error if the model does not exist
+        ActiveModel activeModel = ModelEngineAPI.createActiveModel("lr_gryffin");
+        // Add the model to the entity
+        modeledEntity.addModel(activeModel, true);
+
     }
 
 }
