@@ -17,20 +17,15 @@ import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
 import king.rpgtest.NPCSystem.NPCManager;
 import king.rpgtest.NPCSystem.NPCSkillUser;
-import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
-import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.Skill;
 import king.rpgtest.SkillSystem.SkillLore;
 import king.rpgtest.SkillSystem.SkillManager;
-import king.rpgtest.effect.CastSkillParticles;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -38,17 +33,14 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.metadata.MetadataValue;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import net.md_5.bungee.api.ChatColor;
-import org.joml.Vector3f;
 
 import java.io.*;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -96,6 +88,7 @@ public class PlayerDataManager {
                 // ✅ OPTIMIZED: Use Files.readString for better performance
                 String jsonData = Files.readString(playerFile.toPath(), StandardCharsets.UTF_8);
                 playerData = PlayerData.fromJson(jsonData);
+                autoUpdateData(playerData);
                 playerDataCache.put(playerUUID, playerData);
             } catch (IOException e) {
                 Bukkit.getLogger().severe("❌ Lỗi khi tải dữ liệu cho " + player.getName() + ": " + e.getMessage());
@@ -111,89 +104,108 @@ public class PlayerDataManager {
     }
 
     private static PlayerData createNewPlayerData(Player player) {
-        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0);
-        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
-        Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
-        String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
-        Map<String, Integer> defaultElements = new HashMap<>();
-        defaultElements.put("FIRE", 0);
-        defaultElements.put("POISON", 0);
-        defaultElements.put("WILTED", 0);
-        defaultElements.put("ICE", 0);
+        String worldName = Main.getPlugin().getConfig().getString("Main-World");
+        Location spawn = Bukkit.getWorld(worldName).getSpawnLocation();
 
-        player.setHealth(10);
+        Stats stats = new Stats(
+                1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+        );
 
-        CharacterData characterData = new CharacterData(
-                player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                new HashMap<>(), 10, 5, 10, 5, defaultElements, new HashMap<>(), 0, 100,
-                spawnLocation, defaultInvBase64
+        Map<String, Integer> elements = new HashMap<>();
+        elements.put("FIRE", 0);
+        elements.put("ICE", 0);
+        elements.put("POISON", 0);
+        elements.put("WILTED", 0);
+
+        CharacterData cd = new CharacterData(
+                player.getName(),
+                "NEWBIE",
+                new ArrayList<>(),
+                1,
+                0,
+                100,
+                stats,
+                new HashMap<>(),
+                10,
+                5,
+                10,
+                5,
+                elements,
+                new HashMap<>(),
+                0,
+                100,
+                spawn,
+                InventoryUtils.toBase64(player.getInventory())
         );
 
         Map<Integer, CharacterData> characters = new HashMap<>();
-        characters.put(1, characterData);
+        characters.put(1, cd);
 
-        Map<Integer, String> deathInventory = new HashMap<>();
-        deathInventory.put(0, "1000000");
+        Map<Integer, String> deathInv = new HashMap<>();
+        deathInv.put(0, "1000000");
 
-        LocalDateTime currentTime = LocalDateTime.now();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-        String formattedTime = currentTime.format(formatter);
-
-        PlayerData playerData = new PlayerData(
-                player.getUniqueId(), player.getName(), formattedTime, characters,
-                new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), new ArrayList<>(),
-                0, 1000000, deathInventory, new ArrayList<>(), 1, 0
+        PlayerData data = new PlayerData(
+                player.getUniqueId(),
+                player.getName(),
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")),
+                characters,
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>(),
+                0,
+                1000000,
+                deathInv,
+                new ArrayList<>(),
+                1,
+                0,
+                3 // unlockedSlots default
         );
 
-        player.teleport(spawnLocation);
-        return playerData;
+        // CHỈ CẦN AUTO-FILL 1 LẦN LÀ FIX TẤT CẢ FIELD THIẾU
+        autoUpdateData(data);
+        return data;
     }
 
     // ✅ OPTIMIZED: Tách method apply data để tái sử dụng
-    private static void applyPlayerData(Player player, PlayerData playerData) {
-        int lastCharacterSelectId = playerData.getLastCharacterSelect();
-        CharacterData characterData = playerData.getCharacters().get(lastCharacterSelectId);
+    private static void applyPlayerData(Player player, PlayerData data) {
 
-        if (characterData == null) {
-            player.sendMessage(ChatColor.RED + "❌ Lỗi: Không tìm thấy nhân vật được chọn.");
+        CharacterData cd = data.getCharacters().get(data.getLastCharacterSelect());
+        if (cd == null) {
+            player.sendMessage(ChatColor.RED + "❌ Không tìm thấy dữ liệu nhân vật.");
             return;
         }
 
+        // INVENTORY
         player.getInventory().clear();
-
-        if (characterData.getInventoryBase64() != null) {
-            InventoryUtils.fromBase64(player.getInventory(), characterData.getInventoryBase64());
+        if (cd.getInventoryBase64() != null) {
+            InventoryUtils.fromBase64(player.getInventory(), cd.getInventoryBase64());
         }
 
-        int maxHP = characterData.getMAXHP();
-        int currentHP = Math.min(characterData.getCURRENTHP(), maxHP);
-
-        // ✅ OPTIMIZED: Reduce debug messages in production
-        if (Main.getPlugin().getConfig().getBoolean("debug-mode", false)) {
-            player.sendMessage("CurrentHP: " + currentHP);
-            player.sendMessage("Max HP: " + maxHP);
-        }
-
-        characterData.setCURRENTHP(currentHP);
+        // HP
+        int maxHP = cd.getMAXHP();
+        int curHP = Math.min(cd.getCURRENTHP(), maxHP);
+        cd.setCURRENTHP(curHP);
 
         AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
-        if (attr != null) {
-            attr.setBaseValue(maxHP);
+        if (attr != null) attr.setBaseValue(maxHP);
+
+        player.setHealth(curHP);
+        player.setHealthScale(20);
+
+        // MP
+        cd.setCURRENTMP(Math.min(cd.getCURRENTMP(), cd.getMAXMP()));
+
+        // TELEPORT
+        if (cd.getLocation() != null) {
+            player.teleport(cd.getLocation());
         }
 
-        player.setHealth(currentHP);
-        player.setHealthScaled(true);
-        player.setHealthScale(20.0);
+        // LEVEL
+        player.setLevel(cd.getLEVEL());
 
-        int maxMP = characterData.getMAXMP();
-        characterData.setCURRENTMP(Math.min(characterData.getCURRENTMP(), maxMP));
-
-        if (characterData.getLocation() != null) {
-            player.teleport(characterData.getLocation());
-        }
-
-        player.setLevel(characterData.getLEVEL());
+        // DISPLAY HOTBAR SKILLS
         displaySkills(player);
     }
 
@@ -1753,5 +1765,266 @@ public class PlayerDataManager {
             player.sendMessage("Player data not found.");
         }
     }
+
+    // ------------------ AUTO-UPDATE / MIGRATION UTILITIES ------------------
+// Place these methods in PlayerDataManager (replace old autoUpdateData / helpers).
+
+    // Registry: field name (upper-case) -> default keys for string->int maps
+    private static final Map<String, List<String>> DEFAULT_MAP_KEYS = createDefaultMapKeys();
+
+    private static Map<String, List<String>> createDefaultMapKeys() {
+        Map<String, List<String>> m = new HashMap<>();
+        m.put("ELEMENTS", List.of("FIRE", "ICE", "POISON", "WILTED"));
+        m.put("SKILLS", List.of()); // keep empty if no default keys
+        // add more map-field defaults here if needed in future
+        return m;
+    }
+
+    /**
+     * Entry point: auto-update a PlayerData instance (call immediately after gson.fromJson)
+     */
+
+    private static Stats createDefaultStats() {
+        return new Stats(
+                1, 1, 1, 1, 1,
+                1, 1, 0, 0,
+                1, 0, 0,
+                0, 0, 0, 0, 0
+        );
+    }
+
+    public static void autoUpdateData(PlayerData data) {
+        if (data == null) return;
+
+        try {
+            autoFillObject(data);
+
+            // ensure characters map exists
+            if (data.getCharacters() == null) data.setCharacters(new HashMap<>());
+
+            for (Map.Entry<Integer, CharacterData> e : data.getCharacters().entrySet()) {
+                CharacterData cd = e.getValue();
+
+                if (cd == null) {
+                    cd = createMinimalCharacter(data.getName());
+                    data.getCharacters().put(e.getKey(), cd);
+                }
+
+                autoFillObject(cd);
+
+                // ❌ KHÔNG BAO GIỜ dùng new Stats()
+                if (cd.getSTATS() == null) {
+                    cd.setSTATS(createDefaultStats());
+                }
+
+                autoFillObject(cd.getSTATS());
+            }
+
+            if (data.getFriendsList() == null) data.setFriendsList(new ArrayList<>());
+            if (data.getPendingFriends() == null) data.setPendingFriends(new ArrayList<>());
+            if (data.getFriendInvites() == null) data.setFriendInvites(new ArrayList<>());
+            if (data.getEnemiesList() == null) data.setEnemiesList(new ArrayList<>());
+
+            if (data.getDeathInventory() == null) {
+                Map<Integer,String> d = new HashMap<>();
+                d.put(0, "1000000");
+                data.setDeathInventory(d);
+            }
+
+            if (data.getHorseInventory() == null) data.setHorseInventory(new ArrayList<>());
+
+            if (!data.getCharacters().containsKey(data.getLastCharacterSelect())) {
+                data.setLastCharacterSelect(1);
+            }
+
+            if (data.getUnlockedSlots() <= 0) data.setUnlockedSlots(2);
+
+        } catch (Exception ex) {
+            Bukkit.getLogger().warning("autoUpdateData failed: " + ex.getMessage());
+            ex.printStackTrace();
+        }
+    }
+
+    /** Create a minimal CharacterData used as fallback when needed. */
+    private static CharacterData createMinimalCharacter(String playerName) {
+        Stats defaultStats = new Stats(1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0);
+        Location spawn = Bukkit.getWorld(Main.getPlugin().getConfig().getString("Main-World")).getSpawnLocation();
+        Map<String,Integer> defElements = new HashMap<>();
+        defElements.put("FIRE",0); defElements.put("ICE",0); defElements.put("POISON",0); defElements.put("WILTED",0);
+        return new CharacterData(playerName, "NEWBIE", new ArrayList<>(), 1, 0, 100,
+                defaultStats, new HashMap<>(), 10,5,10,5, defElements, new HashMap<>(), 0, 100, spawn, null);
+    }
+
+    /**
+     * Recursively fill missing fields for any object.
+     * - Sets null fields to reasonable defaults
+     * - Recurses into Lists/Maps/POJOs
+     */
+    private static void autoFillObject(Object obj) {
+        if (obj == null) return;
+
+        Class<?> cls = obj.getClass();
+        Field[] fields = cls.getDeclaredFields();
+
+        for (Field field : fields) {
+            field.setAccessible(true);
+            try {
+                Object value = field.get(obj);
+                Class<?> type = field.getType();
+
+                // If value is null -> create a default
+                if (value == null) {
+                    Object defaultValue = createDefaultValue(field, type);
+                    if (defaultValue != null) {
+                        field.set(obj, defaultValue);
+                        value = defaultValue;
+                    }
+                }
+
+                // If still null (couldn't instantiate) -> skip recursion
+                if (value == null) continue;
+
+                // Recurse based on runtime type
+                if (value instanceof Map<?, ?>) {
+                    autoFillMap(field, (Map<?, ?>) value);
+                } else if (value instanceof List<?>) {
+                    autoFillList((List<?>) value);
+                } else {
+                    // avoid recursing into java builtin wrappers/strings/enums
+                    if (!isSimpleType(type)) {
+                        autoFillObject(value);
+                    }
+                }
+
+            } catch (Exception ex) {
+                // log only in debug-mode to avoid spam
+                if (Main.getPlugin().getConfig().getBoolean("debug-mode", false)) {
+                    Bukkit.getLogger().warning("autoFillObject failed on " + obj.getClass().getSimpleName() +
+                            "." + field.getName() + " : " + ex.getMessage());
+                    ex.printStackTrace();
+                }
+            }
+        }
+    }
+
+    /** returns true if the class is a simple scalar type we shouldn't recurse into */
+    private static boolean isSimpleType(Class<?> type) {
+        return type.isPrimitive()
+                || type == String.class
+                || Number.class.isAssignableFrom(type)
+                || type == Boolean.class
+                || type.isEnum()
+                || type == Character.class;
+    }
+
+    /**
+     * Create a reasonable default value for a field (handles primitives, wrappers, List, Map, common types).
+     * Uses field metadata (name) to help for map defaults.
+     */
+    private static Object createDefaultValue(Field field, Class<?> type) {
+        try {
+            // Strings
+            if (type == String.class) return "";
+
+            // Primitive types / wrappers
+            if (type == int.class || type == Integer.class) return Integer.valueOf(0);
+            if (type == long.class || type == Long.class) return Long.valueOf(0L);
+            if (type == double.class || type == Double.class) return Double.valueOf(0.0);
+            if (type == float.class || type == Float.class) return Float.valueOf(0f);
+            if (type == short.class || type == Short.class) return Short.valueOf((short)0);
+            if (type == byte.class || type == Byte.class) return Byte.valueOf((byte)0);
+            if (type == boolean.class || type == Boolean.class) return Boolean.FALSE;
+            if (type == char.class || type == Character.class) return Character.valueOf('\u0000');
+
+            // Collection types
+            if (List.class.isAssignableFrom(type)) return new ArrayList<>();
+            if (Set.class.isAssignableFrom(type)) return new HashSet<>();
+            if (Map.class.isAssignableFrom(type)) return new HashMap<>();
+
+            // Inventory/ItemStack types or other Bukkit-specific: skip automatic creation (leave null)
+            String typeName = type.getName();
+            if (typeName.startsWith("org.bukkit.") || typeName.startsWith("net.md_5")) {
+                return null;
+            }
+
+            // Otherwise attempt to create new instance via no-arg constructor
+            try {
+                Object instance = type.getDeclaredConstructor().newInstance();
+                return instance;
+            } catch (NoSuchMethodException ns) {
+                // no default ctor -> return null
+                return null;
+            }
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Auto-fill map:
+     * - If key type is String and values are numeric (or null) and field name has a registry entry,
+     *   add missing default keys with zero values.
+     * - Recurse into nested maps/lists/objects found as values.
+     *
+     * Note: we don't rely on generic types at runtime; we check runtime classes of keys/values.
+     */
+    @SuppressWarnings("unchecked")
+    private static void autoFillMap(Field owningField, Map<?, ?> map) {
+        if (map == null) return;
+
+        // Defensive: if map has String keys and Number/null values
+        boolean keysAreString = map.keySet().stream().allMatch(k -> k instanceof String);
+        boolean valuesAreNumberOrNull = map.values().stream().allMatch(v -> (v == null) || (v instanceof Number) || (v instanceof Map) || (v instanceof List) || !isSimpleType(v.getClass()));
+
+        // If field name matches a known default-key registry and it's a String->Integer map,
+        // then ensure keys exist with default Integer 0.
+        if (owningField != null && keysAreString && valuesAreNumberOrNull) {
+            String fieldName = owningField.getName().toUpperCase(Locale.ROOT);
+            List<String> defaults = DEFAULT_MAP_KEYS.get(fieldName);
+            if (defaults != null && !defaults.isEmpty()) {
+                try {
+                    Map<String, Integer> m = (Map<String, Integer>) map; // safe-ish due to runtime checks
+                    for (String key : defaults) m.putIfAbsent(key, 0);
+                } catch (ClassCastException ignored) {
+                    // if cast fails, skip default key insertion
+                }
+            }
+        }
+
+        // Recurse into values
+        for (Object val : map.values()) {
+            if (val == null) continue;
+            if (val instanceof Map<?, ?>) {
+                autoFillMap(null, (Map<?, ?>) val); // nested map (no owning field info)
+            } else if (val instanceof List<?>) {
+                autoFillList((List<?>) val);
+            } else if (!isSimpleType(val.getClass())) {
+                autoFillObject(val);
+            }
+        }
+    }
+
+    /** overload for calls where we don't have owning Field metadata */
+    private static void autoFillMap(Map<?, ?> map) {
+        autoFillMap(null, map);
+    }
+
+    /** fill list items recursively */
+    private static void autoFillList(List<?> list) {
+        if (list == null) return;
+        for (Object item : list) {
+            if (item == null) continue;
+            if (item instanceof Map<?, ?>) {
+                autoFillMap((Map<?, ?>) item);
+            } else if (item instanceof List<?>) {
+                autoFillList((List<?>) item);
+            } else if (!isSimpleType(item.getClass())) {
+                autoFillObject(item);
+            }
+        }
+    }
+
+// ------------------ END AUTO-UPDATE UTILITIES ------------------
+
 
 }

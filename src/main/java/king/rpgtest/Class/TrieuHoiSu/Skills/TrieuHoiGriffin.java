@@ -4,7 +4,9 @@ import io.lumine.mythic.api.exceptions.InvalidMobTypeException;
 import io.lumine.mythic.bukkit.MythicBukkit;
 import king.rpgtest.Class.TrieuHoiSu.PetManager;
 import king.rpgtest.Main;
+import king.rpgtest.SkillSystem.Cast.CastHandler;
 import king.rpgtest.SkillSystem.Skill;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Entity;
@@ -28,7 +30,25 @@ public class TrieuHoiGriffin extends Skill {
 
     @Override
     public void use(Player caster) {
+        long timecast = 5000;
+        if (!canActiveSkill(caster)) {
+            caster.sendMessage(ChatColor.RED + "Bạn không thể sử dụng kỹ năng lúc này.");
+            return;
+        }
 
+        activateSkill(caster);
+
+        new CastHandler(
+                this,
+                getCast(),
+                caster,
+                () -> ThucHienSkill(caster),
+                () -> deactivateSkill(caster),
+                timecast
+        ).start();
+    }
+
+    public void ThucHienSkill(Player caster) {
         String mobId = "horse_1";
         Location loc = caster.getLocation().add(
                 caster.getLocation().getDirection().normalize().multiply(2)

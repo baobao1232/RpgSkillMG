@@ -264,6 +264,8 @@ public class Main extends JavaPlugin {
         this.npcManager = NPCManager.getInstance();
         this.npcSkillSystem = new NPCSkillSystem();
 
+        this.petManager = new PetManager();
+
         // Initialize Admin GUI
         adminItemsGUI = new AdminItemsGUI(new File(getDataFolder(), "items"));
     }
@@ -359,6 +361,8 @@ public class Main extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new VanTieuListener(), this);
             getServer().getPluginManager().registerEvents(new ChatListener(), this);
             movementBlocker = new MovementBlockerListener(this);
+            getServer().getPluginManager().registerEvents(new CharacterListener(), this);
+            getServer().getPluginManager().registerEvents(new FaEListener(), this);
 
             getLogger().info("✅ Đã đăng ký tất cả events - Tối ưu mượt mà");
         } catch (Exception e) {
@@ -376,7 +380,9 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.Newbie.NewbieListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.ThuatSi.ThuatSiListener(), this);
-        getServer().getPluginManager().registerEvents(new king.rpgtest.Class.TrieuHoiSu.TrieuHoiSuListener(petManager), this);
+        trieuHoiSuListener = new TrieuHoiSuListener(petManager);
+        getServer().getPluginManager().registerEvents(trieuHoiSuListener, this);
+
 
         getLogger().info("✅ Đã đăng ký 8 class listeners - Tối ưu hiệu năng");
     }

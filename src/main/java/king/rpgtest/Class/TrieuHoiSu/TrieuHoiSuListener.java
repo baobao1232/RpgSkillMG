@@ -111,8 +111,21 @@ public class TrieuHoiSuListener implements Listener {
                             continue;
                         }
 
-                        if (dist > 40) { // anti-stuck teleport
+                        if (dist > 40) { // pet quá xa → recall
                             pet.teleport(player.getLocation());
+
+                            // clear target của chính pet
+                            if (pet instanceof Creature creature) {
+                                creature.setTarget(null);
+                            }
+
+                            // xoá target trong hệ thống của player luôn
+                            lastPlayerTarget.remove(pid);
+                            lastAttacker.remove(pid);
+
+                            // xoá bait đang follow (để tránh bug pet chạy về bait cũ)
+                            followBait.remove(pet.getUniqueId());
+
                             continue;
                         }
 
@@ -342,13 +355,22 @@ public class TrieuHoiSuListener implements Listener {
     /* -------------------- Cleanup -------------------- */
 
     public void onPlayerQuit(Player player) {
-        // remove baits for this player's pets and cleanup timers
+
+        // cleanup bait & idle data
         for (LivingEntity pet : new ArrayList<>(petManager.getPets(player))) {
             if (pet == null) continue;
+
             followBait.remove(pet.getUniqueId());
             idleTimer.remove(pet.getUniqueId());
         }
+
+        // cleanup target data
         lastPlayerTarget.remove(player.getUniqueId());
         lastAttacker.remove(player.getUniqueId());
+
+        // ❗ XOÁ TOÀN BỘ PET CỦA NGƯỜI CHƠI
+        petManager.removeAllPets(player);
     }
+
+
 }

@@ -21,12 +21,13 @@ public class PlayerData {
     private List<String> HORSEINVENTORY;
     private int lastCharacterSelect; // ID nhân vật đã chọn gần nhất
     private int KILLER;
+    private int unlockedSlots;
 
     // Constructor
     public PlayerData(UUID UUID, String NAME, String REG_DATE, Map<Integer, CharacterData> characters,
                       List<String> FRIENDSLIST, List<String> FPENDING, List<String> FINVITE, List<String> ENEMIESLIST,
                       int currentFriendPage, int currentDeathId, Map<Integer, String> deathInventory, List<String> HORSEINVENTORY,
-                      int lastCharacterSelect, int KILLER) {
+                      int lastCharacterSelect, int KILLER, int unlockedSlots) {
         this.UUID = UUID;
         this.NAME = NAME;
         this.REG_DATE = REG_DATE;
@@ -41,6 +42,8 @@ public class PlayerData {
         this.HORSEINVENTORY = HORSEINVENTORY;
         this.lastCharacterSelect = lastCharacterSelect;
         this.KILLER = KILLER;
+        this.unlockedSlots = unlockedSlots; // 🟢 gán vào
+
     }
 
     // Getters and setters
@@ -176,6 +179,14 @@ public class PlayerData {
     public int getKILLER() { return KILLER; }
 
     public void setKILLER(int KILLER) { this.KILLER = KILLER; }
+
+    public int getUnlockedSlots() {
+        return unlockedSlots;
+    }
+
+    public void setUnlockedSlots(int unlockedSlots) {
+        this.unlockedSlots = unlockedSlots;
+    }
 
 
     // Convert PlayerData to JSON string

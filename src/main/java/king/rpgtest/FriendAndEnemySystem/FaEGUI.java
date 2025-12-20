@@ -119,6 +119,27 @@ public class FaEGUI {
         player.openInventory(DoiDongY);
     }
 
+    public static void openEnemyGui(Player player) {
+        PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        List<String> enemies = playerData.getEnemiesList();
+
+        Inventory enemyGUI = Bukkit.createInventory(player, 54, "Danh sách kẻ thù");
+
+        int slot = 0;
+        for (String enemy : enemies) {
+            ItemStack enemyItem = createFriendItem(enemy, "", "Kẻ thù");
+            enemyGUI.setItem(slot++, enemyItem);
+        }
+
+        enemyGUI.setItem(50, createMenuItem("Danh sách bạn bè"));
+        enemyGUI.setItem(51, createMenuItem("Lời mời kết bạn"));
+        enemyGUI.setItem(52, createMenuItem("Đã gửi kết bạn"));
+        enemyGUI.setItem(53, createMenuItem("Danh sách kẻ thù"));
+
+        player.openInventory(enemyGUI);
+    }
+
+
 
     public static void processFriendRequest(Player player, String target) {
         Player targetPlayer = Bukkit.getServer().getPlayer(target);

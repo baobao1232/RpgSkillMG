@@ -38,27 +38,38 @@ public class CharacterListener implements Listener {
         }
 
         int slot = event.getSlot();
+        ItemStack clicked = event.getCurrentItem();
+
+        // ===== CLICK SLOT LOCKED (PAPER) → MỞ SLOT =====
+        if (clicked != null && clicked.getType() == Material.PAPER) {
+            ItemMeta meta = clicked.getItemMeta();
+            if (meta != null && meta.hasCustomModelData() && meta.getCustomModelData() == 123) {
+
+                int slotIndex = slot + 1; // ✅ OK
+                unlockSlot(player, playerData, slotIndex);
+                return;
+            }
+        }
+
         boolean isShiftClick = event.isShiftClick();
         boolean isRightClick = event.isRightClick();
         boolean isLeftClick = event.isLeftClick();
 
-        // ✅ Nếu chọn ô thứ 8 -> Tạo nhân vật mới
-        if (slot == 8) {
+        // ✅ Tạo nhân vật
+        if (clicked != null && clicked.getType() == Material.NETHER_STAR) {
             createNewCharacter(player, playerData);
             return;
         }
 
-        // ✅ Nếu chọn nhân vật -> Chọn hoặc Xóa nhân vật
+        // ✅ Chọn / xóa nhân vật
         if (slot < playerData.getCharacters().size()) {
             int selectedCharacterId = slot + 1;
 
-            // 🚫 Nếu chọn nhân vật hiện tại, không làm gì cả
             if (selectedCharacterId == playerData.getLastCharacterSelect()) {
                 player.sendMessage(ChatColor.YELLOW + "❌ Bạn đã chọn nhân vật này rồi!");
                 return;
             }
 
-            // 🚫 Ngăn chặn xóa nhân vật đang sử dụng ngay khi Shift + Right Click
             if (isShiftClick && isRightClick) {
                 if (selectedCharacterId == playerData.getLastCharacterSelect()) {
                     player.sendMessage(ChatColor.RED + "❌ Bạn không thể xóa nhân vật đang sử dụng!");
@@ -71,27 +82,86 @@ public class CharacterListener implements Listener {
         }
     }
 
+
     private void createNewCharacter(Player player, PlayerData playerData) {
-        if (playerData.getCharacters().size() >= 5) {
-            player.sendMessage(ChatColor.RED + "Bạn đã đạt số lượng nhân vật tối đa.");
+
+        int currentCharacters = playerData.getCharacters().size();
+        int unlockedSlots = playerData.getUnlockedSlots();
+        int maxSlots = player.getOpenInventory().getTopInventory().getSize();
+
+        // ❌ Chưa mở slot
+        if (currentCharacters >= unlockedSlots) {
+            player.sendMessage(ChatColor.RED + "❌ Slot này chưa được mở!");
             return;
         }
 
-        int newId = playerData.getCharacters().size() + 1;
-        Stats defaultStats = new Stats(1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0,0, 0,0,0);
+        if (currentCharacters >= maxSlots) {
+            player.sendMessage(ChatColor.RED + "❌ Bạn đã đạt số lượng nhân vật tối đa.");
+            return;
+        }
+
+        int newId = currentCharacters + 1;
+
+        // ===== TẠO NHÂN VẬT (KHÔNG TRỪ POINT) =====
+        Stats defaultStats = new Stats(
+                1, 1, 1, 1, 1, 1, 1, 1, 1,
+                0, 0, 0, 0, 0, 0, 0, 0
+        );
+
         String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
         Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
         String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
 
         CharacterData newCharacter = new CharacterData(
-                player.getName(), "NEWBIE", new ArrayList<>(), 1, 0, 100, defaultStats,
-                new HashMap<>(), 10, 5, 10, 5, new HashMap<>(), new HashMap<>(), 0, 100, spawnLocation, defaultInvBase64
+                player.getName(),
+                "NEWBIE",
+                new ArrayList<>(),
+                1, 0, 100,
+                defaultStats,
+                new HashMap<>(),
+                10, 5, 10, 5,
+                new HashMap<>(),
+                new HashMap<>(),
+                0, 100,
+                spawnLocation,
+                defaultInvBase64
         );
 
         playerData.getCharacters().put(newId, newCharacter);
-        player.sendMessage(ChatColor.GREEN + "Nhân vật mới đã được tạo!");
+        player.sendMessage(ChatColor.GREEN + "✅ Nhân vật mới đã được tạo!");
         CharacterManager.openCharacterGUI(player);
     }
+
+    private void unlockSlot(Player player, PlayerData playerData, int slotIndex) {
+
+        int unlockedSlots = playerData.getUnlockedSlots();
+
+        if (slotIndex != unlockedSlots + 1) {
+            player.sendMessage(ChatColor.RED + "❌ Bạn phải mở slot theo thứ tự!");
+            return;
+        }
+
+        // ❌ Đã mở rồi
+        if (slotIndex <= unlockedSlots) {
+            player.sendMessage(ChatColor.YELLOW + "Slot này đã được mở.");
+            return;
+        }
+
+        int cost = CharacterManager.getSlotPointCost(slotIndex);
+        int playerPoints = PlayerDataManager.getPlayerPoints(player);
+
+        if (playerPoints < cost) {
+            player.sendMessage(ChatColor.RED + "❌ Bạn cần " + cost + " Point để mở slot này!");
+            return;
+        }
+
+        PlayerDataManager.takePlayerPoints(player, cost);
+        playerData.setUnlockedSlots(unlockedSlots + 1);
+
+        player.sendMessage(ChatColor.GREEN + "🔓 Đã mở slot nhân vật thứ " + slotIndex + "!");
+        CharacterManager.openCharacterGUI(player);
+    }
+
 
     private void selectCharacter(Player player, int characterId) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());

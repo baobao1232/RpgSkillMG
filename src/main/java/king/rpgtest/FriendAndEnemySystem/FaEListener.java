@@ -68,6 +68,11 @@ public class FaEListener implements Listener {
             if (event.getRawSlot() == 52){
                 openDaGuiKetBan(player);
             }
+
+            if (event.getRawSlot() == 53) {
+                FaEGUI.openEnemyGui(player);
+            }
+
         }
     }
 
@@ -200,6 +205,20 @@ public class FaEListener implements Listener {
             }
         }
     }
+
+    @EventHandler
+    public void onClickEnemyGui(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        if (!event.getView().getOriginalTitle().equals("Danh sách kẻ thù")) return;
+
+        event.setCancelled(true);
+
+        int slot = event.getRawSlot();
+        if (slot == 50) FaEGUI.openFriendsGui(player);
+        if (slot == 51) FaEGUI.openLoiMoiKetBan(player);
+        if (slot == 52) FaEGUI.openDaGuiKetBan(player);
+    }
+
 
     @EventHandler
     public void onNotiOnline(PlayerJoinEvent event){

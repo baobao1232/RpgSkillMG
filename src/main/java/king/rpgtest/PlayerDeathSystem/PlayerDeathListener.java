@@ -1,6 +1,8 @@
 package king.rpgtest.PlayerDeathSystem;
 
 import king.rpgtest.Main;
+import king.rpgtest.NPCSystem.NPCManager;
+import king.rpgtest.NPCSystem.NPCSkillUser;
 import king.rpgtest.PlayerData.CharacterData;
 import king.rpgtest.PlayerData.PlayerData;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -32,6 +34,11 @@ public class PlayerDeathListener implements Listener {
     private final Map<UUID, Boolean> canRespawnMap = new HashMap<>();
     private final HashMap<UUID, UUID> lastDamagerMap = new HashMap<>();
     public static final Map<UUID, Integer> deathExpMap = new HashMap<>();
+    private final NPCManager npcManager;
+
+    public PlayerDeathListener(NPCManager npcManager) {
+        this.npcManager = npcManager;
+    }
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerTakeDamage(EntityDamageEvent event) {
@@ -100,6 +107,14 @@ public class PlayerDeathListener implements Listener {
         if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter) {
             return shooter; // Nếu là cung, trứng, fireball, tuyết => lấy người bắn
         }
+
+        if (npcManager.getNPC((LivingEntity) entity) != null) {
+            NPCSkillUser npc = npcManager.getNPC((LivingEntity) entity);
+
+            Bukkit.getLogger().info("⚔ NPC " + npc.getName() + " đã gây sát thương!");
+            return null;
+        }
+
 
         if (entity instanceof ItemDisplay itemDisplay) {
             NamespacedKey key = new NamespacedKey(Main.getPlugin(), "shooter_uuid");

@@ -15,73 +15,95 @@ import org.bukkit.inventory.meta.SkullMeta;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 public class CharacterManager {
+
     public static final String SELECT_GUI_TITLE = ChatColor.GOLD + "Select Your Character";
-    private static final int MAX_CHARACTERS = 5;
 
     public static void openCharacterGUI(Player player) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
         if (playerData == null) return;
 
         Inventory gui = Bukkit.createInventory(null, 9, SELECT_GUI_TITLE);
+        int maxSlots = gui.getSize(); // ✅ 9 slot
+
+        int unlockedSlots = Math.min(playerData.getUnlockedSlots(), maxSlots);
         int lastCharacterId = playerData.getLastCharacterSelect();
 
-        int slot = 0;
+        // ===== SLOT ĐÃ TẠO NHÂN VẬT =====
+        int slotIndex = 0;
         for (Map.Entry<Integer, CharacterData> entry : playerData.getCharacters().entrySet()) {
+            if (slotIndex >= maxSlots) break;
+
             boolean isSelected = entry.getKey() == lastCharacterId;
-            CharacterData character = entry.getValue();
-            ItemStack characterItem = getCharacterItem(player, character, isSelected);
-            gui.setItem(slot++, characterItem);
+            ItemStack characterItem = getCharacterItem(player, entry.getValue(), isSelected);
+            gui.setItem(slotIndex++, characterItem);
         }
 
-        if (playerData.getCharacters().size() < MAX_CHARACTERS) {
-            ItemStack createItem = new ItemStack(Material.NETHER_STAR);
-            ItemMeta meta = createItem.getItemMeta();
-            meta.setDisplayName(ChatColor.GREEN + "Create New Character");
-            createItem.setItemMeta(meta);
-            gui.setItem(8, createItem);
+        // ===== SLOT ĐÃ MỞ NHƯNG CHƯA TẠO =====
+        for (int i = playerData.getCharacters().size() + 1; i <= unlockedSlots; i++) {
+            if (i > maxSlots) break;
+
+            ItemStack emptySlot = new ItemStack(Material.NETHER_STAR);
+            ItemMeta meta = emptySlot.getItemMeta();
+
+            meta.setDisplayName(ChatColor.GREEN + "➕ Create Character (Slot " + i + ")");
+            meta.setLore(List.of(
+                    ChatColor.GRAY + "Slot đã được mở",
+                    ChatColor.YELLOW + "Click để tạo nhân vật"
+            ));
+
+            emptySlot.setItemMeta(meta);
+            gui.setItem(i - 1, emptySlot);
+        }
+
+        // ===== SLOT CHƯA MỞ (LOCKED) =====
+        for (int i = unlockedSlots + 1; i <= maxSlots; i++) {
+            ItemStack lockedItem = new ItemStack(Material.PAPER);
+            ItemMeta meta = lockedItem.getItemMeta();
+
+            meta.setDisplayName(ChatColor.RED + "🔒 Slot " + i + " (Locked)");
+            meta.setCustomModelData(123);
+
+            int cost = getSlotPointCost(i);
+
+            List<String> lore = new ArrayList<>();
+            lore.add(ChatColor.GRAY + "Slot nhân vật chưa được mở");
+            lore.add("");
+            lore.add(ChatColor.YELLOW + "💰 Giá mở slot:");
+            lore.add(ChatColor.GOLD + "➤ " + cost + " Point");
+            lore.add("");
+            lore.add(ChatColor.GRAY + "Click để mở slot");
+
+            meta.setLore(lore);
+            lockedItem.setItemMeta(meta);
+
+            gui.setItem(i - 1, lockedItem);
         }
 
         player.openInventory(gui);
     }
 
-    /**
-     * Tạo item đại diện cho từng nhân vật trong GUI.
-     */
-    private static ItemStack getCharacterItem(Player player, CharacterData character, boolean isSelected) {
-        ItemStack characterItem = isSelected ? new ItemStack(Material.BARRIER) : new ItemStack(Material.PLAYER_HEAD);
-        ItemMeta meta = characterItem.getItemMeta();
+    // =================================================
 
-        if (!isSelected && characterItem.getType() == Material.PLAYER_HEAD) {
-            SkullMeta skullMeta = (SkullMeta) meta;
-            skullMeta.setOwningPlayer(Bukkit.getOfflinePlayer(player.getUniqueId())); // 🟢 Sử dụng UUID của người chơi thay vì tên nhân vật
-            characterItem.setItemMeta(skullMeta);
+    private static ItemStack getCharacterItem(Player player, CharacterData character, boolean isSelected) {
+        ItemStack item = isSelected ? new ItemStack(Material.BARRIER) : new ItemStack(Material.PLAYER_HEAD);
+        ItemMeta meta = item.getItemMeta();
+
+        if (!isSelected && meta instanceof SkullMeta skullMeta) {
+            skullMeta.setOwningPlayer(Bukkit.getOfflinePlayer(player.getUniqueId()));
+            item.setItemMeta(skullMeta);
         }
 
-        // 🛡️ Tạo thanh HP, MP, EXP
-        String healthBar = getProgressBar(character.getCURRENTHP(), character.getMAXHP(), 10, "❤", ChatColor.RED);
-        String manaBar = getProgressBar(character.getCURRENTMP(), character.getMAXMP(), 10, "✦", ChatColor.BLUE);
-        String expBar = getProgressBar(character.getEXP(), character.getEXP_REQUIRED_FOR_NEXT_LEVEL(), 10, "★", ChatColor.YELLOW);
-
-        // 📍 Vị trí của nhân vật
-        String location = ChatColor.GRAY + "Location: " +
-                ChatColor.WHITE + character.getLocation().getBlockX() + ", " +
-                character.getLocation().getBlockY() + ", " +
-                character.getLocation().getBlockZ();
-
-        // 📌 Thêm hướng dẫn thao tác
         List<String> lore = new ArrayList<>();
         lore.add(ChatColor.YELLOW + "Class: " + character.getCLASS());
         lore.add(ChatColor.GREEN + "Level: " + character.getLEVEL());
-        lore.add(healthBar);
-        lore.add(manaBar);
-        lore.add(expBar);
-        lore.add(location);
+        lore.add(getProgressBar(character.getCURRENTHP(), character.getMAXHP(), 10, "❤", ChatColor.RED));
+        lore.add(getProgressBar(character.getCURRENTMP(), character.getMAXMP(), 10, "✦", ChatColor.BLUE));
+        lore.add(getProgressBar(character.getEXP(), character.getEXP_REQUIRED_FOR_NEXT_LEVEL(), 10, "★", ChatColor.YELLOW));
         lore.add(ChatColor.GRAY + "---------------------");
-        lore.add(ChatColor.YELLOW + "◽ Left Click: " + ChatColor.WHITE + "Chọn nhân vật");
-        lore.add(ChatColor.RED + "◾ Shift + Right Click: " + ChatColor.DARK_RED + "Xóa nhân vật");
+        lore.add(ChatColor.YELLOW + "◽ Left Click: Chọn");
+        lore.add(ChatColor.RED + "◾ Shift + Right Click: Xóa");
 
         meta.setDisplayName(ChatColor.AQUA + character.getNAME());
         meta.setLore(lore);
@@ -91,23 +113,20 @@ public class CharacterManager {
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
 
-        characterItem.setItemMeta(meta);
-        return characterItem;
+        item.setItemMeta(meta);
+        return item;
     }
 
-    /**
-     * Tạo thanh trạng thái dạng progress bar
-     */
     private static String getProgressBar(int current, int max, int totalBars, String symbol, ChatColor color) {
-        if (max <= 0 || current < 0) {
-            return ChatColor.GRAY + "N/A";
-        }
+        if (max <= 0) return ChatColor.GRAY + "N/A";
 
-        int filledBars = Math.max(0, Math.min(totalBars, (int) ((double) current / max * totalBars)));
-        int emptyBars = totalBars - filledBars;
-
-        return color + symbol.repeat(filledBars) + ChatColor.GRAY + symbol.repeat(emptyBars) +
-                ChatColor.WHITE + " [" + current + "/" + max + "]";
+        int filled = Math.min(totalBars, (int) ((double) current / max * totalBars));
+        return color + symbol.repeat(filled)
+                + ChatColor.GRAY + symbol.repeat(totalBars - filled)
+                + ChatColor.WHITE + " [" + current + "/" + max + "]";
     }
 
+    public static int getSlotPointCost(int slotIndex) {
+        return slotIndex * 10;
+    }
 }

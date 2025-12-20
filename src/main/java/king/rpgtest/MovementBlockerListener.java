@@ -13,14 +13,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Vector;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class MovementBlockerListener extends PacketAdapter implements Listener {
 
@@ -37,37 +31,32 @@ public class MovementBlockerListener extends PacketAdapter implements Listener {
             PacketType.Play.Client.HELD_ITEM_SLOT
     ));
 
-    // Cache để giảm lag
-    private final Set<Player> allowedKnockback = new HashSet<>();
-    private final Map<Player, Long> lastActionBarTime = new HashMap<>();
-    private final Map<Player, Long> lastVelocityCheck = new HashMap<>();
-    private final Map<Player, Boolean> velocityCache = new HashMap<>();
+    private static final String MOVE_MSG = "§c⚠ Bạn đang bị khống chế, không thể di chuyển!";
+    private static final String ACTION_MSG = "§c⚠ Bạn đang bị khống chế, không thể hành động!";
+
+    // Cache
+    private final Set<Player> allowedKnockback = Collections.newSetFromMap(new WeakHashMap<>());
+    private final Map<Player, Long> lastActionBarTime = new WeakHashMap<>();
+    private final Map<Player, Long> lastVelocityCheck = new WeakHashMap<>();
+    private final Map<Player, Boolean> velocityCache = new WeakHashMap<>();
 
     public MovementBlockerListener(JavaPlugin plugin) {
-        super(plugin, ListenerPriority.NORMAL, BLOCKED_PACKET_TYPES); // Dùng NORMAL thay vì HIGHEST
+        super(plugin, ListenerPriority.NORMAL, BLOCKED_PACKET_TYPES);
 
         Bukkit.getPluginManager().registerEvents(this, plugin);
         ProtocolLibrary.getProtocolManager().addPacketListener(this);
 
-        // Task để clear cache định kỳ
-        Bukkit.getScheduler().runTaskTimer(plugin, this::clearOldCache, 200L, 200L); // Mỗi 10 giây
+        Bukkit.getScheduler().runTaskTimer(plugin, this::clearOldCache, 200L, 200L);
 
-        plugin.getLogger().info("MovementBlockerListener đã được đăng ký thành công!");
+        plugin.getLogger().info("MovementBlockerListener đã đăng ký!");
     }
 
-    // Method để cho phép knockback
     public void allowKnockback(Player player, int ticks) {
         allowedKnockback.add(player);
-        Bukkit.getScheduler().runTaskLater(getPlugin(), () -> {
-            allowedKnockback.remove(player);
-        }, ticks);
+        Bukkit.getScheduler().runTaskLater(getPlugin(), () -> allowedKnockback.remove(player), ticks);
     }
 
     private boolean isStunned(Player player) {
-        if (player == null || !player.isOnline()) {
-            return false;
-        }
-
         return Buff.hasBuff(player, "Choáng") ||
                 Buff.hasBuff(player, "Đóng Băng") ||
                 Buff.hasBuff(player, "Trói Chân") ||
@@ -81,114 +70,84 @@ public class MovementBlockerListener extends PacketAdapter implements Listener {
         Player player = event.getPlayer();
         if (player == null || !player.isOnline()) return;
 
-        if (isStunned(player)) {
-            PacketType packetType = event.getPacketType();
+        if (!isStunned(player)) return;
 
-            // Xử lý movement packets
-            if (packetType == PacketType.Play.Client.POSITION ||
-                    packetType == PacketType.Play.Client.POSITION_LOOK ||
-                    packetType == PacketType.Play.Client.LOOK) {
+        PacketType type = event.getPacketType();
 
-                // Check cache trước
-                if (allowedKnockback.contains(player)) {
-                    return;
-                }
+        boolean isMovePacket =
+                type == PacketType.Play.Client.POSITION ||
+                        type == PacketType.Play.Client.POSITION_LOOK ||
+                        type == PacketType.Play.Client.LOOK;
 
-                // Cache velocity check để giảm lag
-                if (hasSignificantVelocityCached(player)) {
-                    allowKnockback(player, 15);
-                    return;
-                }
+        if (isMovePacket) {
+            if (allowedKnockback.contains(player)) return;
 
-                // Block movement
-                event.setCancelled(true);
-
-                // Giới hạn action bar spam
-                sendActionBarLimited(player, "§c⚠ Bạn đang bị khống chế, không thể di chuyển!");
-
-                // Chỉ teleport cho POSITION packets, không cần cho LOOK
-                if (packetType != PacketType.Play.Client.LOOK) {
-                    // Giảm tần suất teleport
-                    Bukkit.getScheduler().runTask(getPlugin(), () -> {
-                        if (player.isOnline() && isStunned(player) && !allowedKnockback.contains(player)) {
-                            player.teleport(player.getLocation());
-                        }
-                    });
-                }
+            if (hasSignificantVelocityCached(player)) {
+                allowKnockback(player, 15);
+                return;
             }
-            // Block action packets
-            else {
-                event.setCancelled(true);
-                sendActionBarLimited(player, "§c⚠ Bạn đang bị khống chế, không thể hành động!");
+
+            event.setCancelled(true);
+            sendActionBarLimited(player, MOVE_MSG);
+
+            if (type != PacketType.Play.Client.LOOK) {
+                Bukkit.getScheduler().runTask(getPlugin(), () -> {
+                    if (player.isOnline() && isStunned(player) && !allowedKnockback.contains(player)) {
+                        player.teleport(player.getLocation());
+                    }
+                });
             }
+        } else {
+            event.setCancelled(true);
+            sendActionBarLimited(player, ACTION_MSG);
         }
     }
 
-    // Velocity check với cache để giảm lag
     private boolean hasSignificantVelocityCached(Player player) {
-        long currentTime = System.currentTimeMillis();
-        Long lastCheck = lastVelocityCheck.get(player);
+        long now = System.currentTimeMillis();
+        long last = lastVelocityCheck.getOrDefault(player, 0L);
 
-        // Chỉ check velocity mỗi 50ms để giảm lag
-        if (lastCheck != null && currentTime - lastCheck < 50) {
+        if (now - last < 50)
             return velocityCache.getOrDefault(player, false);
-        }
 
-        // Update cache
-        lastVelocityCheck.put(player, currentTime);
-        boolean hasVelocity = hasSignificantVelocity(player);
-        velocityCache.put(player, hasVelocity);
-
-        return hasVelocity;
+        lastVelocityCheck.put(player, now);
+        boolean result = hasSignificantVelocity(player);
+        velocityCache.put(player, result);
+        return result;
     }
 
-    // Kiểm tra player có velocity đáng kể không
     private boolean hasSignificantVelocity(Player player) {
-        Vector velocity = player.getVelocity();
-        // Dùng lengthSquared() thay vì length() để tránh sqrt()
-        double speedSquared = velocity.getX() * velocity.getX() + velocity.getZ() * velocity.getZ();
-        return speedSquared > 0.01; // 0.1^2 = 0.01
+        Vector v = player.getVelocity();
+        double x = v.getX();
+        double z = v.getZ();
+        return (x * x + z * z) > 0.01;
     }
 
-    // Giới hạn action bar spam
-    private void sendActionBarLimited(Player player, String message) {
-        long currentTime = System.currentTimeMillis();
-        Long lastTime = lastActionBarTime.get(player);
+    private void sendActionBarLimited(Player player, String msg) {
+        long now = System.currentTimeMillis();
+        long last = lastActionBarTime.getOrDefault(player, 0L);
 
-        // Chỉ gửi action bar mỗi 500ms
-        if (lastTime == null || currentTime - lastTime > 500) {
-            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(message));
-            lastActionBarTime.put(player, currentTime);
+        if (now - last > 500) {
+            player.spigot().sendMessage(ChatMessageType.ACTION_BAR, TextComponent.fromLegacyText(msg));
+            lastActionBarTime.put(player, now);
         }
     }
 
-    // Clear cache cũ để tránh memory leak
     private void clearOldCache() {
-        long currentTime = System.currentTimeMillis();
+        long now = System.currentTimeMillis();
 
-        lastActionBarTime.entrySet().removeIf(entry ->
-                currentTime - entry.getValue() > 10000); // 10 giây
-
-        lastVelocityCheck.entrySet().removeIf(entry ->
-                currentTime - entry.getValue() > 5000); // 5 giây
-
-        velocityCache.entrySet().removeIf(entry ->
-                !entry.getKey().isOnline());
+        lastActionBarTime.entrySet().removeIf(e -> now - e.getValue() > 10000);
+        lastVelocityCheck.entrySet().removeIf(e -> now - e.getValue() > 5000);
+        velocityCache.entrySet().removeIf(e -> !e.getKey().isOnline());
     }
 
     public void unregister() {
         try {
             ProtocolLibrary.getProtocolManager().removePacketListener(this);
-
-            // Clear tất cả cache
             allowedKnockback.clear();
             lastActionBarTime.clear();
             lastVelocityCheck.clear();
             velocityCache.clear();
-
-            getPlugin().getLogger().info("MovementBlockerListener unregistered successfully!");
-        } catch (Exception e) {
-            getPlugin().getLogger().warning("Error unregistering MovementBlockerListener: " + e.getMessage());
-        }
+        } catch (Exception ignored) {}
     }
 }
