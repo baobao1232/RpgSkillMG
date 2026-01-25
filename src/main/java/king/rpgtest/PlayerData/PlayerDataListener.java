@@ -17,15 +17,15 @@ import king.rpgtest.SkillSystem.Buff.Buff;
 import king.rpgtest.SkillSystem.Cast.CastManager;
 import king.rpgtest.SkillSystem.SkillListener;
 import king.rpgtest.SkillSystem.SkillManager;
+import king.rpgtest.effect.CircleEffect;
+import king.rpgtest.effect.EffectManager;
 import king.rpgtest.effect.SlashEffect;
+import king.rpgtest.effect.VongTronBungRa;
 import net.md_5.bungee.api.ChatMessageType;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -61,6 +61,7 @@ public class PlayerDataListener implements Listener {
     public static HashSet<UUID> phanDmg = new HashSet<>();
     private final Map<UUID, UUID> recentKillers = new HashMap<>();       // entityId -> killerId
     private final Map<UUID, UUID> dropOwnershipMap = new HashMap<>();    // itemId -> playerId
+    private final Map<UUID, Long> parryWindow = new HashMap<>();
 
 
     public PlayerDataListener(Main plugin, PartyManager partyManager, ItemManager itemManager) {
@@ -402,33 +403,56 @@ public class PlayerDataListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onMobAttackPlayer(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player)) return;
-        if (!(event.getDamager() instanceof LivingEntity)) return;
+        if (!(event.getEntity() instanceof Player target)) return;
+        if (!(event.getDamager() instanceof LivingEntity damager)) return;
         if (event.getDamager() instanceof Player) return;
 
-        Player target = (Player) event.getEntity();
-        LivingEntity damager = (LivingEntity) event.getDamager();
+        // ==================================================
+        // 1️⃣ CHECK PARRY TRƯỚC (ƯU TIÊN CAO HƠN PHẢN DMG)
+        // ==================================================
+        Long until = parryWindow.get(target.getUniqueId());
 
+        if (until != null && System.currentTimeMillis() <= until) {
+
+            // optional: check hướng
+            if (PlayerDataManager.isInFront(target, damager, 1.5)) {
+
+                // 👉 PARRY THÀNH CÔNG
+                event.setCancelled(true);
+                event.setDamage(0);
+
+                // knockback nhẹ mob
+                Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                    org.bukkit.util.Vector kb = damager.getLocation().toVector()
+                            .subtract(target.getLocation().toVector())
+                            .normalize()
+                            .multiply(0.4)
+                            .setY(0.05);
+                    damager.setVelocity(kb);
+                }, 1L);
+
+                PlayerDataManager.showHologram(target, "§a✦ PARRY", 0);
+
+                // ❗ QUAN TRỌNG: KHÔNG CHO CHẠY PHẢN DMG
+                return;
+            }
+        }
+
+        // ==================================================
+        // 2️⃣ KHÔNG PARRY → MỚI TÍNH PHẢN DAMAGE
+        // ==================================================
         if (!SkillManager.onPhanDmg(target)) return;
 
         double reflectDamage = event.getDamage();
 
-        Bukkit.getLogger().info("[PhanDmg] Mob trước khi phản có HP: " + damager.getHealth());
-        Bukkit.getLogger().info("[PhanDmg] Phản damage: " + reflectDamage);
-
-        double newHealth = damager.getHealth() - reflectDamage;
-
-        if (newHealth < 0) newHealth = 0;
-
+        double newHealth = Math.max(0, damager.getHealth() - reflectDamage);
         damager.setHealth(newHealth);
-
-        Bukkit.getLogger().info("[PhanDmg] Mob sau khi phản có HP: " + damager.getHealth());
 
         PlayerDataManager.showHologram(target, "§c↯ PHẢN", (int) reflectDamage);
 
-        // Hủy event để mob không nhận damage mặc định
         event.setCancelled(true);
     }
+
 
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {
@@ -631,5 +655,146 @@ public class PlayerDataListener implements Listener {
         }
     }
 
+    @EventHandler
+    public void onSneakParry(PlayerToggleSneakEvent e) {
+        if (!e.isSneaking()) return;
+
+        Player player = e.getPlayer();
+        long now = System.currentTimeMillis();
+
+        // chống spam
+        if (parryWindow.containsKey(player.getUniqueId())
+                && parryWindow.get(player.getUniqueId()) > now) return;
+
+        // mở parry window 0.3s
+        parryWindow.put(player.getUniqueId(), now + 3000);
+
+        // ===== PARTICLE BẬT PARRY =====
+        player.getWorld().spawnParticle(
+                Particle.SWEEP_ATTACK,
+                player.getLocation().add(0, 1.0, 0),
+                1, 0, 0, 0, 0
+        );
+
+        player.getWorld().spawnParticle(
+                Particle.CRIT,
+                player.getLocation().add(0, 1.2, 0),
+                6, 0.25, 0.25, 0.25, 0
+        );
+
+        player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 0.6f, 1.6f);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onParryAnyDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player)) return;
+
+        long now = System.currentTimeMillis();
+
+        // ===== CHECK PARRY WINDOW =====
+        Long until = parryWindow.get(player.getUniqueId());
+        if (until == null || now > until) return; // không parry thì bỏ qua
+
+        // ===== CHECK VŨ KHÍ =====
+        ItemStack item = player.getInventory().getItemInMainHand();
+        if (item == null || item.getType() == Material.AIR || !ItemManager.checkAndWarn(player, item)) {
+            player.sendMessage("§c[PARRY FAIL] Không cầm vũ khí hợp lệ");
+            parryWindow.remove(player.getUniqueId());
+            return;
+        }
+
+        boolean parrySuccess = false;
+
+        /* ================= PROJECTILE ================= */
+        if (event.getDamager() instanceof Projectile proj) {
+
+            org.bukkit.util.Vector projDir = proj.getVelocity().normalize();
+            org.bukkit.util.Vector toPlayer = player.getLocation().toVector()
+                    .subtract(proj.getLocation().toVector())
+                    .normalize();
+
+            double dot = projDir.dot(toPlayer);
+
+            if (dot >= 0.6) {
+                // ===== SUCCESS =====
+                parrySuccess = true;
+
+                event.setCancelled(true);
+                event.setDamage(0);
+
+                proj.setVelocity(proj.getVelocity().multiply(-1.1));
+                proj.setShooter(player);
+
+                Location effectLoc = player.getLocation().add(0, 1.0, 0);
+                EffectManager.VongTronBungRa(
+                        player,
+                        effectLoc,
+                        1.6,
+                        0.35,
+                        32,
+                        Color.AQUA,
+                        10
+                );
+
+                player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1f, 2f);
+            }
+        }
+
+        /* ================= MELEE ================= */
+        else if (event.getDamager() instanceof LivingEntity mob && !(mob instanceof Player)) {
+
+            if (PlayerDataManager.isInFront(player, mob, 1.5)) {
+                // ===== SUCCESS =====
+                parrySuccess = true;
+
+                event.setCancelled(true);
+                event.setDamage(0);
+
+                // knockback nhẹ (delay 1 tick cho chắc)
+                Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
+                    org.bukkit.util.Vector kb = mob.getLocation().toVector()
+                            .subtract(player.getLocation().toVector())
+                            .normalize()
+                            .multiply(0.45)
+                            .setY(0.05);
+                    mob.setVelocity(kb);
+                }, 1L);
+
+                Location effectLoc = player.getLocation().add(0, 1.0, 0);
+                EffectManager.VongTronBungRa(
+                        player,
+                        effectLoc,
+                        1.4,
+                        0.25,
+                        28,
+                        Color.WHITE,
+                        15
+                );
+
+                player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1f, 1.6f);
+            }
+        }
+
+        // ===== KẾT QUẢ CUỐI =====
+        if (parrySuccess) {
+            player.sendMessage("§a[PARRY SUCCESS]");
+        } else {
+            player.sendMessage("§c[PARRY FAIL]");
+        }
+
+        // parry chỉ dùng 1 lần
+        parryWindow.remove(player.getUniqueId());
+    }
+
+
+    @EventHandler
+    public void onMythicDamage(io.lumine.mythic.bukkit.events.MythicDamageEvent e) {
+        if (!(e.getTarget() instanceof Player player)) return;
+
+        Long until = parryWindow.get(player.getUniqueId());
+        if (until == null || System.currentTimeMillis() > until) return;
+
+        e.setCancelled(true);
+    }
 
 }

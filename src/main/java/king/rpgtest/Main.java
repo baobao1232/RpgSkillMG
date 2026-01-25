@@ -19,7 +19,7 @@ import king.rpgtest.PartySystem.*;
 import king.rpgtest.PlayerData.*;
 import king.rpgtest.PlayerData.Camfires.CampfireManager;
 import king.rpgtest.PlayerDeathSystem.*;
-import king.rpgtest.SelectCharacter.*;
+import king.rpgtest.PlayerGUI.PlayerGuiStatsListener;import king.rpgtest.SelectCharacter.*;
 import king.rpgtest.SkillSystem.*;
 import king.rpgtest.SkillSystem.Buff.BuffCommands;
 import king.rpgtest.VanTieuSystem.VanTieuCommands;
@@ -363,6 +363,7 @@ public class Main extends JavaPlugin {
             movementBlocker = new MovementBlockerListener(this);
             getServer().getPluginManager().registerEvents(new CharacterListener(), this);
             getServer().getPluginManager().registerEvents(new FaEListener(), this);
+            getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this, partyManager), this);
 
             getLogger().info("✅ Đã đăng ký tất cả events - Tối ưu mượt mà");
         } catch (Exception e) {

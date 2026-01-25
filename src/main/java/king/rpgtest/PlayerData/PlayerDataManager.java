@@ -2024,6 +2024,19 @@ public class PlayerDataManager {
         }
     }
 
+    public static boolean isInFront(Player p, Entity e, double range) {
+        Vector toTarget = e.getLocation().toVector()
+                .subtract(p.getLocation().toVector())
+                .normalize();
+
+        Vector facing = p.getLocation().getDirection().normalize();
+
+        double dot = facing.dot(toTarget);
+
+        return dot > 0.6 && p.getLocation().distance(e.getLocation()) <= range;
+    }
+
+
 // ------------------ END AUTO-UPDATE UTILITIES ------------------
 
 

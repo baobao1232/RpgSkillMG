@@ -46,53 +46,71 @@ public class ItemSkinListener implements Listener {
     public void onItemSkinGuiClick(InventoryClickEvent event) {
         if (!(event.getWhoClicked() instanceof Player player)) return;
 
-        Inventory inventory = event.getInventory();
         String title = event.getView().getTitle();
+        Inventory clickedInv = event.getClickedInventory();
 
-        // Nếu đang mở GUI skin
+        /*
+         * ==============================
+         * 1️⃣ ĐANG Ở GUI CHỌN SKIN
+         * ==============================
+         */
         if (title.equals(ItemSkinGui.WEAPON_SKIN_GUI_TITLE)) {
             event.setCancelled(true);
 
-            int slot = event.getRawSlot();
-            if (slot == 4) return; // Bỏ qua click vào slot 4
+            Inventory gui = event.getInventory(); // GUI skin
+            int rawSlot = event.getRawSlot();
+
+            // Không cho đụng slot vũ khí gốc
+            if (rawSlot == 4) return;
 
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || clicked.getType() == Material.AIR || !clicked.hasItemMeta()) return;
 
-            // Lấy vũ khí gốc ở slot 4
-            ItemStack original = inventory.getItem(4);
+            // Vũ khí gốc ở slot 4
+            ItemStack original = gui.getItem(4);
             if (original == null || !original.hasItemMeta()) {
                 player.sendMessage(ChatColor.RED + "Không có vũ khí ở slot 4 để áp dụng skin!");
                 return;
             }
 
-            // Lấy Material và model ID từ skin được click
+            // Skin data
             Material newMaterial = clicked.getType();
-            int newModelId = clicked.getItemMeta().hasCustomModelData() ? clicked.getItemMeta().getCustomModelData() : -1;
+            int newModelId = clicked.getItemMeta().hasCustomModelData()
+                    ? clicked.getItemMeta().getCustomModelData()
+                    : -1;
 
-            // Tạo item mới với material mới và giữ meta cũ
+            // Clone vũ khí + đổi skin
             ItemStack skinnedWeapon = new ItemStack(newMaterial);
             skinnedWeapon.setItemMeta(original.getItemMeta());
 
-            // Đặt lại CustomModelData mới
             if (newModelId != -1) {
                 ItemMeta meta = skinnedWeapon.getItemMeta();
                 meta.setCustomModelData(newModelId);
                 skinnedWeapon.setItemMeta(meta);
             }
 
-            // Gán lại vào slot 4
-            inventory.setItem(4, skinnedWeapon);
+            gui.setItem(4, skinnedWeapon);
 
-            String skinName = clicked.getItemMeta().hasDisplayName() ? clicked.getItemMeta().getDisplayName() : "Unknown Skin";
+            String skinName = clicked.getItemMeta().hasDisplayName()
+                    ? clicked.getItemMeta().getDisplayName()
+                    : "Unknown Skin";
+
             player.sendMessage(ChatColor.GREEN + "Đã áp dụng skin: " + ChatColor.YELLOW + skinName);
-
-            // Log để debug
-            //plugin.getLogger().info("Player " + player.getName() + " applied skin with Material: " + newMaterial + ", Model: " + newModelId);
             return;
         }
 
-        // Ngoài GUI skin: xử lý Shift + Click
+        /*
+         * ==============================
+         * 2️⃣ NGOÀI GUI SKIN → MỞ GUI
+         * ==============================
+         */
+
+        // Phải click inventory người chơi
+        if (clickedInv == null || clickedInv != player.getInventory()) return;
+
+        // Không cho shift click
+        if (event.getClick().isShiftClick()) return;
+
         ItemStack clickedItem = event.getCurrentItem();
         if (clickedItem == null || clickedItem.getType() == Material.AIR) return;
 
