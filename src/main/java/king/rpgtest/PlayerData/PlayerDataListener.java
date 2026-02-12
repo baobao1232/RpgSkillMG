@@ -56,8 +56,6 @@ public class PlayerDataListener implements Listener {
     private final ItemManager itemManager;
 
     private int hologramCounter = 0; // Đặt biến đếm ở mức độ lớp
-    private final HashMap<UUID, Long> lastPressed = new HashMap<>(); // Lưu thời gian nhấn phím
-    private final long DOUBLE_TAP_TIME = 300; // Thời gian tối đa để nhấn phím hai lần (millisecond)
     public static HashSet<UUID> phanDmg = new HashSet<>();
     private final Map<UUID, UUID> recentKillers = new HashMap<>();       // entityId -> killerId
     private final Map<UUID, UUID> dropOwnershipMap = new HashMap<>();    // itemId -> playerId
@@ -401,59 +399,6 @@ public class PlayerDataListener implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.LOWEST)
-    public void onMobAttackPlayer(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player target)) return;
-        if (!(event.getDamager() instanceof LivingEntity damager)) return;
-        if (event.getDamager() instanceof Player) return;
-
-        // ==================================================
-        // 1️⃣ CHECK PARRY TRƯỚC (ƯU TIÊN CAO HƠN PHẢN DMG)
-        // ==================================================
-        Long until = parryWindow.get(target.getUniqueId());
-
-        if (until != null && System.currentTimeMillis() <= until) {
-
-            // optional: check hướng
-            if (PlayerDataManager.isInFront(target, damager, 1.5)) {
-
-                // 👉 PARRY THÀNH CÔNG
-                event.setCancelled(true);
-                event.setDamage(0);
-
-                // knockback nhẹ mob
-                Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                    org.bukkit.util.Vector kb = damager.getLocation().toVector()
-                            .subtract(target.getLocation().toVector())
-                            .normalize()
-                            .multiply(0.4)
-                            .setY(0.05);
-                    damager.setVelocity(kb);
-                }, 1L);
-
-                PlayerDataManager.showHologram(target, "§a✦ PARRY", 0);
-
-                // ❗ QUAN TRỌNG: KHÔNG CHO CHẠY PHẢN DMG
-                return;
-            }
-        }
-
-        // ==================================================
-        // 2️⃣ KHÔNG PARRY → MỚI TÍNH PHẢN DAMAGE
-        // ==================================================
-        if (!SkillManager.onPhanDmg(target)) return;
-
-        double reflectDamage = event.getDamage();
-
-        double newHealth = Math.max(0, damager.getHealth() - reflectDamage);
-        damager.setHealth(newHealth);
-
-        PlayerDataManager.showHologram(target, "§c↯ PHẢN", (int) reflectDamage);
-
-        event.setCancelled(true);
-    }
-
-
     public static void startInventoryCheckTask() {
         new BukkitRunnable() {
             @Override
@@ -660,32 +605,49 @@ public class PlayerDataListener implements Listener {
         if (!e.isSneaking()) return;
 
         Player player = e.getPlayer();
+        UUID uuid = player.getUniqueId();
         long now = System.currentTimeMillis();
 
-        // chống spam
-        if (parryWindow.containsKey(player.getUniqueId())
-                && parryWindow.get(player.getUniqueId()) > now) return;
+        //player.sendMessage("§7[DEBUG] Sneak detected at: " + now);
 
-        // mở parry window 0.3s
-        parryWindow.put(player.getUniqueId(), now + 3000);
+        if (parryWindow.containsKey(uuid)) {
+            long expireTime = parryWindow.get(uuid);
 
-        // ===== PARTICLE BẬT PARRY =====
-        player.getWorld().spawnParticle(
-                Particle.SWEEP_ATTACK,
-                player.getLocation().add(0, 1.0, 0),
-                1, 0, 0, 0, 0
-        );
+            //player.sendMessage("§7[DEBUG] Existing parry expire at: " + expireTime);
 
-        player.getWorld().spawnParticle(
-                Particle.CRIT,
-                player.getLocation().add(0, 1.2, 0),
-                6, 0.25, 0.25, 0.25, 0
-        );
+            if (expireTime > now) {
+               //player.sendMessage("§c[DEBUG] Parry still active. Remaining: "
+                 //       + (expireTime - now) + "ms");
+                return;
+            }
+        }
 
-        player.playSound(player.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 0.6f, 1.6f);
+        // ⚠ FIX: nếu muốn 0.3s thì phải là 300ms
+        long parryDuration = 500;
+        long expireAt = now + parryDuration;
+
+        parryWindow.put(uuid, expireAt);
+
+        //player.sendMessage("§a[DEBUG] Parry window OPEN until: " + expireAt);
+
+//        player.getWorld().spawnParticle(
+//                Particle.SWEEP_ATTACK,
+//                player.getLocation().add(0, 1.0, 0),
+//                1, 0, 0, 0, 0
+//        );
+
+//        player.getWorld().spawnParticle(
+//                Particle.CRIT,
+//                player.getLocation().add(0, 1.2, 0),
+//                6, 0.25, 0.25, 0.25, 0
+//        );
+
+//        player.playSound(player.getLocation(),
+//                Sound.ITEM_ARMOR_EQUIP_IRON, 0.6f, 1.6f);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onParryAnyDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player player)) return;
 
@@ -735,7 +697,7 @@ public class PlayerDataListener implements Listener {
                         Color.AQUA,
                         10
                 );
-
+                //player.sendMessage("§e[DAMAGE EVENT FIRED]");
                 player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1f, 2f);
             }
         }
@@ -750,37 +712,42 @@ public class PlayerDataListener implements Listener {
                 event.setCancelled(true);
                 event.setDamage(0);
 
-                // knockback nhẹ (delay 1 tick cho chắc)
+                // knockback nhẹ nhưng rõ ràng
                 Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                    org.bukkit.util.Vector kb = mob.getLocation().toVector()
+
+                    org.bukkit.util.Vector direction = mob.getLocation().toVector()
                             .subtract(player.getLocation().toVector())
-                            .normalize()
-                            .multiply(0.45)
-                            .setY(0.05);
-                    mob.setVelocity(kb);
+                            .normalize();
+
+                    org.bukkit.util.Vector knockback = direction.multiply(0.6); // lực ngang
+                    knockback.setY(0.25); // lực bật lên nhẹ
+
+                    mob.setVelocity(new org.bukkit.util.Vector(0, 0, 0)); // reset trước
+                    mob.setVelocity(knockback);
+
                 }, 1L);
 
                 Location effectLoc = player.getLocation().add(0, 1.0, 0);
-                EffectManager.VongTronBungRa(
-                        player,
+                player.getWorld().spawnParticle(
+                        Particle.FIREWORKS_SPARK,
                         effectLoc,
-                        1.4,
-                        0.25,
-                        28,
-                        Color.WHITE,
-                        15
+                        10,
+                        0.2,
+                        0.2,
+                        0.2,
+                        0.20
                 );
 
                 player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1f, 1.6f);
             }
         }
-
-        // ===== KẾT QUẢ CUỐI =====
-        if (parrySuccess) {
-            player.sendMessage("§a[PARRY SUCCESS]");
-        } else {
-            player.sendMessage("§c[PARRY FAIL]");
-        }
+//
+//        // ===== KẾT QUẢ CUỐI =====
+//        if (parrySuccess) {
+//            player.sendMessage("§a[PARRY SUCCESS]");
+//        } else {
+//            player.sendMessage("§c[PARRY FAIL]");
+//        }
 
         // parry chỉ dùng 1 lần
         parryWindow.remove(player.getUniqueId());

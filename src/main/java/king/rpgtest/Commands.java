@@ -423,7 +423,7 @@ public class Commands implements CommandExecutor {
             }
 
             if (args[0].equalsIgnoreCase("test")) {
-                test(player, player.getLocation());
+                test(player);
                 return true;
             }
 
@@ -981,13 +981,63 @@ public class Commands implements CommandExecutor {
 
         return new Vector(x1, y2, z2);
     }
+    public void test(Player player){
+        Location effectLoc = player.getLocation().add(0, 1.0, 0);
 
-    public void test(Player player, Location location) {
-        Pig pig = location.getWorld().spawn(location, Pig.class);
-        ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(pig);
-        ActiveModel activeModel = ModelEngineAPI.createActiveModel("lr_gryffin");
-        modeledEntity.addModel(activeModel, true);
+// ===== FIREWORK-LIKE BURST EFFECT =====
+        int points = 60;
+        double radius = 0.2;
+
+//        for (int i = 0; i < 6; i++) {
+//
+//            double currentRadius = radius + (i * 0.25);
+//
+//            for (int j = 0; j < points; j++) {
+//                double angle = 2 * Math.PI * j / points;
+//
+//                double x = Math.cos(angle) * currentRadius;
+//                double z = Math.sin(angle) * currentRadius;
+//
+//                Location particleLoc = effectLoc.clone().add(x, 0, z);
+//
+//                player.getWorld().spawnParticle(
+//                        Particle.REDSTONE,
+//                        particleLoc,
+//                        1,
+//                        new Particle.DustOptions(Color.WHITE, 1.5f)
+//                );
+//            }
+//        }
+
+// burst outward particles
+        player.getWorld().spawnParticle(
+                Particle.FIREWORKS_SPARK,
+                effectLoc,
+                10,
+                0.2,
+                0.2,
+                0.2,
+                0.20
+        );
+
+//        player.getWorld().spawnParticle(
+//                Particle.CRIT_MAGIC,
+//                effectLoc,
+//                25,
+//                0.3,
+//                0.3,
+//                0.3,
+//                0.2
+//        );
 
     }
+    //Test call mob
+//    public void test(Player player, Location location) {
+//        Pig pig = location.getWorld().spawn(location, Pig.class);
+//        ModeledEntity modeledEntity = ModelEngineAPI.createModeledEntity(pig);
+//        ActiveModel activeModel = ModelEngineAPI.createActiveModel("lr_gryffin");
+//        modeledEntity.addModel(activeModel, true);
+//
+//    }
 
 }
