@@ -23,61 +23,7 @@ import static king.rpgtest.SkillSystem.SkillManager.getSkillByName;
 
 public class SkillGui {
     public static Inventory createSkillTree(Player player, List<Skill> skillList) {
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        String className = playerData.getCLASS();
-        int playerLevel = playerData.getLEVEL();
-        Inventory skillTree = Bukkit.createInventory(player, 54, "Cây Kỹ Năng: " + className);
-
-        int[] desiredSlots = {0, 2, 4, 6, 19, 21, 23, 36, 38, 41};
-        int slot = 0;
-
-        Map<String, Integer> playerSkills = playerData.getSKILLS();
-        if (playerSkills == null) {
-            playerSkills = new HashMap<>();
-            playerData.setSKILLS(playerSkills);
-        }
-
-        Set<String> addedSkills = new HashSet<>();
-
-        for (Skill skill : skillList) {
-            if (!skill.getclassNAME().equals(className)) continue;
-            if (addedSkills.contains(skill.getName())) continue;
-            if (slot >= desiredSlots.length) break;
-
-            int targetSlot = desiredSlots[slot];
-            ItemStack skillItem = createSkillItem(skill.getName());
-
-            // Nếu đã học → thêm full lore
-            if (playerSkills.containsKey(skill.getName())) {
-                Map<String, Integer> prerequisites = skill.getPrerequisites();
-                StringBuilder prereqString = new StringBuilder();
-                if (prerequisites != null && !prerequisites.isEmpty()) {
-                    for (Map.Entry<String, Integer> entry : prerequisites.entrySet()) {
-                        prereqString.append(entry.getKey()).append(" cấp ").append(entry.getValue()).append(", ");
-                    }
-                    prereqString.setLength(prereqString.length() - 2);
-                } else {
-                    prereqString.append("Không có");
-                }
-
-                skillItem = SkillLore.addLore(skillItem, skill.getName(), skill.getDamage(), skill.getCooldown(),
-                        skill.getMana(), skill.getLevelRequired(), skill.getLevel(), skill.getmaxLevel(),
-                        skill.getmodelId(), skill.getCast(), player, "skillTree", prereqString.toString());
-            } else {
-                // ❗ Nếu chưa học → lore đơn giản
-                skillItem = SkillLore.addSimpleLore(skillItem, "§cChưa học");
-            }
-
-            skillTree.setItem(targetSlot, skillItem);
-            slot++;
-            addedSkills.add(skill.getName());
-        }
-
-        skillTree.setItem(53, acceptSkillHotBar());
-        skillTree.setItem(8, itemSet(Material.PAPER, "Danh sách kỹ năng"));
-        skillTree.setItem(17, itemSet(Material.PAPER, "Cây kỹ năng"));
-
-        return skillTree;
+        return DynamicSkillTree.create(player, skillList);
     }
 
 
