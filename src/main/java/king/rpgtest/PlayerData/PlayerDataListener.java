@@ -74,6 +74,10 @@ public class PlayerDataListener implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         PlayerDataManager.loadPlayerData(player);
+        if (PlayerDataManager.getCharacterData(player) == null) {
+            player.kickPlayer("Không thể tải dữ liệu nhân vật. Vui lòng liên hệ quản trị viên.");
+            return;
+        }
 
         UUID playerUUID = player.getUniqueId();
 
@@ -397,6 +401,7 @@ public class PlayerDataListener implements Listener {
             @Override
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
+                    if (PlayerDataManager.getCharacterData(player) == null) continue;
                     Inventory inventory = player.getInventory();
                     if (inventory.getType() == InventoryType.PLAYER) {
                         checkAndPlaceItem(inventory, 13, player); // Checking slot 13 (14th slot, 0-based index)
@@ -414,7 +419,7 @@ public class PlayerDataListener implements Listener {
         ItemStack currentItem = inventory.getItem(slot);
         String warn = "Vui lòng không cầm item rồi ấn vào";
         if (slot == 13) {
-            String formattedBalance = PlayerDataManager.formatBalance(PlayerDataManager.getPlayerMoney(player));
+            String formattedBalance = Main.getEconomy() == null ? "N/A" : PlayerDataManager.formatBalance(PlayerDataManager.getPlayerMoney(player));
             if (currentItem == null || currentItem.getType() == Material.AIR) {
                 ItemStack item = new ItemStack(Material.PAPER);
 
@@ -422,7 +427,7 @@ public class PlayerDataListener implements Listener {
                 if (meta != null) {
                     meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
                     List<String> lore = new ArrayList<>();
-                    lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    lore.add("GCoins: " + (Main.getPlayerPoints() == null ? "N/A" : PlayerDataManager.getPlayerPoints(player)));
                     lore.add("");
                     lore.add(warn);
                     meta.setLore(lore);
@@ -434,7 +439,7 @@ public class PlayerDataListener implements Listener {
                 if (meta != null) {
                     meta.setDisplayName("Túi tiền: " + formattedBalance + "$");
                     List<String> lore = new ArrayList<>();
-                    lore.add("GCoins: " + PlayerDataManager.getPlayerPoints(player));
+                    lore.add("GCoins: " + (Main.getPlayerPoints() == null ? "N/A" : PlayerDataManager.getPlayerPoints(player)));
                     lore.add("");
                     lore.add(warn);
                     meta.setLore(lore);

@@ -63,7 +63,6 @@ public class PlayerDataManager {
     public static String rpgprefix = "§6RPG > §r";
     public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
     private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn    public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
-    private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
     private static final Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard(); // Scoreboard dùng chung cho toàn server
     private static final ItemStack EMPTY_SLOT_ITEM = new ItemStack(Material.GLASS);
@@ -100,10 +99,18 @@ public class PlayerDataManager {
         applyPlayerData(player, playerData);
     }
 
+    private static Location resolveSpawn(Player player) {
+        String name = Main.getPlugin().getConfig().getString("Main-World", "world");
+        World world = name == null || name.isBlank() ? null : Bukkit.getWorld(name);
+        if (world == null && player != null) world = player.getWorld();
+        if (world == null && !Bukkit.getWorlds().isEmpty()) world = Bukkit.getWorlds().get(0);
+        if (world == null) throw new IllegalStateException("No loaded world for character spawn");
+        return world.getSpawnLocation();
+    }
+
     private static PlayerData createNewPlayerData(Player player) {
 
-        String worldName = Main.getPlugin().getConfig().getString("Main-World");
-        Location spawn = Bukkit.getWorld(worldName).getSpawnLocation();
+        Location spawn = resolveSpawn(player);
 
         Stats stats = new Stats(
                 1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0
@@ -1286,52 +1293,41 @@ public class PlayerDataManager {
     }
 
     public static double getPlayerMoney(Player player) {
-        return Main.getEconomy().getBalance(player);
+        var economy = Main.getEconomy();
+        return economy == null ? 0.0 : economy.getBalance(player);
     }
 
     public static boolean takePlayerMoney(Player player, double amount) {
-        if (getPlayerMoney(player) >= amount) {
-            Main.getEconomy().withdrawPlayer(player, amount);
-            return true; // Trừ tiền thành công
-        } else {
-            return false; // Không đủ tiền
-        }
+        var economy = Main.getEconomy();
+        if (economy == null || !Double.isFinite(amount) || amount < 0 || economy.getBalance(player) < amount) return false;
+        return economy.withdrawPlayer(player, amount).transactionSuccess();
     }
 
     public static boolean setPlayerMoney(Player player, double amount) {
-        // Rút hết tiền hiện có của người chơi
-        double currentBalance = getPlayerMoney(player);
-        Main.getEconomy().withdrawPlayer(player, currentBalance);
-
-        // Đặt số tiền mới cho người chơi
-        Main.getEconomy().depositPlayer(player, amount);
-
-        // Kiểm tra xem số tiền đã được đặt đúng chưa
-        return getPlayerMoney(player) == amount;
+        var economy = Main.getEconomy();
+        if (economy == null || !Double.isFinite(amount) || amount < 0) return false;
+        double delta = amount - economy.getBalance(player);
+        if (delta == 0) return true;
+        return (delta > 0 ? economy.depositPlayer(player, delta) : economy.withdrawPlayer(player, -delta)).transactionSuccess();
     }
-
 
     public static String formatBalance(double balance) {
         return decimalFormat.format(balance);
     }
 
     public static int getPlayerPoints(Player player) {
-        if (playerPoints != null) {
-            return playerPoints.getAPI().look(player.getUniqueId());
-        }
-        return 0;
+        PlayerPoints points = Main.getPlayerPoints();
+        return points == null ? 0 : points.getAPI().look(player.getUniqueId());
     }
 
     public static void setPlayerPoints(Player player, int amount) {
-        if (playerPoints != null) {
-            playerPoints.getAPI().set(player.getUniqueId(), amount);
-        }
+        PlayerPoints points = Main.getPlayerPoints();
+        if (points != null && amount >= 0) points.getAPI().set(player.getUniqueId(), amount);
     }
 
     public static void takePlayerPoints(Player player, int amount) {
-        if (playerPoints != null) {
-            playerPoints.getAPI().take(player.getUniqueId(), amount);
-        }
+        PlayerPoints points = Main.getPlayerPoints();
+        if (points != null && amount >= 0) points.getAPI().take(player.getUniqueId(), amount);
     }
 
     public static double getPlayerDamage(Player player, double baseDmg, LivingEntity entity) {
@@ -1768,7 +1764,7 @@ public class PlayerDataManager {
     /** Create a minimal CharacterData used as fallback when needed. */
     private static CharacterData createMinimalCharacter(String playerName) {
         Stats defaultStats = new Stats(1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0);
-        Location spawn = Bukkit.getWorld(Main.getPlugin().getConfig().getString("Main-World")).getSpawnLocation();
+        Location spawn = resolveSpawn(null);
         Map<String,Integer> defElements = new HashMap<>();
         defElements.put("FIRE",0); defElements.put("ICE",0); defElements.put("POISON",0); defElements.put("WILTED",0);
         return new CharacterData(playerName, "NEWBIE", new ArrayList<>(), 1, 0, 100,

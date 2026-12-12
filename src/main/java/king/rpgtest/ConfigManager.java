@@ -49,11 +49,16 @@ public class ConfigManager {
         File file = new File(plugin.getDataFolder() + "/skills", fileName + ".yml");
         if (!file.exists()) {
             String resource = "skills/" + fileName + ".yml";
-            if (plugin.getResource(resource) != null) {
+            try (java.io.InputStream bundled = plugin.getResource(resource)) {
+            if (bundled != null) {
                 plugin.saveResource(resource, false);
             } else {
                 plugin.getLogger().warning("Missing skill configuration: " + resource
                         + ". Existing skills are not modified; this class has no configured skills.");
+                return new YamlConfiguration();
+            }
+            } catch (java.io.IOException e) {
+                plugin.getLogger().warning("Unable to read skill resource " + resource + ": " + e.getMessage());
                 return new YamlConfiguration();
             }
         }

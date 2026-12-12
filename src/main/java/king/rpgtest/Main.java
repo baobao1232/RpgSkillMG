@@ -176,7 +176,7 @@ public class Main extends JavaPlugin {
             boolean pointsOk = setupPlayerPoints();
 
             if (!economyOk) {
-                getLogger().warning("⚠️ Vault không tìm thấy, tính năng economy sẽ bị vô hiệu hóa");
+                getLogger().warning("⚠️ Vault hoặc Economy Provider chưa sẵn sàng; giao dịch tiền cần provider");
             }
             if (!pointsOk) {
                 getLogger().warning("⚠️ PlayerPoints không tìm thấy, tính năng points sẽ bị vô hiệu hóa");
@@ -212,10 +212,17 @@ public class Main extends JavaPlugin {
         return playerPoints != null;
     }
 
-    public static Economy getEconomy() { return econ; }
+    public static Economy getEconomy() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("Vault")) return null;
+        RegisteredServiceProvider<Economy> provider = Bukkit.getServicesManager().getRegistration(Economy.class);
+        return provider == null ? null : provider.getProvider();
+    }
     public static Permission getPermissions() { return perms; }
     public static Chat getChat() { return chat; }
-    public static PlayerPoints getPlayerPoints() { return playerPoints; }
+    public static PlayerPoints getPlayerPoints() {
+        if (!Bukkit.getPluginManager().isPluginEnabled("PlayerPoints")) return null;
+        return Bukkit.getPluginManager().getPlugin("PlayerPoints") instanceof PlayerPoints points ? points : null;
+    }
 
     // ========== File Setup ==========
     private boolean setupDataFiles() {
@@ -437,6 +444,10 @@ public class Main extends JavaPlugin {
 
         List<String> missingSections = new ArrayList<>();
         FileConfiguration config = getConfig();
+        if (!config.isSet("Main-World") || config.getString("Main-World", "").isBlank()) {
+            config.set("Main-World", Bukkit.getWorlds().isEmpty() ? "world" : Bukkit.getWorlds().get(0).getName());
+            saveConfig();
+        }
 
         for (String section : requiredSections) {
             if (!config.contains(section)) {
