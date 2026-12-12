@@ -50,7 +50,7 @@ public class HieuUngTest {
                     double x = 0.5 * Math.cos(t + theta);
                     double z = 0.5 * Math.sin(t + theta);
                     loc.add(x, height, z);
-                    player.getWorld().spawnParticle(Particle.VILLAGER_HAPPY, loc, 1, 0, 0, 0, 0);
+                    player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, loc, 1, 0, 0, 0, 0);
                     loc.subtract(x, height, z);
                 }
             }

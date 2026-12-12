@@ -84,7 +84,7 @@ public class XuyenVanTien extends Skill {
                 // Di chuyển mỗi tick
                 currentLocation.add(direction.clone().multiply(1.0));
                 itemDisplay.teleport(currentLocation);
-                itemDisplay.getWorld().spawnParticle(Particle.SMOKE_NORMAL, currentLocation, 5, 0.5, 0.5, 0.5, 0.1);
+                itemDisplay.getWorld().spawnParticle(Particle.SMOKE, currentLocation, 5, 0.5, 0.5, 0.5, 0.1);
                 // Kiểm tra va chạm với Block
                 if (!currentLocation.getBlock().isPassable()) {
                     SkillManager.itemdisplaySkill(caster, currentLocation, Material.PAPER, 2726, 2730, 2, 0, 0, 0, 0);

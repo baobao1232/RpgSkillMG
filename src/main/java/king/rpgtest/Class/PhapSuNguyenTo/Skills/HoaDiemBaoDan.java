@@ -130,7 +130,7 @@ public class HoaDiemBaoDan extends Skill {
                 fireball.teleport(current);
 
                 Particle.DustOptions redDust = new Particle.DustOptions(Color.RED, 1.2f);
-                world.spawnParticle(Particle.REDSTONE, current, 3, 0.05, 0.05, 0.05, 0, redDust);
+                world.spawnParticle(Particle.DUST, current, 3, 0.05, 0.05, 0.05, 0, redDust);
 
                 Vector motion = new Vector(
                         current.getX() - lastLoc[0].getX(),
@@ -165,7 +165,7 @@ public class HoaDiemBaoDan extends Skill {
         if (PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
             reflectProjectile(caster, target, fireball, damage);
             world.playSound(hitLoc, Sound.ITEM_SHIELD_BLOCK, 1f, 1.2f);
-            world.spawnParticle(Particle.CRIT_MAGIC, hitLoc, 20, 0.2, 0.2, 0.2, 0.05);
+            world.spawnParticle(Particle.ENCHANTED_HIT, hitLoc, 20, 0.2, 0.2, 0.2, 0.05);
             return;
         }
 

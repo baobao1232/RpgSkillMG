@@ -38,7 +38,7 @@ public class ItemSkinGui {
         ItemMeta meta = clonedItem.getItemMeta();
         if (meta != null) {
             AttributeModifier zeroAttribute = new AttributeModifier("generic.maxHealth", 0.0, AttributeModifier.Operation.ADD_NUMBER);
-            meta.addAttributeModifier(Attribute.GENERIC_MAX_HEALTH, zeroAttribute);
+            meta.addAttributeModifier(Attribute.MAX_HEALTH, zeroAttribute);
             for (ItemFlag flag : ItemFlag.values()) {
                 meta.addItemFlags(flag);
             }

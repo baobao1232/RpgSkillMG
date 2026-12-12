@@ -147,7 +147,7 @@ public class AmDaPhiAnh extends Skill {
                     double offsetX = Math.cos(angle) * radius;
                     double offsetZ = Math.sin(angle) * radius;
                     Location particleLocation = updatedLocation.clone().add(offsetX, 0, offsetZ);
-                    world.spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(phapsu_Color, 1));
+                    world.spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(phapsu_Color, 1));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L);

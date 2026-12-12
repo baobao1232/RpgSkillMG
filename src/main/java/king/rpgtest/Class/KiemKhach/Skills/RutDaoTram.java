@@ -101,7 +101,7 @@ public class RutDaoTram extends Skill {
                         @Override
                         public void run() {
                             if (target.isOnGround()) { // Kiểm tra nếu target đã chạm đất
-                                target.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, target.getLocation(), 1);
+                                target.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, target.getLocation(), 1);
                                 target.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
                                 cancel(); // Dừng runnable khi đã xử lý xong
                             }

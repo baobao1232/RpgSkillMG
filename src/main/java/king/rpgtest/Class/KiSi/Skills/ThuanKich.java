@@ -146,7 +146,7 @@ public class ThuanKich extends Skill {
     }
 
     private void applySlowEffect(LivingEntity target) {
-        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 1)); // Slow 3 giây, level 2
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1)); // Slow 3 giây, level 2
     }
 
     private void knockBackNearbyEntities(Location location, Player player) {

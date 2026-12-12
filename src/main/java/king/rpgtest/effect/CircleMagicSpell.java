@@ -26,7 +26,7 @@ public class CircleMagicSpell {
                 }
 
                 // Vẽ vòng tròn lớn
-                drawCircle(location, 5, Particle.REDSTONE, dustOptions);
+                drawCircle(location, 5, Particle.DUST, dustOptions);
 
                 // Vẽ 5 vòng tròn nhỏ tại các góc
                 Location[] smallCircleLocations = new Location[5];
@@ -34,14 +34,14 @@ public class CircleMagicSpell {
                 for (int i = 0; i < 5; i++) {
                     double angle = i * angleIncrement - Math.PI / 2;
                     smallCircleLocations[i] = location.clone().add(Math.cos(angle) * 4, 0, Math.sin(angle) * 4);
-                    drawCircle(smallCircleLocations[i], 1, Particle.REDSTONE, dustOptions);
+                    drawCircle(smallCircleLocations[i], 1, Particle.DUST, dustOptions);
                 }
 
                 // Nối các vòng tròn nhỏ thành hình ngôi sao
                 for (int i = 0; i < 5; i++) {
                     Location start = smallCircleLocations[i];
                     Location end = smallCircleLocations[(i + 2) % 5];
-                    drawLine(start, end, Particle.REDSTONE, dustOptions);
+                    drawLine(start, end, Particle.DUST, dustOptions);
                 }
 
                 timeLeft -= 20; // Giảm thời gian còn lại (20 = 1 giây)

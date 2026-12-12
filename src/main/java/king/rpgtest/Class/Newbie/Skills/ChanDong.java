@@ -53,7 +53,7 @@ public class ChanDong extends Skill {
         // Tính toán vị trí phía trước mặt player (2 block trước và 2 block ngang)
         Location targetLoc = playerLoc.add(direction.multiply(2)); // Vị trí cách 2 block trước mặt
         caster.swingMainHand();
-        caster.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, targetLoc, 1); // Hiệu ứng nổ lớn
+        caster.getWorld().spawnParticle(Particle.EXPLOSION, targetLoc, 1); // Hiệu ứng nổ lớn
 
         // Lấy tất cả các thực thể sống (LivingEntity) trong phạm vi 2 block xung quanh vị trí đó
         List<LivingEntity> entities = caster.getWorld().getNearbyEntities(targetLoc, 2, 2, 2).stream()

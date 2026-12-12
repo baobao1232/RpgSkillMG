@@ -212,7 +212,7 @@ public class ShopManager {
     }
 
     private void spawnRedstoneParticles(Location location) {
-        location.getWorld().spawnParticle(Particle.REDSTONE, location, 50, 0.5, 0.5, 0.5, 0.1,
+        location.getWorld().spawnParticle(Particle.DUST, location, 50, 0.5, 0.5, 0.5, 0.1,
                 new Particle.DustOptions(Color.RED, 1));
     }
 

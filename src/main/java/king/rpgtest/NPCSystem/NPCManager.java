@@ -506,7 +506,7 @@ public class NPCManager {
             npc.getWorld().playSound(npc.getLocation(),
                     org.bukkit.Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
 
-            npc.getWorld().spawnParticle(org.bukkit.Particle.EXPLOSION_NORMAL,
+            npc.getWorld().spawnParticle(org.bukkit.Particle.POOF,
                     npc.getLocation().add(0, 1, 0), 10, 0.5, 0.5, 0.5, 0.1);
 
             // Thông báo

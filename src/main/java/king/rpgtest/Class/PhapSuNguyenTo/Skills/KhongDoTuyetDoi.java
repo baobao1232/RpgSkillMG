@@ -163,7 +163,7 @@ public class KhongDoTuyetDoi extends Skill {
                 for (Location blockLocation : originalBlocks.keySet()) {
                     Particle.DustOptions dustOptions = new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 0.5F); // Particles Redstone màu đỏ
                     Location particleLocation = blockLocation.clone().add(0.5, 1, 0.5); // Dịch lên trên block
-                    world.spawnParticle(Particle.REDSTONE, particleLocation, 3, 0.2, 0.2, 0.2, dustOptions); // Phát particles
+                    world.spawnParticle(Particle.DUST, particleLocation, 3, 0.2, 0.2, 0.2, dustOptions); // Phát particles
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 10L); // Cập nhật particles mỗi 10 tick

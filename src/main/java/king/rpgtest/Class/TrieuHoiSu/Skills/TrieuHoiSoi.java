@@ -80,7 +80,7 @@ public class TrieuHoiSoi extends Skill {
             // Buff
             wolf.setHealth(20);
             wolf.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 999999, 1));
-            wolf.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 999999, 1));
+            wolf.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 999999, 1));
 
             // TAG type = SOI
             wolf.getPersistentDataContainer().set(

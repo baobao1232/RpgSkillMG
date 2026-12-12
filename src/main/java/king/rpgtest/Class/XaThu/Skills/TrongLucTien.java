@@ -93,7 +93,7 @@ public class TrongLucTien extends Skill {
                             continue;
                         }
                         SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2494, 2499, skillLevel, 90,0,0,0);
-                        player.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, itemLocation, 1);
+                        player.getWorld().spawnParticle(Particle.EXPLOSION, itemLocation, 1);
                         player.getWorld().playSound(itemLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
                         triggerSlowEffect(itemLocation, affectedEntities, player, skillLevel);
                         itemDisplay.remove();
@@ -144,7 +144,7 @@ public class TrongLucTien extends Skill {
                     Location particleLocation = location.clone().add(x, -0.5, z); // Sử dụng yOffset
 
                     // Sử dụng particle REDSTONE
-                    location.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Tùy chọn particle dust
+                    location.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Tùy chọn particle dust
                 }
 
                 ticksElapsed++;
@@ -155,7 +155,7 @@ public class TrongLucTien extends Skill {
         for (Entity entity : location.getWorld().getEntities()) {
             if (entity instanceof LivingEntity && entity.getLocation().distance(location) <= radius && !entity.equals(player)) {
                 // Áp dụng hiệu ứng làm chậm
-                ((LivingEntity) entity).addPotionEffect(new PotionEffect(PotionEffectType.SLOW, time * 20, 3)); // Thời gian duy trì hiệu ứng
+                ((LivingEntity) entity).addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, time * 20, 3)); // Thời gian duy trì hiệu ứng
             }
         }
 
@@ -180,7 +180,7 @@ public class TrongLucTien extends Skill {
                         Location particleLocation = location.clone().add(xOffset, 0, zOffset); // Tọa độ của hạt
 
                         // Tạo hạt tại vị trí đã tính toán
-                        location.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, new Particle.DustOptions(Color.RED, 1)); // Thay đổi loại hạt và màu sắc nếu cần
+                        location.getWorld().spawnParticle(Particle.DUST, particleLocation, 0, new Particle.DustOptions(Color.RED, 1)); // Thay đổi loại hạt và màu sắc nếu cần
                     }
                 }
 

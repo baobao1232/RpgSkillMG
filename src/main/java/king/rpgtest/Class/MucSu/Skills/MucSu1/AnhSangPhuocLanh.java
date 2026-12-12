@@ -108,7 +108,7 @@ public class AnhSangPhuocLanh extends Skill {
                     double z = finalRadius * Math.sin(angle);
                     Location particleLocation = skillLocation.clone().add(x, 0, z);
 
-                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                    particleLocation.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L);
@@ -132,7 +132,7 @@ public class AnhSangPhuocLanh extends Skill {
                     double z = finalRadius * Math.sin(angle);
                     Location particleLocation = skillLocation.clone().add(x, 0, z);
 
-                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                    particleLocation.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
 
                 // Tạo particles bên trong vòng tròn
@@ -142,7 +142,7 @@ public class AnhSangPhuocLanh extends Skill {
                     double randomZ = Math.sqrt(finalRadius * finalRadius - randomX * randomX) * (Math.random() < 0.5 ? 1 : -1); // Tạo tọa độ Z tương ứng
 
                     Location innerParticleLocation = skillLocation.clone().add(randomX * Math.cos(Math.random() * 2 * Math.PI), 0, randomZ * Math.sin(Math.random() * 2 * Math.PI));
-                    innerParticleLocation.getWorld().spawnParticle(Particle.REDSTONE, innerParticleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                    innerParticleLocation.getWorld().spawnParticle(Particle.DUST, innerParticleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 5L); // Cập nhật mỗi 5 tick để tạo vòng ánh sáng
@@ -154,7 +154,7 @@ public class AnhSangPhuocLanh extends Skill {
             if (distance <= finalRadius) {
                 PlayerDataManager.showHologram(partyMember, "buff", totalHeal);
                 HealParticles.createHealParticles(partyMember);
-                partyMember.setHealth(Math.min(partyMember.getHealth() + totalHeal, partyMember.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue()));
+                partyMember.setHealth(Math.min(partyMember.getHealth() + totalHeal, partyMember.getAttribute(Attribute.MAX_HEALTH).getValue()));
             }
         }
     }

@@ -35,7 +35,7 @@ public class CircleEffect {
                     Location particleLocation = center.clone().add(offset);
 
                     // Xử lý từng loại hạt với dữ liệu bổ sung nếu cần
-                    if (particleType == Particle.REDSTONE) {
+                    if (particleType == Particle.DUST) {
                         world.spawnParticle(particleType, particleLocation, 1, new Particle.DustOptions(Color.RED, 1));
                     } else {
                         world.spawnParticle(particleType, particleLocation, 1);

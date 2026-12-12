@@ -61,7 +61,7 @@ public class XienLien extends Skill {
         if(target != null){
 
             caster.swingMainHand();
-            target.getWorld().spawnParticle(Particle.SMOKE_LARGE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
+            target.getWorld().spawnParticle(Particle.LARGE_SMOKE, target.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             // Kiểm tra nếu target là Player và nằm trong cùng party thì không thực hiện kỹ năng
 
             int finalDamage = DamageSystem.dealDamage(caster, target, damage, false, false, 1.3);

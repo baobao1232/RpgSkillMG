@@ -109,7 +109,7 @@ public class CharacterManager {
         meta.setLore(lore);
 
         if (isSelected) {
-            meta.addEnchant(Enchantment.LUCK, 1, true);
+            meta.addEnchant(Enchantment.LUCK_OF_THE_SEA, 1, true);
             meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         }
 

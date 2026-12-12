@@ -98,7 +98,7 @@ public class LoanKichTien extends Skill {
                 // Nếu trúng mục tiêu hoặc đạt khoảng cách tối đa
                 if (target != null || distanceTravelled >= maxDistance || itemDisplay.isOnGround()) {
                     // Hiệu ứng va chạm
-                    player.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, itemDisplay.getLocation(), 1);
+                    player.getWorld().spawnParticle(Particle.POOF, itemDisplay.getLocation(), 1);
                     player.getWorld().playSound(itemDisplay.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
                     if (target != null) {

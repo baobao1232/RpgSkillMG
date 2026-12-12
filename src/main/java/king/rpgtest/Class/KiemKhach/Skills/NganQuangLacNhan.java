@@ -104,7 +104,7 @@ public class NganQuangLacNhan extends Skill {
                 }
 
                 // Tạo hiệu ứng khói tại vị trí của entity
-                livingEntity.getWorld().spawnParticle(Particle.SMOKE_LARGE, livingEntity.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
+                livingEntity.getWorld().spawnParticle(Particle.LARGE_SMOKE, livingEntity.getLocation(), 20, 0.5, 0.5, 0.5, 0.1);
             }
         }
 

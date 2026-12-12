@@ -407,7 +407,7 @@ public class Commands implements CommandExecutor {
                         CharacterData playerData = PlayerDataManager.getCharacterData(target);
 
                         // Cập nhật máu và mana cho Player
-                        target.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(playerData.getMAXHP());
+                        target.getAttribute(Attribute.MAX_HEALTH).setBaseValue(playerData.getMAXHP());
                         target.setHealth(playerData.getMAXHP()); // Giới hạn không vượt quá MAXHP
                         playerData.setSOUL(100);
                         playerData.setCURRENTMP(playerData.getMAXMP());
@@ -828,10 +828,10 @@ public class Commands implements CommandExecutor {
                 for (double x = -size; x <= size; x += 0.5) {
                     for (double z = -size; z <= size; z += 0.5) {
                         // Tạo particles trên các cạnh của hình vuông
-                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, size), 1, dust);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, -size), 1, dust);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(size, 0, z), 1, dust);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(-size, 0, z), 1, dust);
+                        player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, size), 1, dust);
+                        player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, -size), 1, dust);
+                        player.getWorld().spawnParticle(Particle.DUST, location.clone().add(size, 0, z), 1, dust);
+                        player.getWorld().spawnParticle(Particle.DUST, location.clone().add(-size, 0, z), 1, dust);
                     }
                 }
 
@@ -866,7 +866,7 @@ public class Commands implements CommandExecutor {
                 Location particleLocation = new Location(startLocation.getWorld(),
                         startLocation.getX() + x, y, startLocation.getZ() + z);
 
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
+                player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
 
                 step++;
             }
@@ -915,14 +915,14 @@ public class Commands implements CommandExecutor {
             for (int i = 0; i <= particlesPerFinger; i++) {
                 double t = (double) i / particlesPerFinger;
                 Location point = center.clone().add(baseRotated.clone().multiply(t * fingerLength));
-                world.spawnParticle(Particle.REDSTONE, point, 1, color);
+                world.spawnParticle(Particle.DUST, point, 1, color);
             }
             // layer phụ (bên cạnh) tạo cảm giác dày - offset theo vector ngang
             Vector sideOffset = baseRotated.clone().crossProduct(new Vector(0, 1, 0)).normalize().multiply(thicknessOffset);
             for (int i = 0; i <= particlesPerFinger; i++) {
                 double t = (double) i / particlesPerFinger;
                 Location point = center.clone().add(baseRotated.clone().multiply(t * fingerLength)).add(sideOffset);
-                world.spawnParticle(Particle.REDSTONE, point, 1, color);
+                world.spawnParticle(Particle.DUST, point, 1, color);
             }
         }
 
@@ -937,7 +937,7 @@ public class Commands implements CommandExecutor {
             Vector circle = new Vector(x, -0.06 * scale, z);
             Vector rotated = rotateVector(circle, yawRad, pitchRad);
             Location palmPoint = center.clone().add(rotated);
-            world.spawnParticle(Particle.REDSTONE, palmPoint, 1, color);
+            world.spawnParticle(Particle.DUST, palmPoint, 1, color);
         }
         for (int step = 0; step < palmSteps; step++) {
             double angle = (Math.PI * 2) * step / palmSteps;
@@ -946,7 +946,7 @@ public class Commands implements CommandExecutor {
             Vector circle = new Vector(x, -0.06 * scale, z);
             Vector rotated = rotateVector(circle, yawRad, pitchRad);
             Location palmPoint = center.clone().add(rotated);
-            world.spawnParticle(Particle.REDSTONE, palmPoint, 1, color);
+            world.spawnParticle(Particle.DUST, palmPoint, 1, color);
         }
 
         // Một vài điểm ngẫu nhiên ở lòng tay để lấp đầy
@@ -956,7 +956,7 @@ public class Commands implements CommandExecutor {
             double rz = (Math.random() - 0.5) * palmInnerRadius * 2;
             Vector rand = new Vector(rx, -0.05 * scale, rz);
             Vector rotated = rotateVector(rand, yawRad, pitchRad);
-            world.spawnParticle(Particle.REDSTONE, center.clone().add(rotated), 1, color);
+            world.spawnParticle(Particle.DUST, center.clone().add(rotated), 1, color);
         }
     }
 
@@ -1001,7 +1001,7 @@ public class Commands implements CommandExecutor {
 //                Location particleLoc = effectLoc.clone().add(x, 0, z);
 //
 //                player.getWorld().spawnParticle(
-//                        Particle.REDSTONE,
+//                        Particle.DUST,
 //                        particleLoc,
 //                        1,
 //                        new Particle.DustOptions(Color.WHITE, 1.5f)
@@ -1011,7 +1011,7 @@ public class Commands implements CommandExecutor {
 
 // burst outward particles
         player.getWorld().spawnParticle(
-                Particle.FIREWORKS_SPARK,
+                Particle.FIREWORK,
                 effectLoc,
                 10,
                 0.2,
@@ -1021,7 +1021,7 @@ public class Commands implements CommandExecutor {
         );
 
 //        player.getWorld().spawnParticle(
-//                Particle.CRIT_MAGIC,
+//                Particle.ENCHANTED_HIT,
 //                effectLoc,
 //                25,
 //                0.3,

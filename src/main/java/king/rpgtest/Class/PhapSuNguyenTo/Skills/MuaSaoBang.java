@@ -153,7 +153,7 @@ public class MuaSaoBang extends Skill {
                 DamageSystem.dealDamage(caster, target, damage, true, false, 1.7);
 
                 target.addPotionEffect(new PotionEffect(
-                        PotionEffectType.SLOW, 60, 1)); // 3 giây slow cấp 1
+                        PotionEffectType.SLOWNESS, 60, 1)); // 3 giây slow cấp 1
             }
         }
 

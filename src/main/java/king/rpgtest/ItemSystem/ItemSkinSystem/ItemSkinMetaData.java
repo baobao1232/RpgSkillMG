@@ -43,11 +43,11 @@ public class ItemSkinMetaData {
             }
 
             // Cách 2: Nếu vẫn không được, thử xóa attributes thủ công
-            meta.removeAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE);
-            meta.removeAttributeModifier(Attribute.GENERIC_ATTACK_SPEED);
+            meta.removeAttributeModifier(Attribute.ATTACK_DAMAGE);
+            meta.removeAttributeModifier(Attribute.ATTACK_SPEED);
 
             // Cách 3: Thêm attribute modifier với value 0 (tùy chọn)
-            // meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE,
+            // meta.addAttributeModifier(Attribute.ATTACK_DAMAGE,
             //     new AttributeModifier("generic.attack_damage", 0, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlot.HAND));
 
             // Cập nhật lại meta cho item

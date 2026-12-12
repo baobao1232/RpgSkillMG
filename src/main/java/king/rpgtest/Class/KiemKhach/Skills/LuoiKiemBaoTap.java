@@ -111,7 +111,7 @@ public class LuoiKiemBaoTap extends Skill {
                 Location particleLocation = currentLocation.clone();
                 particleLocation.setY(currentLocation.getY() - 2.0); // Giảm độ cao xuống 1 block
 
-                currentLocation.getWorld().spawnParticle(Particle.SMOKE_LARGE, particleLocation, 5, 0.3, 0.0, 0.3, 0.01);
+                currentLocation.getWorld().spawnParticle(Particle.LARGE_SMOKE, particleLocation, 5, 0.3, 0.0, 0.3, 0.01);
                 currentLocation.getWorld().spawnParticle(Particle.CLOUD, particleLocation, 3, 0.5, 0.0, 0.5, 0.01);
 
                 // Cập nhật góc quay mỗi tick

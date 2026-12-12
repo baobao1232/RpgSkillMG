@@ -207,7 +207,7 @@ public class LinhHonBatDiet extends Skill {
 
     public void revivePlayer(Player deadPlayer, int skillLevel) {
         // Lấy giá trị máu tối đa của người chơi
-        double maxHealth = deadPlayer.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH).getValue();
+        double maxHealth = deadPlayer.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue();
 
         // Tính toán lượng máu hồi phục dựa trên cấp độ kỹ năng
         // Ví dụ: cứ mỗi cấp độ tăng thêm 10% máu hồi phục

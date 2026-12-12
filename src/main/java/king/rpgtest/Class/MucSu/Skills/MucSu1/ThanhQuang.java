@@ -104,7 +104,7 @@ public class ThanhQuang extends Skill {
                     double x = Math.cos(angle) * 2;
                     double z = Math.sin(angle) * 2;
                     Location particleLocation = liftLocation.clone().add(x, 0, z);
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, dustOptions); // Thêm dustOptions vào đây
+                    player.getWorld().spawnParticle(Particle.DUST, particleLocation, 0, dustOptions); // Thêm dustOptions vào đây
                 }
 
 
@@ -155,7 +155,7 @@ public class ThanhQuang extends Skill {
                         double z = 2.0 * Math.cos(phi);
 
                         Location particleLocation = centerLocation.clone().add(x, y, z);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions);
+                        player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, dustOptions);
                     }
                 } else if (ticks < 120) { // Bắt đầu thu nhỏ hình cầu
                     // Tính toán kích thước hình cầu thu nhỏ
@@ -169,7 +169,7 @@ public class ThanhQuang extends Skill {
                         double z = 2.0 * shrinkingFactor * Math.cos(phi);
 
                         Location particleLocation = centerLocation.clone().add(x, y, z);
-                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions);
+                        player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, dustOptions);
                     }
                 } else if (ticks < 180) { // Bắt đầu bung ra vòng tròn
                     double burstIncreaseRate = 0.5; // Tăng bán kính mỗi tick
@@ -183,7 +183,7 @@ public class ThanhQuang extends Skill {
                         double z = burstRadius * Math.sin(theta);
 
                         Location particleLocation = centerLocation.clone().add(x, 0, z); // Giữ y ở vị trí hiện tại
-                        player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions); // Tạo particle
+                        player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, dustOptions); // Tạo particle
                     }
 
                     // Kiểm tra các LivingEntity trong bán kính của particle
@@ -212,7 +212,7 @@ public class ThanhQuang extends Skill {
                                 SkillManager.itemdisplaySkill(livingEntity,null, Material.PAPER, 191201, 191209, 2, 0,0,0,0);
                                 // Tạo cột sáng giống như sét đánh xuống vị trí của entity
 //                                player.getWorld().strikeLightningEffect(livingEntity.getLocation().add(0, 1, 0));
-//                                player.getWorld().spawnParticle(Particle.EXPLOSION_HUGE, livingEntity.getLocation(), 1);
+//                                player.getWorld().spawnParticle(Particle.EXPLOSION_EMITTER, livingEntity.getLocation(), 1);
                                 int finalDamage = DamageSystem.dealDamage(player, livingEntity, 0, false, false, 1.7);
                                 // Thêm entity vào Set để đánh dấu đã được xử lý
                                 processedEntities.add(livingEntity);
@@ -260,7 +260,7 @@ public class ThanhQuang extends Skill {
                     double z = radius * Math.cos(phi);
 
                     Location particleLocation = centerLocation.clone().add(x, y, z); // Vị trí particles
-                    player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, dustOptions); // Spawn particles
+                    player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, dustOptions); // Spawn particles
                 }
 
                 // Kiểm tra các thực thể sống trong bán kính

@@ -141,8 +141,8 @@ public class ThuatSiListener implements Listener {
                         return;
                     }
 
-                    player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, newLoc, 1);
-                    player.getWorld().spawnParticle(Particle.SPELL_WITCH, newLoc, 1);
+                    player.getWorld().spawnParticle(Particle.ENCHANT, newLoc, 1);
+                    player.getWorld().spawnParticle(Particle.WITCH, newLoc, 1);
 
                     for (Entity entity : newLoc.getWorld().getNearbyEntities(newLoc, 0.5, 0.5, 0.5)) {
                         if (entity instanceof LivingEntity && !entity.equals(player)) {

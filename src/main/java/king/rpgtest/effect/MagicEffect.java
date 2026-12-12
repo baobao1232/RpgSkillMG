@@ -30,7 +30,7 @@ public class MagicEffect {
                     Location particleLoc = loc.clone().add(x, 0, z);
 
                     // Gọi hạt Particle (Chỉnh sửa tùy thích)
-                    player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, particleLoc, 1, 0, 0, 0, 0);
+                    player.getWorld().spawnParticle(Particle.ENCHANT, particleLoc, 1, 0, 0, 0, 0);
                 }
 
                 height += 0.1; // Dần dần tăng chiều cao hạt

@@ -72,9 +72,9 @@ public class UHonDeoBam extends Skill {
             // Đặt ArmorStand làm passenger của LivingEntity
             entity.addPassenger(armorStand);
 
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration * 20, 3));
+            entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration * 20, 3));
             entity.setFireTicks(duration * 20);
-            entity.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, duration * 20, 3));
+            entity.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, duration * 20, 3));
 
             entity.setMetadata("UHonDeoBamEffect", new FixedMetadataValue(Main.getPlugin(), true));
 
@@ -124,8 +124,8 @@ public class UHonDeoBam extends Skill {
 
     private void deactivateEffect(LivingEntity entity) {
         if (entity.hasMetadata("UHonDeoBamEffect")) {
-            entity.removePotionEffect(PotionEffectType.SLOW);
-            entity.removePotionEffect(PotionEffectType.CONFUSION);
+            entity.removePotionEffect(PotionEffectType.SLOWNESS);
+            entity.removePotionEffect(PotionEffectType.NAUSEA);
             entity.removeMetadata("UHonDeoBamEffect", Main.getPlugin());
         }
     }

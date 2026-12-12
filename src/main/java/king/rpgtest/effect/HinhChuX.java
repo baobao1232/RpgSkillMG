@@ -50,8 +50,8 @@ public class HinhChuX {
                 // Vẽ hình thoi với particles quanh vị trí đã xác định
                 for (double x = -size; x <= size; x += 0.5) {
                     double z = Math.abs(x); // Dùng giá trị tuyệt đối của x để tạo hình thoi
-                    player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, z), 1, dust); // 1 góc
-                    player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, -z), 1, dust); // Góc đối diện
+                    player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, z), 1, dust); // 1 góc
+                    player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, -z), 1, dust); // Góc đối diện
                 }
 
                 ticks++; // Tăng số ticks đã trôi qua

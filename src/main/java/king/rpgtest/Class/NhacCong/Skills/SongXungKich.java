@@ -65,7 +65,7 @@ public class SongXungKich extends Skill {
             LivingEntity target = (LivingEntity) result.getHitEntity();
 
             DamageSystem.dealDamage(player, target, 0, true, false, 1.5);
-            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 40, 0)); // Slowness 2s
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 0)); // Slowness 2s
 
 
             target.getWorld().spawnParticle(Particle.NOTE, target.getLocation().add(0, 2.2, 0), 8, 0.5, 0.3, 0.5, 1);

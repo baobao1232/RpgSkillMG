@@ -39,7 +39,7 @@ public class HinhVuong {
                         for (int j = 0; j <= 1; j++) {
                             double x = loc.getX() + (i * size) - halfSize;
                             double z = loc.getZ() + (j * size) - halfSize;
-                            loc.getWorld().spawnParticle(Particle.REDSTONE, new Location(loc.getWorld(), x, loc.getY(), z), 1, new Particle.DustOptions(Color.RED, 1));
+                            loc.getWorld().spawnParticle(Particle.DUST, new Location(loc.getWorld(), x, loc.getY(), z), 1, new Particle.DustOptions(Color.RED, 1));
                         }
                     }
                 } else if (vitri.equals("lung")) {
@@ -55,7 +55,7 @@ public class HinhVuong {
                             double z = loc.getZ() + dz + (j * size) - halfSize; // Di chuyển theo chiều dọc
 
                             // Thay đổi độ cao để particles nằm ở một vị trí tốt hơn
-                            loc.getWorld().spawnParticle(Particle.REDSTONE, new Location(loc.getWorld(), x, loc.getY() + 1, z), 1, new Particle.DustOptions(Color.RED, 1));
+                            loc.getWorld().spawnParticle(Particle.DUST, new Location(loc.getWorld(), x, loc.getY() + 1, z), 1, new Particle.DustOptions(Color.RED, 1));
                         }
                     }
                 }

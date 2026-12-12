@@ -124,7 +124,7 @@ public class ViemTienTruyTung extends Skill {
                         fireworkDisplay.teleport(loc);
 
                         Particle.DustOptions dustOptions = new Particle.DustOptions(Color.RED, 1.0F);
-                        fireworkDisplay.getWorld().spawnParticle(Particle.REDSTONE, loc, 2, 0.1, 0.1, 0.1, dustOptions);
+                        fireworkDisplay.getWorld().spawnParticle(Particle.DUST, loc, 2, 0.1, 0.1, 0.1, dustOptions);
 
                         Block block = loc.getBlock();
                         if (block.getType() != Material.AIR && !SkillManager.passThroughBlocks.contains(block.getType())) {

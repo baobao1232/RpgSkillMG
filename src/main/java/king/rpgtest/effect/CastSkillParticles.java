@@ -38,7 +38,7 @@ public class CastSkillParticles {
                 Location particleLocation = new Location(startLocation.getWorld(),
                         startLocation.getX() + x, y, startLocation.getZ() + z);
 
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
+                player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(Color.RED, 1)); // Hiển thị particles
 
                 step++;
             }

@@ -137,7 +137,7 @@ public class AdminItemsGUI {
         AttributeModifier dummy = new AttributeModifier(
                 UUID.randomUUID(), "dummy_hide", 0.0, AttributeModifier.Operation.ADD_NUMBER, EquipmentSlot.HAND
         );
-        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+        meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, dummy);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
     }
 

@@ -36,7 +36,7 @@ public class XoanOcQuanhNguoiChoi {
                 double x = radius * Math.cos(t);
                 double z = radius * Math.sin(t);
                 Location particleLoc = loc.clone().add(x, height, z);
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, new Particle.DustOptions(color, 1));
+                player.getWorld().spawnParticle(Particle.DUST, particleLoc, 0, new Particle.DustOptions(color, 1));
 
                 // Điều chỉnh chiều cao và hướng đi
                 if (goingUp) {

@@ -82,7 +82,7 @@ public class HuyetLinhThuat extends Skill {
 
                     // Phần 1: Tạo particles bay lên
                     if (ticks < 10) { // 10 ticks để particles bay lên
-                        entity.getWorld().spawnParticle(Particle.REDSTONE,
+                        entity.getWorld().spawnParticle(Particle.DUST,
                                 entityLocation.add(0, 0.2, 0), // Tạo particles bay lên
                                 1, new Particle.DustOptions(Color.fromRGB(255, 0, 0), 1.0f));
                     }
@@ -96,7 +96,7 @@ public class HuyetLinhThuat extends Skill {
                         double offsetY = direction.getY() * progress * 0.5; // Độ lệch theo trục Y
                         double offsetZ = direction.getZ() * progress * 0.5; // Độ lệch theo trục Z
 
-                        entity.getWorld().spawnParticle(Particle.REDSTONE,
+                        entity.getWorld().spawnParticle(Particle.DUST,
                                 entityLocation.add(offsetX, offsetY, offsetZ), // Đổi vị trí particles
                                 1, new Particle.DustOptions(Color.fromRGB(255, 0, 0), 1.0f));
                     } else {

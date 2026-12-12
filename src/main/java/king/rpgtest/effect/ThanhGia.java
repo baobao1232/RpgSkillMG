@@ -9,7 +9,7 @@ import org.bukkit.util.Vector;
 public class ThanhGia {
 
     public static void createCrossParticles(Player player, Location location, double size, int particleCount) {
-        // Tạo một DustOptions để sử dụng với Particle.REDSTONE
+        // Tạo một DustOptions để sử dụng với Particle.DUST
         Color lightYellow = Color.fromRGB(54, 255, 148);
         Particle.DustOptions dustOptions = new Particle.DustOptions(lightYellow, 1.0f);
 
@@ -31,11 +31,11 @@ public class ThanhGia {
             double offset = (Math.random() - 0.5) * size;
 
             // Tạo particles cho các đường chéo của thánh giá
-            player.spawnParticle(Particle.REDSTONE, leftSlash.clone().add(new Vector(offset, 0, 0)), 1, dustOptions);
-            player.spawnParticle(Particle.REDSTONE, rightSlash.clone().add(new Vector(offset, 0, 0)), 1, dustOptions);
-            player.spawnParticle(Particle.REDSTONE, topSlash.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
-            player.spawnParticle(Particle.REDSTONE, bottomSlash.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
-            player.spawnParticle(Particle.REDSTONE, center.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
+            player.spawnParticle(Particle.DUST, leftSlash.clone().add(new Vector(offset, 0, 0)), 1, dustOptions);
+            player.spawnParticle(Particle.DUST, rightSlash.clone().add(new Vector(offset, 0, 0)), 1, dustOptions);
+            player.spawnParticle(Particle.DUST, topSlash.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
+            player.spawnParticle(Particle.DUST, bottomSlash.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
+            player.spawnParticle(Particle.DUST, center.clone().add(new Vector(0, offset, 0)), 1, dustOptions);
         }
     }
 }

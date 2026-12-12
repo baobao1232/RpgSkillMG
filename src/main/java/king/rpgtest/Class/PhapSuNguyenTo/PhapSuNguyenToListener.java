@@ -122,7 +122,7 @@ public class PhapSuNguyenToListener implements Listener {
                     particleLocation.add(0, offsetY, 0);
 
                     player.getWorld().spawnParticle(
-                            Particle.REDSTONE,
+                            Particle.DUST,
                             particleLocation,
                             10,
                             new Particle.DustOptions(phapsu_Color, 1)

@@ -181,7 +181,7 @@ public class HorseManager {
     public void upgradeHorseLevel(Horse horse) {
         int currentLevel = horse.getPersistentDataContainer().getOrDefault(new NamespacedKey(plugin, "horseLevel"), PersistentDataType.INTEGER, 1);
         horse.getPersistentDataContainer().set(new NamespacedKey(plugin, "horseLevel"), PersistentDataType.INTEGER, currentLevel + 1);
-        horse.setHealth(horse.getAttribute(Attribute.GENERIC_MAX_HEALTH).getBaseValue() + 2.0); // Increase health or any other property
+        horse.setHealth(horse.getAttribute(Attribute.MAX_HEALTH).getBaseValue() + 2.0); // Increase health or any other property
     }
 
     public boolean hasSpawnedHorse(Player player) {

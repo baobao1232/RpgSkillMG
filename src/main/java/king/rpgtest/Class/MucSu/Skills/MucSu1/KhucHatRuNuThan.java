@@ -129,7 +129,7 @@ public class KhucHatRuNuThan extends Skill {
                     double z = currentRadius * Math.sin(angle);
                     Location particleLocation = center.clone().add(x, 0, z);
 
-                    particleLocation.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
+                    particleLocation.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1f));
                 }
 
                 // Tăng bán kính cho lần cập nhật tiếp theo

@@ -545,7 +545,7 @@ public class SkillManager {
     }
     private static void applyIceEffect(LivingEntity target, int durationInSeconds) {
         // Tạo hiệu ứng chậm
-        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, durationInSeconds * 20, 0)); // 1 giây chậm
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, durationInSeconds * 20, 0)); // 1 giây chậm
     }
 
     public static Set<Material> passThroughBlocks = new HashSet<>(Arrays.asList(

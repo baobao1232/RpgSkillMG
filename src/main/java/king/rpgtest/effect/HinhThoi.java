@@ -50,8 +50,8 @@ public class HinhThoi {
                 // Vẽ hình thoi với particles quanh vị trí đã xác định
                 for (double x = -size; x <= size; x += 0.1) {
                     double z = (size - Math.abs(x)); // Hình thoi với đường chéo có độ dài size
-                    player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, z), 1, dust); // Phía trên
-                    player.getWorld().spawnParticle(Particle.REDSTONE, location.clone().add(x, 0, -z), 1, dust); // Phía dưới
+                    player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, z), 1, dust); // Phía trên
+                    player.getWorld().spawnParticle(Particle.DUST, location.clone().add(x, 0, -z), 1, dust); // Phía dưới
                 }
 
                 ticks++; // Tăng số ticks đã trôi qua

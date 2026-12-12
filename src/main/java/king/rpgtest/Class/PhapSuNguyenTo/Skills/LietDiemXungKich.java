@@ -90,7 +90,7 @@ public class LietDiemXungKich extends Skill {
                     }
                     Location particleLocation = target.getLocation().add(0, 1.5, 0);
                     // Phát particles REDSTONE
-                    target.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 5, 0.2, 0.2, 0.2, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1.0F));
+                    target.getWorld().spawnParticle(Particle.DUST, particleLocation, 5, 0.2, 0.2, 0.2, new Particle.DustOptions(PhapSuNguyenToListener.phapsu_Color, 1.0F));
 
                     duration++; // Tăng thời gian mỗi lần chạy
                 }

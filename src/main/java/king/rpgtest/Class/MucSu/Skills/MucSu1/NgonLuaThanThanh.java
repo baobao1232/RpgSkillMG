@@ -93,7 +93,7 @@ public class NgonLuaThanThanh extends Skill {
                 Location particleLocation = targetLocation.clone().add(x, y, z);
 
                 // Tạo particle kiểu Redstone tại vị trí này
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1)); // 1 là số lượng particles phát ra
+                player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1)); // 1 là số lượng particles phát ra
             }
         }
     }

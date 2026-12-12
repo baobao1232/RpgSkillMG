@@ -111,7 +111,7 @@ public class HoiPhongThuc extends Skill {
                         Location particleLocation = finalTarget.getLocation().add(x, 1, z);
 
                         // Tạo particle
-                        caster.getWorld().spawnParticle(Particle.EXPLOSION_NORMAL, particleLocation, 1);
+                        caster.getWorld().spawnParticle(Particle.POOF, particleLocation, 1);
                     }
 
                     // Nếu đến gần mục tiêu, thực hiện động tác vung tay và gây sát thương

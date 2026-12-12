@@ -169,7 +169,7 @@ public class CanhCuaTuvong extends Skill {
             Location particleLoc = center.clone().add(x, 0.1, z); // Hạ thấp xuống gần đất
 
             // Hiệu ứng vòng tròn cố định
-            armorstand.getWorld().spawnParticle(org.bukkit.Particle.SPELL_WITCH, particleLoc, 0, 0, 0, 0, 0.05);
+            armorstand.getWorld().spawnParticle(org.bukkit.Particle.WITCH, particleLoc, 0, 0, 0, 0, 0.05);
 
             // Hiệu ứng xoắn ốc sát mặt đất
             for (double step = 0; step <= 1; step += 0.15) {
@@ -180,7 +180,7 @@ public class CanhCuaTuvong extends Skill {
                 double curveY = Math.sin(step * Math.PI) * 0.2; // Giảm độ cao xoắn ốc
 
                 Location pullLoc = center.clone().add(spiralX, 0.1 + curveY, spiralZ); // Sát đất hơn
-                armorstand.getWorld().spawnParticle(org.bukkit.Particle.CRIT_MAGIC, pullLoc, 0, 0, 0, 0, 0.05);
+                armorstand.getWorld().spawnParticle(org.bukkit.Particle.ENCHANTED_HIT, pullLoc, 0, 0, 0, 0, 0.05);
             }
         }
     }

@@ -96,7 +96,7 @@ public class ThienPhat extends Skill {
                     armorStand.setGravity(true); // Bật trọng lực để ArmorStand bắt đầu rơi
                     armorStand.setVelocity(new Vector(0, -1, 0)); // Đặt vận tốc rơi xuống dưới
                     Location standLocation = armorStand.getLocation();
-                    standLocation.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, standLocation, 1); // Hiệu ứng nổ lớn
+                    standLocation.getWorld().spawnParticle(Particle.EXPLOSION, standLocation, 1); // Hiệu ứng nổ lớn
                     standLocation.getWorld().playSound(standLocation, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f); // Âm thanh nổ
                     standLocation.getWorld().createExplosion(standLocation, 0, false, false); // Tạo vụ nổ không gây sát thương
 
@@ -173,7 +173,7 @@ public class ThienPhat extends Skill {
             double x = radius * Math.cos(angle);
             double z = radius * Math.sin(angle);
             Location particleLocation = center.clone().add(x, 0, z);
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
+            player.getWorld().spawnParticle(Particle.DUST, particleLocation, 0, new Particle.DustOptions(MucSuListener.mucSu_Color, 1));
         }
     }
 

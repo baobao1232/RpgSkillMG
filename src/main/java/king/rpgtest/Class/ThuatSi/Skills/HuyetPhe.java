@@ -113,7 +113,7 @@ public class HuyetPhe extends Skill {
 
                 // Phát hiệu ứng hạt màu đen bay theo mũi tên
                 arrow.getWorld().spawnParticle(
-                        Particle.REDSTONE,
+                        Particle.DUST,
                         arrow.getLocation().add(xOffset, yOffset, 0),
                         1, 0, 0, 0, 0,
                         new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1)
@@ -135,7 +135,7 @@ public class HuyetPhe extends Skill {
                         HuyetPheDebuff.apply(target);
                         DamageSystem.dealDamage(caster, target, damage, true, false, 1.3);
                         target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, duration * 20, 3));
-                        target.addPotionEffect(new PotionEffect(PotionEffectType.CONFUSION, duration * 20, 3));
+                        target.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, duration * 20, 3));
                         arrow.remove();
                         cancel();
                         return;

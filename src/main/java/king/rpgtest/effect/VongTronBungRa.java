@@ -35,7 +35,7 @@ public class VongTronBungRa {
                     double z = currentRadius * Math.sin(angle);
                     Location particleLocation = center.clone().add(x, 0, z);
                     player.getWorld().spawnParticle(
-                            Particle.REDSTONE,
+                            Particle.DUST,
                             particleLocation,
                             0,
                             new Particle.DustOptions(color, 1)
@@ -77,7 +77,7 @@ public class VongTronBungRa {
                     double z = currentRadius * Math.sin(angle);
 
                     Location particleLoc = center.clone().add(x, 0, z);
-                    target.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 0, new Particle.DustOptions(color, 1));
+                    target.getWorld().spawnParticle(Particle.DUST, particleLoc, 0, new Particle.DustOptions(color, 1));
                 }
 
 
@@ -97,7 +97,7 @@ public class VongTronBungRa {
                     // Spawn particle phụ với vị trí ngẫu nhiên và kích thước nhỏ hơn
                     Location randomLocation = center.clone().add(randomX, randomY, randomZ);
                     target.getWorld().spawnParticle(
-                            Particle.REDSTONE,
+                            Particle.DUST,
                             randomLocation,
                             0,
                             new Particle.DustOptions(Color.fromRGB(255, 255, 255), 0.5f) // Màu trắng với kích thước nhỏ

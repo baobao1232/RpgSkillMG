@@ -49,7 +49,7 @@ public class SlashEffect {
                 Location particleLocation = eyeLocation.clone().add(direction.clone().multiply(0.5)).add(particleOffset);
 
                 // Phát particles REDSTONE
-                player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 10, 0, 0, 0, 0.1, dustOptions);
+                player.getWorld().spawnParticle(Particle.DUST, particleLocation, 10, 0, 0, 0, 0.1, dustOptions);
 
                 // Dừng lại sau khi vẽ xong bán nguyệt (khi t vượt quá -90 độ)
                 if (t < -Math.PI / 2) {

@@ -132,7 +132,7 @@ public class BocPha extends Skill {
             double z = perpendicular.getZ() * Math.cos(angle) * radius;
 
             // Spawn particle tại vị trí tính toán
-            location.getWorld().spawnParticle(Particle.SPELL, location.clone().add(x, y, z), 0);
+            location.getWorld().spawnParticle(Particle.EFFECT, location.clone().add(x, y, z), 0);
         }
     }
 
@@ -182,7 +182,7 @@ public class BocPha extends Skill {
                 double x = radius * Math.sin(phi) * Math.cos(theta);
                 double y = radius * Math.cos(phi);
                 double z = radius * Math.sin(phi) * Math.sin(theta);
-                center.getWorld().spawnParticle(Particle.REDSTONE, center.clone().add(x, y, z), 1, dustOptions);
+                center.getWorld().spawnParticle(Particle.DUST, center.clone().add(x, y, z), 1, dustOptions);
             }
         }
     }
@@ -190,7 +190,7 @@ public class BocPha extends Skill {
     private void explodeAroundTarget(Player player, LivingEntity target, int skillLevel) {
 
         double radius = skillLevel * 1.5; // Đường kính ảnh hưởng khi bùng nổ
-        target.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, target.getLocation(), 1);
+        target.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
         target.getWorld().playSound(target.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 1.0f);
 
         // Bung vòng tròn hạt particles ra xung quanh sau khi bùng nổ
@@ -205,7 +205,7 @@ public class BocPha extends Skill {
                 }
                 LivingEntity livingEntity = (LivingEntity) nearbyEntity;
                 livingEntity.damage(5.0); // Sử dụng giá trị sát thương đúng
-                livingEntity.getWorld().spawnParticle(Particle.EXPLOSION_LARGE, target.getLocation(), 1);
+                livingEntity.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
                 Vector knockback = livingEntity.getLocation().subtract(target.getLocation()).toVector().normalize().multiply(1.0);
                 livingEntity.setVelocity(knockback); // Dùng biến livingEntity
             }
@@ -233,7 +233,7 @@ public class BocPha extends Skill {
                 for (double angle = 0; angle < 2 * Math.PI; angle += angleIncrement) {
                     double x = currentRadius * Math.cos(angle);
                     double z = currentRadius * Math.sin(angle);
-                    center.getWorld().spawnParticle(Particle.REDSTONE, center.clone().add(x, yOffset, z), 1, new Particle.DustOptions(XaThuListener.xathu_Color, 1));
+                    center.getWorld().spawnParticle(Particle.DUST, center.clone().add(x, yOffset, z), 1, new Particle.DustOptions(XaThuListener.xathu_Color, 1));
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 1L); // Chạy hàng loạt task theo thời gian

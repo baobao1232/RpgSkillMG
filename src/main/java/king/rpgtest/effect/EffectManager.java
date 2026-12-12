@@ -24,7 +24,7 @@ public class EffectManager {
             double lechZ = (ngauNhien.nextDouble() * 2) - 1.0; // Lệch trước/sau
 
             Location viTriHat = viTriNguoiChoi.clone().add(lechX, lechY, lechZ); // Vị trí hạt particle
-            nguoiChoi.getWorld().spawnParticle(Particle.REDSTONE, viTriHat, 0, hieuUngMau); // Tạo particle
+            nguoiChoi.getWorld().spawnParticle(Particle.DUST, viTriHat, 0, hieuUngMau); // Tạo particle
         }
     }
 
@@ -55,7 +55,7 @@ public class EffectManager {
 
                         // Redstone particle với màu
                         Particle.DustOptions dustOptions = new Particle.DustOptions(color, 1.5F);
-                        world.spawnParticle(Particle.REDSTONE, loc, 0, dustOptions);
+                        world.spawnParticle(Particle.DUST, loc, 0, dustOptions);
                     }
                 }
             }
@@ -80,7 +80,7 @@ public class EffectManager {
 
             Particle.DustOptions dust = new Particle.DustOptions(color, 1.5F);
 
-            world.spawnParticle(Particle.REDSTONE, loc, 1, 0, 0, 0, 0, dust);
+            world.spawnParticle(Particle.DUST, loc, 1, 0, 0, 0, 0, dust);
         }
     }
 
@@ -113,7 +113,7 @@ public class EffectManager {
                     Location particleLocation = center.clone().add(x, 0, z);
 
                     center.getWorld().spawnParticle(
-                            Particle.REDSTONE,
+                            Particle.DUST,
                             particleLocation,
                             0,
                             new Particle.DustOptions(color, 1.0f)

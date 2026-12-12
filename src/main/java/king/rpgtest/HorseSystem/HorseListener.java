@@ -281,8 +281,8 @@ public class HorseListener implements Listener {
         horse.getInventory().setSaddle(new ItemStack(Material.SADDLE));
 
         horse.setJumpStrength(jump);
-        horse.getAttribute(Attribute.GENERIC_MOVEMENT_SPEED).setBaseValue(speed);
-        horse.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHealth);
+        horse.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(speed);
+        horse.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHealth);
         horse.setHealth(maxHealth);
 
         // Đảm bảo chỉ owner được cưỡi - ĐÁ NGƯỜI LẠ XUỐNG

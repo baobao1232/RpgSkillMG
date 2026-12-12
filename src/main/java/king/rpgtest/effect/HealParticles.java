@@ -30,7 +30,7 @@ public class HealParticles {
             // Tính toán vị trí mới dựa trên tọa độ ngẫu nhiên
             // Đẩy các particles cao lên 1 đơn vị so với vị trí của người chơi
             Location particleLocation = playerLocation.clone().add(x, y + 1.0, z);
-            player.getWorld().spawnParticle(Particle.REDSTONE, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f));
+            player.getWorld().spawnParticle(Particle.DUST, particleLocation, 1, new Particle.DustOptions(MucSuListener.mucSu_Color, 1.0f));
         }
     }
 }

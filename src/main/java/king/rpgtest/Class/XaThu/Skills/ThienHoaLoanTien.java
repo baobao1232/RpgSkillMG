@@ -96,7 +96,7 @@ public class ThienHoaLoanTien extends Skill {
             double x = radius * Math.cos(rad);
             double z = radius * Math.sin(rad);
             Location loc = center.clone().add(x, 0, z);
-            world.spawnParticle(Particle.REDSTONE, loc, 1, new Particle.DustOptions(Color.RED, 1));
+            world.spawnParticle(Particle.DUST, loc, 1, new Particle.DustOptions(Color.RED, 1));
         }
     }
 

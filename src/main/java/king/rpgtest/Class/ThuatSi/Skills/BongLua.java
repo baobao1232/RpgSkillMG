@@ -84,7 +84,7 @@ public class BongLua extends Skill {
                 DamageSystem.dealDamage(caster, livingEntity, damage, true, false, 1.3);
                 // Áp dụng hiệu ứng Slow
                 BongLuaDeBuff.apply(livingEntity);
-                livingEntity.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, duration, 3));
+                livingEntity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration, 3));
 
                 // Áp dụng hiệu ứng Lửa Thiêu Đốt
                 new BukkitRunnable() {
@@ -101,7 +101,7 @@ public class BongLua extends Skill {
                             return;
                         }
                         livingEntity.setFireTicks(timedot * 20); // Đốt lửa trong 1 giây
-                        livingEntity.getWorld().spawnParticle(Particle.SMOKE_NORMAL, entity.getLocation(), 5, 0.2, 0.5, 0.2, 0.01);
+                        livingEntity.getWorld().spawnParticle(Particle.SMOKE, entity.getLocation(), 5, 0.2, 0.5, 0.2, 0.01);
                         count++;
                     }
                 }.runTaskTimer(Main.getPlugin(), 0, 20); // Gọi mỗi giây

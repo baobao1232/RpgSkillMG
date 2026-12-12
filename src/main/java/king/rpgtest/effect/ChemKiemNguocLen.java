@@ -29,7 +29,7 @@ public class ChemKiemNguocLen {
 
             // Tạo hạt màu theo tham số `color` tại vị trí đã tính toán
             caster.getWorld().spawnParticle(
-                    Particle.REDSTONE,
+                    Particle.DUST,
                     particleLocation,
                     0,
                     0,

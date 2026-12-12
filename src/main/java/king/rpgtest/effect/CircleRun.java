@@ -24,7 +24,7 @@ public class CircleRun {
 
                 Location particleLoc = center.clone().add(x, 0, z);
                 Particle.DustOptions dust = new Particle.DustOptions(color, 1.5f);
-                center.getWorld().spawnParticle(Particle.REDSTONE, particleLoc, 1, 0, 0, 0, 0, dust);
+                center.getWorld().spawnParticle(Particle.DUST, particleLoc, 1, 0, 0, 0, 0, dust);
 
                 step++;
             }

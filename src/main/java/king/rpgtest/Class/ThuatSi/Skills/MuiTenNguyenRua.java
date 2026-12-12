@@ -143,7 +143,7 @@ public class MuiTenNguyenRua extends Skill {
                 applyPotionEffect(target, PotionEffectType.BLINDNESS, duration);
                 break;
             case 2: // Confusion (30%)
-                applyPotionEffect(target, PotionEffectType.CONFUSION, duration);
+                applyPotionEffect(target, PotionEffectType.NAUSEA, duration);
                 break;
             case 3: // ExplodeAndKnockback (10%)
                 explodeAndKnockback(target, duration);
@@ -205,7 +205,7 @@ public class MuiTenNguyenRua extends Skill {
                     double x = center.getX() + currentRadius * Math.cos(radians);
                     double z = center.getZ() + currentRadius * Math.sin(radians);
                     center.getWorld().spawnParticle(
-                            Particle.REDSTONE,  // Loại particle
+                            Particle.DUST,  // Loại particle
                             x, center.getY(), z,  // Vị trí
                             1,  // Số lượng particle mỗi lần spawn
                             new Particle.DustOptions(ThuatSiListener.thuatsi_Color, 1)  // Màu và độ sáng của particle
