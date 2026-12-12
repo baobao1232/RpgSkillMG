@@ -5,8 +5,7 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import com.comphenix.protocol.wrappers.EnumWrappers;
 import com.comphenix.protocol.wrappers.Pair;
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.effect.NativeHologramManager;
 import king.rpgtest.ConfigManager;
 import king.rpgtest.Main;
 import king.rpgtest.PlayerData.PlayerDataManager;
@@ -2506,23 +2505,25 @@ public class ItemManager {
         String name = (meta != null && meta.hasDisplayName()) ? meta.getDisplayName() : realItem.getType().name();
 
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            if (!droppedItem.isValid()) return;
+            if (!droppedItem.isValid()) { display.remove(); return; }
 
             Location startLoc = droppedItem.getLocation().clone().add(0, heightOffset + 1.0, 0);
-            final Hologram holo = DHAPI.createHologram("holo_" + droppedItem.getUniqueId(), startLoc, Collections.singletonList(name));
+            final String holoName = "holo_" + droppedItem.getUniqueId();
+            NativeHologramManager.follow(holoName, startLoc, name, 600, () ->
+                    droppedItem.isValid() && !droppedItem.isDead()
+                            ? droppedItem.getLocation().add(0, heightOffset + 1.0, 0) : null, false);
 
             itemEffectMap.put(droppedItem.getUniqueId(), display);
 
             Bukkit.getScheduler().runTaskTimer(Main.getPlugin(), task -> {
                 if (!droppedItem.isValid() || droppedItem.isDead()) {
                     display.remove();
-                    DHAPI.removeHologram(holo.getName());
+                    NativeHologramManager.remove(holoName);
                     itemEffectMap.remove(droppedItem.getUniqueId());
                     task.cancel();
                     Bukkit.getLogger().info("[DEBUG] Item or effect removed early due to pickup or death.");
                 } else {
                     Location itemLoc = droppedItem.getLocation();
-                    DHAPI.moveHologram(holo.getName(), itemLoc.clone().add(0, heightOffset + 1.0, 0));
                     display.teleport(itemLoc.clone().add(0, heightOffset, 0));
                 }
             }, 1L, 1L);
@@ -2536,7 +2537,7 @@ public class ItemManager {
                     display.remove();
                     Bukkit.getLogger().info("[DEBUG] Display auto removed after 30s.");
                 }
-                DHAPI.removeHologram(holo.getName());
+                NativeHologramManager.remove(holoName);
                 itemEffectMap.remove(droppedItem.getUniqueId());
             }, 20L * 30);
 

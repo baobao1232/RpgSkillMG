@@ -1,0 +1,2 @@
+# Phase 01.3 – Native TextDisplay holograms
+Replaces DecentHolograms in combat, healing, mana, EXP, skill labels, moving cast labels and dropped-item names. Existing message formats preserved. One synchronous ticker manages text displays, rise/fade, follow targets, expiration and shutdown. Nonpersistent entities, 2048 active limit. Existing damage, item effects and drop lifetime unchanged. Paper 1.21.6+/Java 21. Six remaining hard dependencies. Build and runtime not verified; full repository-wide reference scan could not be completed due to connector call limits.

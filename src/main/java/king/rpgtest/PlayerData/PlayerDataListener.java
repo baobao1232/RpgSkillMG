@@ -1,6 +1,5 @@
 package king.rpgtest.PlayerData;
 
-import eu.decentsoftware.holograms.api.holograms.Hologram;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobLootDropEvent;
 import king.rpgtest.ItemSystem.ItemListener;
@@ -571,18 +570,6 @@ public class PlayerDataListener implements Listener {
                     boolean success = player.performCommand("g info");
                     return;
             }
-        }
-    }
-
-    @EventHandler
-    public void onPlayerMove(PlayerMoveEvent event) {
-        Player player = event.getPlayer();
-        Hologram hologram = PlayerDataManager.getHologram(player);
-
-        if (hologram != null) {
-            // Cập nhật vị trí của hologram theo người chơi
-            Location newLocation = player.getLocation().clone().add(0, 1.5, 0); // Điều chỉnh vị trí nếu cần
-            hologram.setLocation(newLocation);
         }
     }
 

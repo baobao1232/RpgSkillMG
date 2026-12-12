@@ -1,7 +1,6 @@
 package king.rpgtest.SkillSystem;
 
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.effect.NativeHologramManager;
 import king.rpgtest.Class.XaThu.Skills.PassiveSkills.KhiTheBungNo;
 import king.rpgtest.Class.KiSi.Skills.PassiveSkills.CoThu;
 import king.rpgtest.Class.KiemKhach.Skills.PassiveSkills.KiemVuTinhThong;
@@ -499,78 +498,15 @@ public class SkillListener implements Listener {
 //    }
 
     private static void createMovingHologram(Player player, Location location, String message, String hologramName) {
-        try {
-            // Xóa hologram cũ nếu tồn tại
-            deleteHologram(hologramName);
-
-            // Tạo hologram mới
-            Hologram hologram = DHAPI.createHologram(hologramName, location);
-            DHAPI.addHologramLine(hologram, message);
-
-            // Tạo một BukkitRunnable để cập nhật vị trí hologram
-            BukkitRunnable moveTask = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    if (!player.isOnline() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
-                        this.cancel(); // Dừng nếu player offline hoặc chết
-                        return;
-                    }
-
-                    // Lấy vị trí và hướng nhìn của player
-                    Location playerLocation = player.getLocation();
-                    Vector direction = playerLocation.getDirection().normalize(); // Hướng nhìn của player
-
-                    // Tính toán vị trí mới (1 block trước mặt, 1.5 block cao)
-                    Location updatedLocation = playerLocation.add(direction.multiply(1)).add(0, 1.2, 0);
-
-                    // Di chuyển hologram tới vị trí mới
-                    DHAPI.moveHologram(hologram, updatedLocation);
-                }
-            };
-            moveTask.runTaskTimer(Main.getPlugin(), 0L, 5L); // Chạy task mỗi 5 ticks
-
-            // Tạo hiệu ứng tại vị trí hologram
-            BukkitRunnable effectTask = new BukkitRunnable() {
-                @Override
-                public void run() {
-                    if (hologram == null || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
-                        this.cancel(); // Dừng nếu hologram null
-                        return;
-                    }
-
-                    // Thêm hiệu ứng redstone màu đỏ tại vị trí hiện tại của hologram
-                    Location effectLocation = hologram.getLocation().clone();
-                    Particle.DustOptions redDust = new Particle.DustOptions(Color.RED, 1.0F); // Màu đỏ, kích thước hạt 1.0
-                    effectLocation.getWorld().spawnParticle(Particle.REDSTONE, effectLocation, 10, 0.2, 0.2, 0.2, redDust);
-                }
-            };
-            effectTask.runTaskTimer(Main.getPlugin(), 0L, 5L); // Chạy task mỗi 5 ticks
-
-
-            // Xóa hologram và các task liên quan sau 1 giây
-            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                deleteHologram(hologramName);
-                moveTask.cancel();
-                effectTask.cancel();
-            }, 20L); // 1 giây = 2 ticks
-
-        } catch (Exception e) {
-            Bukkit.getLogger().severe("Failed to create moving hologram: " + e.getMessage());
-            e.printStackTrace();
-        }
+        NativeHologramManager.follow(hologramName, location, message, 20, () -> {
+            if (!player.isOnline() || player.isDead() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) return null;
+            Location at = player.getLocation();
+            return at.add(at.getDirection().normalize()).add(0, 1.2, 0);
+        }, true);
     }
 
     private static void deleteHologram(String hologramName) {
-        try {
-            // Xóa hologram
-            Hologram hologram = DHAPI.getHologram(hologramName);
-            if (hologram != null) {
-                hologram.delete();
-            }
-        } catch (Exception e) {
-            Bukkit.getLogger().severe("Failed to delete hologram: " + hologramName);
-            e.printStackTrace();
-        }
+        NativeHologramManager.remove(hologramName);
     }
 
     @EventHandler

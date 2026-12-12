@@ -3,7 +3,7 @@ version: 1.0.0
 author: King
 main: king.rpgtest.Main
 api-version: '1.21.6'
-depend: [MythicMobs, DecentHolograms, PlaceholderAPI, ProtocolLib, KongGuilds, Citizens, WorldGuard]
+depend: [MythicMobs, PlaceholderAPI, ProtocolLib, KongGuilds, Citizens, WorldGuard]
 
 commands:
   rpg:

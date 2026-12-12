@@ -2,8 +2,7 @@ package king.rpgtest.PlayerData;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
+import king.rpgtest.effect.NativeHologramManager;
 import king.rpgtest.Class.NhacCong.NhacCongListener;
 import king.rpgtest.Class.XaThu.XaThuListener;
 import king.rpgtest.Class.KiSi.KiSiListener;
@@ -66,8 +65,6 @@ public class PlayerDataManager {
     private static ItemManager itemManager = new ItemManager(Main.getPlugin()); // Thay thế Main.getPlugin() bằng tham chiếu đến plugin của bạn    public static DecimalFormat decimalFormat = new DecimalFormat("#,###");
     private static PlayerPoints playerPoints = Main.getPlayerPoints();
     private final static File playerFolder = new File(Main.getPlugin().getDataFolder(), "user");
-    private static final Map<Player, Hologram> playerHolograms = new HashMap<>();
-    private static final Set<String> ACTIVE_HOLOGRAMS = ConcurrentHashMap.newKeySet();
     private static final Scoreboard scoreboard = Bukkit.getScoreboardManager().getMainScoreboard(); // Scoreboard dùng chung cho toàn server
     private static final ItemStack EMPTY_SLOT_ITEM = new ItemStack(Material.GLASS);
 
@@ -1253,91 +1250,15 @@ public class PlayerDataManager {
 
         if (message == null) return;
 
-        String hologramName = "Holo_" + System.currentTimeMillis() + "_" + ThreadLocalRandom.current().nextInt(1000);
-
-        try {
-            Hologram hologram = DHAPI.createHologram(hologramName, location);
-            DHAPI.addHologramLine(hologram, message);
-            ACTIVE_HOLOGRAMS.add(hologramName);
-
-            // ✅ OPTIMIZED: Sử dụng static inner class để tránh memory leak
-            new HologramTask(hologram, hologramName).runTaskTimer(Main.getPlugin(), 0L, 1L);
-
-        } catch (Exception e) {
-            Bukkit.getLogger().warning("⚠️ Không thể tạo hologram: " + e.getMessage());
-        }
+        NativeHologramManager.floating(location, message, 24, 1.2);
     }
 
     public static void showHoloSkill(Player player, String message) {
-        // Tạo vị trí cho hologram
-        Location playerLocation = player.getLocation();
-        double yOffset = 2.5; // Điều chỉnh offset theo chiều cao
-        Location location = playerLocation.clone().add(0, yOffset, 0); // Thêm offset vào vị trí
-
-        // Thay thế ký tự '&' bằng '§' để sử dụng màu sắc trong Bukkit
-        message = message.replace("&", "§");
-
-        try {
-            // Tạo và hiển thị hologram
-            Hologram hologram = DHAPI.createHologram("Holo_" + System.currentTimeMillis(), location);
-            DHAPI.addHologramLine(hologram, message);
-
-            // Lên lịch xóa hologram sau 2 giây (40 ticks)
-            Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-                try {
-                    if (hologram != null) {
-                        hologram.delete();
-                    }
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }, 40L); // 40 ticks tương đương 2 giây
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    // ✅ OPTIMIZED: Static inner class để tránh memory leak
-    private static class HologramTask extends BukkitRunnable {
-        private final Hologram hologram;
-        private final String hologramName;
-        private double movedY = 0;
-        private static final double STEP_Y = 0.05;
-        private static final double TARGET_Y_OFFSET = 1.2;
-
-        public HologramTask(Hologram hologram, String hologramName) {
-            this.hologram = hologram;
-            this.hologramName = hologramName;
-        }
-
-        @Override
-        public void run() {
-            if (movedY >= TARGET_Y_OFFSET || hologram == null) {
-                if (hologram != null) {
-                    hologram.delete();
-                }
-                ACTIVE_HOLOGRAMS.remove(hologramName);
-                cancel();
-                return;
-            }
-
-            hologram.setLocation(hologram.getLocation().add(0, STEP_Y, 0));
-            movedY += STEP_Y;
-        }
+        NativeHologramManager.floating(player.getLocation().add(0, 2.5, 0), message, 40, 0);
     }
 
     public static void removeAllHolograms() {
-        for (String holoName : new HashSet<>(ACTIVE_HOLOGRAMS)) {
-            Hologram hologram = DHAPI.getHologram(holoName);
-            if (hologram != null) {
-                hologram.delete();
-            }
-        }
-        ACTIVE_HOLOGRAMS.clear();
-    }
-
-    public static Hologram getHologram(Player player) {
-        return playerHolograms.get(player);
+        NativeHologramManager.shutdown();
     }
 
     public static String ColorLevel(int level) {
