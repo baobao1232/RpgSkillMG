@@ -1,8 +1,7 @@
 package king.rpgtest.PlayerData.Camfires;
 
-import eu.decentsoftware.holograms.api.DHAPI;
-import eu.decentsoftware.holograms.api.holograms.Hologram;
 import king.rpgtest.Main;
+import king.rpgtest.effect.NativeHologramManager;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -16,7 +15,7 @@ public class CampfireData {
     private Entity campfireEntity;  // bỏ final để có thể gán null khi remove
     private final long expireTime;
     private BukkitRunnable task;
-    private Hologram hologram;      // thêm hologram
+    private final String hologramId = "campfire_" + UUID.randomUUID();
 
     public CampfireData(UUID owner, Entity campfireEntity, long durationMillis) {
         this.owner = owner;
@@ -28,18 +27,15 @@ public class CampfireData {
     private void startCountdown() {
         // tạo hologram trên campfire
         Location holoLoc = campfireEntity.getLocation().clone().add(0, 2.0, 0);
-        String holoName = "campfire_" + owner.toString();
-        hologram = DHAPI.createHologram(holoName, holoLoc);
-        DHAPI.addHologramLine(hologram, "§6🔥 Lửa trại");
-        DHAPI.addHologramLine(hologram, "§eChủ: ...");
+        NativeHologramManager.follow(hologramId, holoLoc, label(), Integer.MAX_VALUE,
+                () -> campfireEntity != null && campfireEntity.isValid() && !isExpired()
+                        ? campfireEntity.getLocation().add(0, 2.0, 0) : null, false);
 
         task = new BukkitRunnable() {
             @Override
             public void run() {
                 if (campfireEntity == null || !campfireEntity.isValid()) {
-                    remove();
                     CampfireManager.removeCampfire(owner);
-                    cancel();
                     return;
                 }
 
@@ -51,14 +47,7 @@ public class CampfireData {
                     return;
                 }
 
-                long minutes = left / 60;
-                long seconds = left % 60;
-                String ownerName = Bukkit.getOfflinePlayer(owner).getName();
-
-                // update hologram text
-                DHAPI.setHologramLine(hologram, 0,
-                        "§6🔥 Lửa trại §7(" + minutes + "m" + seconds + "s)");
-                DHAPI.setHologramLine(hologram, 1, "§eChủ: " + ownerName);
+                NativeHologramManager.updateText(hologramId, label());
 
                 // spawn particles
                 Location center = campfireEntity.getLocation().clone().add(0, 0.1, 0);
@@ -68,6 +57,13 @@ public class CampfireData {
             }
         };
         task.runTaskTimer(Main.getPlugin(), 20L, 20L);
+    }
+
+    private String label() {
+        long left = getRemainingSeconds();
+        String name = Bukkit.getOfflinePlayer(owner).getName();
+        return "§6🔥 Lửa trại §7(" + left / 60 + "m" + left % 60 + "s)\n§eChủ: "
+                + (name == null ? owner.toString() : name);
     }
 
     private void spawnCircleParticles(Location center, double radius, int points) {
@@ -96,7 +92,7 @@ public class CampfireData {
                     org.bukkit.Color.fromRGB(r, g, b), 1.5F
             );
 
-            center.getWorld().spawnParticle(Particle.REDSTONE, loc, 1, 0, 0, 0, 0, dust);
+            center.getWorld().spawnParticle(Particle.DUST, loc, 1, 0, 0, 0, 0, dust);
         }
     }
 
@@ -126,9 +122,6 @@ public class CampfireData {
             campfireEntity.remove();
             campfireEntity = null;
         }
-        if (hologram != null) {
-            hologram.delete();
-            hologram = null;
-        }
+        NativeHologramManager.remove(hologramId);
     }
 }

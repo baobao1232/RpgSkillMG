@@ -120,6 +120,13 @@ public final class NativeHologramManager {
         }
     }
 
+    public static void updateText(String id, String message) {
+        Entry entry = ACTIVE.get(id);
+        if (entry != null && entry.display.isValid() && message != null) {
+            entry.display.text(COLORS.deserialize(org.bukkit.ChatColor.translateAlternateColorCodes('&', message)));
+        }
+    }
+
     public static void remove(String id) {
         Entry entry = ACTIVE.remove(id);
         if (entry != null) entry.display.remove();
