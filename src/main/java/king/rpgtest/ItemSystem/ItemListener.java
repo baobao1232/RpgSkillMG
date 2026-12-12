@@ -1,7 +1,5 @@
 package king.rpgtest.ItemSystem;
 
-import com.codingforcookies.armorequip.ArmorEquipEvent;
-import com.codingforcookies.armorequip.ArmorType;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicMobLootDropEvent;
 import king.rpgtest.ItemSystem.ItemManager;
@@ -161,100 +159,6 @@ public class ItemListener implements Listener {
         previousPlayernecklace.remove(playerUUID);
     }
 
-
-    @EventHandler
-    public void onArmorEquip(ArmorEquipEvent event) {
-        Player player = event.getPlayer();
-        ItemStack newArmorPiece = event.getNewArmorPiece();
-        ItemStack oldArmorPiece = event.getOldArmorPiece();
-
-        // ✅ Bước 1: XÓA bonus cũ ngay lập tức (trước khi đồ bị thay đổi hoàn toàn)
-        SetBonusManager.removeSetBonuses(player);
-
-        // ✅ Bước 2: Xử lý mặc giáp mới
-        if (newArmorPiece != null && newArmorPiece.getType() != Material.AIR) {
-            if (!checkStatsRequiredArmor(player, newArmorPiece)
-                    || !checkAndEquipArmor(player, newArmorPiece)
-                    || itemManager.isItemUnidentified(newArmorPiece)
-                    || itemManager.isDurabilityLow(player, newArmorPiece)) {
-                event.setCancelled(true);
-                return;
-            }
-
-            itemManager.MacGiap(player, newArmorPiece);
-            SetBonusManager.resetSetLoreColor(newArmorPiece); // reset lore khi mặc
-        }
-
-        // ✅ Bước 3: Xử lý tháo giáp cũ
-        if (oldArmorPiece != null && oldArmorPiece.getType() != Material.AIR) {
-            itemManager.ThaoGiap(player, oldArmorPiece);
-            SetBonusManager.resetSetLoreColor(oldArmorPiece);
-        }
-
-        // ✅ Bước 4: Đợi 1 tick rồi cộng lại bonus đúng theo đồ hiện tại
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            SetBonusManager.updateSetLoreColorForPlayer(player);
-            SetBonusManager.checkAndApplySetBonuses(player); // cộng lại bonus mới
-        }, 1L);
-    }
-
-    private boolean checkAndEquipArmor(Player player, ItemStack armor) {
-
-        // Lấy level của người chơi
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        int playerLevel = playerData.getLEVEL();
-
-        // Lấy level yêu cầu từ item giáp
-        int requiredLevel = itemManager.getRequiredLevelFromItem(armor);
-
-        // Kiểm tra xem level của người chơi có đủ để mặc giáp không
-        if (playerLevel < requiredLevel) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.level_to_low",null));
-            return false; // Trả về false nếu không đủ level để mặc giáp
-        }
-
-        return true; // Trả về true nếu mặc giáp thành công
-    }
-
-    private boolean checkStatsRequiredArmor(Player player, ItemStack armorPiece) {
-        PersistentDataContainer container = armorPiece.getItemMeta().getPersistentDataContainer();
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-
-        int requiredSTR = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_str"), PersistentDataType.INTEGER, 0);
-        int requiredDEF = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_def"), PersistentDataType.INTEGER, 0);
-        int requiredDEX = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_dex"), PersistentDataType.INTEGER, 0);
-        int requiredAP = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_ap"), PersistentDataType.INTEGER, 0);
-        int requiredMP = container.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_mp"), PersistentDataType.INTEGER, 0);
-
-        int playerSTR = playerData.getSTATS().getSTR();
-        int playerDEF = playerData.getSTATS().getDEF();
-        int playerDEX = playerData.getSTATS().getDEX();
-        int playerAP = playerData.getSTATS().getAP();
-        int playerMP = playerData.getSTATS().getMP();
-
-        if (playerSTR < requiredSTR) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "STR"));
-            return false;
-        }
-        if (playerDEF < requiredDEF) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "DEF"));
-            return false;
-        }
-        if (playerDEX < requiredDEX) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "DEX"));
-            return false;
-        }
-        if (playerAP < requiredAP) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "AP"));
-            return false;
-        }
-        if (playerMP < requiredMP) {
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.not_enough_stats", "MP"));
-            return false;
-        }
-
-        return true;
-    }
 
     public static boolean onCheckStatsRequierdWeap(Player player, ItemStack weap){
 
@@ -529,7 +433,7 @@ public class ItemListener implements Listener {
     private void consumePotion(Player player, ItemStack item, String type, int current, int max, int value, Consumer<Integer> setValueFunc) {
         UUID playerUUID = player.getUniqueId();
         player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_potion_waiting", null));
-        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW, 60, 3, false, false, true));
+        player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 3, false, false, true));
 
         BukkitRunnable task = new BukkitRunnable() {
             int countdown = 3;
@@ -1868,7 +1772,7 @@ public class ItemListener implements Listener {
         // ✅ Chưa có → học skill mới
         playerData.getSKILLS().put(skillName, 0); // level 0
         player.sendMessage(ChatColor.GREEN + "Bạn đã học kỹ năng mới: " + ChatColor.AQUA + skillName);
-        player.getWorld().spawnParticle(Particle.ENCHANTMENT_TABLE, player.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, 0.05);
+        player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, 0.05);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
 
         // Xoá sách

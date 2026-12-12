@@ -114,7 +114,7 @@ public class Main extends JavaPlugin {
 
         // Async player data loading
         updatePlayerData();
-        checkArmorEquipEventPlugin();
+        getLogger().info("Native Paper equipment tracking enabled.");
 
         // PlaceholderAPI
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -355,6 +355,7 @@ public class Main extends JavaPlugin {
 
             getServer().getPluginManager().registerEvents(new PartyListener(partyManager), this);
             getServer().getPluginManager().registerEvents(new ItemListener(itemManager), this);
+            getServer().getPluginManager().registerEvents(new king.rpgtest.ItemSystem.NativeEquipmentListener(), this);
             getServer().getPluginManager().registerEvents(new ItemUpdateListener(itemManager), this);
             getServer().getPluginManager().registerEvents(new ShopListener(this, shopManager), this);
             getServer().getPluginManager().registerEvents(new AdminItemListener(new File(getDataFolder(), "items"), itemManager), this);
@@ -505,11 +506,7 @@ public class Main extends JavaPlugin {
 
     // ========== Helper Methods ==========
     private void checkArmorEquipEventPlugin() {
-        if (getServer().getPluginManager().getPlugin("ArmorEquipEvent") != null) {
-            getLogger().info("✅ Plugin ArmorEquipEvent đã được cài đặt");
-        } else {
-            getLogger().warning("⚠️ Không tìm thấy plugin ArmorEquipEvent, vui lòng kiểm tra lại plugin");
-        }
+        // Legacy compatibility stub; no external armor plugin required.
     }
 
     private void createSkinFolderIfMissing() {

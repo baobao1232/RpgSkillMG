@@ -188,7 +188,7 @@ public class PlayerDataManager {
         int curHP = Math.min(cd.getCURRENTHP(), maxHP);
         cd.setCURRENTHP(curHP);
 
-        AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+        AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
         if (attr != null) attr.setBaseValue(maxHP);
 
         player.setHealth(curHP);
@@ -207,6 +207,7 @@ public class PlayerDataManager {
 
         // DISPLAY HOTBAR SKILLS
         displaySkills(player);
+        king.rpgtest.ItemSystem.NativeEquipmentListener.queue(player);
     }
 
 //    public static void loadPlayerData(Player player) {
@@ -292,7 +293,7 @@ public class PlayerDataManager {
 //
 //        characterData.setCURRENTHP(currentHP);
 //
-//        AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+//        AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
 //        if (attr != null) {
 //            attr.setBaseValue(maxHP);
 //        }
@@ -487,13 +488,7 @@ public class PlayerDataManager {
         if (playerDataCache.containsKey(playerUUID)) {
             PlayerData playerData = playerDataCache.get(playerUUID);
 
-            // Lấy giáp đang được mặc
-            ItemStack[] armorContents = player.getInventory().getArmorContents();
-            for (ItemStack armor : armorContents) {
-                if (armor != null && armor.getType() != Material.AIR) {
-                    updatePlayerDataWithArmor(playerData, armor);
-                }
-            }
+            // Equipment contributions already tracked by the native ledger.
 
             // Lấy vũ khí đang cầm
             ItemStack mainHandItem = player.getInventory().getItemInMainHand();
@@ -736,6 +731,10 @@ public class PlayerDataManager {
             stats.setID(Math.max(0, newID));
         });
 
+        STAT_MODIFIERS.put("ba", (player, stats, elements, characterData, intValue, doubleValue, isAddition) ->
+                stats.setBA(Math.max(0, stats.getBA() + (isAddition ? intValue : -intValue))));
+        STAT_MODIFIERS.put("eva", (player, stats, elements, characterData, intValue, doubleValue, isAddition) ->
+                stats.setEVA(Math.max(0, stats.getEVA() + (isAddition ? intValue : -intValue))));
         STAT_MODIFIERS.put("hpregen", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
             int newHpRegen = stats.getHpRegen() + (isAddition ? intValue : -intValue);
             stats.setHpRegen(Math.max(0, newHpRegen));
@@ -783,7 +782,7 @@ public class PlayerDataManager {
                 characterData.setCURRENTHP((int) safeMaxHP);
             }
 
-            AttributeInstance attr = player.getAttribute(Attribute.GENERIC_MAX_HEALTH);
+            AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
             if (attr != null) {
                 attr.setBaseValue(safeMaxHP);
             }
@@ -814,7 +813,7 @@ public class PlayerDataManager {
 //                    int maxHP = characterData.getMAXHP();
 //                    characterData.setMAXHP(maxHP);
 //                    player.setMaxHealth(maxHP);
-//                    player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+//                    player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHP);
 //                    player.setHealthScale(20.0);
 //
 //                    // 🔍 Debug message

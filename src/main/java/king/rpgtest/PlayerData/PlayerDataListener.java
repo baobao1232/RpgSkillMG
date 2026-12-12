@@ -103,7 +103,7 @@ public class PlayerDataListener implements Listener {
             // Cập nhật cấp độ và thanh EXP của người chơi
             player.setLevel(level);
             player.setExp(expPercent);
-            player.getAttribute(Attribute.GENERIC_MAX_HEALTH).setBaseValue(maxHP);
+            player.getAttribute(Attribute.MAX_HEALTH).setBaseValue(maxHP);
             player.setHealth(Math.min(player.getMaxHealth(), currentHP));
             player.setHealthScale(20.0);
             player.setHealthScaled(true);
@@ -129,12 +129,8 @@ public class PlayerDataListener implements Listener {
             PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
             int currentCharacterId = playerData.getLastCharacterSelect();
 
-            // Sử dụng ExecutorService để thực hiện lưu trữ dữ liệu bất đồng bộ
-            ExecutorService executor = Executors.newSingleThreadExecutor();
-            executor.submit(() -> {
-                PlayerDataManager.savePlayerData(playerData, currentCharacterId); // Sử dụng PlayerData thay vì Player
-                executor.shutdown();
-            });
+            // Inventory serialization must run on the server thread.
+            PlayerDataManager.savePlayerData(playerData, currentCharacterId);
         }
 
     }
@@ -163,7 +159,7 @@ public class PlayerDataListener implements Listener {
             public void run() {
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     double currentHP = player.getHealth();
-                    double maxHP = player.getAttribute(Attribute.GENERIC_MAX_HEALTH).getValue();
+                    double maxHP = player.getAttribute(Attribute.MAX_HEALTH).getValue();
 
                     if (currentHP >= maxHP) continue;
 
@@ -191,14 +187,12 @@ public class PlayerDataListener implements Listener {
                 Bukkit.broadcastMessage("Đang sao lưu dữ liệu của người chơi...");
 
                 // Lưu dữ liệu của tất cả người chơi
-                for (Player player : Bukkit.getOnlinePlayers()) {
-                    PlayerDataManager.saveAllPlayerDataToJson();
-                }
+                PlayerDataManager.saveAllPlayerDataToJson();
 
                 // Thông báo lưu xong
                 Bukkit.broadcastMessage("Sao lưu dữ liệu của người chơi đã hoàn thành.");
             }
-            }.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
+            }.runTaskTimer(Main.getPlugin(), 20 * 60 * 30, 20 * 60 * 30); // Chạy mỗi 30 phút
         //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60 * 10, 20 * 60 * 10); // Chạy mỗi 10 phút
         //}.runTaskTimerAsynchronously(Main.getPlugin(), 20 * 60, 20 * 60); // chạy mỗi 1p
     }
@@ -729,7 +723,7 @@ public class PlayerDataListener implements Listener {
 
                 Location effectLoc = player.getLocation().add(0, 1.0, 0);
                 player.getWorld().spawnParticle(
-                        Particle.FIREWORKS_SPARK,
+                        Particle.FIREWORK,
                         effectLoc,
                         10,
                         0.2,

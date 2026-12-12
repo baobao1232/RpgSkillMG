@@ -2,8 +2,8 @@ name: RPGTest
 version: 1.0.0
 author: King
 main: king.rpgtest.Main
-api-version: 1.21.4
-depend: [ArmorEquipEvent, MythicMobs, DecentHolograms, PlaceholderAPI, ProtocolLib, KongGuilds, Citizens, WorldGuard]
+api-version: '1.21.6'
+depend: [MythicMobs, DecentHolograms, PlaceholderAPI, ProtocolLib, KongGuilds, Citizens, WorldGuard]
 
 commands:
   rpg:

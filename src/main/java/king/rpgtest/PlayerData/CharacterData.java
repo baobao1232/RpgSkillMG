@@ -18,6 +18,14 @@ public class CharacterData {
     private int EXP;
     private int EXP_REQUIRED_FOR_NEXT_LEVEL;
     private Stats STATS;
+    // Persist actual applied equipment deltas alongside effective stats.
+    // Old JSON has no ledger; no destructive guesses about legacy bonuses.
+    private Map<String, Integer> nativeEquipmentBonus;
+
+    public Map<String, Integer> getNativeEquipmentBonus() {
+        if (nativeEquipmentBonus == null) nativeEquipmentBonus = new java.util.HashMap<>();
+        return nativeEquipmentBonus;
+    }
     private Map<Integer, String> SLOTSKILL;
     private int CURRENTHP;
     private int CURRENTMP;
@@ -113,6 +121,7 @@ public class CharacterData {
     }
 
     public void setSTATS(Stats STATS) {
+        nativeEquipmentBonus = null;
         this.STATS = STATS;
     }
 

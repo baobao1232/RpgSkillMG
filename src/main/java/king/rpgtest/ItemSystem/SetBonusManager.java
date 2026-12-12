@@ -43,70 +43,30 @@ public class SetBonusManager {
     }
 
     public static void checkAndApplySetBonuses(Player player) {
-        UUID uuid = player.getUniqueId();
-        Map<String, Integer> equippedSets = new HashMap<>();
-
-        for (ItemStack item : player.getInventory().getArmorContents()) {
-            addItemSet(item, equippedSets);
-        }
-
-        addItemSet(player.getInventory().getItemInMainHand(), equippedSets);
-        addItemSet(player.getInventory().getItemInOffHand(), equippedSets);
-
-        removeSetBonuses(player); // Xóa bonus cũ nếu có
-
-        for (Map.Entry<String, Integer> entry : equippedSets.entrySet()) {
-            String setId = entry.getKey();
-            int count = entry.getValue();
-
-            Bukkit.getLogger().info("DEBUG: Processing set ID: " + setId + ", Count: " + count);
-
-            Map<Integer, Map<String, Integer>> bonusLevels = setBonuses.get(setId);
-            if (bonusLevels != null) {
-                for (Map.Entry<Integer, Map<String, Integer>> level : bonusLevels.entrySet()) {
-                    int requiredCount = level.getKey();
-                    if (count >= requiredCount) {
-                        Bukkit.getLogger().info("DEBUG: ✅ Applying bonus for set '" + setId + "' (pieces >= " + requiredCount + ")");
-
-                        for (Map.Entry<String, Integer> statBonus : level.getValue().entrySet()) {
-                            String stat = statBonus.getKey();
-                            int value = statBonus.getValue();
-                            Bukkit.getLogger().info("DEBUG:  -> Gained +" + value + " " + stat);
-                            PlayerDataManager.modifyStat(uuid, stat, value, true);
-                        }
-                    }
-                }
-            } else {
-                Bukkit.getLogger().info("DEBUG: ⚠️ No bonus config found for set: " + setId);
-            }
-        }
-
-
-        playerSets.put(uuid, equippedSets);
+        NativeEquipmentListener.queue(player);
     }
 
     public static void removeSetBonuses(Player player) {
-        UUID uuid = player.getUniqueId();
-        Map<String, Integer> lastSets = playerSets.get(uuid);
-        if (lastSets == null) return;
+        // The native equipment ledger owns applied set bonuses.
+        // Reconciliation replaces the previous remove/reapply sequence.
+    }
 
-        for (Map.Entry<String, Integer> entry : lastSets.entrySet()) {
-            String setId = entry.getKey();
-            int count = entry.getValue();
-
-            Map<Integer, Map<String, Integer>> bonusLevels = setBonuses.get(setId);
-            if (bonusLevels != null) {
-                for (Map.Entry<Integer, Map<String, Integer>> level : bonusLevels.entrySet()) {
-                    if (count >= level.getKey()) {
-                        for (Map.Entry<String, Integer> statBonus : level.getValue().entrySet()) {
-                            PlayerDataManager.modifyStat(uuid, statBonus.getKey(), -statBonus.getValue(), true);
-                        }
-                    }
-                }
-            }
+    public static Map<String, Integer> calculateBonuses(Collection<ItemStack> equipment) {
+        Map<String, Integer> counts = new HashMap<>();
+        for (ItemStack item : equipment) {
+            if (item == null || item.getType().isAir() || !item.hasItemMeta()) continue;
+            String id = item.getItemMeta().getPersistentDataContainer().get(
+                    new NamespacedKey(Main.getPlugin(), "item_set"), PersistentDataType.STRING);
+            if (id != null) counts.merge(id, 1, Integer::sum);
         }
-
-        playerSets.remove(uuid);
+        Map<String, Integer> result = new HashMap<>();
+        counts.forEach((id, count) -> {
+            Map<Integer, Map<String, Integer>> tiers = setBonuses.get(id);
+            if (tiers != null) tiers.forEach((required, bonuses) -> {
+                if (count >= required) bonuses.forEach((stat, value) -> result.merge(stat, value, Integer::sum));
+            });
+        });
+        return result;
     }
 
     private static void addItemSet(ItemStack item, Map<String, Integer> equippedSets) {

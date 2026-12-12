@@ -434,7 +434,7 @@ public class ItemManager {
                                     AttributeModifier.Operation.ADD_NUMBER,
                                     EquipmentSlot.HAND
                             );
-                            meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+                            meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, dummy);
                         }
 
                         meta.addItemFlags(flag);
@@ -917,7 +917,7 @@ public class ItemManager {
                                 AttributeModifier.Operation.ADD_NUMBER,
                                 EquipmentSlot.HAND
                         );
-                        meta.addAttributeModifier(Attribute.GENERIC_ATTACK_DAMAGE, dummy);
+                        meta.addAttributeModifier(Attribute.ATTACK_DAMAGE, dummy);
                     }
 
                     meta.addItemFlags(flag);
@@ -1673,9 +1673,8 @@ public class ItemManager {
 
                         // Kiểm tra độ bền nhỏ hơn hoặc bằng 5
                         if (dura <= 5) {
-                            ThaoGiap(player, armorItem);
                             armorContents[i] = new ItemStack(Material.AIR); // Tháo giáp khỏi slot
-                            player.getInventory().addItem(armorItem); // Thêm giáp vào inventory player
+                            NativeEquipmentListener.returnItem(player, armorItem); // Preserve overflow as a drop
                             player.sendMessage(ChatColor.RED + "DEBUG PLDATAMANAGER: Giáp " + armorItem.getType().name() + " đã bị tháo và thêm vào túi đồ.");
                         }
                     }
@@ -2138,28 +2137,8 @@ public class ItemManager {
     }
 
     public static void applyArmorStats(Player player, ItemStack armor, boolean apply) {
-        UUID playerUUID = player.getUniqueId();
-        Map<String, Number> finalStats = new HashMap<>();
-
-        for (String stat : VALID_STATS) {
-            double base = getStatFromItem(armor, stat);
-            double up = getStatFromItem(armor, stat + "_UP");
-            double total = base + up;
-
-            if (total == 0) continue;
-
-            finalStats.put(stat, total);
-        }
-
-        for (Map.Entry<String, Number> entry : finalStats.entrySet()) {
-            String stat = entry.getKey();
-            double val = entry.getValue().doubleValue();
-
-            boolean increase = apply ? val >= 0 : val < 0;
-            PlayerDataManager.modifyStat(playerUUID, stat, (int) Math.abs(val), increase);
-        }
-
-        SetBonusManager.checkAndApplySetBonuses(player);
+        // Compatibility entry point. The actual inventory is authoritative.
+        NativeEquipmentListener.queue(player);
     }
 
     public static void MacGiap(Player player, ItemStack armor) {
