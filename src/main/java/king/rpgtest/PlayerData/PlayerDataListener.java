@@ -74,6 +74,14 @@ public class PlayerDataListener implements Listener {
     public void onPlayerJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         PlayerDataManager.loadPlayerData(player);
+        if (!player.isOnline()) return;
+        if (king.rpgtest.SelectCharacter.CharacterListener.requiresSelection(player)) {
+            Bukkit.getScheduler().runTask(Main.getPlugin(), () -> {
+                if (player.isOnline() && king.rpgtest.SelectCharacter.CharacterListener.requiresSelection(player))
+                    king.rpgtest.SelectCharacter.CharacterManager.openCharacterGUI(player);
+            });
+            return;
+        }
         if (PlayerDataManager.getCharacterData(player) == null) {
             player.kickPlayer("Không thể tải dữ liệu nhân vật. Vui lòng liên hệ quản trị viên.");
             return;
@@ -323,6 +331,7 @@ public class PlayerDataListener implements Listener {
         }
 
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        if (playerData == null) return;
         int level = playerData.getLEVEL(); // Lấy cấp độ của người chơi
         String playerClass = playerData.getCLASS(); // Lấy lớp của người chơi
 

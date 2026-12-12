@@ -31,17 +31,18 @@ public class CharacterManager {
         int lastCharacterId = playerData.getLastCharacterSelect();
 
         // ===== SLOT ĐÃ TẠO NHÂN VẬT =====
-        int slotIndex = 0;
         for (Map.Entry<Integer, CharacterData> entry : playerData.getCharacters().entrySet()) {
-            if (slotIndex >= maxSlots) break;
+            int slotIndex = entry.getKey() - 1;
+            if (slotIndex < 0 || slotIndex >= maxSlots || entry.getValue() == null) continue;
 
             boolean isSelected = entry.getKey() == lastCharacterId;
             ItemStack characterItem = getCharacterItem(player, entry.getValue(), isSelected);
-            gui.setItem(slotIndex++, characterItem);
+            gui.setItem(slotIndex, characterItem);
         }
 
         // ===== SLOT ĐÃ MỞ NHƯNG CHƯA TẠO =====
-        for (int i = playerData.getCharacters().size() + 1; i <= unlockedSlots; i++) {
+        for (int i = 1; i <= unlockedSlots; i++) {
+            if (playerData.getCharacters().containsKey(i)) continue;
             if (i > maxSlots) break;
 
             ItemStack emptySlot = new ItemStack(Material.NETHER_STAR);
@@ -120,7 +121,7 @@ public class CharacterManager {
     private static String getProgressBar(int current, int max, int totalBars, String symbol, ChatColor color) {
         if (max <= 0) return ChatColor.GRAY + "N/A";
 
-        int filled = Math.min(totalBars, (int) ((double) current / max * totalBars));
+        int filled = Math.max(0, Math.min(totalBars, (int) ((double) current / max * totalBars)));
         return color + symbol.repeat(filled)
                 + ChatColor.GRAY + symbol.repeat(totalBars - filled)
                 + ChatColor.WHITE + " [" + current + "/" + max + "]";

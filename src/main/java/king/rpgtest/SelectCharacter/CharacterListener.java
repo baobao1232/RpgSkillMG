@@ -37,7 +37,8 @@ public class CharacterListener implements Listener {
             return;
         }
 
-        int slot = event.getSlot();
+        if (event.getRawSlot() < 0 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) return;
+        int slot = event.getRawSlot();
         ItemStack clicked = event.getCurrentItem();
 
         // ===== CLICK SLOT LOCKED (PAPER) → MỞ SLOT =====
@@ -57,12 +58,12 @@ public class CharacterListener implements Listener {
 
         // ✅ Tạo nhân vật
         if (clicked != null && clicked.getType() == Material.NETHER_STAR) {
-            createNewCharacter(player, playerData);
+            createNewCharacter(player, playerData, slot + 1);
             return;
         }
 
         // ✅ Chọn / xóa nhân vật
-        if (slot < playerData.getCharacters().size()) {
+        if (playerData.getCharacters().containsKey(slot + 1)) {
             int selectedCharacterId = slot + 1;
 
             if (selectedCharacterId == playerData.getLastCharacterSelect()) {
@@ -71,6 +72,7 @@ public class CharacterListener implements Listener {
             }
 
             if (isShiftClick && isRightClick) {
+                if (requiresSelection(player)) return;
                 if (selectedCharacterId == playerData.getLastCharacterSelect()) {
                     player.sendMessage(ChatColor.RED + "❌ Bạn không thể xóa nhân vật đang sử dụng!");
                     return;
@@ -83,7 +85,7 @@ public class CharacterListener implements Listener {
     }
 
 
-    private void createNewCharacter(Player player, PlayerData playerData) {
+    private void createNewCharacter(Player player, PlayerData playerData, int newId) {
 
         int currentCharacters = playerData.getCharacters().size();
         int unlockedSlots = playerData.getUnlockedSlots();
@@ -100,7 +102,7 @@ public class CharacterListener implements Listener {
             return;
         }
 
-        int newId = currentCharacters + 1;
+        if (newId < 1 || newId > unlockedSlots || newId > maxSlots || playerData.getCharacters().containsKey(newId)) return;
 
         // ===== TẠO NHÂN VẬT (KHÔNG TRỪ POINT) =====
         Stats defaultStats = new Stats(
@@ -108,9 +110,9 @@ public class CharacterListener implements Listener {
                 0, 0, 0, 0, 0, 0, 0, 0
         );
 
-        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
-        Location spawnLocation = Bukkit.getWorld(mainWorld).getSpawnLocation();
-        String defaultInvBase64 = InventoryUtils.toBase64(player.getInventory());
+        Location spawnLocation = PlayerDataManager.resolveSpawn(player);
+        String defaultInvBase64 = playerData.getCharacters().isEmpty() ? InventoryUtils.toBase64(player.getInventory()) : InventoryUtils.emptyBase64(player.getInventory());
+        if (defaultInvBase64 == null) { player.sendMessage("§cKhông thể tạo dữ liệu túi đồ."); return; }
 
         CharacterData newCharacter = new CharacterData(
                 player.getName(),
@@ -128,6 +130,7 @@ public class CharacterListener implements Listener {
         );
 
         playerData.getCharacters().put(newId, newCharacter);
+        PlayerDataManager.saveAccountOnly(playerData);
         player.sendMessage(ChatColor.GREEN + "✅ Nhân vật mới đã được tạo!");
         CharacterManager.openCharacterGUI(player);
     }
@@ -168,13 +171,25 @@ public class CharacterListener implements Listener {
         if (playerData == null) return;
 
         int currentCharacterId = playerData.getLastCharacterSelect();
+        if (requiresSelection(player)) {
+            playerData.setLastCharacterSelect(characterId);
+            PlayerDataManager.loadPlayerData(player);
+            if (!player.isOnline() || PlayerDataManager.getCharacterData(player) == null) return;
+            PlayerDataManager.saveAccountOnly(playerData);
+            PlayerDataListener.setNametag(player);
+            player.closeInventory();
+            player.sendMessage("§aĐã chọn nhân vật!");
+            return;
+        }
 
         // Lưu nhân vật hiện tại
         if (playerData.getCharacters().containsKey(currentCharacterId)) {
             CharacterData currentCharacter = playerData.getCharacters().get(currentCharacterId);
             if (currentCharacter != null) {
                 currentCharacter.setLocation(player.getLocation());
-                currentCharacter.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
+                String encoded = InventoryUtils.toBase64(player.getInventory());
+                if (encoded == null) return;
+                currentCharacter.setInventoryBase64(encoded);
                 currentCharacter.setCURRENTHP((int) player.getHealth());
                 currentCharacter.setCURRENTMP(currentCharacter.getCURRENTMP());
             }
@@ -193,6 +208,7 @@ public class CharacterListener implements Listener {
 
             @Override
             public void run() {
+                if (!player.isOnline()) { this.cancel(); return; }
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     this.cancel();
                     unlockPlayer(player, playerData);
@@ -210,6 +226,7 @@ public class CharacterListener implements Listener {
                     playerData.setLastCharacterSelect(characterId);
                     PlayerDataManager.savePlayerData(playerData, currentCharacterId);
                     PlayerDataManager.loadPlayerData(player);
+                    if (!player.isOnline() || PlayerDataManager.getCharacterData(player) == null) return;
 
                     CharacterData newChar = playerData.getCharacters().get(characterId);
                     if (newChar != null) {
@@ -295,17 +312,61 @@ public class CharacterListener implements Listener {
         }
     }
 
+    public static boolean requiresSelection(Player player) {
+        PlayerData data = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        return data != null && PlayerDataManager.getCharacterData(player) == null;
+    }
+
+    @EventHandler
+    public void onSelectionClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (!(event.getPlayer() instanceof Player player) || !requiresSelection(player)) return;
+        Bukkit.getScheduler().runTask(Main.getPlugin(), () -> {
+            if (player.isOnline() && requiresSelection(player)
+                    && !player.getOpenInventory().getTitle().equals(CharacterManager.SELECT_GUI_TITLE))
+                CharacterManager.openCharacterGUI(player);
+        });
+    }
+    @EventHandler
+    public void onSelectionDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
+        if (event.getWhoClicked() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+    }
+    @EventHandler
+    public void onSelectionInteract(org.bukkit.event.player.PlayerInteractEvent event) {
+        if (requiresSelection(event.getPlayer())) event.setCancelled(true);
+    }
+    @EventHandler
+    public void onSelectionDrop(org.bukkit.event.player.PlayerDropItemEvent event) {
+        if (requiresSelection(event.getPlayer())) event.setCancelled(true);
+    }
+    @EventHandler
+    public void onSelectionPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
+        if (event.getEntity() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+    }
+    @EventHandler
+    public void onSelectionDamage(org.bukkit.event.entity.EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+        if (event instanceof org.bukkit.event.entity.EntityDamageByEntityEvent hit
+                && hit.getDamager() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+    }
+    @EventHandler
+    public void onSelectionCommand(org.bukkit.event.player.PlayerCommandPreprocessEvent event) {
+        if (requiresSelection(event.getPlayer())) {
+            event.setCancelled(true);
+            event.getPlayer().sendMessage("§cBạn phải chọn nhân vật trước.");
+            CharacterManager.openCharacterGUI(event.getPlayer());
+        }
+    }
     @EventHandler
     public void onMoveKhiSelectCharacter(PlayerMoveEvent event) {
         Player player = event.getPlayer();
 
         // Nếu đang locked thì chặn di chuyển
-        if (player.hasMetadata("locked")) {
+        if (player.hasMetadata("locked") || requiresSelection(player)) {
             Location from = event.getFrom();
             Location to = event.getTo();
 
             // Chỉ cancel nếu thực sự di chuyển vị trí (tránh lag khi nhìn)
-            if (from.getX() != to.getX() || from.getZ() != to.getZ() || from.getY() < to.getY()) {
+            if (from.getX() != to.getX() || from.getZ() != to.getZ() || from.getY() != to.getY()) {
                 event.setTo(from); // Khoá tại chỗ, không cho đi/jump
             }
         }

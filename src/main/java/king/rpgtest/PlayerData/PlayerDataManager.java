@@ -99,7 +99,7 @@ public class PlayerDataManager {
         applyPlayerData(player, playerData);
     }
 
-    private static Location resolveSpawn(Player player) {
+    public static Location resolveSpawn(Player player) {
         String name = Main.getPlugin().getConfig().getString("Main-World", "world");
         World world = name == null || name.isBlank() ? null : Bukkit.getWorld(name);
         if (world == null && player != null) world = player.getWorld();
@@ -110,41 +110,7 @@ public class PlayerDataManager {
 
     private static PlayerData createNewPlayerData(Player player) {
 
-        Location spawn = resolveSpawn(player);
-
-        Stats stats = new Stats(
-                1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0
-        );
-
-        Map<String, Integer> elements = new HashMap<>();
-        elements.put("FIRE", 0);
-        elements.put("ICE", 0);
-        elements.put("POISON", 0);
-        elements.put("WILTED", 0);
-
-        CharacterData cd = new CharacterData(
-                player.getName(),
-                "NEWBIE",
-                new ArrayList<>(),
-                1,
-                0,
-                100,
-                stats,
-                new HashMap<>(),
-                10,
-                5,
-                10,
-                5,
-                elements,
-                new HashMap<>(),
-                0,
-                100,
-                spawn,
-                InventoryUtils.toBase64(player.getInventory())
-        );
-
         Map<Integer, CharacterData> characters = new HashMap<>();
-        characters.put(1, cd);
 
         Map<Integer, String> deathInv = new HashMap<>();
         deathInv.put(0, "1000000");
@@ -162,7 +128,7 @@ public class PlayerDataManager {
                 1000000,
                 deathInv,
                 new ArrayList<>(),
-                1,
+                0,
                 0,
                 3 // unlockedSlots default
         );
@@ -177,14 +143,17 @@ public class PlayerDataManager {
 
         CharacterData cd = data.getCharacters().get(data.getLastCharacterSelect());
         if (cd == null) {
-            player.sendMessage(ChatColor.RED + "❌ Không tìm thấy dữ liệu nhân vật.");
             return;
         }
 
         // INVENTORY
-        player.getInventory().clear();
-        if (cd.getInventoryBase64() != null) {
-            InventoryUtils.fromBase64(player.getInventory(), cd.getInventoryBase64());
+        String encoded = cd.getInventoryBase64();
+        if (encoded == null || encoded.isBlank()) {
+            // Legacy uninitialized inventory: keep live items, never clear them.
+        } else if (!InventoryUtils.tryRestore(player.getInventory(), encoded)) {
+            playerDataCache.remove(player.getUniqueId());
+            player.kickPlayer("Dữ liệu túi đồ lỗi. Liên hệ quản trị viên để khôi phục.");
+            return;
         }
 
         // HP
@@ -345,6 +314,15 @@ public class PlayerDataManager {
         }
     }
 
+    public static void saveAccountOnly(PlayerData data) {
+        if (!playerFolder.exists()) playerFolder.mkdirs();
+        try {
+            Files.writeString(new File(playerFolder, data.getUUID() + ".json").toPath(), gson.toJson(data), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            Bukkit.getLogger().severe("Cannot save character account: " + e.getMessage());
+        }
+    }
+
     public static void savePlayerData(PlayerData playerData, int previousCharacterId) {
         UUID playerUUID = playerData.getUUID();
 
@@ -370,7 +348,8 @@ public class PlayerDataManager {
             // Lưu inventory của nhân vật trước khi đổi
             CharacterData previousCharacter = playerData.getCharacters().get(previousCharacterId);
             if (previousCharacter != null && player != null) {
-                previousCharacter.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
+                String encoded = InventoryUtils.toBase64(player.getInventory());
+                if (encoded != null) previousCharacter.setInventoryBase64(encoded);
                 Bukkit.getLogger().info("💾 [DEBUG] Final inventory save for character ID " + previousCharacterId + " -> " + previousCharacter.getNAME());
             }
 
@@ -456,7 +435,8 @@ public class PlayerDataManager {
 
                 if (characterData != null) {
                     characterData.setLocation(player.getLocation());
-                    characterData.setInventoryBase64(InventoryUtils.toBase64(player.getInventory()));
+                    String encoded = InventoryUtils.toBase64(player.getInventory());
+                    if (encoded != null) characterData.setInventoryBase64(encoded);
                     characterData.setCURRENTHP((int) player.getHealth()); // ✅ Lưu HP hiện tại
                     characterData.setCURRENTMP(characterData.getCURRENTMP());
                 }else{
@@ -1750,7 +1730,7 @@ public class PlayerDataManager {
             if (data.getHorseInventory() == null) data.setHorseInventory(new ArrayList<>());
 
             if (!data.getCharacters().containsKey(data.getLastCharacterSelect())) {
-                data.setLastCharacterSelect(1);
+                data.setLastCharacterSelect(0);
             }
 
             if (data.getUnlockedSlots() <= 0) data.setUnlockedSlots(2);
