@@ -48,7 +48,14 @@ public class ConfigManager {
     public static FileConfiguration getCustomConfig(String fileName) {
         File file = new File(plugin.getDataFolder() + "/skills", fileName + ".yml");
         if (!file.exists()) {
-            plugin.saveResource("skills/" + fileName + ".yml", false);
+            String resource = "skills/" + fileName + ".yml";
+            if (plugin.getResource(resource) != null) {
+                plugin.saveResource(resource, false);
+            } else {
+                plugin.getLogger().warning("Missing skill configuration: " + resource
+                        + ". Existing skills are not modified; this class has no configured skills.");
+                return new YamlConfiguration();
+            }
         }
         return YamlConfiguration.loadConfiguration(file);
     }
@@ -70,7 +77,9 @@ public class ConfigManager {
         File folder = new File(plugin.getDataFolder(), "skills");
         if (!folder.exists()) folder.mkdirs();
 
-        for (File file : folder.listFiles()) {
+        File[] files = folder.listFiles();
+        if (files == null) return;
+        for (File file : files) {
             if (file.getName().endsWith(".yml")) {
                 String key = file.getName().replace(".yml", "");
                 skillConfigs.put(key, YamlConfiguration.loadConfiguration(file)); // Ghi đè chắc chắn

@@ -58,7 +58,8 @@ public class SkillManager {
 
 
     public static void initializeSkills() {
-        Map<String, Class<? extends Skill>> skillClasses = new HashMap<>();
+        skillsList.clear();
+        Map<String, Class<? extends Skill>> skillClasses = new LinkedHashMap<>();
         skillClasses.put("MUCSU", MucSuSkills.class);
         skillClasses.put("KIEMKHACH", KiemKhachSkills.class);
         skillClasses.put("PHAPSUNGUYENTO", PhapSuNguyenToSkills.class);
@@ -70,7 +71,7 @@ public class SkillManager {
         skillClasses.put("NEWBIE", NewbieSkills.class);
 
         for (String classKey : skillClasses.keySet()) {
-            loadSkillsFromYAML(classKey.toLowerCase(), classKey, skillClasses.get(classKey));
+            loadSkillsFromYAML(classKey.toLowerCase(Locale.ROOT), classKey, skillClasses.get(classKey));
         }
     }
 

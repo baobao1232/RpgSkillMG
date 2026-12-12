@@ -81,9 +81,9 @@ public class Main extends JavaPlugin {
         long startTime = System.currentTimeMillis();
         getLogger().info("🔄 Đang khởi động RPGTEST...");
 
+        instance = this;
         ConfigManager.setup(this);
         loadMessage();
-        instance = this;
 
         if (!setupDependencies()) {
             getLogger().severe("❌ Missing dependencies! Disabling plugin...");
@@ -91,7 +91,7 @@ public class Main extends JavaPlugin {
             return;
         }
 
-        getLogger().info("✅ License OK. Đang bật plugin...");
+        getLogger().info("Dependencies checked. Starting RPGTest...");
 
         saveDefaultConfig();
         validateConfig();
@@ -113,7 +113,7 @@ public class Main extends JavaPlugin {
         registerCommandsAndEvents();
 
         // Async player data loading
-        updatePlayerDataAsync();
+        updatePlayerData();
         checkArmorEquipEventPlugin();
 
         // PlaceholderAPI
@@ -136,16 +136,17 @@ public class Main extends JavaPlugin {
         // Cleanup players - CHUYỂN THÀNH ĐỒNG BỘ
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID playerId = player.getUniqueId();
+            if (skillManager == null) break;
             ItemListener.removePlayerStats(playerId);
             ItemListener.clearhash(player);
-            trieuHoiSuListener.onPlayerQuit(player);
+            if (trieuHoiSuListener != null) trieuHoiSuListener.onPlayerQuit(player);
         }
 
         // Save data
-        PlayerDataManager.saveAllPlayerDataToJson();
+        if (skillManager != null) PlayerDataManager.saveAllPlayerDataToJson();
 
         // Cleanup resources
-        cleanupResources();
+        if (itemSkinManager != null) cleanupResources();
 
         if (movementBlocker != null) {
             movementBlocker.unregister();
@@ -155,7 +156,7 @@ public class Main extends JavaPlugin {
             npcSkillSystem.onDisable();
         }
 
-        npcManager.deleteAllNPCs();
+        if (npcManager != null) npcManager.deleteAllNPCs();
 
         instance = null;
 
@@ -272,9 +273,9 @@ public class Main extends JavaPlugin {
 
     // ========== Component Initialization ==========
     private void initializeComponents() {
-        ItemManager itemManager = new ItemManager(this);
-        HorseManager horseManager = new HorseManager(this);
-        skillManager = new SkillManager(this);
+        ItemManager itemManager = pluginContext.getItemManager();
+        HorseManager horseManager = pluginContext.getHorseManager();
+        skillManager = pluginContext.getSkillManager();
 
         // Start tasks with proper error handling
         startTasksSafely(itemManager, horseManager);
@@ -300,9 +301,9 @@ public class Main extends JavaPlugin {
 
     // ========== Command and Event Registration ==========
     private void registerCommandsAndEvents() {
-        PartyManager partyManager = new PartyManager(this);
-        ItemManager itemManager = new ItemManager(this);
-        HorseManager horseManager = new HorseManager(this);
+        PartyManager partyManager = pluginContext.getPartyManager();
+        ItemManager itemManager = pluginContext.getItemManager();
+        HorseManager horseManager = pluginContext.getHorseManager();
 
         // Register commands
         registerCommands(partyManager, itemManager, horseManager);
@@ -332,12 +333,14 @@ public class Main extends JavaPlugin {
             for (Map.Entry<String, Object> entry : commands.entrySet()) {
                 if (getCommand(entry.getKey()) != null) {
                     getCommand(entry.getKey()).setExecutor((org.bukkit.command.CommandExecutor) entry.getValue());
+                } else {
+                    getLogger().warning("Missing command in plugin.yml: " + entry.getKey());
                 }
             }
 
             getLogger().info("✅ Đã đăng ký " + commands.size() + " commands");
         } catch (Exception e) {
-            getLogger().severe("❌ Lỗi khi đăng ký commands: " + e.getMessage());
+            throw new IllegalStateException("Failed to register RPG commands", e);
         }
     }
 
@@ -367,7 +370,7 @@ public class Main extends JavaPlugin {
 
             getLogger().info("✅ Đã đăng ký tất cả events - Tối ưu mượt mà");
         } catch (Exception e) {
-            getLogger().severe("❌ Lỗi khi đăng ký events: " + e.getMessage());
+            throw new IllegalStateException("Failed to register RPG events", e);
         }
     }
 
@@ -389,34 +392,12 @@ public class Main extends JavaPlugin {
     }
 
     // ========== Async Player Data Loading ==========
-    private void updatePlayerDataAsync() {
-        Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
-            List<Player> onlinePlayers = new ArrayList<>(Bukkit.getOnlinePlayers());
-            int loadedCount = 0;
-
-            for (Player player : onlinePlayers) {
-                UUID playerUUID = player.getUniqueId();
-                if (!PlayerDataManager.getPlayerDataCache().containsKey(playerUUID)) {
-                    // Load on main thread to avoid async issues
-                    Bukkit.getScheduler().runTask(this, () -> {
-                        PlayerDataManager.loadPlayerData(player);
-                    });
-                    loadedCount++;
-
-                    // Small delay to prevent overwhelming the server
-                    try {
-                        Thread.sleep(10);
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        break;
-                    }
-                }
+    private void updatePlayerData() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            if (!PlayerDataManager.getPlayerDataCache().containsKey(player.getUniqueId())) {
+                PlayerDataManager.loadPlayerData(player);
             }
-
-            if (loadedCount > 0) {
-                getLogger().info("✅ Đã tải dữ liệu cho " + loadedCount + " người chơi");
-            }
-        });
+        }
     }
 
     // ========== Resource Management ==========
@@ -424,10 +405,10 @@ public class Main extends JavaPlugin {
         try {
             // Save skin data async
             if (itemSkinManager != null) {
-                Bukkit.getScheduler().runTaskAsynchronously(this, () -> {
-                    itemSkinManager.saveAll();
-                });
+                itemSkinManager.saveAll();
             }
+
+            if (marketSkinManager != null) marketSkinManager.saveAll();
 
             // Cleanup other resources
             PlayerDataManager.removeAllHolograms();
@@ -448,7 +429,7 @@ public class Main extends JavaPlugin {
     // ========== Configuration Validation ==========
     private void validateConfig() {
         List<String> requiredSections = Arrays.asList(
-                "database", "economy", "skills", "items", "classes"
+                "levels", "gui", "item_lore", "item_horse"
         );
 
         List<String> missingSections = new ArrayList<>();

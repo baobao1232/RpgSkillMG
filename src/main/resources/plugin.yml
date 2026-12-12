@@ -67,3 +67,8 @@ commands:
     description: Spawn an NPC with specific class and skills
     usage: /<command> <class> <name> [level]
     permission: rpgtest.npc
+
+  vantieu:
+    description: Van tieu (reserved)
+    usage: /vantieu
+    permission: rpgtest.vantieu
