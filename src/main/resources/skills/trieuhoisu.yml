@@ -1,0 +1,23 @@
+trieuhoisoi:
+  name: "Triệu Hồi Sói"
+  level: 10
+  mana_cost: 3
+  damage: 5
+  cooldown: 5
+  class: "trieuhoisu"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "LLL"
+
+trieuhoigriffin:
+  name: "Triệu Hồi Griffin"
+  level: 10
+  mana_cost: 3
+  damage: 5
+  cooldown: 5
+  class: "trieuhoisu"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "LLR"

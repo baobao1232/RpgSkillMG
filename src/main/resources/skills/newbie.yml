@@ -1,0 +1,41 @@
+chandong:
+  name: "Chấn Động"
+  level: 1
+  mana_cost: 3
+  damage: 5
+  cooldown: 3
+  class: "newbie"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRR"
+
+thuathuoimau:
+  name: "Thuật Hồi Máu"
+  level: 3
+  mana_cost: 0
+  damage: 10
+  cooldown: 10
+  class: "newbie"
+  skill_level: 1
+  max_level: 2
+  model_id: 123
+  skill_order: "RLRL"
+  prerequisites:
+    Skill: "Chấn Động"
+    Level: 5
+
+xungkich:
+  name: "Xung Kích"
+  level: 5
+  mana_cost: 9
+  damage: 7
+  cooldown: 7
+  class: "newbie"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "RLL"
+  prerequisites:
+    Skill: "Thuật Hồi Máu"
+    Level: 2

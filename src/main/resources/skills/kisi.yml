@@ -1,0 +1,146 @@
+lacphuongkich:
+  name: "Lạc Phượng Kích"
+  level: 11
+  mana_cost: 4
+  damage: 20
+  cooldown: 4
+  class: "kisi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRL"
+
+thuankich:
+  name: "Thuẫn Kích"
+  level: 16
+  mana_cost: 3
+  damage: 9
+  cooldown: 8
+  class: "kisi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRL"
+  prerequisites:
+    Skill: "Lạc Phượng Kích"
+    Level: 5
+
+gamru:
+  name: "Gầm Rú"
+  level: 25
+  mana_cost: 0
+  damage: 23
+  cooldown: 15
+  class: "kisi"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "RRLR"
+  prerequisites:
+    Skill: "Thuẫn Kích"
+    Level: 5
+
+khieukhich:
+  name: "Khiêu Khích"
+  level: 29
+  mana_cost: 0
+  damage: 28
+  cooldown: 20
+  class: "kisi"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LLRL"
+  prerequisites:
+    Skill: "Gầm Rú"
+    Level: 3
+
+cothu:
+  name: "Cố Thủ"
+  level: 33
+  mana_cost: 0
+  damage: 0
+  cooldown: 0
+  class: "kisi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: ""
+  prerequisites:
+    Skill: "Thuẫn Kích"
+    Level: 5
+
+tinhthankisi:
+  name: "Tinh Thần Kị Sĩ"
+  level: 35
+  mana_cost: 0
+  damage: 200
+  cooldown: 30
+  class: "kisi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RLLR"
+  prerequisites:
+    Skill: "Gầm Rú"
+    Level: 3
+
+anhdungbatnhay:
+  name: "Anh Dũng Bật Nhảy"
+  level: 39
+  mana_cost: 8
+  damage: 40
+  cooldown: 40
+  class: "kisi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRLLR"
+  prerequisites:
+    Skill: "Khiêu Khích"
+    Level: 3
+
+thuanphan:
+  name: "Thuẫn Phản"
+  level: 42
+  mana_cost: 0
+  damage: 40
+  cooldown: 35
+  class: "kisi"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "RRLRL"
+  prerequisites:
+    Skill: "Lạc Phượng Kích"
+    Level: 5
+
+phancongbaotap:
+  name: "Phản Công Bão Táp"
+  level: 45
+  mana_cost: 0
+  damage: 45
+  cooldown: 48
+  class: "kisi"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LLRLR"
+  prerequisites:
+    Skill: "Tinh Thần Kị Sĩ"
+    Level: 5
+
+tinhnhunuocdong:
+  name: "Tĩnh Như Nước Đọng"
+  level: 50
+  mana_cost: 0
+  damage: 220
+  cooldown: 60
+  class: "kisi"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LRRLL"
+  prerequisites:
+    Skill: "Khiêu Khích"
+    Level: 3

@@ -1,0 +1,147 @@
+hoadiembaodan:
+  name: "Hoả Diễm Bạo Đạn"
+  level: 10
+  mana_cost: 4
+  damage: 3
+  cooldown: 10
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 10
+  model_id: 123
+  skill_order: "RRR"
+  sound: "ENTITY_BLAZE_SHOOT"
+
+vongquangdien:
+  name: "Vòng Quang Điện"
+  level: 15
+  mana_cost: 10
+  damage: 15
+  cooldown: 3
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 6
+  model_id: 123
+  skill_order: "RLR"
+  prerequisites:
+    Skill: "Hoả Diễm Bạo Đạn"
+    Level: 10
+
+amdaphianh:
+  name: "Ám Dạ Phi Ảnh"
+  level: 20
+  mana_cost: 15
+  damage: 17
+  cooldown: 0
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "RLL"
+  prerequisites:
+    Skill: "Vòng Quang Điện"
+    Level: 6
+
+chuyentamtoanphan:
+  name: "Chuyên Tâm Toàn Phần"
+  level: 25
+  mana_cost: 25
+  damage: 0
+  cooldown: 35
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 9
+  model_id: 123
+  skill_order: "RLRR"
+  prerequisites:
+    Skill: "Ám Dạ Phi Ảnh"
+    Level: 7
+
+dichchuyen:
+  name: "Dịch Chuyển"
+  level: 32
+  mana_cost: 35
+  damage: 25
+  cooldown: 1 #50
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 9
+  model_id: 123
+  skill_order: "RRLR"
+  prerequisites:
+    Skill: "Vòng Quang Điện"
+    Level: 6
+
+muasaobang:
+  name: "Mưa Sao Băng"
+  level: 30
+  mana_cost: 35
+  damage: 30
+  cooldown: 0
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRLLR"
+  prerequisites:
+    Skill: "Tinh Hoa Pháp Thuật"
+    Level: 10
+
+tinhhoaphapthuat:
+  name: "Tinh Hoa Pháp Thuật"
+  level: 40
+  mana_cost: 0
+  damage: 0
+  cooldown: 0
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 10
+  model_id: 123
+  skill_order: ""
+  prerequisites:
+    Skill: "Chuyên Tâm Toàn Phần"
+    Level: 9
+
+diangucsamsét:
+  name: "Địa Ngục Sấm Sét"
+  level: 45
+  mana_cost: 20
+  damage: 30
+  cooldown: 7
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "LLRLR"
+  prerequisites:
+    Skill: "Hoả Diễm Bạo Đạn"
+    Level: 10
+
+khongdotuyetdoi:
+  name: "Không Độ Tuyệt Đối"
+  level: 49
+  mana_cost: 30
+  damage: 40
+  cooldown: 0
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "RLRRL"
+  prerequisites:
+    Skill: "Mưa Sao Băng"
+    Level: 1
+
+lietdiemxungkich:
+  name: "Liệt Diễm Xung Kích"
+  level: 55
+  mana_cost: 50
+  damage: 50
+  cooldown: 10
+  class: "phapsunguyento"
+  skill_level: 1
+  max_level: 6
+  model_id: 123
+  skill_order: "RRLRL"
+  prerequisites:
+    Skill: "Chuyên Tâm Toàn Phần"
+    Level: 9

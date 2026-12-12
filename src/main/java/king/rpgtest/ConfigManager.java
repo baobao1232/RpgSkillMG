@@ -46,23 +46,32 @@ public class ConfigManager {
     }
 
     public static FileConfiguration getCustomConfig(String fileName) {
-        File file = new File(plugin.getDataFolder() + "/skills", fileName + ".yml");
+        String resource = "skills/" + fileName + ".yml";
+        File file = new File(plugin.getDataFolder(), resource);
         if (!file.exists()) {
-            String resource = "skills/" + fileName + ".yml";
             try (java.io.InputStream bundled = plugin.getResource(resource)) {
-            if (bundled != null) {
+                if (bundled == null) {
+                    plugin.getLogger().warning("Missing skill configuration: " + resource);
+                    return new YamlConfiguration();
+                }
                 plugin.saveResource(resource, false);
-            } else {
-                plugin.getLogger().warning("Missing skill configuration: " + resource
-                        + ". Existing skills are not modified; this class has no configured skills.");
-                return new YamlConfiguration();
-            }
-            } catch (java.io.IOException e) {
-                plugin.getLogger().warning("Unable to read skill resource " + resource + ": " + e.getMessage());
+                plugin.getLogger().info("Exported default skill configuration: " + resource);
+            } catch (java.io.IOException | IllegalArgumentException e) {
+                plugin.getLogger().warning("Unable to export " + resource + ": " + e.getMessage());
                 return new YamlConfiguration();
             }
         }
-        return YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration loaded = new YamlConfiguration();
+        try {
+            loaded.load(file);
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException e) {
+            plugin.getLogger().severe("Invalid skill configuration " + resource + ": " + e.getMessage());
+            return new YamlConfiguration();
+        }
+        // Preserve every existing file, including intentional disabled skills.
+        skillConfigs.put(fileName, loaded);
+        plugin.getLogger().info("Loaded " + loaded.getKeys(false).size() + " skill entries from " + resource);
+        return loaded;
     }
 
     public static void loadMessageConfig() {

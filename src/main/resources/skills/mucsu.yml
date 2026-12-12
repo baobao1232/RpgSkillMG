@@ -1,0 +1,146 @@
+songanhsang:
+  name: "Sóng Ánh Sáng"
+  level: 10
+  mana_cost: 5
+  damage: 5
+  cooldown: 4
+  class: "mucsu"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRL"
+
+haoquanghomenh:
+  name: "Hào Quang Hộ Mệnh"
+  level: 13
+  mana_cost: 0
+  damage: 15
+  cooldown: 10
+  class: "mucsu"
+  skill_level: 1
+  max_level: 3
+  model_id: 001001
+  skill_order: ""
+  prerequisites:
+    Skill: "Sóng Ánh Sáng"
+    Level: 5
+
+thanhquangtriliẹu:
+  name: "Thánh Quang Trị Liệu"
+  level: 17
+  mana_cost: 0
+  damage: 19
+  cooldown: 12
+  class: "mucsu"
+  skill_level: 1
+  max_level: 6
+  model_id: 123
+  skill_order: "RRL"
+  prerequisites:
+    Skill: "Hào Quang Hộ Mệnh"
+    Level: 3
+
+thienphat:
+  name: "Thiên Phạt"
+  level: 25
+  mana_cost: 7
+  damage: 27
+  cooldown: 20
+  class: "mucsu"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RLLR"
+  prerequisites:
+    Skill: "Thánh Quang Trị Liệu"
+    Level: 6
+
+anhsangphuoclanh:
+  name: "Ánh Sáng Phước Lành"
+  level: 29
+  mana_cost: 0
+  damage: 25
+  cooldown: 29
+  class: "mucsu"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "RRLR"
+  prerequisites:
+    Skill: "Thiên Phạt"
+    Level: 5
+
+loichucphuoc:
+  name: "Lời Chúc Phúc Của Thần"
+  level: 35
+  mana_cost: 0
+  damage: 32
+  cooldown: 30
+  class: "mucsu"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LLRL"
+  prerequisites:
+    Skill: "Ánh Sáng Phước Lành"
+    Level: 7
+
+linhonbatdiet:
+  name: "Linh Hồn Bất Diệt"
+  level: 39
+  mana_cost: 0
+  damage: 64
+  cooldown: 60
+  class: "mucsu"
+  skill_level: 1
+  max_level: 2
+  model_id: 123
+  skill_order: "LRLRR"
+  prerequisites:
+    Skill: "Lời Chúc Phúc Của Thần"
+    Level: 3
+
+khuchatrunuthan:
+  name: "Khúc Hát Ru Nữ Thần"
+  level: 42
+  mana_cost: 0
+  damage: 40
+  cooldown: 39
+  class: "mucsu"
+  skill_level: 1
+  max_level: 4
+  model_id: 123
+  skill_order: "RLLRL"
+  prerequisites:
+    Skill: "Linh Hồn Bất Diệt"
+    Level: 2
+
+ngonluathanthanh:
+  name: "Ngọn Lửa Thần Thánh"
+  level: 45
+  mana_cost: 0
+  damage: 47
+  cooldown: 50
+  class: "mucsu"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRRLL"
+  prerequisites:
+    Skill: "Khúc Hát Ru Nữ Thần"
+    Level: 4
+
+thanhquang:
+  name: "Thánh Quang"
+  level: 51
+  mana_cost: 13
+  damage: 64
+  cooldown: 70
+  class: "mucsu"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RLRRLL"
+  prerequisites:
+    Skill: "Ngọn Lửa Thần Thánh"
+    Level: 5

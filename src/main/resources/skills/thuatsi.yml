@@ -1,0 +1,149 @@
+baoliethoa:
+  name: "Bạo Liệt Hoả"
+  level: 13
+  mana_cost: 4
+  damage: 7
+  cooldown: 5
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 8
+  model_id: 123
+  skill_order: "LLL"
+
+bonglua:
+  name: "Bóng Lửa"
+  level: 18
+  mana_cost: 3
+  damage: 15
+  cooldown: 9
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "LLR"
+  prerequisites:
+    Skill: "Bạo Liệt Hoả"
+    Level: 8
+
+tutinhquanglao:
+  name: "Tứ Tinh Quang Lao"
+  level: 25
+  mana_cost: 0
+  damage: 25
+  #cooldown: 30
+  cooldown: 0
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LLRL"
+  prerequisites:
+    Skill: "Bóng Lửa"
+    Level: 7
+
+huyetphe:
+  name: "Huyết Phệ"
+  level: 30
+  mana_cost: 4
+  damage: 28
+  #cooldown: 30
+  cooldown: 0
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: ""
+  prerequisites:
+    Skill: "Tứ Tinh Quang Lao"
+    Level: 5
+
+muitennguyenrua:
+  name: "Mũi Tên Nguyền Rủa"
+  level: 35
+  mana_cost: 5
+  damage: 39
+  #cooldown: 39
+  cooldown: 0
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRL"
+  prerequisites:
+    Skill: "Huyết Phệ"
+    Level: 5
+
+tamthucsieuviet:
+  name: "Tâm Thức Siêu Việt"
+  level: 39
+  mana_cost: 0
+  damage: 60
+  cooldown: 50
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRLRL"
+  prerequisites:
+    Skill: "Mũi Tên Nguyền Rủa"
+    Level: 5
+
+huyetlinhthuat:
+  name: "Huyết Linh Thuật"
+  level: 43
+  mana_cost: 47
+  damage: 1
+  cooldown: 1
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRL"
+  prerequisites:
+    Skill: "Tâm Thức Siêu Việt"
+    Level: 5
+
+quyam:
+  name: "Quỷ Ám"
+  level: 47
+  mana_cost: 3
+  damage: 47
+  cooldown: 49
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LLRLR"
+  prerequisites:
+    Skill: "Huyết Linh Thuật"
+    Level: 5
+
+uhondeobam:
+  name: "U Hồn Đeo Bám"
+  level: 49
+  mana_cost: 1
+  damage: 1
+  cooldown: 1
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRLLR"
+  prerequisites:
+    Skill: "Quỷ Ám"
+    Level: 5
+
+canhcuatuvong:
+  name: "Cánh Cửa Tử Vong"
+  level: 55
+  mana_cost: 14
+  damage: 64
+  cooldown: 80
+  class: "thuatsi"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRRLRL"
+  prerequisites:
+    Skill: "U Hồn Đeo Bám"
+    Level: 5

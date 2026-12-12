@@ -1,0 +1,176 @@
+phanhoatien:
+  name: "Phẫn Hoả Tiễn"
+  level: 10
+  mana_cost: 3
+  damage: 5
+  cooldown: 5
+  class: "xathu"
+  skill_level: 1
+  max_level: 7
+  model_id: 1231
+  skill_order: "LRL"
+
+# liethoatien:
+#   name: "Liệt Hoả Tiễn"
+#   level: 10
+#   mana_cost: 3
+#   damage: 5
+#   cooldown: 5
+#   class: "xathu"
+#   skill_level: 1
+#   max_level: 7
+#   model_id: 1231
+#   skill_order: "LRRL"
+#   prerequisites:
+#     Skill: "Phẫn Hoả Tiễn"
+#     Level: 7
+
+loankichtien:
+  name: "Loạn Kích Tiễn"
+  level: 15
+  mana_cost: 3
+  damage: 7
+  cooldown: 3
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: "LRR"
+  prerequisites:
+    Skill: "Phẫn Hoả Tiễn"
+    Level: 7
+
+conthinhno:
+  name: "Cơn Thịnh Nộ"
+  level: 18
+  mana_cost: 0
+  damage: 10
+  cooldown: 5
+  class: "xathu"
+  skill_level: 1
+  max_level: 3
+  model_id: 1231
+  skill_order: "LLR"
+  prerequisites:
+    Skill: "Loạn Kích Tiễn"
+    Level: 5
+
+lienhoantien:
+  name: "Liên Hoàn Tiễn"
+  level: 25
+  mana_cost: 3
+  damage: 13
+  cooldown: 8
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: "LRLL"
+  prerequisites:
+    Skill: "Cơn Thịnh Nộ"
+    Level: 3
+
+khongchehoalu:
+  name: "Khống Chế Hoả Lực"
+  level: 30
+  mana_cost: 0
+  damage: 20
+  cooldown: 15
+  class: "xathu"
+  skill_level: 1
+  max_level: 4
+  model_id: 1231
+  skill_order: "LRRLL"
+  prerequisites:
+    Skill: "Liên Hoàn Tiễn"
+    Level: 5
+
+bocpha:
+  name: "Bộc Phá"
+  level: 33
+  mana_cost: 5
+  damage: 10
+  cooldown: 5
+  class: "xathu"
+  skill_level: 1
+  max_level: 3
+  model_id: 1231
+  skill_order: "LLRR"
+  prerequisites:
+    Skill: "Khống Chế Hoả Lực"
+    Level: 4
+
+khithebungno:
+  name: "Khí Thế Bùng Nổ"
+  level: 35
+  mana_cost: 0
+  damage: 0
+  cooldown: 0
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: ""
+  prerequisites:
+    Skill: "Bộc Phá"
+    Level: 3
+
+xuyenvantien:
+  name: "Xuyên Vân Tiễn"
+  level: 38
+  mana_cost: 0
+  damage: 15
+  cooldown: 10
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: "LRRR"
+  prerequisites:
+    Skill: "Khí Thế Bùng Nổ"
+    Level: 5
+
+viemtientruytung:
+  name: "Viêm Tiễn Truy Tung"
+  level: 40
+  mana_cost: 5
+  damage: 30
+  cooldown: 12
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: "LRRL"
+  prerequisites:
+    Skill: "Xuyên Vân Tiễn"
+    Level: 5
+
+# trongluctien:
+#   name: "Trọng Lực Tiễn"
+#   level: 43
+#   mana_cost: 2
+#   damage: 35
+#   cooldown: 1
+#   class: "xathu"
+#   skill_level: 1
+#   max_level: 5
+#   model_id: 1231
+#   skill_order: "LLRL"
+#   prerequisites:
+#     Skill: "Viêm Tiễn Truy Tung"
+#     Level: 5
+
+thienhoaloantien:
+  name: "Thiên Hoả Loạn Tiễn"
+  level: 45
+  mana_cost: 7
+  damage: 45
+  cooldown: 15
+  class: "xathu"
+  skill_level: 1
+  max_level: 5
+  model_id: 1231
+  skill_order: "LLRRLR"
+  prerequisites:
+    Skill: "Viêm Tiễn Truy Tung"
+    Level: 5

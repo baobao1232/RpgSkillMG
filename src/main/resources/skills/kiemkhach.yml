@@ -1,0 +1,146 @@
+xienlien:
+  name: "Xiên Liên"
+  level: 10
+  mana_cost: 3
+  damage: 5
+  cooldown: 5
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LLL"
+
+tamdoantram:
+  name: "Tam Đoạn Trảm"
+  level: 43
+  mana_cost: 15
+  damage: 23
+  cooldown: 5
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRRL"
+  prerequisites:
+    Skill: "Xiên Liên"
+    Level: 5
+
+rutdaotram:
+  name: "Rút Đao Trảm"
+  level: 35
+  mana_cost: 15
+  damage: 13
+  cooldown: 5
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "RRLR"
+  prerequisites:
+    Skill: "Tam Đoạn Trảm"
+    Level: 5
+
+damlienchop:
+  name: "Đâm Liên Chớp"
+  level: 15
+  mana_cost: 7
+  damage: 10
+  cooldown: 3
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 4
+  model_id: 123
+  skill_order: "LRL"
+  prerequisites:
+    Skill: "Rút Đao Trảm"
+    Level: 5
+
+hoiphongthuc:
+  name: "Hồi Phong Thức"
+  level: 22
+  mana_cost: 12
+  damage: 13
+  cooldown: 5
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LLRR"
+  prerequisites:
+    Skill: "Tam Đoạn Trảm"
+    Level: 5
+
+kiemdinthienha:
+  name: "Kiếm Định Thiên Hạ"
+  level: 25
+  mana_cost: 20
+  damage: 60
+  cooldown: 0
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LLLR"
+  prerequisites:
+    Skill: "Rút Đao Trảm"
+    Level: 5
+
+nganquanglacnhan:
+  name: "Ngân Quang Lạc Nhẫn"
+  level: 29
+  mana_cost: 17
+  damage: 15
+  cooldown: 7
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 3
+  model_id: 123
+  skill_order: "LRLR"
+  prerequisites:
+    Skill: "Đâm Liên Chớp"
+    Level: 4
+
+luutinhthuc:
+  name: "Lưu Tinh Thức"
+  level: 33
+  mana_cost: 20
+  damage: 15
+  cooldown: 0
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: "LRRR"
+  prerequisites:
+    Skill: "Xiên Liên"
+    Level: 5
+
+kiemvutinhtong:
+  name: "Kiếm Vũ Tinh Thông"
+  level: 39
+  mana_cost: 0
+  damage: 0
+  cooldown: 0
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 5
+  model_id: 123
+  skill_order: ""
+  prerequisites:
+    Skill: "Kiếm Định Thiên Hạ"
+    Level: 5
+
+luoikiembaotap:
+  name: "Lưỡi Kiếm Bão Táp"
+  level: 50
+  mana_cost: 25
+  damage: 30
+  cooldown: 7
+  class: "kiemkhach"
+  skill_level: 1
+  max_level: 7
+  model_id: 123
+  skill_order: "RLRRLR"
+  prerequisites:
+    Skill: "Ngân Quang Lạc Nhẫn"
+    Level: 3
