@@ -58,6 +58,7 @@ public class NPCManager {
             npcCooldowns.put(npcUser, new HashMap<>());
             npcActionCooldowns.put(npcUser, 0);
 
+            if(npcEntity instanceof Player p)CompanionAI.equip(p,npcUser);
             // Start AI behavior
             startNPCAI(npcUser);
 
@@ -163,7 +164,9 @@ public class NPCManager {
         List<Skill> classSkills = NPCClassSkills.getSkillsForClass(npcUser.getClassName());
 
         for (Skill skill : classSkills) {
-            npcUser.setSkillLevel(skill.getName(), 1); // Learn at level 1
+            if(skill.getLevelRequired()>npcUser.getLevel())continue;
+            npcUser.setSkillLevel(skill.getName(), 1);
+            npcUser.setSkillLevel(SkillManager.extractName(skill.getName()),1);
             Bukkit.getLogger().info("NPC " + npcUser.getName() + " learned: " + skill.getName());
         }
     }

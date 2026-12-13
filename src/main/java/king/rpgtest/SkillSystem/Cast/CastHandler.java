@@ -57,7 +57,7 @@ public class CastHandler {
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{
                 if(sessions.get(caster.getUniqueId())!=this)return;
                 if(!caster.isValid()||caster.isDead()||character!=PlayerDataManager.getCharacterData(caster)||king.rpgtest.SkillSystem.SkillManager.isSkillLocked(caster)){stopCasting();onTimeout.run();return;}
-                try{completeCast();}finally{if(skill!=null)skill.deactivateSkill(caster);}
+                try{completeCast();}catch(RuntimeException ex){Main.getPlugin().getLogger().warning("Bot cast "+(skill==null?"unknown":skill.getName())+": "+ex.getMessage());}finally{if(skill!=null)skill.deactivateSkill(caster);}
             },delay);
             return;
         }

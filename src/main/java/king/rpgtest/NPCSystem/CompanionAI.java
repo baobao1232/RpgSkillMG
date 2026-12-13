@@ -30,6 +30,26 @@ public final class CompanionAI implements Listener {
         config=YamlConfiguration.loadConfiguration(f);
         Bukkit.getPluginManager().registerEvents(new CompanionAI(),Main.getPlugin());
     }
+    public static void equip(Player p,NPCSkillUser u){
+        String cls=u.getClassName().toLowerCase(Locale.ROOT);
+        String prefix=cls.equals("phapsunguyento")?"phapsu":cls;
+        var manager=new king.rpgtest.ItemSystem.ItemManager(Main.getPlugin());
+        for(int level:new int[]{50,30,15,1}){
+            if(level>u.getLevel())continue;
+            String id="gl_"+prefix+"_weapon_"+level;
+            var item=manager.loadItemFromFileWithName(id);
+            if(item==null||item.getType().isAir())continue;
+            if(king.rpgtest.ItemSystem.ItemManager.isItemUnidentified(item))item=manager.loadItemFromFileWithNameForGiamDinh(id);
+            if(item==null||item.getType().isAir()||king.rpgtest.ItemSystem.ItemManager.isItemUnidentified(item))continue;
+            p.getInventory().setHeldItemSlot(0);p.getInventory().setItemInMainHand(item);
+            var npc=CitizensAPI.getNPCRegistry().getNPC(p);
+            if(npc!=null)npc.getOrAddTrait(net.citizensnpcs.api.trait.trait.Equipment.class).set(net.citizensnpcs.api.trait.trait.Equipment.EquipmentSlot.HAND,item);
+            if(king.rpgtest.ItemSystem.ItemManager.checkAndWarn(p,item))return;
+        }
+        p.getInventory().setItemInMainHand(new org.bukkit.inventory.ItemStack(Material.AIR));
+        status.put(p.getUniqueId(),"NO VALID CLASS WEAPON");
+        Main.getPlugin().getLogger().warning("No valid RPG weapon for bot "+u.getName()+" class "+cls);
+    }
     public static void own(NPCSkillUser bot,Player p){owners.put(bot.getEntity().getUniqueId(),p.getUniqueId());}
     public static boolean isBot(Entity e){return e!=null&&owners.containsKey(e.getUniqueId());}
     public static boolean mayInvite(Player p,Player bot){return isBot(bot)&&p.getUniqueId().equals(owners.get(bot.getUniqueId()));}
@@ -60,11 +80,12 @@ public final class CompanionAI implements Listener {
     private static double hp(Player p){return p.getHealth()/Math.max(1,p.getMaxHealth());}
     private static double mp(Player p){CharacterData d=PlayerDataManager.getCharacterData(p);return d==null?1:(double)d.getCURRENTMP()/Math.max(1,d.getMAXMP());}
     private static boolean cast(Player bot,NPCSkillUser u,Skill s){
-        if(s==null||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot)||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation()))return false;
+        if(s==null||s.getCast()==null||s.getCast().isBlank()||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot)||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation()))return false;
+        if(!king.rpgtest.ItemSystem.ItemManager.checkAndWarn(bot,bot.getInventory().getItemInMainHand())){status.put(bot.getUniqueId(),"INVALID WEAPON");return false;}
         CharacterData d=u.getCharacterData();int cost=Math.max(0,s.getMana());if(d.getCURRENTMP()<cost)return false;
         Map<String,Long> cd=cooldowns.computeIfAbsent(bot.getUniqueId(),x->new HashMap<>());long now=System.currentTimeMillis();if(cd.getOrDefault(s.getName(),0L)>now)return false;
         d.setCURRENTMP(d.getCURRENTMP()-cost);cd.put(s.getName(),now+1000L*Math.max(1,SkillManager.getCooldownByLevel(bot,s)));
-        try{s.use(bot);status.put(bot.getUniqueId(),s.getName());return true;}catch(RuntimeException ex){SkillManager.clearExecution(bot);Main.getPlugin().getLogger().warning("Companion skill "+s.getName()+": "+ex.getMessage());return false;}
+        try{s.use(bot);status.put(bot.getUniqueId(),"CAST "+s.getName());return true;}catch(RuntimeException ex){SkillManager.clearExecution(bot);Main.getPlugin().getLogger().warning("Companion skill "+s.getName()+": "+ex.getMessage());return false;}
     }
     private static boolean named(Player bot,NPCSkillUser u,String... names){for(String name:names)for(Skill s:NPCClassSkills.getSkillsForClass(u.getClassName()))if(s.getClass().getSimpleName().equals(name)&&cast(bot,u,s))return true;return false;}
     public static void tick(NPCSkillUser u){
@@ -90,13 +111,15 @@ public final class CompanionAI implements Listener {
         double range=ranged?8:3;
         if(!near(bot,mob,range)||!bot.hasLineOfSight(mob)){navigate(bot,mob,range);status.put(id,"APPROACH");return;}
         stop(bot);var npc=CitizensAPI.getNPCRegistry().getNPC(bot);if(npc!=null)npc.faceLocation(mob.getEyeLocation());
-        if(cls.equals("KISI")&&ThreatManager.taunt(bot,mob,3)){status.put(id,"TAUNT");}
+        if(cls.equals("KISI")&&named(bot,u,"KhieuKhich","GamRu"))return;
+        if(cls.equals("MUCSU")&&named(bot,u,"SongAnhSang","ThienPhat"))return;
+        if(cls.equals("TRIEUHOISU")&&king.rpgtest.Class.TrieuHoiSu.PetManager.getPets(bot).isEmpty()&&named(bot,u,"TrieuHoiSoi","TrieuHoiGriffin"))return;
         // Only offensive skills with positive configured damage; support skills explicitly selected above.
         if(!cls.equals("MUCSU")){
             List<Skill> skills=new ArrayList<>(NPCClassSkills.getSkillsForClass(cls));Collections.shuffle(skills);
-            for(Skill s:skills)if(s.getDamage()>0&&cast(bot,u,s))return;
+            for(Skill s:skills)if(s.getCast()!=null&&!s.getCast().isBlank()&&cast(bot,u,s))return;
         }
-        if(near(bot,mob,3)&&bot.hasLineOfSight(mob)){bot.swingMainHand();DamageSystem.dealDamage(bot,mob,0,false,false,1);status.put(id,"ATTACK");}
-        else status.put(id,"SUPPORT");
+        if(near(bot,mob,3)&&bot.hasLineOfSight(mob)&&king.rpgtest.ItemSystem.ItemManager.checkAndWarn(bot,bot.getInventory().getItemInMainHand())){bot.swingMainHand();DamageSystem.dealDamage(bot,mob,0,false,false,1);status.put(id,"ATTACK");}
+        else status.put(id,"WAITING: skill cooldown / range / weapon");
     }
 }
