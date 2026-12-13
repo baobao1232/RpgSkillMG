@@ -1,0 +1,11 @@
+experience:
+  radius: 40
+  contribution-seconds: 60
+  bonus-per-member: 0.30
+  level-gap: [5, 10, 15, 20]
+  level-factors: [1.0, 0.8, 0.5, 0.2, 0.0]
+party:
+  max-members: 5
+loot:
+  normal-seconds: 30
+  world-boss-seconds: 120

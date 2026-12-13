@@ -2341,6 +2341,9 @@ public class ItemManager {
     }
 
     public void spawnItemWithEffectDrop(Location dropLocation, ItemStack item, int modelIdEffect, float heightOffset) {
+        spawnItemWithEffectDrop(dropLocation,item,modelIdEffect,heightOffset,null);
+    }
+    public void spawnItemWithEffectDrop(Location dropLocation, ItemStack item, int modelIdEffect, float heightOffset, king.rpgtest.PartySystem.EncounterRewards.Result ownership) {
         World world = dropLocation.getWorld();
         if (world == null) {
             Bukkit.getLogger().warning("[DEBUG] World null khi spawn item effect.");
@@ -2348,7 +2351,7 @@ public class ItemManager {
         }
 
         ItemStack realItem = item.clone();
-        org.bukkit.entity.Item droppedItem = world.dropItem(dropLocation, realItem);
+        org.bukkit.entity.Item droppedItem = world.dropItem(dropLocation, realItem, dropped -> { if(ownership!=null) king.rpgtest.PartySystem.EncounterRewards.protect(dropped,ownership); });
         droppedItem.setPickupDelay(10);
 
         Vector velocity = new Vector(
@@ -2424,7 +2427,7 @@ public class ItemManager {
                 }
                 NativeHologramManager.remove(holoName);
                 itemEffectMap.remove(droppedItem.getUniqueId());
-            }, 20L * 30);
+            }, 20L * (ownership==null?30:king.rpgtest.PartySystem.EncounterRewards.lifetime(ownership)));
 
         }, 2L);
     }

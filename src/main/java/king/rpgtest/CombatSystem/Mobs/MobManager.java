@@ -52,6 +52,7 @@ public final class MobManager implements Listener {
     }
     public static void reload(){
         ThreatManager.reload();
+        king.rpgtest.PartySystem.EncounterRewards.reload();
         File f=folder();f.mkdirs();
         File sample=new File(f,"forest_wolf.yml");
         if(!sample.exists())Main.getPlugin().saveResource("mobs/forest_wolf.yml",false);
@@ -129,7 +130,7 @@ public final class MobManager implements Listener {
     public void threatHit(EntityDamageByEntityEvent e){
         // CUSTOM synthetic events are recorded after validation by DamageSystem.
         if(e.getCause()!=EntityDamageEvent.DamageCause.CUSTOM&&e.getEntity() instanceof LivingEntity l)
-            ThreatManager.damage(e.getDamager(),l,e.getFinalDamage());
+            { ThreatManager.damage(e.getDamager(),l,e.getFinalDamage()); king.rpgtest.PartySystem.EncounterRewards.damage(e.getDamager(),l,e.getFinalDamage()); }
     }
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void melee(EntityDamageByEntityEvent e){
@@ -188,8 +189,8 @@ public final class MobManager implements Listener {
     private static void restoreOriginalName(State s){
         if(!s.mob.isDead()){s.mob.customName(s.originalName);s.mob.setCustomNameVisible(s.originalNameVisible);}
     }
-    private static void remove(UUID id){ThreatManager.remove(id);State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
-    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();ThreatManager.shutdown();}
+    private static void remove(UUID id){king.rpgtest.PartySystem.EncounterRewards.clear(id);ThreatManager.remove(id);State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
+    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();ThreatManager.shutdown();king.rpgtest.PartySystem.EncounterRewards.shutdown();}
     private static LivingEntity look(Player p){
         RayTraceResult ray=p.getWorld().rayTraceEntities(p.getEyeLocation(),p.getEyeLocation().getDirection(),12,.4,
                 entity->entity instanceof LivingEntity l&&l!=p&&stats(l)!=null);
@@ -213,7 +214,7 @@ public final class MobManager implements Listener {
             case "inspect" -> {
                 LivingEntity mob=look(p);if(mob==null){p.sendMessage("§cHãy nhìn vào quái RPG.");return;}
                 MobStats d=stats(mob);touch(mob);
-                p.sendMessage("§6"+d.id()+" | "+d.rank()+" Lv."+d.level()+" | HP "+mob.getHealth()+"/"+mob.getMaxHealth());
+                p.sendMessage("§6"+d.id()+" | "+d.rank()+" "+d.lootType()+" Lv."+d.level()+" | HP "+mob.getHealth()+"/"+mob.getMaxHealth());
                 p.sendMessage("§7STR "+d.str()+" AP "+d.ap()+" DEF "+d.def()+" DEX "+d.dex()+" EVA "+d.eva()+" SPD "+d.spd()+" ATKSPD "+d.atkspd());
                 p.sendMessage("§7Kháng: "+d.resistance());
             }

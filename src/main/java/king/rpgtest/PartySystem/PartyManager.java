@@ -18,6 +18,8 @@ import java.util.*;
 public class PartyManager {
     private final JavaPlugin plugin;
     public static HashMap<UUID, List<Player>> parties;
+    private static final Map<UUID,UUID> rewardIds=new HashMap<>();
+    public static UUID rewardPartyId(Player p){UUID leader=getLeaderUUIDByPlayer(p);return leader==null?null:rewardIds.computeIfAbsent(leader,x->UUID.randomUUID());}
     private HashMap<String, String> partyInvites; // Lưu trữ thông tin về lời mời tham gia party
     private HashMap<String, List<Player>> partyChats;
     public static String prefix = "§aParty §7> §f";
@@ -33,6 +35,7 @@ public class PartyManager {
         List<Player> members = new ArrayList<>();
         members.add(leader);
         parties.put(leaderUUID, members);
+        rewardIds.put(leaderUUID,UUID.randomUUID());
         partyChats.put(leader.getName(), members);
     }
 
@@ -40,6 +43,7 @@ public class PartyManager {
     public void disbandParty(Player leader) {
         UUID leaderUUID = leader.getUniqueId();
         List<Player> members = parties.remove(leaderUUID);
+        rewardIds.remove(leaderUUID);
         if (members != null) {
             for (Player member : members) {
                 member.sendMessage(prefix + "Nhóm của bạn đã bị giải tán!");
@@ -85,7 +89,7 @@ public class PartyManager {
     public void addPlayerToParty(Player leader, Player member) {
         UUID leaderUUID = leader.getUniqueId();
         List<Player> members = parties.get(leaderUUID);
-        if (members.size() < 6) {
+        if (members != null && members.size() < EncounterRewards.maxMembers() && !isPlayerInAnyParty(member)) {
             members.add(member);
             parties.put(leaderUUID, members);
             partyChats.put(leader.getName(), members);
@@ -116,7 +120,7 @@ public class PartyManager {
 
             // Lên lịch xóa lời mời sau 30 giây
             Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                if (partyInvites.containsKey(player.getName())) {
+                if (leader.getName().equals(partyInvites.get(player.getName()))) {
                     partyInvites.remove(player.getName());
                     player.sendMessage(prefix + "Lời mời từ §e" + leader.getName() + " §6đã hết hạn.");
                 }
@@ -130,7 +134,7 @@ public class PartyManager {
         String leaderName = partyInvites.remove(player.getName());
         if (leaderName != null) {
             Player leader = Bukkit.getPlayer(leaderName);
-            if (leader != null && leader.isOnline()) {
+            if (leader != null && leader.isOnline() && isPartyLeader(leader) && !isPlayerInAnyParty(player) && getPartySize(leader)<EncounterRewards.maxMembers()) {
                 addPlayerToParty(leader, player);
                 player.sendMessage(prefix + "Bạn đã gia nhập nhóm của §e" + leaderName);
                 leader.sendMessage(prefix + "§e" + player.getName() + "§f đã gia nhập nhóm của bạn.");
@@ -145,7 +149,7 @@ public class PartyManager {
     public void kickPlayerFromParty(Player leader, Player member) {
         UUID leaderUUID = leader.getUniqueId();
         List<Player> members = parties.get(leaderUUID);
-        if (members != null && members.contains(member)) {
+        if (members != null && !leader.equals(member) && members.contains(member)) {
             members.remove(member);
             member.sendMessage(prefix + "Bạn đã bị kick khỏi nhóm!");
         }

@@ -122,6 +122,7 @@ public class DamageSystem {
             king.rpgtest.effect.CombatHolograms.show(damager,target,hologramKind,displayedDamage,null);
             return displayedDamage;
         }
+        king.rpgtest.PartySystem.EncounterRewards.damage(damager,target,displayedDamage);
         target.setHealth(newHealth);
         target.playHurtAnimation(1);
 

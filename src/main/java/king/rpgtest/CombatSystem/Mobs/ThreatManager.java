@@ -89,6 +89,7 @@ public final class ThreatManager {
         double highest=e.points.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         e.points.put(p.getUniqueId(),Math.max(e.points.getOrDefault(p.getUniqueId(),0.0),highest*n("taunt.multiplier",1.2,1,10)+1));
         e.forced=p.getUniqueId();e.forcedUntil=System.currentTimeMillis()+seconds*1000L;
+        king.rpgtest.PartySystem.EncounterRewards.tank(p,target);
         if(e.mob.hasAI())e.mob.setTarget(p);
         return true;
     }
@@ -98,6 +99,7 @@ public final class ThreatManager {
         king.rpgtest.CombatSystem.Statistics.CombatStatistics.heal(caster,requested,amount);
         if(amount<=0)return 0;
         target.setHealth(target.getHealth()+amount);
+        king.rpgtest.PartySystem.EncounterRewards.support(caster,target,amount);
         king.rpgtest.effect.CombatHolograms.show(caster,target,"heal",amount,null);
         if(enabled()&&eligible(caster))for(Encounter e:encounters.values())
             if(valid(e,caster)&&e.points.containsKey(target.getUniqueId()))
@@ -105,6 +107,7 @@ public final class ThreatManager {
         return amount;
     }
     private static void reset(Encounter e){
+        king.rpgtest.PartySystem.EncounterRewards.clear(e.mob.getUniqueId());
         e.points.clear();e.forced=null;e.forcedUntil=0;
         e.mob.setTarget(null);
         if(config.getBoolean("return-to-spawn",true)&&e.mob.getWorld().equals(e.home.getWorld())){

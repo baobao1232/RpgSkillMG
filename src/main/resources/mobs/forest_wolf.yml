@@ -4,6 +4,8 @@ mythic-mob: ForestWolf
 name: "&fSói Hoang"
 level: 25
 rank: ELITE
+# NORMAL = killer only; WORLD_BOSS = highest solo/party damage.
+loot-type: NORMAL
 stats:
   HP: 1000
   STR: 45

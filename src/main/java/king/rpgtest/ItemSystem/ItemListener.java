@@ -68,7 +68,7 @@ public class ItemListener implements Listener {
     private static final YamlConfiguration config = YamlConfiguration.loadConfiguration(configFile);
     private final String giamdinhName = ChatColor.stripColor(ChatColor.translateAlternateColorCodes('&', config.getString("gui.identify.name"))).trim();
     private final Map<UUID, UUID> recentKillers = new HashMap<>();       // entityId -> killerId
-    private final Map<UUID, UUID> dropOwnershipMap = new HashMap<>();    // itemId -> playerId
+    private final Set<UUID> processedDrops = new HashSet<>();
 
     // Nạp cấu hình từ file
     private static final YamlConfiguration fileconfig = YamlConfiguration.loadConfiguration(configFile);
@@ -474,6 +474,12 @@ public class ItemListener implements Listener {
         if (!(entity instanceof LivingEntity mob)) return;
 
         Player player = LastDamagerTracker.getLastDamager(mob);
+        if(player==null)player=mob.getKiller();
+        var definition=king.rpgtest.CombatSystem.Mobs.MobManager.rewardDefinition(mob);
+        var ownership=king.rpgtest.PartySystem.EncounterRewards.resolve(mob,player,definition);
+        if(!processedDrops.add(mob.getUniqueId()))return;
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->processedDrops.remove(mob.getUniqueId()),200L);
+        if(ownership.owners().isEmpty())return;
 
         Bukkit.getLogger().info("[DEBUG] Mob chết: " + mobName + " | Killer: " + (player != null ? player.getName() : "null"));
 
@@ -517,10 +523,10 @@ public class ItemListener implements Listener {
                         Bukkit.getLogger().info("[DEBUG] Item: " + fileName + " | rarity: " + rarity);
 
                         if (rarity.equalsIgnoreCase("normal")) {
-                            Item dropped = event.getEntity().getWorld().dropItem(event.getEntity().getLocation(), singleItem);
+                            Item dropped = event.getEntity().getWorld().dropItem(event.getEntity().getLocation(), singleItem, droppedEntity -> king.rpgtest.PartySystem.EncounterRewards.protect(droppedEntity,ownership));
                             Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
                                 if (dropped.isValid()) dropped.remove();
-                            }, 20L * 30);
+                            }, 20L * king.rpgtest.PartySystem.EncounterRewards.lifetime(ownership));
                             Bukkit.getLogger().info("[DEBUG] Rarity normal -> không spawn hiệu ứng.");
                         } else {
                             int modelEffect = switch (rarity.toLowerCase()) {
@@ -534,14 +540,14 @@ public class ItemListener implements Listener {
                             Bukkit.getLogger().info("[DEBUG] modelEffect: " + modelEffect);
 
                             if (modelEffect != -1) {
-                                itemManager.spawnItemWithEffectDrop(dropLoc, singleItem, modelEffect, 0.55f);
+                                itemManager.spawnItemWithEffectDrop(dropLoc, singleItem, modelEffect, 0.55f,ownership);
                                 Bukkit.getLogger().info("[DEBUG] Đã gọi spawnItemWithEffectDrop() với modelId=" + modelEffect);
                             } else {
-                                Item dropped = event.getEntity().getWorld().dropItem(dropLoc, singleItem);
+                                Item dropped = event.getEntity().getWorld().dropItem(dropLoc, singleItem, droppedEntity -> king.rpgtest.PartySystem.EncounterRewards.protect(droppedEntity,ownership));
                                 Bukkit.getLogger().info("[DEBUG] Không có model effect hợp lệ, drop bình thường.");
                                 Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
                                     if (dropped.isValid()) dropped.remove();
-                                }, 20L * 30);
+                                }, 20L * king.rpgtest.PartySystem.EncounterRewards.lifetime(ownership));
                             }
                         }
                     }
@@ -566,40 +572,19 @@ public class ItemListener implements Listener {
         Player killer = LastDamagerTracker.getLastDamager(mob); // <-- Lấy từ tracker
 
         if (killer == null) killer=mob.getKiller();
-        if (killer == null || PlayerDataManager.getCharacterData(killer)==null) return;
-        if(recentKillers.containsKey(mob.getUniqueId())){event.setExp(0);return;}
-//        Bukkit.getLogger().info("4");
-
-        int exp = event.getExp();
         var definition=king.rpgtest.CombatSystem.Mobs.MobManager.rewardDefinition(mob);
+        var result=king.rpgtest.PartySystem.EncounterRewards.resolve(mob,killer,definition);
+        int exp=event.getExp();event.setExp(0);
+        UUID entityId=mob.getUniqueId();
+        if(recentKillers.containsKey(entityId))return;
+        recentKillers.put(entityId,entityId);
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->recentKillers.remove(entityId),200L);
         if(definition!=null&&definition.overrideRewards()){
-            exp=definition.exp();
-            double reward=definition.money();
-            var economy=Main.getEconomy();
-            if(reward>0&&economy!=null&&economy.depositPlayer(killer,reward).transactionSuccess()){
-                killer.sendMessage("§a+"+reward+" tiền");
-                king.rpgtest.effect.CombatHolograms.show(killer,killer,"money",reward,null);
-            }
+            exp=definition.exp();double reward=definition.money();var economy=Main.getEconomy();
+            Player recipient=result.representative();
+            if(recipient!=null&&reward>0&&economy!=null&&economy.depositPlayer(recipient,reward).transactionSuccess())recipient.sendMessage("§a+"+reward+" tiền");
         }
-        event.setExp(0); // Chặn exp orb rơi
-
-        killer.sendMessage("§e[DEBUG] Giết mob: " + mob.getName() + " | Exp: " + exp);
-
-        PlayerExpChangeEvent expEvent = new PlayerExpChangeEvent(killer, exp);
-        Bukkit.getPluginManager().callEvent(expEvent);
-
-        if (expEvent.getAmount() > 0) {
-            PlayerDataManager.updatePlayerExpAndLevel(killer,expEvent.getAmount());
-        }
-
-        // Gán người giết để xử lý quyền nhặt đồ
-        UUID entityId = mob.getUniqueId();
-        recentKillers.put(entityId, killer.getUniqueId());
-
-        // Xóa sau 5 giây
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
-                recentKillers.remove(entityId), 100L);
-            LastDamagerTracker.clear(mob);
+        king.rpgtest.PartySystem.EncounterRewards.exp(result,mob,definition,exp);
     }
 
     public List<String> readMobDropsConfig(String mobName) {
@@ -614,43 +599,18 @@ public class ItemListener implements Listener {
         return dropsConfig;
     }
 
-    @EventHandler
-    public void onItemSpawn(ItemSpawnEvent event) {
-        org.bukkit.entity.Item item = event.getEntity();
-
-        item.getNearbyEntities(2, 2, 2).stream()
-                .filter(e -> recentKillers.containsKey(e.getUniqueId()))
-                .findFirst()
-                .ifPresent(e -> {
-                    UUID killerId = recentKillers.get(e.getUniqueId());
-                    dropOwnershipMap.put(item.getUniqueId(), killerId);
-
-                    Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () ->
-                            dropOwnershipMap.remove(item.getUniqueId()), 20L * 60);
-                });
-    }
-
-    @EventHandler
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
     public void onItemPickup(EntityPickupItemEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-
-        Item item = event.getItem();
-        UUID killerId = dropOwnershipMap.get(item.getUniqueId());
-
-        if (killerId != null && !killerId.equals(player.getUniqueId())) {
-            Player killer = Bukkit.getPlayer(killerId);
-            if (killer == null || !PartyManager.getPartyMembers(killer).contains(player)) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-
-        // Xóa hiệu ứng nếu có
-        ItemDisplay display = itemManager.getEffectDisplay(item.getUniqueId());
-        if (display != null && display.isValid()) {
-            display.remove();
-            itemManager.removeEffectDisplay(item.getUniqueId());
-        }
+        Item item=event.getItem();
+        if(king.rpgtest.PartySystem.EncounterRewards.locked(item)&&(!(event.getEntity() instanceof Player p)||!king.rpgtest.PartySystem.EncounterRewards.allowed(item,p)))event.setCancelled(true);
+    }
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onLootMerge(org.bukkit.event.entity.ItemMergeEvent e){
+        if(king.rpgtest.PartySystem.EncounterRewards.locked(e.getEntity())||king.rpgtest.PartySystem.EncounterRewards.locked(e.getTarget()))e.setCancelled(true);
+    }
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
+    public void onLootHopper(org.bukkit.event.inventory.InventoryPickupItemEvent e){
+        if(king.rpgtest.PartySystem.EncounterRewards.locked(e.getItem()))e.setCancelled(true);
     }
 
     //Giam dinh
