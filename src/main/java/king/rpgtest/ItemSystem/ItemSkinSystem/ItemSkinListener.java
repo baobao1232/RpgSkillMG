@@ -61,7 +61,7 @@ public class ItemSkinListener implements Listener {
             int rawSlot = event.getRawSlot();
 
             // Không cho đụng slot vũ khí gốc
-            if (rawSlot == 4) return;
+            if (rawSlot == 4 || clickedInv!=gui || rawSlot<0 || rawSlot>=gui.getSize()) return;
 
             ItemStack clicked = event.getCurrentItem();
             if (clicked == null || clicked.getType() == Material.AIR || !clicked.hasItemMeta()) return;
@@ -81,7 +81,7 @@ public class ItemSkinListener implements Listener {
 
             // Clone vũ khí + đổi skin
             ItemStack skinnedWeapon = new ItemStack(newMaterial);
-            skinnedWeapon.setItemMeta(original.getItemMeta());
+            if(original.getAmount()!=1||!skinnedWeapon.setItemMeta(original.getItemMeta()))return;
 
             if (newModelId != -1) {
                 ItemMeta meta = skinnedWeapon.getItemMeta();
@@ -120,6 +120,7 @@ public class ItemSkinListener implements Listener {
         }
     }
 
+    @EventHandler public void skinDrag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTitle().equals(ItemSkinGui.WEAPON_SKIN_GUI_TITLE))e.setCancelled(true);}
     @EventHandler
     public void onItemSkinGuiClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;

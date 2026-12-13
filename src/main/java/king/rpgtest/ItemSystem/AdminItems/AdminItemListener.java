@@ -105,7 +105,7 @@ public class AdminItemListener implements Listener {
                         }
 
                         if (itemStack != null) {
-                            player.getInventory().addItem(itemStack);
+                            itemManager.moveItemToPlayerInventory(player,itemStack);
                         } else {
                             player.sendMessage(ChatColor.RED + "❌ Không tìm thấy item.");
                         }

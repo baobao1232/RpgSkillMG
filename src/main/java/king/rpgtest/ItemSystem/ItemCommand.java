@@ -120,7 +120,7 @@ public class ItemCommand implements CommandExecutor {
                 return false;
             }
 
-            target.getInventory().addItem(itemStack);
+            itemManager.moveItemToPlayerInventory(target,itemStack);
             player.sendMessage("Given item " + fileName + " to " + target.getName() + ".");
             return true;
         }

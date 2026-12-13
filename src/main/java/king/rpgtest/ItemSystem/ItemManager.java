@@ -95,7 +95,11 @@ public class ItemManager {
         return fileNames;
     }
 
-    public ItemStack loadItemFromFile(File file) {
+    private static String definitionName(File file){return file.getName().replaceFirst("(?i)\\.yml$","");}
+    public ItemStack loadItemFromFile(File file){
+        try{return generateItem(file);}catch(RuntimeException ex){plugin.getLogger().warning("Invalid item "+file.getName()+": "+ex.getMessage());return null;}
+    }
+    private ItemStack generateItem(File file) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         ItemStack itemStack = null;
 
@@ -103,7 +107,7 @@ public class ItemManager {
             ConfigurationSection itemSection = config.getConfigurationSection("item");
             if (itemSection == null) {
                 plugin.getLogger().warning("Invalid 'item' section in file: " + file.getName());
-                return new ItemStack(Material.PAPER);
+                return null;
             }
 
             Material material = Material.getMaterial(itemSection.getString("type"));
@@ -131,7 +135,7 @@ public class ItemManager {
 
                             if (itemList.isEmpty() || totalWeight <= 0) {
                                 plugin.getLogger().warning("No valid items found in 'items' section in file: " + file.getName());
-                                return new ItemStack(Material.PAPER);
+                                return null;
                             }
 
                             // ✅ OPTIMIZED: Use cached Random
@@ -149,12 +153,12 @@ public class ItemManager {
                                 setSpecialItemMeta(selectedItemSection, meta, itemStack, file);
                             } else {
                                 plugin.getLogger().warning("Failed to select item based on rate in file: " + file.getName());
-                                return new ItemStack(Material.PAPER);
+                                return null;
                             }
 
                         } else {
                             plugin.getLogger().warning("Missing 'items' section in file: " + file.getName());
-                            return new ItemStack(Material.PAPER);
+                            return null;
                         }
 
                     } else {
@@ -181,14 +185,14 @@ public class ItemManager {
                 }
             } else {
                 plugin.getLogger().warning("Invalid material type specified in file: " + file.getName());
-                return new ItemStack(Material.AIR);
+                return null;
             }
         } else {
             plugin.getLogger().warning("Missing 'item' section in file: " + file.getName());
-            return new ItemStack(Material.PAPER);
+            return null;
         }
 
-        return itemStack;
+        return ItemInstance.initialize(itemStack,definitionName(file),isWeapon(itemStack)||isArmor(itemStack)||isTrangSuc(itemStack)||itemStack.getType()==Material.FLINT_AND_STEEL||!config.getBoolean("item.stack",false));
     }
 
     private void setSpecialItemMeta(ConfigurationSection itemSection, ItemMeta meta, ItemStack itemStack, File file) {
@@ -526,7 +530,10 @@ public class ItemManager {
         itemStack.setItemMeta(meta);
     }
 
-    public ItemStack loadLoreGiamDinh(File file) {
+    public ItemStack loadLoreGiamDinh(File file){
+        try{return generateIdentified(file);}catch(RuntimeException ex){plugin.getLogger().warning("Invalid identified item "+file.getName()+": "+ex.getMessage());return null;}
+    }
+    private ItemStack generateIdentified(File file) {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
         ItemStack itemStack = null;
 
@@ -534,7 +541,7 @@ public class ItemManager {
             ConfigurationSection itemSection = config.getConfigurationSection("item");
             if (itemSection == null) {
                 plugin.getLogger().warning("Invalid 'item' section in file: " + file.getName());
-                return new ItemStack(Material.PAPER);
+                return null;
             }
 
             Material material = Material.getMaterial(itemSection.getString("type"));
@@ -552,15 +559,16 @@ public class ItemManager {
                             ConfigurationSection subSection = itemsSection.getConfigurationSection(key);
                             if (subSection != null && subSection.contains("rate")) {
                                 int rate = subSection.getInt("rate");
+                                if(rate<=0||totalWeight>Integer.MAX_VALUE-rate)continue;
                                 totalWeight += rate;
                                 weights.add(totalWeight);
                                 itemList.add(subSection);
                             }
                         }
 
-                        if (itemList.isEmpty()) {
+                        if (itemList.isEmpty() || totalWeight<=0) {
                             plugin.getLogger().warning("No valid items found in 'items' section in file: " + file.getName());
-                            return new ItemStack(Material.PAPER);
+                            return null;
                         }
 
                         int randomValue = random.nextInt(totalWeight);
@@ -577,26 +585,26 @@ public class ItemManager {
                             setItemMetaGiamDinh(selectedItemSection, meta, itemStack, file);
                         } else {
                             plugin.getLogger().warning("Failed to select item based on rate in file: " + file.getName());
-                            return new ItemStack(Material.PAPER);
+                            return null;
                         }
 
                     } else {
                         plugin.getLogger().warning("Missing 'items' section in file: " + file.getName());
-                        return new ItemStack(Material.PAPER);
+                        return null;
                     }
 
                     itemStack.setItemMeta(meta);
                 }
             } else {
                 plugin.getLogger().warning("Invalid material type specified in file: " + file.getName());
-                return new ItemStack(Material.AIR);
+                return null;
             }
         } else {
             plugin.getLogger().warning("Missing 'item' section in file: " + file.getName());
-            return new ItemStack(Material.PAPER);
+            return null;
         }
 
-        return itemStack != null ? itemStack : new ItemStack(Material.PAPER);
+        return ItemInstance.initialize(itemStack,definitionName(file),true);
     }
 
     private void setItemMetaGiamDinh(ConfigurationSection config, ItemMeta meta, ItemStack itemStack, File file) {
@@ -705,7 +713,7 @@ public class ItemManager {
         }
 
         if (config.contains("slot_rune")) {
-            int slotRuneCount = config.getInt("slot_rune");
+            int slotRuneCount = Math.min(64,config.getInt("slot_rune"));
 
             // Kiểm tra số lượng slot rune có hợp lệ không
             if (slotRuneCount > 0) {
@@ -1011,10 +1019,11 @@ public class ItemManager {
     }
 
     public void moveItemToPlayerInventory(Player player, ItemStack item) {
-        HashMap<Integer, ItemStack> excessItems = player.getInventory().addItem(item);
+        if(item==null||item.getType().isAir())return;
+        HashMap<Integer, ItemStack> excessItems = player.getInventory().addItem(item.clone());
         if (!excessItems.isEmpty()) {
             // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
-            player.getWorld().dropItem(player.getLocation(), item);
+            for(ItemStack remaining:excessItems.values())player.getWorld().dropItem(player.getLocation(),remaining);
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.full_inventory", null));
 
         } else {
@@ -1244,7 +1253,8 @@ public class ItemManager {
     }
 
     private int randomInRange(int min, int max) {
-        return RANDOM.nextInt(max - min + 1) + min;
+        if(min>max)throw new IllegalArgumentException("Invalid stat range: "+min+".."+max);
+        return (int)RANDOM.nextLong(min,(long)max+1);
     }
 
     public int getRequiredLevelFromItem(ItemStack item) {
@@ -1280,7 +1290,7 @@ public class ItemManager {
                         NamespacedKey uuidKey = new NamespacedKey(Main.getPlugin(), "uuid_item");
                         if (container.has(uuidKey, PersistentDataType.STRING)) {
                             String storedUUIDString = container.get(uuidKey, PersistentDataType.STRING);
-                            UUID storedUUID = UUID.fromString(storedUUIDString);
+                            UUID storedUUID;try{storedUUID=UUID.fromString(storedUUIDString);}catch(IllegalArgumentException ex){continue;}
                             if (storedUUID.equals(itemUUID)) {
                                 return item;
                             }

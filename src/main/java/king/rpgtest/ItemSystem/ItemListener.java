@@ -698,121 +698,29 @@ public class ItemListener implements Listener {
 
     //Giam dinh
     @EventHandler
-    public void onGiamDinh(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
-        Inventory inventoryClick = event.getClickedInventory();
-        String title = ChatColor.stripColor(event.getView().getOriginalTitle()).trim();
-
-        if (inventoryClick != null && title.equalsIgnoreCase(giamdinhName)) {
-
-            event.setCancelled(true);
-            int rawSlot = event.getRawSlot();
-            ItemStack clickedItem = event.getCurrentItem();
-            ItemStack itemInSlot19 = event.getView().getItem(19);
-            ItemStack itemInSlot25 = event.getView().getItem(25); // Lấy item ở slot 25
-
-            // Debug messages to track the flow
-            //player.sendMessage("Slot clicked: " + rawSlot);
-            if (!itemManager.isItemUnidentified(clickedItem) && rawSlot != 19 && rawSlot != 22 && rawSlot != 25 && rawSlot != 0 && rawSlot != 1 && rawSlot != 2 && rawSlot != 3 && rawSlot != 4) {
-                return;
-            }
-
-            if (rawSlot == 0){
-                player.closeInventory();
-                return;
-            }
-
-            if (rawSlot == 1 || rawSlot == 2){
-                ItemUpdateGUI.openGUICuongHoa(player, null);
-                return;
-            }
-
-            if (rawSlot == 3 || rawSlot == 4){
-                return;
-            }
-
-            if (rawSlot == 22) { // Nếu người chơi click vào slot đồng ý giám định
-                //player.sendMessage("Slot đồng ý giám định được click.");
-                event.setCancelled(true);
-
-                if (itemInSlot19 == null){
-                   player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_noitem", null));
-                   return;
-                }
-                double price = fileconfig.getDouble("gia_giam_dinh");
-                double playerBalance = PlayerDataManager.getPlayerMoney(player);
-                if (playerBalance < price){
-                    player.sendMessage(Main.getPlugin().getMessage("message.not_enough_money", "Giám định vật phẩm này"));
-                    player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-                    return;
-                }
-                PlayerDataManager.takePlayerMoney(player, price);
-                itemManager.cancelCountdownTask(player);
-
-                // Đếm ngược từ 3 đến 0
-                BukkitTask countdownTask = new BukkitRunnable() {
-                    int count = 2;
-
-                    @Override
-                    public void run() {
-                        if (count > 0) {
-                            // Cập nhật số lượng item trong slot 22
-                            ItemStack slot22Item = player.getOpenInventory().getItem(22);
-                            if (slot22Item != null) {
-                                slot22Item.setAmount(count);
-                                player.getOpenInventory().setItem(22, slot22Item);
-                            }
-                            count--;
-                        } else {
-                            // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
-                            if (title.equalsIgnoreCase(giamdinhName)) {
-                                DongyGiamDinh(player, itemInSlot19);
-                            } else {
-                                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_identified_cancel", null));
-                            }
-                            this.cancel(); // Dừng BukkitRunnable
-                        }
-                    }
-                }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
-                player.setMetadata("countdownTask", new FixedMetadataValue(Main.getPlugin(), countdownTask));
-                return;
-            }
-
-            player.sendMessage("Slot khác được click. " + rawSlot);
-            if (clickedItem != null) {
-                // nếu 2 slot điều trống
-                if (itemInSlot19 == null && itemInSlot25 == null) {
-                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
-                    event.setCurrentItem(null);
-                    return;
-                }
-
-                // Nếu slot 19 trống và slot 25 có item
-                if (itemInSlot19 == null && itemInSlot25 != null) {
-                    if (rawSlot == 25){
-                        player.sendMessage("Click 25");
-                        itemManager.moveItemToPlayerInventory(player, itemInSlot25);
-                        player.getOpenInventory().getTopInventory().setItem(25, null);
-                        return;
-                    }
-                    player.sendMessage("Click 19");
-                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
-                    itemManager.moveItemToPlayerInventory(player, itemInSlot25);
-                    player.getOpenInventory().getTopInventory().setItem(25, null);
-                    event.setCurrentItem(null);
-                    return;
-                }
-
-                // Nếu có item ở slot 19
-                if (itemInSlot19 != null && itemInSlot25 == null) {
-                    itemManager.moveItemToPlayerInventory(player, itemInSlot19);
-                    player.getOpenInventory().getTopInventory().setItem(19, clickedItem);
-                    event.setCurrentItem(null);
-                    return;
-                }
-            }
-
+    public void onGiamDinh(InventoryClickEvent event){
+        if(!(event.getWhoClicked() instanceof Player player))return;
+        if(!ChatColor.stripColor(event.getView().getOriginalTitle()).trim().equalsIgnoreCase(giamdinhName))return;
+        event.setCancelled(true);
+        Inventory gui=event.getView().getTopInventory();
+        int slot=event.getRawSlot();
+        if(slot==0){player.closeInventory();return;}
+        if(slot==1||slot==2){ItemUpdateGUI.openGUICuongHoa(player,null);return;}
+        if(slot==19||slot==25){
+            ItemStack item=gui.getItem(slot);
+            if(item!=null){gui.setItem(slot,null);itemManager.moveItemToPlayerInventory(player,item);}
+            return;
         }
+        if(slot==22){
+            DongyGiamDinh(player,gui.getItem(19));return;
+        }
+        if(event.getClickedInventory()!=player.getInventory())return;
+        ItemStack item=event.getCurrentItem();
+        if(item==null||item.getAmount()!=1||!ItemManager.isItemUnidentified(item)||gui.getItem(19)!=null)return;
+        gui.setItem(19,item);event.setCurrentItem(null);
+    }
+    @EventHandler public void identifyDrag(org.bukkit.event.inventory.InventoryDragEvent e){
+        if(ChatColor.stripColor(e.getView().getOriginalTitle()).trim().equalsIgnoreCase(giamdinhName))e.setCancelled(true);
     }
 
     private void DongyGiamDinh(Player player, ItemStack itemInSlot19) {
@@ -834,7 +742,7 @@ public class ItemListener implements Listener {
         }
 
         // Lấy tên file từ metadata
-        NamespacedKey fileKey = new NamespacedKey(Main.getPlugin(), "fileName");
+        NamespacedKey fileKey = new NamespacedKey(Main.getPlugin(), "filename");
         PersistentDataContainer container = meta.getPersistentDataContainer();
         if (!container.has(fileKey, PersistentDataType.STRING)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound", null));
@@ -844,13 +752,23 @@ public class ItemListener implements Listener {
         String fileName = container.get(fileKey, PersistentDataType.STRING);
 
         // Sử dụng hàm loadItemFromFileWithName để tải item từ tên file
-        ItemStack itemFromFile = itemManager.loadItemFromFileWithNameForGiamDinh(fileName);
+        Inventory gui=player.getOpenInventory().getTopInventory();
+        if(itemInSlot19.getAmount()!=1||!java.util.Objects.equals(gui.getItem(19),itemInSlot19)||(gui.getItem(25)!=null&&!gui.getItem(25).getType().isAir()))return;
+        ItemStack itemFromFile = ItemInstance.identified(itemInSlot19,itemManager.loadItemFromFileWithNameForGiamDinh(fileName));
         if (itemFromFile == null) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound", null));
             return;
         }
-        player.getOpenInventory().setItem(19, null);
-        player.getOpenInventory().setItem(25, itemFromFile);
+        double price=fileconfig.getDouble("gia_giam_dinh");
+        if(!Double.isFinite(price)||price<0){player.sendMessage("§cGiá giám định không hợp lệ.");return;}
+        if(price>0){
+            var economy=Main.getEconomy();
+            if(economy==null||!economy.has(player,price)||!economy.withdrawPlayer(player,price).transactionSuccess()){
+                player.sendMessage("§cKhông đủ tiền hoặc giao dịch thất bại.");return;
+            }
+        }
+        gui.setItem(19,null);
+        gui.setItem(25,itemFromFile);
 
         player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_identified_success", null));
     }
