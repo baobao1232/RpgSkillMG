@@ -19,6 +19,7 @@ public class ChatListener implements Listener {
 
     @EventHandler
     public void onPlayerChat(AsyncPlayerChatEvent event) {
+        if(king.rpgtest.QuestsSystem.QuestEditor.capture(event))return;
         Player player = event.getPlayer();
 
         Plugin plugin = Bukkit.getPluginManager().getPlugin("KongGuilds");

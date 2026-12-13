@@ -83,6 +83,7 @@ public final class QuestArrow {
             if(!from.getWorld().equals(to.getWorld())){hide(id);notice(p,"NPC ở world "+to.getWorld().getName()+".");continue;}
             Vector delta=to.toVector().subtract(from.toVector());double horizontal=Math.hypot(delta.getX(),delta.getZ());
             String targetKey=q.id()+":"+dest.key();
+            if(horizontal<=2.0&&Math.abs(delta.getY())<=2.5){hide(id);notice(p,"");continue;}
             boolean wasNear=targetKey.equals(arrival.get(id));
             if(horizontal<=(wasNear?8:6)&&Math.abs(delta.getY())<=(wasNear?5:4)){
                 notice(p,"");

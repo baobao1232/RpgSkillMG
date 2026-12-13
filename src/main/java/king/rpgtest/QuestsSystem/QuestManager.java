@@ -40,13 +40,14 @@ public final class QuestManager {
         }
         reload();
         QuestArrow.start();
+        QuestEditor.start();
         Bukkit.getPluginManager().registerEvents(new QuestsGuiListener(),Main.getPlugin());
         ticker=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{
             for(Player p:Bukkit.getOnlinePlayers())if(key(p)!=null)scan(p);
             QuestsGuiListener.markers();
         },20L,20L);
     }
-    public static void shutdown(){QuestArrow.shutdown();if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
+    public static void shutdown(){QuestEditor.shutdown();QuestArrow.shutdown();if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
     private static String id(String s){return s==null?"":s.toLowerCase(Locale.ROOT).trim();}
     private static boolean validId(String s){return s.matches("[a-z0-9_-]{1,64}");}
     public static void reload(){
@@ -194,6 +195,7 @@ public final class QuestManager {
         y.set(path(q)+".status","NEW");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(path(q)+".progress",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
     }
     public static void command(Player p,String[] args){
+        if(args.length>1&&Set.of("editor","create","edit").contains(args[1].toLowerCase(Locale.ROOT))){QuestEditor.command(p,args);return;}
         if(args.length==1||args[1].equalsIgnoreCase("list")){QuestsGui.openQuestGUI(p);return;}
         if(args[1].equalsIgnoreCase("reload")&&p.hasPermission("rpgtest.rpg.admin")){reload();p.sendMessage("§aLoaded "+defs.size()+" quests");return;}
         if(args[1].equalsIgnoreCase("untrack")){untrack(p);return;}
