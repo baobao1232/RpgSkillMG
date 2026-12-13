@@ -69,6 +69,7 @@ public class Commands implements CommandExecutor {
                         "§b/rpg skills §7→ Mở GUI kỹ năng.",
                         "§b/rpg stats §7→ Xem chỉ số bản thân.",
                         "§b/rpg stats <player> §7→ Xem chỉ số người khác.",
+                        "§b/rpg stats debug [player] §7→ Kiểm tra nguồn chỉ số.",
 
                         "§e★ §fCLASS:",
                         "§b/rpg class §7→ Mở GUI chọn class.",
@@ -253,6 +254,24 @@ public class Commands implements CommandExecutor {
             }
 
 
+            if (args[0].equalsIgnoreCase("stats") && args.length >= 2 && args[1].equalsIgnoreCase("debug")) {
+                if (!player.hasPermission("rpgtest.rpg.admin")) {
+                    player.sendMessage("§cKhông có quyền."); return true;
+                }
+                Player target = args.length >= 3 ? Bukkit.getPlayerExact(args[2]) : player;
+                if (target == null || PlayerDataManager.getCharacterData(target) == null) {
+                    player.sendMessage("§cKhông tìm thấy nhân vật online."); return true;
+                }
+                var snapshot = king.rpgtest.CombatSystem.Stats.StatEngine.snapshot(target);
+                player.sendMessage("§6=== Stat Engine: " + target.getName() + " ===");
+                player.sendMessage("§7Gộp cũ | Giáp/set | Vũ khí | Tổng combat");
+                for (var type : king.rpgtest.CombatSystem.Stats.StatType.values()) {
+                    player.sendMessage("§e" + type.name() + " §f" + snapshot.unclassified(type)
+                        + " §7| §a" + snapshot.appliedEquipment(type) + " §7| §b"
+                        + snapshot.weaponBonus(type) + " §7| §f" + snapshot.combat(type));
+                }
+                return true;
+            }
             if (args[0].equalsIgnoreCase("stats")) {
                 if (args.length == 1) {
                     // Nếu không có đối số thứ hai, mở GUI stats của chính người chơi gửi lệnh

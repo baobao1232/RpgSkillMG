@@ -610,7 +610,8 @@ public class PlayerDataManager {
 
         Stats stats = characterData.getSTATS();
         Map<String, Integer> elements = characterData.getELEMENTS();
-        String key = statType.toLowerCase();
+        if (stats == null || elements == null || statType == null || value == null || !Double.isFinite(value.doubleValue())) return;
+        String key = statType.toLowerCase(Locale.ROOT);
         int intValue = value.intValue();
         double doubleValue = value.doubleValue();
 
@@ -665,7 +666,7 @@ public class PlayerDataManager {
         STAT_MODIFIERS.put("spd", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
             int newSPD = stats.getSPD() + (isAddition ? intValue : -intValue);
             stats.setSPD(Math.max(1, newSPD));
-            setPlayerSpeed(player, newSPD);
+            if (player != null) setPlayerSpeed(player, stats.getSPD());
         });
 
         STAT_MODIFIERS.put("def", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
@@ -1346,7 +1347,7 @@ public class PlayerDataManager {
 
         String requiredClass = PlayerDataManager.getRequiredClass(weapon);
         // Kiểm tra nếu lớp nhân vật không phù hợp với vũ khí
-        if (!requiredClass.equalsIgnoreCase(playerClass)) {
+        if (requiredClass == null || !requiredClass.equalsIgnoreCase(playerClass)) {
             return baseDmg;
         }
 

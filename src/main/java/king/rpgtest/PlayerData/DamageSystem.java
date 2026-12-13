@@ -4,6 +4,7 @@ import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketContainer;
 import king.rpgtest.ItemSystem.ItemManager;
 import king.rpgtest.Main;
+import king.rpgtest.CombatSystem.Stats.StatType;
 import king.rpgtest.PlayerDeathSystem.PlayerDeathManager;
 import king.rpgtest.PlayerUntil;
 import king.rpgtest.SkillSystem.Cast.CastManager;
@@ -48,26 +49,12 @@ public class DamageSystem {
 
         boolean isMagicClass = data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG");
 
-        int basePower = isMagicClass ? data.getSTATS().getAP() : data.getSTATS().getSTR();
-        int dex       = data.getSTATS().getDEX();
-        int def       = data.getSTATS().getDEF();
-        int id        = data.getSTATS().getID();
-        int eva       = data.getSTATS().getEVA();
-
-        WeaponStatBonus bonus = getWeaponStatBonus(attacker);
-        int bonusPower = bonus.getPower(isMagicClass);
-        int power = Math.max(1, basePower + bonusPower);
-        dex += bonus.dex;
-        def += bonus.def;
-        id  += bonus.id;
-        eva += bonus.eva;
-
-        // Debug stats
-//        Bukkit.getLogger().info("[DamageDebug] Player: " + attacker.getName());
-//        Bukkit.getLogger().info("[DamageDebug] Base Power: " + basePower + ", Bonus Power: " + bonusPower + ", Final Power: " + power);
-//        Bukkit.getLogger().info("[DamageDebug] DEX: base=" + data.getSTATS().getDEX() + ", bonus=" + bonus.dex + ", final=" + dex);
-//        Bukkit.getLogger().info("[DamageDebug] DEF: base=" + data.getSTATS().getDEF() + ", bonus=" + bonus.def + ", final=" + def);
-//        Bukkit.getLogger().info("[DamageDebug] ID:  base=" + data.getSTATS().getID()  + ", bonus=" + bonus.id  + ", final=" + id);
+        var stats = king.rpgtest.CombatSystem.Stats.StatEngine.snapshot(attacker);
+        int power = Math.max(1, (int) stats.combat(isMagicClass ? StatType.AP : StatType.STR));
+        int dex = (int) stats.combat(StatType.DEX);
+        int def = (int) stats.combat(StatType.DEF);
+        int id = (int) stats.combat(StatType.ID);
+        int eva = (int) stats.combat(StatType.EVA);
 
         int elementalBonus = isSkill ? data.getTotalElementalDamageBonus() : 0;
         double rawDamage = (baseDamage + power) * scale + elementalBonus;
@@ -163,46 +150,5 @@ public class DamageSystem {
 
         target.setVelocity(target.getVelocity().add(new org.bukkit.util.Vector(dx, 0.25, dz)));
     }
-
-    private static WeaponStatBonus getWeaponStatBonus(Player player) {
-        WeaponStatBonus bonus = new WeaponStatBonus();
-        ItemStack mainHand = player.getInventory().getItemInMainHand();
-
-        if (mainHand != null && ItemManager.isWeaponItem(mainHand) && !ItemManager.isItemUnidentified(mainHand)) {
-            HashMap<String, Integer> baseStats = ItemManager.getWeaponStats(mainHand);
-            ItemMeta meta = mainHand.getItemMeta();
-            if (meta == null) return bonus;
-
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-
-            for (String stat : new String[]{"AP", "STR", "DEX", "DEF", "ID", "EVA"}) {
-                int base = baseStats.getOrDefault(stat, 0);
-                int up = 0;
-                NamespacedKey key = new NamespacedKey(Main.getPlugin(), stat + "_up");
-                if (container.has(key, PersistentDataType.INTEGER)) {
-                    up = container.get(key, PersistentDataType.INTEGER);
-                }
-
-                switch (stat) {
-                    case "AP"  -> bonus.ap  = base + up;
-                    case "STR" -> bonus.str = base + up;
-                    case "DEX" -> bonus.dex = base + up;
-                    case "DEF" -> bonus.def = base + up;
-                    case "ID"  -> bonus.id  = base + up;
-                    case "EVA" -> bonus.eva = base + up;
-                }
-            }
-        }
-
-        return bonus;
-    }
-
-    private static class WeaponStatBonus {
-        int ap = 0, str = 0, dex = 0, def = 0, id = 0, eva = 0;
-        int getPower(boolean isMagic) {
-            return isMagic ? ap : str;
-        }
-    }
-
 
 }

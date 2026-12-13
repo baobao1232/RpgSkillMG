@@ -127,14 +127,7 @@ public final class NativeEquipmentListener implements Listener {
     }
 
     private static double stat(CharacterData d, String key) {
-        Stats s = d.getSTATS();
-        return switch (key) {
-            case "HP" -> s.getHP(); case "MP" -> s.getMP(); case "STR" -> s.getSTR();
-            case "DEX" -> s.getDEX(); case "AP" -> s.getAP(); case "DEF" -> s.getDEF();
-            case "SPD" -> s.getSPD(); case "XPBONUS" -> s.getXPBONUS(); case "ATKSPD" -> s.getATKSPD();
-            case "ID" -> s.getID(); case "BA" -> s.getBA(); case "EVA" -> s.getEVA(); case "CDR" -> s.getCDR();
-            case "HPREGEN" -> s.getHpRegen(); case "MPREGEN" -> s.getMpRegen();
-            default -> d.getELEMENTS().getOrDefault(key, 0);
-        };
+        var type = king.rpgtest.CombatSystem.Stats.StatType.parse(key);
+        return type == null ? 0 : type.read(d);
     }
 }
