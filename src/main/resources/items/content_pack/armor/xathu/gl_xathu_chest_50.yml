@@ -1,0 +1,31 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: LEATHER_CHESTPLATE
+  name: "&6Áo Xạ Thủ Huyền Thoại"
+  model_data: 31063
+  items:
+    normal:
+      rate: 100
+      name: "&6Áo Xạ Thủ Huyền Thoại"
+      model_data: 31063
+      rarity: normal
+      level_required: "50-50"
+      class_required: [XATHU]
+      update: armor
+      update_lv: 1
+      durability: "250-320"
+      slot_rune: 3
+      stats:
+        DEF: "5-10"
+        HP: "10-15"
+        DEX: "5-6"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sinh lực: %stats_hp%"
+        - "&7Chí mạng: %stats_dex%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"
+        - "&8Ô trống"
+        - "&8Ô trống"

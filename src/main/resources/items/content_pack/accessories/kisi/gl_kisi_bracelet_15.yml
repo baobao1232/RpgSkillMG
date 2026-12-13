@@ -1,0 +1,29 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: PAPER
+  name: "&aVòng Tay Kị Sĩ"
+  model_data: 31022
+  type-item: bracelet
+  items:
+    normal:
+      rate: 100
+      name: "&aVòng Tay Kị Sĩ"
+      model_data: 31022
+      rarity: normal
+      level_required: "15-15"
+      class_required: [KISI]
+      update: trangsuc
+      update_lv: 1
+      type-item: bracelet
+      durability: "160-200"
+      slot_rune: 1
+      stats:
+        DEF: "2-3"
+        STR: "1-2"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sát thương vật lý: %stats_str%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"

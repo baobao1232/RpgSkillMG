@@ -1,0 +1,28 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: BOW
+  name: "&bTrường Cung Tinh Anh"
+  model_data: 31056
+  items:
+    normal:
+      rate: 100
+      name: "&bTrường Cung Tinh Anh"
+      model_data: 31056
+      rarity: normal
+      level_required: "30-30"
+      class_required: [XATHU]
+      update: weapon
+      update_lv: 1
+      durability: "190-240"
+      slot_rune: 2
+      stats:
+        STR: "15-21"
+        DEX: "3-6"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Sát thương vật lý: %stats_str%"
+        - "&7Chí mạng: %stats_dex%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"
+        - "&8Ô trống"

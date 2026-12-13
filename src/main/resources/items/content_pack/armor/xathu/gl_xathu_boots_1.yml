@@ -1,0 +1,29 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: LEATHER_BOOTS
+  name: "&fGiày Xạ Thủ Tập Sự"
+  model_data: 31050
+  items:
+    normal:
+      rate: 100
+      name: "&fGiày Xạ Thủ Tập Sự"
+      model_data: 31050
+      rarity: normal
+      level_required: "1-1"
+      class_required: [XATHU]
+      update: armor
+      update_lv: 1
+      durability: "130-160"
+      slot_rune: 1
+      stats:
+        DEF: "1-2"
+        HP: "1-2"
+        DEX: "1-2"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sinh lực: %stats_hp%"
+        - "&7Chí mạng: %stats_dex%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"

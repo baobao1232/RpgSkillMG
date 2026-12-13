@@ -1,0 +1,11 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&dRune DEX"
+  model_data: 31217
+  rarity: normal
+  stack: true
+  rune:
+    dex: "1-3"
+  lore:
+    - "&7DEX: %rune_dex%"

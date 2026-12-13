@@ -1,0 +1,30 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: LEATHER_LEGGINGS
+  name: "&bQuần Thuật Sĩ Tinh Anh"
+  model_data: 31128
+  items:
+    normal:
+      rate: 100
+      name: "&bQuần Thuật Sĩ Tinh Anh"
+      model_data: 31128
+      rarity: normal
+      level_required: "30-30"
+      class_required: [THUATSI]
+      update: armor
+      update_lv: 1
+      durability: "190-240"
+      slot_rune: 2
+      stats:
+        DEF: "3-6"
+        HP: "3-6"
+        AP: "3-4"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sinh lực: %stats_hp%"
+        - "&7Sức mạnh phép thuật: %stats_ap%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"
+        - "&8Ô trống"

@@ -1,0 +1,29 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: WOODEN_HOE
+  name: "&6Đàn Huyền Âm Huyền Thoại"
+  model_data: 31176
+  items:
+    normal:
+      rate: 100
+      name: "&6Đàn Huyền Âm Huyền Thoại"
+      model_data: 31176
+      rarity: normal
+      level_required: "50-50"
+      class_required: [NHACCONG]
+      update: weapon
+      update_lv: 1
+      durability: "250-320"
+      slot_rune: 3
+      stats:
+        AP: "25-35"
+        ID: "5-10"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Sức mạnh phép thuật: %stats_ap%"
+        - "&7Xuyên giáp: %stats_id%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"
+        - "&8Ô trống"
+        - "&8Ô trống"

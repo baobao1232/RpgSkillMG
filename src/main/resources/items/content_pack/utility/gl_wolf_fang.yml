@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: BONE
+  name: "&eNanh sói"
+  model_data: 31187
+  rarity: normal
+  stack: true
+  lore:
+    - "&7Nguyên liệu / vật phẩm trao đổi."
+    - "&8Chưa gắn công thức hoặc cơ chế sử dụng riêng."

@@ -1,0 +1,11 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: AMETHYST_SHARD
+  name: "&bĐá Cường Hóa Trang Sức 3"
+  model_data: 31210
+  rarity: normal
+  stack: true
+  update: trangsuc
+  update_lv: 3
+  lore:
+    - "&7Dùng trong giao diện cường hóa."

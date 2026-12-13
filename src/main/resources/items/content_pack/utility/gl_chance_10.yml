@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&eBùa May Mắn +10%"
+  model_data: 31214
+  rarity: normal
+  stack: true
+  chance_up: 0.10
+  lore:
+    - "&7Tăng tỷ lệ cường hóa."

@@ -1,0 +1,27 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: IRON_SWORD
+  name: "&aTrường Kiếm Tinh Luyện"
+  model_data: 31028
+  items:
+    normal:
+      rate: 100
+      name: "&aTrường Kiếm Tinh Luyện"
+      model_data: 31028
+      rarity: normal
+      level_required: "15-15"
+      class_required: [KIEMKHACH]
+      update: weapon
+      update_lv: 1
+      durability: "160-200"
+      slot_rune: 1
+      stats:
+        STR: "10-14"
+        DEX: "2-4"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Sát thương vật lý: %stats_str%"
+        - "&7Chí mạng: %stats_dex%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"

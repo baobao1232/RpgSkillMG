@@ -1,0 +1,29 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: LEATHER_CHESTPLATE
+  name: "&aÁo Triệu Hồi Sư Tinh Luyện"
+  model_data: 31145
+  items:
+    normal:
+      rate: 100
+      name: "&aÁo Triệu Hồi Sư Tinh Luyện"
+      model_data: 31145
+      rarity: normal
+      level_required: "15-15"
+      class_required: [TRIEUHOISU]
+      update: armor
+      update_lv: 1
+      durability: "160-200"
+      slot_rune: 1
+      stats:
+        DEF: "2-4"
+        HP: "4-6"
+        AP: "2-3"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sinh lực: %stats_hp%"
+        - "&7Sức mạnh phép thuật: %stats_ap%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"

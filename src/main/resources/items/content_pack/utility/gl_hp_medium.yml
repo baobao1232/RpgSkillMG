@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&cThuốc Hồi Máu Vừa"
+  model_data: 31198
+  rarity: normal
+  stack: true
+  hp_regen: 25
+  lore:
+    - "&7Hồi phục sinh lực."

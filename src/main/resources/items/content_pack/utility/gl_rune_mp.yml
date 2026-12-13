@@ -1,0 +1,11 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&dRune MP"
+  model_data: 31221
+  rarity: normal
+  stack: true
+  rune:
+    mp: "1-3"
+  lore:
+    - "&7MP: %rune_mp%"

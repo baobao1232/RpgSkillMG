@@ -1,0 +1,11 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: AMETHYST_SHARD
+  name: "&bĐá Cường Hóa Giáp 1"
+  model_data: 31205
+  rarity: normal
+  stack: true
+  update: armor
+  update_lv: 1
+  lore:
+    - "&7Dùng trong giao diện cường hóa."

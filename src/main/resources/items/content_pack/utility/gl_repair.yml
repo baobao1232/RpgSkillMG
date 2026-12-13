@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&aBùa Sửa Chữa"
+  model_data: 31212
+  rarity: normal
+  stack: true
+  type-item: repair
+  lore:
+    - "&7Dùng để sửa trang bị."

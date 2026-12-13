@@ -1,0 +1,29 @@
+# Model placeholder: đổi model_data ở cả hai vị trí khi có resource pack.
+item:
+  type: IRON_HELMET
+  name: "&6Mũ Kị Sĩ Huyền Thoại"
+  model_data: 31016
+  items:
+    normal:
+      rate: 100
+      name: "&6Mũ Kị Sĩ Huyền Thoại"
+      model_data: 31016
+      rarity: normal
+      level_required: "50-50"
+      class_required: [KISI]
+      update: armor
+      update_lv: 1
+      durability: "250-320"
+      slot_rune: 3
+      stats:
+        DEF: "5-10"
+        HP: "5-10"
+      lore:
+        - "&7Cấp yêu cầu: %level_required%"
+        - "&7Nghề: %class_required%"
+        - "&7Giáp: %stats_def%"
+        - "&7Sinh lực: %stats_hp%"
+        - "&7Độ bền: %stats_dura%"
+        - "&8Ô trống"
+        - "&8Ô trống"
+        - "&8Ô trống"

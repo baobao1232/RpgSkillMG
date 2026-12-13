@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&bThuốc Hồi Mana Lớn"
+  model_data: 31201
+  rarity: normal
+  stack: true
+  mana_regen: 50
+  lore:
+    - "&7Hồi phục năng lượng."

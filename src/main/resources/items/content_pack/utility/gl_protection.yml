@@ -1,0 +1,10 @@
+# Model tùy chỉnh: đổi model_data khi cần.
+item:
+  type: PAPER
+  name: "&aBùa Bảo Hộ"
+  model_data: 31211
+  rarity: normal
+  stack: true
+  type-item: baoho
+  lore:
+    - "&7Bảo vệ cấp cường hóa khi thất bại."
