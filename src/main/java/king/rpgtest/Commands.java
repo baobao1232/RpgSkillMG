@@ -61,6 +61,11 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if (args[0].equalsIgnoreCase("dummy")) {
+                king.rpgtest.CombatSystem.Dummy.TrainingDummy.command(player, args);
+                return true;
+            }
+
             if (args[0].equalsIgnoreCase("help")) {
 
                 // ==== DANH SÁCH HELP – CHỈ CẦN EDIT Ở ĐÂY ====
@@ -100,6 +105,7 @@ public class Commands implements CommandExecutor {
                         "§b/rpg costume give <player> <modelId> §7→ Cho costume.",
 
                         "§e★ §fTEST / DEBUG:",
+                        "§b/rpg dummy <spawn/reset/remove/removeall> §7→ Training Dummy.",
                         "§b/rpg test §7→ Spawn model test.",
                         "§b/rpg model <...> §7→ Test ItemDisplay.",
                         "§b/rpg thor §7→ Bão sét.",

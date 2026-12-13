@@ -74,11 +74,16 @@ public class DamageSystem {
         // Tính xác suất né: ví dụ EVA 100 thì 10% né
         double evadeChance = Math.min(0.5, eva * 0.001); // Giới hạn max né là 50%
         if (Math.random() < evadeChance) {
+            king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker, target, 0, isSkill);
             PlayerDataManager.showHologram(target, "Né", 0); // Hiển thị chữ "Evade" trên đầu target
             return 0; // Né thành công, không gây damage
         }
 
         int finalDamage = PlayerUntil.crit(0, dex, id, (int) rawDamage, target, (isSkill ? "skill" : "normal") + (ignoreDef ? " ignoreDef" : ""));
+        if (king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker, target, finalDamage, isSkill)) {
+            PlayerDataManager.showHologram(target, "attack", finalDamage);
+            return finalDamage;
+        }
         applyCustomDamage(attacker, target, finalDamage);
 
         return finalDamage;

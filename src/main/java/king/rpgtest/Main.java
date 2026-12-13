@@ -116,6 +116,7 @@ public class Main extends JavaPlugin {
         updatePlayerData();
         getLogger().info("Native Paper equipment tracking enabled.");
         king.rpgtest.effect.NativeHologramManager.start();
+        king.rpgtest.CombatSystem.Dummy.TrainingDummy.start();
 
         // PlaceholderAPI
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -132,6 +133,7 @@ public class Main extends JavaPlugin {
     @Override
     public void onDisable() {
         getLogger().info("🔄 Đang tắt RPGTEST...");
+        king.rpgtest.CombatSystem.Dummy.TrainingDummy.shutdown();
         king.rpgtest.effect.NativeHologramManager.shutdown();
         long startTime = System.currentTimeMillis();
 

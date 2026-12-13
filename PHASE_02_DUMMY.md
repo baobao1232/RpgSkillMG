@@ -1,0 +1,3 @@
+# Training Dummy
+
+Admin: /rpg dummy spawn, reset, remove, removeall. Nearest range 10 blocks. Temporary zombie target with native TextDisplay. Measures calculated DamageSystem hits only; no direct vanilla/custom external damage counted. Shared per-dummy totals, last attacker, skill hits, misses, peak and average DPS from first to last hit (minimum one second). New session after 10 seconds idle, previous totals remain visible until next hit. Does not consume durability through DamageSystem, grant normal kill rewards or run synthetic damage events. Legacy skill side effects outside DamageSystem are not guaranteed suppressed. No persistent dummy storage, configurable defense or crit-rate yet. Test locally on Paper 1.21.8.
