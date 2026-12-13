@@ -42,7 +42,8 @@ public class ItemUpdateListener implements Listener {
         this.scheduler = Bukkit.getScheduler();
     }
 
-    private BukkitTask cuongHoaTask;
+    private final Map<UUID,BukkitTask> pending=new HashMap<>();
+    private void cancelPending(Player p){BukkitTask t=pending.remove(p.getUniqueId());if(t!=null)t.cancel();}
     @EventHandler
     public void GuiCuongHoa(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
@@ -52,7 +53,7 @@ public class ItemUpdateListener implements Listener {
         if (inventoryClick != null && title.contains("Cường Hoá")) {
             event.setCancelled(true);
             int rawSlot = event.getRawSlot();
-            player.sendMessage("slot: " + rawSlot);
+
             ItemStack clickedItem = event.getCurrentItem();
             ItemStack itemInSlot2 = event.getView().getItem(18); //item cường hoá 2
             ItemStack itemInSlot8 = event.getView().getItem(20); // đá cường hoá 8
@@ -72,16 +73,14 @@ public class ItemUpdateListener implements Listener {
                 return;
             }
 
-            if (cuongHoaTask != null && !cuongHoaTask.isCancelled()) {
+            if (pending.containsKey(player.getUniqueId())) {
                 player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_waiting", null));
                 event.setCancelled(true); // Hủy sự kiện để ngăn chặn thao tác click vào GUI
                 return; // Kết thúc xử lý sự kiện
             }
 
             if (rawSlot == 24) { // Nếu người chơi click vào slot đồng ý cường hoá
-                if (cuongHoaTask != null) {
-                    cuongHoaTask.cancel();
-                }
+
                 DongyCuongHoa(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6, itemInSlot19);
                 event.setCancelled(true);
             } else if (ClickSlotCuongHoa(rawSlot)) {
@@ -90,6 +89,7 @@ public class ItemUpdateListener implements Listener {
                     inventoryClick.setItem(rawSlot, null);
                 }
             } else {
+                if(inventoryClick!=player.getInventory())return;
                 if (clickedItem != null) {
                     String daCuongHoa = itemManager.isDaCuongHa(clickedItem);
                     if (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem) || itemManager.isTrangSuc(clickedItem)) {
@@ -133,6 +133,7 @@ public class ItemUpdateListener implements Listener {
                     }
                 }
             }
+            if(inventoryClick!=player.getInventory()||ClickSlotCuongHoa(rawSlot))return;
             // Kiểm tra xem slot 12 có trống không
             if (itemInSlot4 == null || itemInSlot4.getType() == Material.AIR) {
                 // Nếu item vừa click không null và là item bảo hộ
@@ -174,12 +175,14 @@ public class ItemUpdateListener implements Listener {
         String title = event.getView().getOriginalTitle();
 
         if (title.contains("Cường Hoá")) {
+            cancelPending(player);
             itemManager.cancelCountdownTask(player);
 
             int[] slotsToCheck = {18, 20, 13, 31, 26};
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
                 if (item != null && item.getType() != Material.AIR) {
+                    inventory.setItem(slot,null);
                     itemManager.moveItemToPlayerInventory(player, item);
                 }
             }
@@ -195,6 +198,13 @@ public class ItemUpdateListener implements Listener {
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_nostone",null));
             return;
         }
+        Inventory gui=player.getOpenInventory().getTopInventory();
+        if(gui.getItem(26)!=null&&!gui.getItem(26).getType().isAir())return;
+        if(itemInSlot2.getAmount()!=1||!itemInSlot2.hasItemMeta()||!itemInSlot8.hasItemMeta()||itemManager.isItemUnidentified(itemInSlot2))return;
+        String expected=itemManager.isArmor(itemInSlot2)?"armor":itemManager.isTrangSuc(itemInSlot2)?"trangsuc":"weapon";
+        if(!expected.equalsIgnoreCase(itemManager.isDaCuongHa(itemInSlot8)))return;
+        if(itemInSlot4!=null&&!itemManager.isBaoHoItem(itemInSlot4))return;
+        if(itemInSlot6!=null&&!itemManager.isBuaTangChance(itemInSlot6))return;
         PersistentDataContainer itemContainer = itemInSlot2.getItemMeta().getPersistentDataContainer();
         if (!itemContainer.has(new NamespacedKey(Main.getPlugin(), "lvcuonghoa"), PersistentDataType.INTEGER)) {
             player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_notfound_level",null));
@@ -215,6 +225,8 @@ public class ItemUpdateListener implements Listener {
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_wrong",null));
             return;
         }
+        if(ItemManager.VALID_STATS.stream().noneMatch(stat->itemContainer.getOrDefault(new NamespacedKey(Main.getPlugin(),stat),PersistentDataType.INTEGER,0)>0)){player.sendMessage("§cTrang bị không có chỉ số hợp lệ để cường hóa.");return;}
+        cancelPending(player);
         itemManager.cancelCountdownTask(player);
 
         BukkitTask countdownTask = new BukkitRunnable() {
@@ -222,6 +234,7 @@ public class ItemUpdateListener implements Listener {
 
             @Override
             public void run() {
+                if(!player.isOnline()||player.getOpenInventory().getTopInventory()!=gui){pending.remove(player.getUniqueId());cancel();return;}
                 if (count > 0) {
                     // Cập nhật số lượng item trong slot 19
                     ItemStack slot19 = player.getOpenInventory().getItem(24);
@@ -232,16 +245,17 @@ public class ItemUpdateListener implements Listener {
                     count--;
                 } else {
                     // Kiểm tra lại lần nữa xem người chơi có còn trong giao diện giám định không
-                    if (player.getOpenInventory().getTitle().contains("Cường Hoá")) {
+                    if (player.getOpenInventory().getTopInventory()==gui && Objects.equals(gui.getItem(18),itemInSlot2) && Objects.equals(gui.getItem(20),itemInSlot8) && Objects.equals(gui.getItem(13),itemInSlot4) && Objects.equals(gui.getItem(31),itemInSlot6) && (gui.getItem(26)==null||gui.getItem(26).getType().isAir())) {
                         continueCuongHoaProcess(player, itemInSlot2, itemInSlot8, itemInSlot4, itemInSlot6);
                     } else {
                         player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_cancel",null));
                     }
+                    pending.remove(player.getUniqueId());
                     this.cancel(); // Dừng BukkitRunnable
                 }
             }
         }.runTaskTimer(Main.getPlugin(), 0L, 20L); // 20 ticks = 1 giây
-        player.setMetadata("countdownTask", new FixedMetadataValue(Main.getPlugin(), countdownTask));
+        pending.put(player.getUniqueId(),countdownTask);
     }
 
     // Phương thức kiểm tra xem cấp độ cường hoá của vật phẩm hợp lệ với đá cường hoá không
@@ -269,7 +283,9 @@ public class ItemUpdateListener implements Listener {
 
         // Chạy random để chọn một dòng stats
         Random random = new Random();
-        List<String> statNames = new ArrayList<>(itemStats.keySet());
+        var pdc=itemToUpgrade.getItemMeta().getPersistentDataContainer();
+        List<String> statNames = itemStats.keySet().stream().filter(stat->pdc.getOrDefault(new NamespacedKey(Main.getPlugin(),stat),PersistentDataType.INTEGER,0)>0).toList();
+        if(statNames.isEmpty())return;
         String selectedStat = statNames.get(random.nextInt(statNames.size()));
 
         // Lấy giá trị hiện tại của dòng stats được chọn
@@ -283,7 +299,7 @@ public class ItemUpdateListener implements Listener {
                 chanceup = item6Container.get(new NamespacedKey(Main.getPlugin(), "chance_up"), PersistentDataType.DOUBLE);
             }
         }
-        double successRate = getSuccessRate(cuongHoaLevel) + chanceup;
+        double successRate = Math.max(0,Math.min(1,getSuccessRate(cuongHoaLevel) + chanceup));
 
         if (random.nextDouble() <= successRate) {
             double increaseRate = 0.0;
@@ -325,11 +341,7 @@ public class ItemUpdateListener implements Listener {
 
             // Tăng lvcuonghoa lên 1
             increaseCuongHoaLevel(itemToUpgrade);
-            // Xoá các item ở slot 10, 12, 14
-            player.getOpenInventory().setItem(18, null);
-            player.getOpenInventory().setItem(20, null);
-            player.getOpenInventory().setItem(13, null);
-            player.getOpenInventory().setItem(31, null);
+            consumeInputs(player);
 
             // Thêm item mới đã được cường hoá vào inventory của người chơi
             ItemStack newItem = itemToUpgrade.clone();
@@ -367,29 +379,23 @@ public class ItemUpdateListener implements Listener {
 
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_success",null));
         } else {
-            if (buaBaoHo == null){
-                resetCuongHoa(itemToUpgrade);
-
-                // Xoá nguyên liệu và giữ lại item
-                player.getOpenInventory().setItem(18, null);
-                player.getOpenInventory().setItem(20, null);
-                player.getOpenInventory().setItem(13, null);
-                player.getOpenInventory().setItem(31, null);
-                player.getOpenInventory().setItem(26, itemToUpgrade);
-
-                player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
-            }
-
-            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail", null));
-
-//            String itemName = getItemName(itemToUpgrade);
-//            String broadcastMessage = String.format(
-//                    Main.getPlugin().getConfig().getString("message.items.admin.item_update_fail_broadcast"),
-//                    player.getName(), itemName, cuongHoaLevel
-//            );
-//            Bukkit.broadcastMessage(ChatColor.translateAlternateColorCodes('&', broadcastMessage));
+            if(buaBaoHo==null)resetCuongHoa(itemToUpgrade);
+            consumeInputs(player);
+            player.getOpenInventory().setItem(26,itemToUpgrade);
+            player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_fail",null));
         }
-
+    }
+    private void consumeInputs(Player p){
+        Inventory gui=p.getOpenInventory().getTopInventory();
+        gui.setItem(18,null);
+        for(int slot:new int[]{20,13,31}){
+            ItemStack item=gui.getItem(slot);
+            if(item==null||item.getType().isAir())continue;
+            if(item.getAmount()>1){item.setAmount(item.getAmount()-1);gui.setItem(slot,item);}else gui.setItem(slot,null);
+        }
+    }
+    @EventHandler public void drag(org.bukkit.event.inventory.InventoryDragEvent e){
+        if(e.getView().getOriginalTitle().contains("Cường Hoá"))e.setCancelled(true);
     }
 
     private String getItemName(ItemStack item) {

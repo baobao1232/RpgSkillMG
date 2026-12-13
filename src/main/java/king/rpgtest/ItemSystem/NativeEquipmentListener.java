@@ -95,9 +95,10 @@ public final class NativeEquipmentListener implements Listener {
             }
             eligible.add(item);
             if (ItemManager.isArmor(item)) {
+                Map<String,Integer> resolved=ItemManager.getItemStats(item);
                 for (String key : ItemManager.VALID_STATS) {
                     if (!SUPPORTED.contains(key)) continue;
-                    int value = ItemManager.getStatFromItem(item, key) + ItemManager.getStatFromItem(item, key + "_UP");
+                    int value = resolved.getOrDefault(key,0);
                     if (value != 0) desired.merge(key, value, Integer::sum);
                 }
             }

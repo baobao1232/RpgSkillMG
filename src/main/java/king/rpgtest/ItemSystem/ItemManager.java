@@ -122,13 +122,14 @@ public class ItemManager {
                                 ConfigurationSection subSection = itemsSection.getConfigurationSection(key);
                                 if (subSection != null && subSection.contains("rate")) {
                                     int rate = subSection.getInt("rate");
+                                    if(rate<=0||totalWeight>Integer.MAX_VALUE-rate)continue;
                                     totalWeight += rate;
                                     weights.add(totalWeight);
                                     itemList.add(subSection);
                                 }
                             }
 
-                            if (itemList.isEmpty()) {
+                            if (itemList.isEmpty() || totalWeight <= 0) {
                                 plugin.getLogger().warning("No valid items found in 'items' section in file: " + file.getName());
                                 return new ItemStack(Material.PAPER);
                             }
@@ -1333,7 +1334,7 @@ public class ItemManager {
         }
 
         // Tính thêm rune nếu có
-        for (int i = 1; i <= 3; i++) {
+        for (int i = 1; i <= runeSlotCount(container); i++) {
             NamespacedKey runeKey = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
             if (!container.has(runeKey, PersistentDataType.STRING)) continue;
 
@@ -1390,7 +1391,7 @@ public class ItemManager {
             itemStats.put(stat, value);
         }
 
-        for (int i = 1; i <= 3; i++) {
+        for (int i = 1; i <= runeSlotCount(container); i++) {
             NamespacedKey runeKey = new NamespacedKey(Main.getPlugin(), "slot_rune_" + i);
             if (!container.has(runeKey, PersistentDataType.STRING)) continue;
 
@@ -1970,58 +1971,19 @@ public class ItemManager {
         return false;
     }
 
-    public String getNoneSlotKey(ItemStack item) {
-        // Định nghĩa các key metadata cho các slot rune
-        NamespacedKey key1 = new NamespacedKey(plugin, "slot_rune_1");
-        NamespacedKey key2 = new NamespacedKey(plugin, "slot_rune_2");
-        NamespacedKey key3 = new NamespacedKey(plugin, "slot_rune_3");
-
-        // Lấy PersistentDataContainer của item
-        var container = item.getItemMeta().getPersistentDataContainer();
-
-        // Kiểm tra giá trị của các slot và trả về key nếu giá trị là NONE
-        if (container.has(key1, PersistentDataType.STRING) && "NONE".equals(container.get(key1, PersistentDataType.STRING))) {
-            return key1.toString(); // Trả về key dưới dạng chuỗi
+    public static int runeSlotCount(PersistentDataContainer container){
+        return Math.max(0,Math.min(64,container.getOrDefault(new NamespacedKey(Main.getPlugin(),"runeslot"),PersistentDataType.INTEGER,3)));
+    }
+    public String getNoneSlotKey(ItemStack item){
+        if(item==null||!item.hasItemMeta())return null;
+        var pdc=item.getItemMeta().getPersistentDataContainer();
+        for(int i=1;i<=runeSlotCount(pdc);i++){
+            NamespacedKey key=new NamespacedKey(plugin,"slot_rune_"+i);
+            if("NONE".equalsIgnoreCase(pdc.get(key,PersistentDataType.STRING)))return key.toString();
         }
-
-        if (container.has(key2, PersistentDataType.STRING) && "NONE".equals(container.get(key2, PersistentDataType.STRING))) {
-            return key2.toString(); // Trả về key dưới dạng chuỗi
-        }
-
-        if (container.has(key3, PersistentDataType.STRING) && "NONE".equals(container.get(key3, PersistentDataType.STRING))) {
-            return key3.toString(); // Trả về key dưới dạng chuỗi
-        }
-
-        // Nếu không tìm thấy giá trị NONE trong các slot rune, trả về null
         return null;
     }
-
-    public boolean hasNoneSlot(ItemStack item) {
-        // Lấy ItemMeta từ ItemStack
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return false; // Không có ItemMeta
-        }
-
-        // Lấy PersistentDataContainer của item
-        var container = meta.getPersistentDataContainer();
-
-        // Duyệt qua tất cả các key trong PersistentDataContainer
-        for (NamespacedKey key : container.getKeys()) {
-            // Kiểm tra nếu key bắt đầu với "slot_rune_"
-            if (key.getKey().startsWith("slot_rune_")) {
-                // Lấy giá trị của slot rune
-                String value = container.get(key, PersistentDataType.STRING);
-                // Nếu giá trị là NONE, trả về true
-                if ("NONE".equals(value)) {
-                    return true;
-                }
-            }
-        }
-
-        // Trả về false nếu không có slot nào có giá trị NONE
-        return false;
-    }
+    public boolean hasNoneSlot(ItemStack item){return getNoneSlotKey(item)!=null;}
 
     public static String convertStatString(String input) {
         Bukkit.getLogger().info("du ma may1");

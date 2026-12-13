@@ -37,9 +37,7 @@ public final class StatEngine {
         if (meta == null) return result;
         Map<String, Integer> stats = ItemManager.getWeaponStats(item);
         for (StatType type : List.of(StatType.AP, StatType.STR, StatType.DEX, StatType.DEF, StatType.ID, StatType.EVA)) {
-            int upgrade = meta.getPersistentDataContainer().getOrDefault(
-                new NamespacedKey(Main.getPlugin(), type.name() + "_up"), PersistentDataType.INTEGER, 0);
-            result.put(type, (double) stats.getOrDefault(type.name(), 0) + upgrade);
+            result.put(type, (double) stats.getOrDefault(type.name(), 0));
         }
         return result;
     }

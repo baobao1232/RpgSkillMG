@@ -547,7 +547,8 @@ public class ItemListener implements Listener {
                     int amount = minAmount + (int) (Math.random() * (maxAmount - minAmount + 1));
 
                     for (int i = 0; i < amount; i++) {
-                        ItemStack singleItem = itemStack.clone();
+                        ItemStack singleItem = i==0?itemStack:itemManager.loadItemFromFileWithName(fileName);
+                         if(singleItem==null||singleItem.getType().isAir())continue;
                         singleItem.setAmount(1);
 
                         String rarity = "normal";
@@ -1289,7 +1290,7 @@ public class ItemListener implements Listener {
         if (inventoryClick != null && title.contains("Khảm Rune")) {
             e.setCancelled(true);
             int slot = e.getRawSlot();
-            player.sendMessage("slot: " + slot);
+
 
             // Lấy item từ slot
             ItemStack clickedItem = e.getCurrentItem();
@@ -1308,11 +1309,13 @@ public class ItemListener implements Listener {
                     return;
                 }
 
-                player.sendMessage("Tiep tuc kham ne");
-                ItemStack newItem = transferRuneMetadata(itemRune, itemInSlot19);
+                if(itemInSlot25!=null&&!itemInSlot25.getType().isAir())return;
+                if(itemInSlot19.getAmount()!=1||itemManager.isItemUnidentified(itemInSlot19)||!itemManager.hasNoneSlot(itemInSlot19)||!itemManager.hasRuneMetadata(itemRune))return;
+                ItemStack newItem = transferRuneMetadata(itemRune, itemInSlot19.clone());
+                if(newItem.equals(itemInSlot19))return;
                 player.getOpenInventory().setItem(25, newItem);
                 player.getOpenInventory().setItem(19, null); // Xóa item cũ ở slot 19
-                player.getOpenInventory().setItem(21, null);
+                if(itemRune.getAmount()>1){itemRune.setAmount(itemRune.getAmount()-1);player.getOpenInventory().setItem(21,itemRune);}else player.getOpenInventory().setItem(21,null);
                 return;
             }
 
@@ -1346,6 +1349,7 @@ public class ItemListener implements Listener {
                 }
             }
 
+            if(inventoryClick!=player.getInventory())return;
             if (itemInSlot19 == null) {
                 if (clickedItem != null && (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem))) {
                     if (itemManager.hasNoneSlot(clickedItem)) {
@@ -1367,34 +1371,11 @@ public class ItemListener implements Listener {
                 }
             }
 
-            if (clickedItem != null) {
-                // Nếu item rune không tồn tại, di chuyển item từ slot 25 về inventory của người chơi
-                if (itemRune != null) {
-                    itemManager.moveItemToPlayerInventory(player, itemRune);
-                    e.setCurrentItem(null);
-                    return;
-                }
 
-                // Di chuyển item ở slot 25 về inventory của người chơi
-                if (itemInSlot25 != null) {
-                    itemManager.moveItemToPlayerInventory(player, itemInSlot25);
-                    e.setCurrentItem(null);
-                    return;
-                }
-
-                // Di chuyển item ở slot 19 về inventory của người chơi và đặt item mới vào slot 19
-                if (itemInSlot19 != null && slot != 25) {
-                    if (clickedItem != null && (itemManager.isWeapon(clickedItem) || itemManager.isArmor(clickedItem))) {
-                        itemManager.moveItemToPlayerInventory(player, itemInSlot19);
-                        player.getOpenInventory().setItem(19, clickedItem);
-                        e.setCurrentItem(null);
-                        return;
-                    }
-                }
-            }
         }
     }
 
+    @EventHandler public void runeDrag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getOriginalTitle().contains("Khảm Rune"))e.setCancelled(true);}
     @EventHandler
     public void dongGuiRune(InventoryCloseEvent e) {
         // Lấy đối tượng inventory từ sự kiện
@@ -1433,7 +1414,7 @@ public class ItemListener implements Listener {
         // Lấy PDC từ itemRune
         PersistentDataContainer container = itemInSlot19.getItemMeta().getPersistentDataContainer();
         // Lấy số lượng slot rune từ PDC
-        Integer numberOfSlots = container.get(new NamespacedKey(Main.getPlugin(), "runeslot"), PersistentDataType.INTEGER);
+        Integer numberOfSlots = ItemManager.runeSlotCount(container);
         Bukkit.getLogger().info("So slot la: " + numberOfSlots);
         // Kiểm tra xem số lượng slot có hợp lệ không
         if (numberOfSlots == null || numberOfSlots <= 0) {
@@ -1455,7 +1436,7 @@ public class ItemListener implements Listener {
                 break;
             }
         }
-        if (runeType == null) {
+        if (runeType == null || !runeType.matches("-?\\d+_[A-Za-z]+") || !ItemManager.isValidStat(runeType.substring(runeType.indexOf('_')+1).toUpperCase(java.util.Locale.ROOT))) {
             return itemInSlot19; // Không tìm thấy metadata rune nào trong itemRune, trả về itemInSlot19 không thay đổi
         }
         //Bukkit.getLogger().info("5");

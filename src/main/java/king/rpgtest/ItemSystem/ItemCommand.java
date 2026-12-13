@@ -49,10 +49,9 @@ public class ItemCommand implements CommandExecutor {
 
         Player player = (Player) sender;
 
-        if(!player.isOp()){
-            player.sendMessage("???");
-            return false;
-        }
+        String action=args.length==0?"help":args[0].toLowerCase(java.util.Locale.ROOT);
+        boolean member=java.util.Set.of("giamdinh","seller","price","rune","skin","hidden").contains(action)&&!(action.equals("skin")&&args.length>1);
+        if(!member&&!player.isOp()&&!player.hasPermission("rpg.it.admin")){player.sendMessage("§cBạn không có quyền sử dụng lệnh này.");return true;}
         List<String> helpMessages = Main.getPlugin().getMessageList("message.items.admin.help");
         if (args.length == 0) {
 
