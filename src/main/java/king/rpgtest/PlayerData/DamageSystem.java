@@ -29,24 +29,33 @@ import java.util.HashMap;
 
 public class DamageSystem {
 
+    private static boolean validHit(Player attacker,LivingEntity target){
+        if(attacker==null||target==null||(!attacker.isOnline()&&!attacker.hasMetadata("NPC")&&!CitizensAPI.getNPCRegistry().isNPC(attacker))||attacker.isDead()||!target.isValid()||target.isDead()||target instanceof ArmorStand||attacker.equals(target)||!attacker.getWorld().equals(target.getWorld()))return false;
+        if(PlayerDeathManager.isPlayerDead(attacker.getUniqueId())||PlayerDataManager.getCharacterData(attacker)==null)return false;
+        if(target instanceof Player p){
+            if(p.getGameMode()==GameMode.CREATIVE||p.getGameMode()==GameMode.SPECTATOR||PlayerDeathManager.isPlayerDead(p.getUniqueId())||SkillManager.isTargetInParty(attacker,p))return false;
+            if(!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(attacker.getLocation())||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(p.getLocation()))return false;
+        }
+        if(CitizensAPI.getNPCRegistry().isNPC(target)&&!target.hasMetadata("NPC"))return false;
+        if(king.rpgtest.Class.TrieuHoiSu.PetManager.getPets(attacker).contains(target))return false;
+        return !king.rpgtest.CombatSystem.Mobs.ThreatManager.returning(target);
+    }
+
+    /** Preserves fixed/percentage damage: no extra STR/AP, crit, DEF or soul multiplier. */
+    public static double dealFixedSkillDamage(Player attacker,LivingEntity target,double amount,boolean magic){
+        if(!validHit(attacker,target)||!Double.isFinite(amount)||amount<=0)return 0;
+        double actual=Math.min(amount,target.getHealth());
+        // Dummy uses simulated HP; never convert simulated drain into real healing.
+        if(king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker,target,amount,true,false,false)){
+            king.rpgtest.effect.CombatHolograms.show(attacker,target,magic?"magic":"damage",amount,null);
+            return 0;
+        }
+        return applyValidatedDamage(attacker,target,actual,magic?"magic":"damage",false);
+    }
+
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
-        if (attacker == null || target == null || target.isDead() || target instanceof ArmorStand || attacker.equals(target) || !attacker.getWorld().equals(target.getWorld()) || CastManager.isCasting(attacker.getName())) return 0;
-        if (target instanceof Player p && (p.getGameMode() == GameMode.CREATIVE || p.getGameMode() == GameMode.SPECTATOR)) return 0;
-        if (CitizensAPI.getNPCRegistry().isNPC(target)) {
-            if (!target.hasMetadata("NPC")) {
-                return 0;
-            }
-        }
-
-
-        if (target instanceof Player) {
-            Player deathTarget = (Player) target;
-            if (PlayerDeathManager.isPlayerDead(deathTarget.getUniqueId())) return 0;
-            if (SkillManager.isTargetInParty(attacker, target)) return 0;
-        }
-
-        CharacterData data = PlayerDataManager.getCharacterData(attacker);
-        if (data == null) return 0;
+        if(!validHit(attacker,target)||CastManager.isCasting(attacker.getName()))return 0;
+        CharacterData data=PlayerDataManager.getCharacterData(attacker);
 
         boolean isMagicClass = data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG");
 
@@ -78,62 +87,46 @@ public class DamageSystem {
             return 0;
         }
         if (finalDamage <= 0) return 0;
-        return applyCustomDamage(attacker, target, finalDamage,hologramKind);
+        return (int)Math.min(Integer.MAX_VALUE,applyValidatedDamage(attacker,target,finalDamage,hologramKind,true));
     }
 
-    private static int applyCustomDamage(Player damager, LivingEntity target, int damage,String hologramKind) {
-        if (target.isDead()) return 0;
-        if (target instanceof ArmorStand) return 0;
-        if (target instanceof Player && ((Player) target).getGameMode() == GameMode.CREATIVE) return 0;
-
-        // Nếu target là Player và có bật phản damage
-        if (target instanceof Player) {
-            Player targetPlayer = (Player) target;
-            if (SkillManager.onPhanDmg(targetPlayer)) {
-                // Phản damage ngược lại cho damager
-                double newHealth = Math.max(0, damager.getHealth() - damage);
-                if(!king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(damager,targetPlayer,newHealth))damager.setHealth(newHealth);
-                Bukkit.getLogger().info("Damager: " + damager.getName());
-                Bukkit.getLogger().info("Target: " + targetPlayer.getName());
-                Bukkit.getLogger().info("Damage: " + damage);
-                king.rpgtest.effect.CombatHolograms.show(targetPlayer,damager,"reflect",damage,null);
-//                PlayerDataListener.phanDmg.remove(targetPlayer.getUniqueId()); // Xóa trạng thái phản dmg
-                return 0;
-            }
-        }
-
-
-        // Gọi sự kiện fake để các plugin khác bắt được
-        EntityDamageByEntityEvent fakeEvent = new EntityDamageByEntityEvent(damager, target, EntityDamageEvent.DamageCause.CUSTOM, damage);
+    private static double applyValidatedDamage(Player damager,LivingEntity target,double damage,String hologramKind,boolean normalEffects){
+        if(!validHit(damager,target))return 0;
+        EntityDamageByEntityEvent fakeEvent=new EntityDamageByEntityEvent(damager,target,EntityDamageEvent.DamageCause.CUSTOM,damage);
         Bukkit.getPluginManager().callEvent(fakeEvent);
-
-        if (fakeEvent.isCancelled()) return 0;
-
-        double finalDamage = fakeEvent.getDamage();
-        if (!Double.isFinite(finalDamage) || finalDamage <= 0 || target.isDead()) return 0;
+        if(fakeEvent.isCancelled())return 0;
+        double finalDamage=fakeEvent.getDamage();
+        if(!Double.isFinite(finalDamage)||finalDamage<=0||!validHit(damager,target))return 0;
+        if(target instanceof Player targetPlayer&&SkillManager.onPhanDmg(targetPlayer)){
+            double reflected=Math.min(damager.getHealth(),finalDamage);
+            double newHealth=Math.max(0,damager.getHealth()-reflected);
+            if(!king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(damager,targetPlayer,newHealth))damager.setHealth(newHealth);
+            king.rpgtest.effect.CombatHolograms.show(targetPlayer,damager,"reflect",reflected,null);
+            return 0;
+        }
         king.rpgtest.CombatSystem.Mobs.ThreatManager.damage(damager,target,finalDamage);
         LastDamagerTracker.setLastDamager(target, damager);
         double displayedDamage=Math.min(target.getHealth(),finalDamage);
         double newHealth = Math.max(0, target.getHealth() - finalDamage);
         if(target instanceof Player victim && king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(victim,damager,newHealth)){
             king.rpgtest.effect.CombatHolograms.show(damager,target,hologramKind,displayedDamage,null);
-            return (int)Math.min(Integer.MAX_VALUE,finalDamage);
+            return displayedDamage;
         }
         target.setHealth(newHealth);
         target.playHurtAnimation(1);
 
         // Giảm độ bền item
-        ItemManager.setDurabilityItem(damager, damager.getInventory().getItemInMainHand());
+        if(normalEffects)ItemManager.setDurabilityItem(damager, damager.getInventory().getItemInMainHand());
 
-        if (target instanceof Player) {
+        if (normalEffects && target instanceof Player) {
             // Giảm độ bền giáp nếu target là player
             ItemManager.reduceArmorDurability((Player) target);
         }
 
         king.rpgtest.effect.CombatHolograms.show(damager,target,hologramKind,displayedDamage,null);
 
-        if (king.rpgtest.CombatSystem.DamageEngine.knockback()) applyKnockback(damager, target);
-        return (int)Math.min(Integer.MAX_VALUE, finalDamage);
+        if (normalEffects && king.rpgtest.CombatSystem.DamageEngine.knockback()&&!target.isDead()) applyKnockback(damager, target);
+        return displayedDamage;
     }
 
 

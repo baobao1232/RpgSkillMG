@@ -204,7 +204,7 @@ public class BocPha extends Skill {
                     continue;
                 }
                 LivingEntity livingEntity = (LivingEntity) nearbyEntity;
-                livingEntity.damage(5.0); // Sử dụng giá trị sát thương đúng
+                if(king.rpgtest.PlayerData.DamageSystem.dealFixedSkillDamage(player,livingEntity,5.0,false)<=0)continue;
                 livingEntity.getWorld().spawnParticle(Particle.EXPLOSION, target.getLocation(), 1);
                 Vector knockback = livingEntity.getLocation().subtract(target.getLocation()).toVector().normalize().multiply(1.0);
                 livingEntity.setVelocity(knockback); // Dùng biến livingEntity

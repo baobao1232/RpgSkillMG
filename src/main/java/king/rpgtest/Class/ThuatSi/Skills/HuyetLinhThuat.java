@@ -47,6 +47,7 @@ public class HuyetLinhThuat extends Skill {
     public void ThucHienSkill(Player caster){
         deactivateSkill(caster);
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
+        if(playerData==null)return;
         int levelSkill = playerData.getSkillLevel(name);
 
         double radius = 2 + levelSkill; // Bán kính để hút máu
@@ -63,10 +64,9 @@ public class HuyetLinhThuat extends Skill {
         // Hút 5% máu từ mỗi LivingEntity
         for (LivingEntity entity : entitiesInRange) {
             double healthToSteal = entity.getHealth() * chanceHut; // 5% máu
-            totalHealthStolen += healthToSteal;
-
-            // Giảm máu của LivingEntity
-            entity.setHealth(Math.max(entity.getHealth() - healthToSteal, 0));
+            double drained=king.rpgtest.PlayerData.DamageSystem.dealFixedSkillDamage(caster,entity,healthToSteal,true);
+            if(drained<=0)continue;
+            totalHealthStolen+=drained;
 
             // Lấy vị trí của LivingEntity
             Location entityLocation = entity.getLocation();
@@ -77,6 +77,7 @@ public class HuyetLinhThuat extends Skill {
 
                 @Override
                 public void run() {
+                    if(!caster.isOnline()||caster.isDead()||king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(caster.getUniqueId())||PlayerDataManager.getCharacterData(caster)!=playerData||!caster.getWorld().equals(entityLocation.getWorld())){cancel();return;}
                     // Lấy vị trí hiện tại của caster mỗi lần lặp
                     Location casterLocation = caster.getLocation();
 
@@ -110,8 +111,7 @@ public class HuyetLinhThuat extends Skill {
 
         // Hồi máu cho caster
         if (totalHealthStolen > 0) {
-            double newHealth = Math.min(caster.getMaxHealth(), caster.getHealth() + totalHealthStolen);
-            caster.setHealth(newHealth);
+            king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(caster,caster,totalHealthStolen);
         }
     }
 

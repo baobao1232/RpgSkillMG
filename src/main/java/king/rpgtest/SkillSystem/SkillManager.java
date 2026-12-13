@@ -43,7 +43,8 @@ public class SkillManager {
     private static final List<Skill> skillsList = new ArrayList<>();
     private static final Map<Player, Map<String, Long>> cooldowns = new HashMap<>(); // Lưu trữ cooldown của mỗi kỹ năng cho mỗi người chơi
     private static final Set<Player> lockedPlayers = new HashSet<>();
-    private static final Map<String, Boolean> skillStatus = new HashMap<>();
+    private static final Map<String, Boolean> skillStatus = new HashMap<>(); // legacy compatibility only
+    private static final Map<UUID, Set<String>> playerSkillStatus = new HashMap<>();
     private static final Map<Player, Long> lockExpireTimes = new HashMap<>();
     private static HashMap<LivingEntity, ArmorStand> stunDisplays = new HashMap<>();
     private static final Map<LivingEntity, ItemDisplay> freezeDisplays = new HashMap<>();
@@ -363,6 +364,24 @@ public class SkillManager {
         int totalHeal = baseHeal + additionalHealInt;
         return totalHeal;
     }
+
+    public static boolean hasActiveSkill(Player player){
+        return !playerSkillStatus.getOrDefault(player.getUniqueId(),java.util.Collections.emptySet()).isEmpty();
+    }
+    public static void setSkillActive(Player player,String skillName,boolean active){
+        UUID id=player.getUniqueId();
+        String name=extractName(skillName);
+        if(active)playerSkillStatus.computeIfAbsent(id,k->new HashSet<>()).add(name);
+        else{
+            Set<String> names=playerSkillStatus.get(id);
+            if(names!=null){names.remove(name);if(names.isEmpty())playerSkillStatus.remove(id);}
+        }
+    }
+    public static void clearExecution(Player player){
+        playerSkillStatus.remove(player.getUniqueId());
+        king.rpgtest.SkillSystem.Cast.CastHandler.invalidate(player);
+    }
+    public static void clearExecutions(){playerSkillStatus.clear();skillStatus.clear();}
 
     public static boolean isSkillActive(String skillName) {
         String realName = extractName(skillName);

@@ -25,7 +25,7 @@ public class LoiChucPhucCuaThan extends Skill {
     }
 
     private final String name = super.getName();
-    private int MANA_RESTORE_PERCENTAGE; // Tỉ lệ hồi mana
+
     @Override
     public void use(Player caster) {
         long timecast = 5000;
@@ -49,12 +49,7 @@ public class LoiChucPhucCuaThan extends Skill {
     public void ThucHienSkill(Player player){
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
         int levelSkill = playerData.getSkillLevel(name);
-        switch (levelSkill){
-            case 1: MANA_RESTORE_PERCENTAGE = 5; break;
-            case 2: MANA_RESTORE_PERCENTAGE = 15; break;
-            case 3: MANA_RESTORE_PERCENTAGE = 29; break;
-            default: MANA_RESTORE_PERCENTAGE = 5; break;
-        }
+        int percentage=switch(levelSkill){case 2->15;case 3->29;default->5;};
 
         // Lấy danh sách các thành viên trong đội của người chơi
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
@@ -62,14 +57,15 @@ public class LoiChucPhucCuaThan extends Skill {
         if (partyMembers != null) {
             // Duyệt qua tất cả người chơi trong đội và hồi mana cho họ
             for (Player member : partyMembers) {
-                restoreMana(player, member, MANA_RESTORE_PERCENTAGE);
+                restoreMana(player, member, percentage);
             }
         }
         deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
     }
 
     private void restoreMana(Player player, Player member, int percentage) {
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        if(member==null||!member.isOnline()||member.isDead()||king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(member.getUniqueId()))return;
+        CharacterData playerData = PlayerDataManager.getCharacterData(member);
 
         if (playerData == null){
             return;
@@ -81,9 +77,10 @@ public class LoiChucPhucCuaThan extends Skill {
         int restoreAmount = (maxMP * percentage) / 100;
 
         int newMP = Math.min(currentMP + restoreAmount, maxMP); // Đảm bảo không vượt quá max mana
+        if(newMP<=currentMP)return;
         playerData.setCURRENTMP(newMP);
         HealParticles.createHealParticles(member);
-        PlayerDataManager.showHologram(member, "mp", newMP);
+        king.rpgtest.effect.CombatHolograms.show(player,member,"mana",newMP-currentMP,null);
 
     }
 }

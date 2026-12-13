@@ -81,11 +81,9 @@ public abstract class Skill {
     }
 
     protected boolean canActiveSkill(Player player){
-        for(Skill skill : SkillManager.getSkillsList()){
-            if(skill != this && SkillManager.isSkillActive(SkillManager.extractName(skill.getName()))){
-                player.sendMessage("Một kỹ năng khác đang được kích hoạt. Vui lòng đợi.");
-                return false;
-            }
+        if (SkillManager.hasActiveSkill(player)) {
+            player.sendMessage("Một kỹ năng khác đang được kích hoạt. Vui lòng đợi.");
+            return false;
         }
         return true;
     }
@@ -125,12 +123,12 @@ public abstract class Skill {
     }
 
     protected void activateSkill(Player player) {
-        SkillManager.setSkillActive(this.getName(), true);
+        SkillManager.setSkillActive(player,this.getName(),true);
     }
 
 
     public void deactivateSkill(Player player) {
-        SkillManager.setSkillActive(this.getName(), false);
+        SkillManager.setSkillActive(player,this.getName(),false);
     }
 
     public String getSound() {

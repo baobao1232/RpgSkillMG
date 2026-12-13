@@ -24,6 +24,8 @@ import static king.rpgtest.PlayerData.ActionBarManager.startGlobalActionBarTask;
 public class CastHandler {
     private static final HashMap<UUID, Long> slowEffectMap = new HashMap<>();
 
+    private static final java.util.Map<UUID,CastHandler> sessions=new HashMap<>();
+    private CharacterData character;
     private final Skill skill;
     private final String requiredCast;
     private final Player caster;
@@ -41,6 +43,12 @@ public class CastHandler {
         this.timeout = timeout;
     }
 
+    public static void invalidate(Player player){
+        sessions.remove(player.getUniqueId());
+        CastManager.clearCastEvent(player.getName());
+        CastManager.clearRequiredCast(player.getName());
+        CastManager.setCastingStatus(player.getName(),false);
+    }
     public void start() {
         // 🎯 THÊM CHECK NPC - BỎ QUA CAST NẾU LÀ NPC
         if (isNPC(caster)) {
@@ -49,7 +57,9 @@ public class CastHandler {
             return;
         }
 
-        CharacterData playerData = PlayerDataManager.getCharacterData(caster);
+        character = PlayerDataManager.getCharacterData(caster);
+        if(character==null){if(skill!=null)skill.deactivateSkill(caster);return;}
+        sessions.put(caster.getUniqueId(),this);
         ItemStack item = caster.getInventory().getItemInMainHand();
 
         if (!ItemManager.checkAndWarn(caster, item)){
@@ -72,6 +82,8 @@ public class CastHandler {
         new BukkitRunnable() {
             @Override
             public void run() {
+                if(sessions.get(caster.getUniqueId())!=CastHandler.this){cancel();return;}
+                if(character!=PlayerDataManager.getCharacterData(caster)){stopCasting();cancel();return;}
                 if (System.currentTimeMillis() - startTime > timeout) {
                     caster.sendMessage(ChatColor.RED + "Cast thất bại do hết thời gian!");
                     stopCasting();
@@ -96,6 +108,7 @@ public class CastHandler {
                 }
 
                 if (CastManager.checkCast(caster.getName(), requiredCast)) {
+                    if(!ItemManager.checkAndWarn(caster,caster.getInventory().getItemInMainHand())){stopCasting();onTimeout.run();cancel();return;}
                     stopCasting();
                     completeCast();
                     cancel();
@@ -110,11 +123,13 @@ public class CastHandler {
     }
 
     private void completeCast(){
+        sessions.remove(caster.getUniqueId(),this);
         if(skill!=null)king.rpgtest.effect.CombatHolograms.show(caster,caster,"skill",0,skill.getName());
         onSuccess.run();
     }
 
     private void stopCasting() {
+        sessions.remove(caster.getUniqueId(),this);
         Bukkit.getLogger().info("Stopping casting for: " + caster.getName());
         CastManager.clearCastEvent(caster.getName());
         CastManager.clearRequiredCast(caster.getName()); // <-- Đưa ra ngoài để luôn được gọi
