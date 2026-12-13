@@ -32,7 +32,7 @@ public final class StatEngine {
     public static Map<StatType, Double> weaponBonuses(Player player) {
         Map<StatType, Double> result = new EnumMap<>(StatType.class);
         ItemStack item = player.getInventory().getItemInMainHand();
-        if (item == null || !ItemManager.isWeaponItem(item) || ItemManager.isItemUnidentified(item)) return result;
+        if (item == null || !ItemManager.isWeaponItem(item) || !king.rpgtest.ItemSystem.NativeEquipmentListener.canUse(player,item)) return result;
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return result;
         Map<String, Integer> stats = ItemManager.getWeaponStats(item);

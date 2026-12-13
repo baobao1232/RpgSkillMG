@@ -310,6 +310,8 @@ public class PlayerDataManager {
             player.sendMessage("§cDữ liệu túi đồ nhân vật đích lỗi. Không chuyển nhân vật.");
             return false;
         }
+        player.closeInventory();
+        king.rpgtest.ItemSystem.NativeEquipmentListener.reconcile(player);
         CharacterData old=account.getCharacters().get(oldId);
         king.rpgtest.SkillSystem.Cast.CastManager.clearCastEvent(player.getName());
         king.rpgtest.SkillSystem.Cast.CastManager.clearRequiredCast(player.getName());
@@ -471,11 +473,7 @@ public class PlayerDataManager {
 
             // Equipment contributions already tracked by the native ledger.
 
-            // Lấy vũ khí đang cầm
-            ItemStack mainHandItem = player.getInventory().getItemInMainHand();
-            if (mainHandItem != null && mainHandItem.getType() != Material.AIR) {
-                updatePlayerDataWithWeapon(playerData, mainHandItem);
-            }
+            // Weapon bonuses are read-only combat contributions; never subtract them from saved stats.
 
             // Tạo tên tệp dựa trên UUID của người chơi
             String fileName = playerUUID.toString() + ".json";
@@ -534,32 +532,6 @@ public class PlayerDataManager {
         characterData.setSTATS(stats);
     }
 
-
-    private static void updatePlayerDataWithWeapon(PlayerData playerData, ItemStack weapon) {
-        // Lấy stats từ item vũ khí
-        int str = itemManager.getStatsFromWeap(weapon, "STR");
-        int dex = itemManager.getStatsFromWeap(weapon, "DEX");
-        int ap = itemManager.getStatsFromWeap(weapon, "AP");
-
-        // Lấy nhân vật hiện tại từ playerData (dùng lastCharacterSelect để lấy ID nhân vật)
-        int selectedCharacterId = playerData.getLastCharacterSelect();
-        CharacterData characterData = playerData.getCharacters().get(selectedCharacterId);
-
-        if (characterData == null) {
-            return;  // Nếu không có nhân vật thì thoát
-        }
-
-        // Lấy stats của nhân vật
-        Stats stats = characterData.getSTATS();
-
-        // Trừ các chỉ số hiện tại của nhân vật
-        stats.setSTR(stats.getSTR() - str);
-        stats.setDEX(stats.getDEX() - dex);
-        stats.setAP(stats.getAP() - ap);
-
-        // Cập nhật lại stats vào trong characterData
-        characterData.setSTATS(stats);
-    }
 
     public static void savePlayerDatainCache(Player player) {
         Map<UUID, PlayerData> playerDataCache = PlayerDataManager.getPlayerDataCache();
@@ -640,9 +612,7 @@ public class PlayerDataManager {
         STAT_MODIFIERS.put("mp", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {
             int newMP = stats.getMP() + (isAddition ? intValue : -intValue);
             stats.setMP(Math.max(0, newMP));
-            if (!isAddition && newMP < 0 && characterData.getMAXMP() > 5) {
-                characterData.setMAXMP(characterData.getMAXMP() - 5);
-            }
+            characterData.setCURRENTMP(Math.max(0, Math.min(characterData.getCURRENTMP(), characterData.getMAXMP())));
         });
 
         STAT_MODIFIERS.put("str", (player, stats, elements, characterData, intValue, doubleValue, isAddition) -> {

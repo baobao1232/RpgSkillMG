@@ -51,7 +51,7 @@ public final class NativeEquipmentListener implements Listener {
         if (empty(item) || !item.hasItemMeta()) return null;
         PersistentDataContainer pdc = item.getItemMeta().getPersistentDataContainer();
         if (ItemManager.isItemUnidentified(item)) return "Vật phẩm chưa giám định.";
-        if (ItemManager.isDurabilityLow(player, item)) return "Độ bền quá thấp.";
+        if (pdc.getOrDefault(new NamespacedKey(Main.getPlugin(), "durability"), PersistentDataType.INTEGER, Integer.MAX_VALUE) <= 5) return "Độ bền quá thấp.";
         String required = pdc.get(new NamespacedKey(Main.getPlugin(), "class_required"), PersistentDataType.STRING);
         if (required != null && !required.isBlank() && Arrays.stream(required.split(","))
                 .map(String::trim).noneMatch(c -> c.equalsIgnoreCase(data.getCLASS())))
@@ -62,10 +62,26 @@ public final class NativeEquipmentListener implements Listener {
             int need = pdc.getOrDefault(new NamespacedKey(Main.getPlugin(), "required_" + key.toLowerCase(Locale.ROOT)), PersistentDataType.INTEGER, 0);
             // Do not allow an item to qualify using its own currently applied bonus.
             int actual = (int) stat(data, key);
-            if (armor) actual -= data.getNativeEquipmentBonus().getOrDefault(key, 0);
+            actual -= data.getNativeEquipmentBonus().getOrDefault(key, 0);
             if (need > 0 && actual < need) return "Không đủ chỉ số " + key + ".";
         }
         return null;
+    }
+
+    public static boolean canUse(Player player, ItemStack item) {
+        CharacterData data = PlayerDataManager.getCharacterData(player);
+        return data != null && data.getSTATS() != null && !empty(item) && item.getAmount() == 1 && rejection(player, data, item, false) == null;
+    }
+
+    private static boolean unique(ItemStack item, Set<UUID> seen) {
+        UUID id = ItemInstance.id(item);
+        return item.getAmount() == 1 && (id == null || seen.add(id));
+    }
+
+    private static void mergeStats(Map<String,Integer> desired, ItemStack item) {
+        ItemManager.getItemStats(item).forEach((key,value) -> {
+            if (SUPPORTED.contains(key) && value != 0) desired.merge(key,value,Integer::sum);
+        });
     }
 
     public static void returnItem(Player player, ItemStack item) {
@@ -82,6 +98,7 @@ public final class NativeEquipmentListener implements Listener {
         Map<String, Integer> previous = data.getNativeEquipmentBonus();
         Map<String, Integer> desired = new HashMap<>();
         List<ItemStack> eligible = new ArrayList<>();
+        Set<UUID> seen = new HashSet<>();
         for (EquipmentSlot slot : ARMOR) {
             ItemStack item = player.getInventory().getItem(slot);
             if (empty(item)) continue;
@@ -93,20 +110,23 @@ public final class NativeEquipmentListener implements Listener {
                 player.sendMessage("§c" + reason);
                 continue;
             }
+            if (!ItemManager.isArmor(item) || !unique(item, seen)) continue;
             eligible.add(item);
-            if (ItemManager.isArmor(item)) {
-                Map<String,Integer> resolved=ItemManager.getItemStats(item);
-                for (String key : ItemManager.VALID_STATS) {
-                    if (!SUPPORTED.contains(key)) continue;
-                    int value = resolved.getOrDefault(key,0);
-                    if (value != 0) desired.merge(key, value, Integer::sum);
-                }
-            }
+            mergeStats(desired,item);
+        }
+        for (int slot = 9; slot <= 12; slot++) {
+            ItemStack item = player.getInventory().getItem(slot);
+            if (empty(item) || !item.hasItemMeta()) continue;
+            String type = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING);
+            String expected = slot <= 10 ? "ring" : slot == 11 ? "necklace" : "bracelet";
+            if (!expected.equalsIgnoreCase(type) || !canUse(player,item) || !unique(item,seen)) continue;
+            eligible.add(item);
+            mergeStats(desired,item);
         }
         // Weapon base damage is still handled by DamageSystem, not added a second time.
         for (EquipmentSlot slot : List.of(EquipmentSlot.HAND, EquipmentSlot.OFF_HAND)) {
             ItemStack item = player.getInventory().getItem(slot);
-            if (!empty(item) && rejection(player, data, item, false) == null) eligible.add(item);
+            if (ItemManager.isWeaponItem(item) && canUse(player,item) && unique(item,seen)) eligible.add(item);
         }
         SetBonusManager.calculateBonuses(eligible).forEach((key, val) -> {
             if (SUPPORTED.contains(key)) desired.merge(key, val, Integer::sum);
@@ -125,6 +145,7 @@ public final class NativeEquipmentListener implements Listener {
             changed |= actual != 0;
         }
         if (changed) SetBonusManager.updateSetLoreColorForPlayer(player);
+        data.setCURRENTMP(Math.max(0, Math.min(data.getCURRENTMP(), data.getMAXMP())));
     }
 
     private static double stat(CharacterData d, String key) {
