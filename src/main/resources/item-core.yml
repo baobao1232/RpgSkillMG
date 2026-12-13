@@ -1,0 +1,17 @@
+# Applies to newly identified gl_ equipment only. Existing items are not rerolled.
+rarity:
+  enabled: true
+  weights:
+    normal: 550
+    uncommon: 280
+    rare: 120
+    epic: 45
+    legend: 5
+sets:
+  enabled: true
+wear:
+  per-hit: 1
+salvage:
+  enabled: true
+  material: gl_iron_fragment
+  bonus-material: gl_magic_crystal

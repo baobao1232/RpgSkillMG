@@ -48,6 +48,17 @@ public class SetBonusManager {
         }
     }
 
+    public static List<String> describe(String id) {
+        List<String> lore = new ArrayList<>();
+        var tiers = setBonuses.get(id);
+        if (tiers != null) new TreeMap<>(tiers).forEach((count, stats) -> {
+            StringJoiner text = new StringJoiner(", ");
+            new TreeMap<>(stats).forEach((stat, value) -> text.add("+" + value + " " + stat));
+            lore.add("§7[" + count + "]: " + text);
+        });
+        return lore;
+    }
+
     public static void checkAndApplySetBonuses(Player player) {
         NativeEquipmentListener.queue(player);
     }
@@ -169,10 +180,10 @@ public class SetBonusManager {
     private static int countEquippedItems(Player player, String setId) {
         int count = 0;
         for (ItemStack item : player.getInventory().getArmorContents()) {
-            if (isItemInSet(item, setId)) count++;
+            if (isItemInSet(item, setId) && NativeEquipmentListener.canUse(player,item)) count++;
         }
-        if (isItemInSet(player.getInventory().getItemInMainHand(), setId)) count++;
-        if (isItemInSet(player.getInventory().getItemInOffHand(), setId)) count++;
+        if (isItemInSet(player.getInventory().getItemInMainHand(), setId) && NativeEquipmentListener.canUse(player,player.getInventory().getItemInMainHand())) count++;
+        if (isItemInSet(player.getInventory().getItemInOffHand(), setId) && NativeEquipmentListener.canUse(player,player.getInventory().getItemInOffHand())) count++;
         return count;
     }
 

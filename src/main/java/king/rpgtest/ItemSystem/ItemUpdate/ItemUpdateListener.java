@@ -289,7 +289,7 @@ public class ItemUpdateListener implements Listener {
         String selectedStat = statNames.get(random.nextInt(statNames.size()));
 
         // Lấy giá trị hiện tại của dòng stats được chọn
-        int currentValue = ItemManager.getAttributeValue(pdc, selectedStat);
+        int currentValue = pdc.getOrDefault(new NamespacedKey(Main.getPlugin(), selectedStat), PersistentDataType.INTEGER, 0);
         int cuongHoaLevel = getCurrentCuongHoaLevel(itemToUpgrade);
 
         double chanceup = 0.0;
@@ -304,12 +304,12 @@ public class ItemUpdateListener implements Listener {
         if (random.nextDouble() < successRate) {
             double increaseRate = 0.0;
 
-            if (cuongHoaLevel >= 0 && cuongHoaLevel <= 3) {
+            if (cuongHoaLevel >= 0 && cuongHoaLevel < 3) {
                 increaseRate = 0.2; // 20%
-            } else if (cuongHoaLevel > 3 && cuongHoaLevel <= 6) {
-                increaseRate = 0.5; // 50%
-            } else if (cuongHoaLevel > 6 && cuongHoaLevel <= 9) {
-                increaseRate = 0.9; // 90%
+            } else if (cuongHoaLevel >= 3 && cuongHoaLevel < 6) {
+                increaseRate = 0.3; // 30%
+            } else if (cuongHoaLevel >= 6 && cuongHoaLevel < 9) {
+                increaseRate = 0.4; // 40%
             }
 
             double increasedValue = currentValue * increaseRate;
@@ -660,7 +660,7 @@ public class ItemUpdateListener implements Listener {
 
         Set<NamespacedKey> keys = new HashSet<>(container.getKeys());
         for (NamespacedKey key : keys) {
-            if (key.getKey().endsWith("_up")) {
+            if (key.getNamespace().equals(new NamespacedKey(Main.getPlugin(),"lvcuonghoa").getNamespace()) && ItemManager.VALID_STATS.stream().anyMatch(stat -> key.getKey().equalsIgnoreCase(stat + "_up"))) {
                 container.set(key, PersistentDataType.INTEGER, 0);
             }
         }

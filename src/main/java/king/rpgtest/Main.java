@@ -245,6 +245,8 @@ public class Main extends JavaPlugin {
     private boolean setupDataFiles() {
         try {
             king.rpgtest.ItemSystem.ItemExampleExporter.exportMissing(this);
+            king.rpgtest.ItemSystem.ItemCore.load();
+            if (!new File(getDataFolder(), "item-core-sets.yml").exists()) saveResource("item-core-sets.yml", false);
 
             // Setup itemsets.yml
             File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
@@ -253,6 +255,8 @@ public class Main extends JavaPlugin {
                 getLogger().info("✅ Đã tạo itemsets.yml");
             }
             FileConfiguration itemsetsConfig = YamlConfiguration.loadConfiguration(itemsetsFile);
+            FileConfiguration coreSets = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "item-core-sets.yml"));
+            for (String id : coreSets.getKeys(false)) if (!itemsetsConfig.contains(id)) itemsetsConfig.set(id, coreSets.getConfigurationSection(id));
             SetBonusManager.loadSetBonuses(itemsetsConfig);
 
             // Load exp requirements

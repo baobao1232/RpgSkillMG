@@ -1,0 +1,256 @@
+gl_kisi_1:
+  bonuses:
+    '2':
+      stats:
+        DEF: 1
+    '4':
+      stats:
+        HP: 2
+gl_kisi_15:
+  bonuses:
+    '2':
+      stats:
+        DEF: 2
+    '4':
+      stats:
+        HP: 4
+gl_kisi_30:
+  bonuses:
+    '2':
+      stats:
+        DEF: 3
+    '4':
+      stats:
+        HP: 6
+gl_kisi_50:
+  bonuses:
+    '2':
+      stats:
+        DEF: 5
+    '4':
+      stats:
+        HP: 10
+gl_kiemkhach_1:
+  bonuses:
+    '2':
+      stats:
+        STR: 1
+    '4':
+      stats:
+        DEX: 2
+gl_kiemkhach_15:
+  bonuses:
+    '2':
+      stats:
+        STR: 2
+    '4':
+      stats:
+        DEX: 4
+gl_kiemkhach_30:
+  bonuses:
+    '2':
+      stats:
+        STR: 3
+    '4':
+      stats:
+        DEX: 6
+gl_kiemkhach_50:
+  bonuses:
+    '2':
+      stats:
+        STR: 5
+    '4':
+      stats:
+        DEX: 10
+gl_xathu_1:
+  bonuses:
+    '2':
+      stats:
+        DEX: 1
+    '4':
+      stats:
+        EVA: 2
+gl_xathu_15:
+  bonuses:
+    '2':
+      stats:
+        DEX: 2
+    '4':
+      stats:
+        EVA: 4
+gl_xathu_30:
+  bonuses:
+    '2':
+      stats:
+        DEX: 3
+    '4':
+      stats:
+        EVA: 6
+gl_xathu_50:
+  bonuses:
+    '2':
+      stats:
+        DEX: 5
+    '4':
+      stats:
+        EVA: 10
+gl_mucsu_1:
+  bonuses:
+    '2':
+      stats:
+        MP: 1
+    '4':
+      stats:
+        HPREGEN: 2
+gl_mucsu_15:
+  bonuses:
+    '2':
+      stats:
+        MP: 2
+    '4':
+      stats:
+        HPREGEN: 4
+gl_mucsu_30:
+  bonuses:
+    '2':
+      stats:
+        MP: 3
+    '4':
+      stats:
+        HPREGEN: 6
+gl_mucsu_50:
+  bonuses:
+    '2':
+      stats:
+        MP: 5
+    '4':
+      stats:
+        HPREGEN: 10
+gl_phapsu_1:
+  bonuses:
+    '2':
+      stats:
+        AP: 1
+    '4':
+      stats:
+        MP: 2
+gl_phapsu_15:
+  bonuses:
+    '2':
+      stats:
+        AP: 2
+    '4':
+      stats:
+        MP: 4
+gl_phapsu_30:
+  bonuses:
+    '2':
+      stats:
+        AP: 3
+    '4':
+      stats:
+        MP: 6
+gl_phapsu_50:
+  bonuses:
+    '2':
+      stats:
+        AP: 5
+    '4':
+      stats:
+        MP: 10
+gl_thuatsi_1:
+  bonuses:
+    '2':
+      stats:
+        AP: 1
+    '4':
+      stats:
+        ID: 2
+gl_thuatsi_15:
+  bonuses:
+    '2':
+      stats:
+        AP: 2
+    '4':
+      stats:
+        ID: 4
+gl_thuatsi_30:
+  bonuses:
+    '2':
+      stats:
+        AP: 3
+    '4':
+      stats:
+        ID: 6
+gl_thuatsi_50:
+  bonuses:
+    '2':
+      stats:
+        AP: 5
+    '4':
+      stats:
+        ID: 10
+gl_trieuhoisu_1:
+  bonuses:
+    '2':
+      stats:
+        STR: 1
+    '4':
+      stats:
+        MP: 2
+gl_trieuhoisu_15:
+  bonuses:
+    '2':
+      stats:
+        STR: 2
+    '4':
+      stats:
+        MP: 4
+gl_trieuhoisu_30:
+  bonuses:
+    '2':
+      stats:
+        STR: 3
+    '4':
+      stats:
+        MP: 6
+gl_trieuhoisu_50:
+  bonuses:
+    '2':
+      stats:
+        STR: 5
+    '4':
+      stats:
+        MP: 10
+gl_nhaccong_1:
+  bonuses:
+    '2':
+      stats:
+        MP: 1
+    '4':
+      stats:
+        MPREGEN: 2
+gl_nhaccong_15:
+  bonuses:
+    '2':
+      stats:
+        MP: 2
+    '4':
+      stats:
+        MPREGEN: 4
+gl_nhaccong_30:
+  bonuses:
+    '2':
+      stats:
+        MP: 3
+    '4':
+      stats:
+        MPREGEN: 6
+gl_nhaccong_50:
+  bonuses:
+    '2':
+      stats:
+        MP: 5
+    '4':
+      stats:
+        MPREGEN: 10

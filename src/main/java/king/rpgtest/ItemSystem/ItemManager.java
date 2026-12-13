@@ -852,8 +852,7 @@ public class ItemManager {
             }
         }
 
-        String stats = config.getString("stats");
-        if (stats != null) {
+        if (statsSection != null) {
             for (int i = 0; i < lore.size(); i++) {
                 String line = lore.get(i);
 
@@ -941,7 +940,7 @@ public class ItemManager {
             }
         }
 
-        if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL) {
+        if (isWeapon(itemStack) || isArmor(itemStack) || itemStack.getType() == Material.FLINT_AND_STEEL || java.util.Set.of("ring","necklace","bracelet").contains(config.getString("type-item",""))) {
             container.set(new NamespacedKey(plugin, "lvcuonghoa"), PersistentDataType.INTEGER, 0);
 
             for (String stat : VALID_STATS) {
@@ -955,6 +954,7 @@ public class ItemManager {
         }
 
 
+        ItemCore.apply(itemStack, meta, file, config);
         meta.setUnbreakable(true);
         meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
         itemStack.setItemMeta(meta);
@@ -1621,128 +1621,29 @@ public class ItemManager {
     }
 
     public static void setDurabilityItem(Player player, ItemStack item) {
-        if (isWeapon(item) || isArmor(item)) {
-            ItemMeta meta = item.getItemMeta();
-            if (meta == null) {
-                player.sendMessage("Item của bạn bị lỗi rồi");
-                return;
-            }
-
-            PersistentDataContainer container = meta.getPersistentDataContainer();
-            NamespacedKey duraKey = new NamespacedKey(Main.getPlugin(), "durability");
-            NamespacedKey maxDura = new NamespacedKey(Main.getPlugin(), "max_durability");
-
-            Random rd = new Random();
-            int randomDura = 2 + rd.nextInt(5);
-
-            if (container.has(duraKey, PersistentDataType.INTEGER)) {
-                int dura = container.get(duraKey, PersistentDataType.INTEGER);
-                int currentDura = container.get(maxDura, PersistentDataType.INTEGER);
-                int newDura = dura - randomDura;
-
-                if (newDura <= 0) {
-                    // Item breaks
-                    //player.getInventory().remove(item);
-                    player.sendMessage("Your weapon has broken!");
-                } else {
-                    // Update the item's durability
-                    container.set(duraKey, PersistentDataType.INTEGER, newDura);
-                    // Update the lore
-                    updateLore(meta, newDura, currentDura);
-                    item.setItemMeta(meta);
-                    player.sendMessage("DEBUG ITEMMANAGER: Your weapon's durability is now " + newDura + ".");
-                }
-            }
-
-        }
+        if (item == null || !item.hasItemMeta() || item.getAmount()!=1 || isItemUnidentified(item)) return;
+        ItemMeta meta=item.getItemMeta();var pdc=meta.getPersistentDataContainer();
+        var key=new NamespacedKey(Main.getPlugin(),"durability");
+        int max=pdc.getOrDefault(new NamespacedKey(Main.getPlugin(),"max_durability"),PersistentDataType.INTEGER,0);
+        int old=pdc.getOrDefault(key,PersistentDataType.INTEGER,-1);
+        if(max<=0||old<=0||ItemCore.wear()==0)return;
+        int next=Math.max(0,Math.min(max,old)-ItemCore.wear());
+        pdc.set(key,PersistentDataType.INTEGER,next);updateLore(meta,next,max);item.setItemMeta(meta);
+        if(old>5&&next<=5)player.sendMessage("§cTrang bị cần sửa chữa.");
+        if(next<=5)NativeEquipmentListener.queue(player);
     }
 
     public static void reduceArmorDurability(Player player) {
-        ItemStack[] armorContents = player.getInventory().getArmorContents();
-        Random random = new Random();
-
-        // Giảm độ bền của từng món giáp
-        for (int i = 0; i < armorContents.length; i++) {
-            ItemStack armorItem = armorContents[i];
-            if (armorItem != null && armorItem.getType() != Material.AIR) {
-                // Kiểm tra xem item có phải là loại giáp không
-                if (isArmor(armorItem)) {
-                    player.sendMessage("DEBUG PLDATAMANAGER: " + armorItem.getType().name());
-
-                    // Giảm độ bền của item giáp
-                    setDurabilityItem(player, armorItem);
-
-                    // Kiểm tra lại ItemMeta sau khi cập nhật độ bền
-                    ItemMeta meta = armorItem.getItemMeta();
-                    if (meta == null) {
-                        player.sendMessage(Main.getPlugin().getMessage("mesage.items.admin.meta_null",null));
-                        continue;
-                    }
-
-                    PersistentDataContainer container = meta.getPersistentDataContainer();
-                    NamespacedKey duraKey = new NamespacedKey(Main.getPlugin(), "durability");
-
-                    // Kiểm tra nếu giáp có độ bền tùy chỉnh
-                    if (container.has(duraKey, PersistentDataType.INTEGER)) {
-                        int dura = container.get(duraKey, PersistentDataType.INTEGER);
-
-                        // Kiểm tra độ bền nhỏ hơn hoặc bằng 5
-                        if (dura <= 5) {
-                            armorContents[i] = new ItemStack(Material.AIR); // Tháo giáp khỏi slot
-                            NativeEquipmentListener.returnItem(player, armorItem); // Preserve overflow as a drop
-                            player.sendMessage(ChatColor.RED + "DEBUG PLDATAMANAGER: Giáp " + armorItem.getType().name() + " đã bị tháo và thêm vào túi đồ.");
-                        }
-                    }
-
-                    player.sendMessage("DEBUG PLDATAMANAGER: Cập nhật độ bền cho giáp: " + armorItem.getType().name());
-                }
-            }
-        }
-
-        // Cập nhật lại giáp của người chơi
-        player.getInventory().setArmorContents(armorContents);
+        ItemStack[] armor=player.getInventory().getArmorContents();
+        for(ItemStack item:armor)if(isArmor(item))setDurabilityItem(player,item);
+        player.getInventory().setArmorContents(armor);
     }
 
-    private static void updateLore(ItemMeta meta, int newDura, int maxDura) {
-        if (!meta.hasLore()) return;
-
-        List<String> lore = meta.getLore();
-        if (lore == null) return;
-
-        boolean updated = false;
-
-        for (int i = 0; i < lore.size(); i++) {
-            String line = lore.get(i);
-
-            if (line.contains("Độ bền:")) {
-                // Lấy phần sau dấu ":" và bỏ màu
-                String oldDuraStr = ChatColor.stripColor(line.substring(line.indexOf("Độ bền:") + 8).trim());
-                try {
-                    Integer.parseInt(oldDuraStr);
-                } catch (NumberFormatException e) {
-                    oldDuraStr = "0";
-                }
-
-                // Tính % độ bền
-                double percent = (maxDura == 0) ? 0 : ((double) newDura / maxDura) * 100;
-
-                String color;
-                if (percent >= 100) color = ChatColor.GOLD.toString();       // &6
-                else if (percent >= 70) color = ChatColor.YELLOW.toString(); // &e
-                else if (percent >= 50) color = ChatColor.GREEN.toString();  // &a
-                else if (percent >= 30) color = ChatColor.WHITE.toString();  // &f
-                else color = ChatColor.RED.toString();                       // &c
-
-                String updatedLine = line.replace(oldDuraStr, color + newDura);
-                lore.set(i, ChatColor.translateAlternateColorCodes('&', updatedLine));
-                updated = true;
-                break;
-            }
-        }
-
-        if (updated) {
-            meta.setLore(lore);
-        }
+    private static void updateLore(ItemMeta meta,int current,int max){
+        List<String> lore=meta.hasLore()?new ArrayList<>(meta.getLore()):new ArrayList<>();
+        String line="§7Độ bền: "+(current<=5?"§c":"§e")+current+"/"+max;
+        for(int i=0;i<lore.size();i++)if(ChatColor.stripColor(lore.get(i)).contains("Độ bền:")){lore.set(i,line);meta.setLore(lore);return;}
+        lore.add(line);meta.setLore(lore);
     }
 
     private int getLevelUpdateFromItem(ItemStack item) {

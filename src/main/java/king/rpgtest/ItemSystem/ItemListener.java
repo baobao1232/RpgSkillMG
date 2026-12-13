@@ -744,6 +744,7 @@ public class ItemListener implements Listener {
             for (int slot : slotsToCheck) {
                 ItemStack item = inventory.getItem(slot);
                 if (item != null && item.getType() != Material.AIR) {
+                    inventory.setItem(slot,null);
                     itemManager.moveItemToPlayerInventory(player, item);
                 }
             }
@@ -1235,50 +1236,21 @@ public class ItemListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority=org.bukkit.event.EventPriority.HIGHEST,ignoreCancelled=true)
     public void onKeoThaRepair(InventoryClickEvent event) {
-        if (event.getWhoClicked() instanceof Player) {
-            Player player = (Player) event.getWhoClicked();
-            ItemStack cursorItem = event.getCursor(); // Item đang kéo
-            ItemStack clickedItem = event.getCurrentItem(); // Item đang được kéo thả vào
-            // Kiểm tra nếu item đang kéo có metadata là "repair"
-            if (cursorItem != null && cursorItem.getType() != Material.AIR &&
-                    cursorItem.hasItemMeta() && cursorItem.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING) &&
-                    cursorItem.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(), "type-item"), PersistentDataType.STRING).equals("repair")) {
-                // Kiểm tra nếu item đang được kéo thả vào là loại giáp hoặc vũ khí
-                if (clickedItem != null && clickedItem.getType() != Material.AIR &&
-                        (itemManager.isArmor(clickedItem) || itemManager.isWeapon(clickedItem))) {
-                    // Lấy độ bền tối đa và độ bền hiện tại từ metadata
-                    PersistentDataContainer data = clickedItem.getItemMeta().getPersistentDataContainer();
-                    if (data.has(new NamespacedKey(Main.getPlugin(), "max_durability"), PersistentDataType.INTEGER) &&
-                            data.has(new NamespacedKey(Main.getPlugin(), "durability"), PersistentDataType.INTEGER)) {
-                        int maxDurability = data.get(new NamespacedKey(Main.getPlugin(), "max_durability"), PersistentDataType.INTEGER);
-                        int currentDurability = data.get(new NamespacedKey(Main.getPlugin(), "durability"), PersistentDataType.INTEGER);
-
-                        // Kiểm tra nếu item đã đạt độ bền tối đa
-                        if (currentDurability >= maxDurability) {
-                            //player.sendMessage("current: " + currentDurability + ", max : " + maxDurability);
-                            player.sendMessage("Vật phẩm không cần sữa chữa!");
-                            return;
-                        }
-                    }
-
-                    // Sửa chữa item được kéo thả vào
-                    itemManager.repairItem(clickedItem);
-
-                    // Kiểm tra và xử lý trường hợp giảm số lượng của cursorItem
-                    if (cursorItem.getAmount() > 1) {
-                        cursorItem.setAmount(cursorItem.getAmount() - 1);
-                        player.getInventory().setItem(event.getHotbarButton(), cursorItem);
-                    } else {
-                        player.setItemOnCursor(null);
-                    }
-
-                    // Gửi thông báo sửa chữa thành công
-                    player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_repair_success", null));
-                }
-            }
-        }
+        if (!(event.getWhoClicked() instanceof Player player) || event.getClickedInventory()!=player.getInventory()
+                || event.getView().getTopInventory().getType()!=InventoryType.CRAFTING) return;
+        ItemStack cursor=event.getCursor(), item=event.getCurrentItem();
+        if(cursor==null||!cursor.hasItemMeta()||!"repair".equals(cursor.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(),"type-item"),PersistentDataType.STRING)))return;
+        event.setCancelled(true);
+        if(king.rpgtest.CombatSystem.CombatTag.deny(player,"trade")||item==null||!item.hasItemMeta()||item.getAmount()!=1||ItemManager.isItemUnidentified(item))return;
+        var pdc=item.getItemMeta().getPersistentDataContainer();
+        int max=pdc.getOrDefault(new NamespacedKey(Main.getPlugin(),"max_durability"),PersistentDataType.INTEGER,0);
+        int current=pdc.getOrDefault(new NamespacedKey(Main.getPlugin(),"durability"),PersistentDataType.INTEGER,-1);
+        if(max<=0||current<0||current>=max){player.sendMessage("§cTrang bị không cần sửa chữa.");return;}
+        ItemStack repaired=item.clone();itemManager.repairItem(repaired);event.setCurrentItem(repaired);
+        if(cursor.getAmount()>1){ItemStack rest=cursor.clone();rest.setAmount(cursor.getAmount()-1);player.setItemOnCursor(rest);}else player.setItemOnCursor(null);
+        NativeEquipmentListener.queue(player);player.sendMessage("§aSửa chữa thành công.");
     }
 
     //huy su kien tools cua item weap
