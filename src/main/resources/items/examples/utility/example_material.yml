@@ -1,0 +1,8 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: IRON_INGOT
+  name: "&eNguyên liệu mẫu"
+  rarity: normal
+  stack: true
+  lore:
+    - "&7Nguyên liệu tùy chỉnh"

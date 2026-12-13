@@ -1,0 +1,24 @@
+# MẪU: Trượng Mục Sư. Sao chép và đổi tên file để tạo item mới.
+# rate là trọng số biến thể; stats có thể là số hoặc khoảng "min-max".
+item:
+  type: IRON_HOE
+  name: "&fTrượng Mục Sư mẫu"
+  # model_data: 1000 # Bỏ comment khi resource pack có model tương ứng.
+  items:
+    normal:
+      rate: 100
+      name: "&fTrượng Mục Sư mẫu"
+      rarity: normal
+      level_required: "1-1"
+      class_required: [MUCSU]
+      update: weapon
+      update_lv: 1
+      durability: "100-120"
+      slot_rune: 1
+      stats:
+        AP: "2-4"
+      required_stats:
+        AP: 1
+      lore:
+        - "&7Trang bị mẫu"
+        - "&7Chỉ số: %stats_ap%"

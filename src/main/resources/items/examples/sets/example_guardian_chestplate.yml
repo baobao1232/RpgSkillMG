@@ -1,0 +1,27 @@
+# MẪU: Áo Hộ Vệ. Sao chép và đổi tên file để tạo item mới.
+# rate là trọng số biến thể; stats có thể là số hoặc khoảng "min-max".
+item:
+  type: IRON_CHESTPLATE
+  name: "&fÁo Hộ Vệ mẫu"
+  # model_data: 1000 # Bỏ comment khi resource pack có model tương ứng.
+  items:
+    normal:
+      rate: 100
+      name: "&fÁo Hộ Vệ mẫu"
+      rarity: normal
+      level_required: "1-1"
+      class_required: [KISI]
+      update: armor
+      update_lv: 1
+      durability: "100-120"
+      slot_rune: 1
+      item_set: sample_guardian
+      stats:
+        DEF: "2-4"
+      required_stats:
+        DEF: 1
+      lore:
+        - "&7Trang bị mẫu"
+        - "&7Chỉ số: %stats_def%"
+        - "&7[2]: +3 DEF"
+        - "&7[4]: +2 HP"

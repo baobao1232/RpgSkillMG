@@ -1,0 +1,11 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: ENCHANTED_BOOK
+  name: "&eSách kỹ năng: Chấn Động"
+  rarity: normal
+  stack: true
+  type-item: skill_book
+  Skill: "Chấn Động"
+  class_required: [NEWBIE]
+  lore:
+    - "&7Nghề: Tân Thủ"

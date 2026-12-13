@@ -1,0 +1,24 @@
+# MẪU: Nhẫn. Sao chép và đổi tên file để tạo item mới.
+# rate là trọng số biến thể; stats có thể là số hoặc khoảng "min-max".
+item:
+  type: PAPER
+  name: "&fNhẫn mẫu"
+  # model_data: 1000 # Bỏ comment khi resource pack có model tương ứng.
+  type-item: ring
+  items:
+    normal:
+      rate: 100
+      name: "&fNhẫn mẫu"
+      rarity: normal
+      level_required: "1-1"
+      class_required: [KIEMKHACH]
+      update: trangsuc
+      update_lv: 1
+      type-item: ring
+      stats:
+        STR: "2-4"
+      required_stats:
+        STR: 1
+      lore:
+        - "&7Trang bị mẫu"
+        - "&7Chỉ số: %stats_str%"

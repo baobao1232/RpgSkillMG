@@ -157,7 +157,12 @@ public class ItemManager {
                         }
 
                     } else {
-                        // Handle normal item without rate
+                        // Accessory examples use the existing identified weighted variant format.
+                        String kind = itemSection.getString("type-item", "");
+                        if (java.util.Set.of("ring", "necklace", "bracelet").contains(kind.toLowerCase(java.util.Locale.ROOT))
+                                && itemSection.isConfigurationSection("items")) {
+                            return loadLoreGiamDinh(file);
+                        }
                         setGeneralItemMeta(itemSection, meta, itemStack, file);
                     }
 

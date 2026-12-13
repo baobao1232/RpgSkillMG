@@ -1,0 +1,9 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eBùa tăng tỷ lệ"
+  rarity: normal
+  stack: true
+  chance_up: 5.0
+  lore:
+    - "&7Dùng trong GUI cường hóa"

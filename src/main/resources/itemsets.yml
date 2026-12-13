@@ -1,2 +1,9 @@
-# Configure equipment set bonuses here. Existing server files are preserved.
-{}
+# Mỗi mốc số món cộng dồn theo SetBonusManager.
+sample_guardian:
+  bonuses:
+    '2':
+      stats:
+        DEF: 3
+    '4':
+      stats:
+        HP: 2

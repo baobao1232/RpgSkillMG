@@ -1,0 +1,9 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eThuốc hồi máu"
+  rarity: normal
+  stack: true
+  hp_regen: 10
+  lore:
+    - "&7Hồi HP"

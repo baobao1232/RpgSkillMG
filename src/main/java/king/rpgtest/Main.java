@@ -227,6 +227,8 @@ public class Main extends JavaPlugin {
     // ========== File Setup ==========
     private boolean setupDataFiles() {
         try {
+            king.rpgtest.ItemSystem.ItemExampleExporter.exportMissing(this);
+
             // Setup itemsets.yml
             File itemsetsFile = new File(getDataFolder(), "itemsets.yml");
             if (!itemsetsFile.exists()) {

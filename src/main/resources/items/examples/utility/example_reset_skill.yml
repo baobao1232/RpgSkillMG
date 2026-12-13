@@ -1,0 +1,9 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eCuộn reset kỹ năng"
+  rarity: normal
+  stack: true
+  type-item: resetskill
+  lore:
+    - "&7Dùng để reset kỹ năng"

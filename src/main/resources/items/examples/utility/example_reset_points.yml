@@ -1,0 +1,9 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eCuộn reset tiềm năng"
+  rarity: normal
+  stack: true
+  type-item: resetpoints
+  lore:
+    - "&7Dùng để reset điểm"

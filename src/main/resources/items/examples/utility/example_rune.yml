@@ -1,0 +1,10 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eRune sức mạnh"
+  rarity: normal
+  stack: true
+  rune:
+    str: "2-4"
+  lore:
+    - "&7STR: %rune_str%"

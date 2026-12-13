@@ -1,0 +1,3 @@
+# Item examples
+
+Exported automatically to plugins/RPGTest/items/examples/ on startup. Use /it admingui or /it give <player> example_sword; use /it give <player> example_sword 0 to receive identified equipment. Copy files to make new items; do not reuse filenames. All example numbers and names are illustrative. Skill books from the existing exporter remain separate. Gear uses item.items.normal; utility uses flat item fields. Accessories use the existing identified variant loader. The sample set is sample_guardian (four armor pieces, two cumulative tiers). ExampleMob is only a placeholder, not a spawned mob. Custom models require a resource pack and are not assigned automatically. Existing item files and existing set IDs are preserved. Runtime testing is pending.

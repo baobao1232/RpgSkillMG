@@ -1,0 +1,9 @@
+# Mẫu item thường. Không cần section items hoặc rate.
+item:
+  type: PAPER
+  name: "&eBùa sửa chữa"
+  rarity: normal
+  stack: true
+  type-item: repair
+  lore:
+    - "&7Kéo vào trang bị để sửa chữa"
