@@ -15,6 +15,7 @@ public final class QuestArrow {
     private static final String TAG="rpgtest_quest_arrow";
     private static final Map<UUID,List<BlockDisplay>> arrows=new HashMap<>();
     private static final Map<UUID,String> notices=new HashMap<>();
+    private static final Map<UUID,String> arrival=new HashMap<>();
     private static org.bukkit.scheduler.BukkitTask task;
     private QuestArrow(){}
     public static void start(){
@@ -23,16 +24,16 @@ public final class QuestArrow {
         task=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),QuestArrow::tick,2L,2L);
     }
     public static void hide(Player p){hide(p.getUniqueId());}
-    private static void hide(UUID id){List<BlockDisplay> list=arrows.remove(id);if(list!=null)list.forEach(Entity::remove);}
+    private static void hide(UUID id){arrival.remove(id);List<BlockDisplay> list=arrows.remove(id);if(list!=null)list.forEach(Entity::remove);}
     public static void forget(Player p){hide(p);notices.remove(p.getUniqueId());}
     public static void shutdown(){if(task!=null)task.cancel();task=null;for(UUID id:new ArrayList<>(arrows.keySet()))hide(id);notices.clear();}
     private static void notice(Player p,String text){if(!Objects.equals(notices.put(p.getUniqueId(),text),text)&&!text.isEmpty())p.sendMessage("§e[Quest] "+text);}
-    private record Target(Location location,String name){}
+    private record Target(Location location,String name,double height,String key){}
     private static Target npc(int id){
         if(id<0)return null;
         var npc=CitizensAPI.getNPCRegistry().getById(id);if(npc==null)return null;
         Location loc=npc.isSpawned()&&npc.getEntity()!=null?npc.getEntity().getLocation():npc.getStoredLocation();
-        return loc==null||loc.getWorld()==null?null:new Target(loc,npc.getName());
+        return loc==null||loc.getWorld()==null?null:new Target(loc,npc.getName(),npc.isSpawned()&&npc.getEntity()!=null?npc.getEntity().getHeight():2.0,"npc:"+id);
     }
     private static Target target(Player p,QuestManager.Quest q){
         String status=QuestManager.status(p,q);
@@ -42,7 +43,7 @@ public final class QuestArrow {
         for(var o:q.goals())if(QuestManager.progress(p,q,o)<o.amount()){
             if(o.type()==QuestManager.Goal.TALK_NPC){try{return npc(Integer.parseInt(o.target()));}catch(NumberFormatException ignored){return null;}}
             if(o.type()==QuestManager.Goal.VISIT_LOCATION){
-                try{String[] a=o.target().split(",");World w=Bukkit.getWorld(a[0]);if(w!=null)return new Target(new Location(w,Double.parseDouble(a[1]),Double.parseDouble(a[2]),Double.parseDouble(a[3])),o.label());}catch(RuntimeException ignored){}
+                try{String[] a=o.target().split(",");World w=Bukkit.getWorld(a[0]);if(w!=null)return new Target(new Location(w,Double.parseDouble(a[1]),Double.parseDouble(a[2]),Double.parseDouble(a[3])),o.label(),0,"location:"+o.target());}catch(RuntimeException ignored){}
             }
         }
         return null;
@@ -81,7 +82,18 @@ public final class QuestArrow {
             Location from=p.getLocation(),to=dest.location;
             if(!from.getWorld().equals(to.getWorld())){hide(id);notice(p,"NPC ở world "+to.getWorld().getName()+".");continue;}
             Vector delta=to.toVector().subtract(from.toVector());double horizontal=Math.hypot(delta.getX(),delta.getZ());
-            if(horizontal<2.5&&Math.abs(delta.getY())<3){hide(id);notice(p,"Đã đến gần "+dest.name+".");continue;}
+            String targetKey=q.id()+":"+dest.key();
+            boolean wasNear=targetKey.equals(arrival.get(id));
+            if(horizontal<=(wasNear?8:6)&&Math.abs(delta.getY())<=(wasNear?5:4)){
+                notice(p,"");
+                Location at=to.clone().add(0,dest.height()+1.45+Math.sin(System.currentTimeMillis()/220.0)*.14,0);
+                at.setYaw(from.getYaw());
+                at.setPitch(90);
+                draw(p,at);
+                arrival.put(id,targetKey);
+                continue;
+            }
+            arrival.remove(id);
             if(horizontal<.05){hide(id);notice(p,"Mục tiêu ở "+(delta.getY()>0?"phía trên":"phía dưới")+".");continue;}
             notice(p,"");
             Vector facing=from.getDirection().setY(0);
