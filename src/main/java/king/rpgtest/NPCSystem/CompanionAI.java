@@ -21,6 +21,7 @@ public final class CompanionAI implements Listener {
     private static final Map<UUID,Focus> focus=new HashMap<>();
     private static final Map<UUID,Focus> attackers=new HashMap<>();
     private static final Map<UUID,TextDisplay> labels=new HashMap<>();
+    private static final Map<UUID,String> labelText=new HashMap<>();
     private static final Map<UUID,String> casting=new HashMap<>();
     private static final Map<UUID,Long> castUntil=new HashMap<>();
     private static final String LABEL_TAG="rpgtest_bot_nameplate";
@@ -37,16 +38,19 @@ public final class CompanionAI implements Listener {
                 x.setBillboard(Display.Billboard.CENTER);x.setShadowed(true);x.setSeeThrough(false);
                 x.setDefaultBackground(false);x.setBackgroundColor(Color.fromARGB(0,0,0,0));x.setViewRange(1.0f);x.setTeleportDuration(2);
                 var tr=x.getTransformation();tr.getScale().set(.85f,.85f,.85f);x.setTransformation(tr);
-            });labels.put(id,d);
+            });labels.put(id,d);labelText.remove(id);
             var npc=CitizensAPI.getNPCRegistry().getNPC(bot);
             if(npc!=null)npc.data().setPersistent("nameplate-visible",false);
             bot.setCustomNameVisible(false);
         }
         String cast=castUntil.getOrDefault(id,0L)>System.currentTimeMillis()?casting.get(id):null;
-        d.text(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
-            "§e"+u.getName()+" §7[Lv."+u.getLevel()+"]\n§b"+classLabel(u.getClassName())+
+        String text="§e"+u.getName()+" §7[Lv."+u.getLevel()+"]\n§b"+classLabel(u.getClassName())+
             "\n§cHP "+(int)Math.ceil(bot.getHealth())+"/"+(int)bot.getMaxHealth()+" §9MP "+u.getMana()+"/"+u.getCharacterData().getMAXMP()+
-            (cast==null?"":"\n§6✦ "+cast)));
+            (cast==null?"":"\n§6✦ "+cast);
+        if(!text.equals(labelText.get(id))){
+            d.text(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(text));
+            labelText.put(id,text);
+        }
         d.teleport(at);
     }
     public static void casting(Player p,String skill,long ticks){
@@ -122,6 +126,11 @@ public final class CompanionAI implements Listener {
         config=YamlConfiguration.loadConfiguration(f);
         for(World w:Bukkit.getWorlds())for(TextDisplay d:w.getEntitiesByClass(TextDisplay.class))if(d.getScoreboardTags().contains(LABEL_TAG))d.remove();
         Bukkit.getPluginManager().registerEvents(new CompanionAI(),Main.getPlugin());
+        Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{
+            for(NPCSkillUser u:NPCManager.getInstance().getAllNPCs()){
+                if(u.getEntity() instanceof Player bot&&isBot(bot)&&bot.isValid()&&!bot.isDead())label(bot,u);
+            }
+        },2L,2L);
     }
     public static void equip(Player p,NPCSkillUser u){
         String cls=u.getClassName().toLowerCase(Locale.ROOT);
@@ -148,7 +157,7 @@ public final class CompanionAI implements Listener {
     public static boolean mayInvite(Player p,Player bot){return isBot(bot)&&p.getUniqueId().equals(owners.get(bot.getUniqueId()));}
     public static Player lookup(String name){for(NPCSkillUser u:NPCManager.getInstance().getAllNPCs())if(u.getEntity() instanceof Player p&&p.isValid()&&u.getName().equalsIgnoreCase(name))return p;return null;}
     public static String status(Player p){return status.getOrDefault(p.getUniqueId(),"IDLE");}
-    public static void clear(Player p){UUID id=p.getUniqueId();owners.remove(id);focus.remove(id);attackers.remove(id);casting.remove(id);castUntil.remove(id);TextDisplay plate=labels.remove(id);if(plate!=null)plate.remove();cooldowns.remove(id);nextAction.remove(id);nextMove.remove(id);nextBasic.remove(id);combatTarget.remove(id);destinations.remove(id);status.remove(id);SkillManager.clearExecution(p);ExecutionSession.invalidate(p);king.rpgtest.SkillSystem.Buff.Buff.removeAllBuffs(p);king.rpgtest.SkillSystem.Buff.StatusEffect.clear(p);king.rpgtest.Class.TrieuHoiSu.PetManager.removeAllPets(p);if(PartyManager.parties!=null)for(List<Player> list:PartyManager.parties.values())list.remove(p);}
+    public static void clear(Player p){UUID id=p.getUniqueId();owners.remove(id);focus.remove(id);attackers.remove(id);casting.remove(id);castUntil.remove(id);labelText.remove(id);TextDisplay plate=labels.remove(id);if(plate!=null)plate.remove();cooldowns.remove(id);nextAction.remove(id);nextMove.remove(id);nextBasic.remove(id);combatTarget.remove(id);destinations.remove(id);status.remove(id);SkillManager.clearExecution(p);ExecutionSession.invalidate(p);king.rpgtest.SkillSystem.Buff.Buff.removeAllBuffs(p);king.rpgtest.SkillSystem.Buff.StatusEffect.clear(p);king.rpgtest.Class.TrieuHoiSu.PetManager.removeAllPets(p);if(PartyManager.parties!=null)for(List<Player> list:PartyManager.parties.values())list.remove(p);}
     private static boolean real(Player p){return p!=null&&p.isOnline()&&!p.isDead()&&!p.hasMetadata("NPC");}
     private static boolean target(LivingEntity e){return e!=null&&e.isValid()&&!e.isDead()&&!(e instanceof Player)&&!(e instanceof ArmorStand)&&!e.hasMetadata("NPC")&&king.rpgtest.Class.TrieuHoiSu.PetManager.ownerOf(e)==null;}
     private static void mark(Player p,LivingEntity mob){if(real(p)&&target(mob))focus.put(p.getUniqueId(),new Focus(mob,System.currentTimeMillis()+10000));}
@@ -207,7 +216,6 @@ public final class CompanionAI implements Listener {
 
     public static void tick(NPCSkillUser u){
         if(!(u.getEntity() instanceof Player bot))return;
-        label(bot,u);
         UUID id=bot.getUniqueId();UUID owner=owners.get(id);UUID leaderId=PartyManager.getLeaderUUIDByPlayer(bot);Player leader=leaderId==null?null:Bukkit.getPlayer(leaderId);
         if(owner==null||!owner.equals(leaderId)||!real(leader)||!bot.getWorld().equals(leader.getWorld())){stop(bot);status.put(id,"IDLE");return;}
         if(SkillManager.hasActiveSkill(bot)){aimCast(bot);return;}
