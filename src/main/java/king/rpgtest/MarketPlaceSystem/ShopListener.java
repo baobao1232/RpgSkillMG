@@ -98,51 +98,41 @@ public class ShopListener implements Listener {
         }
 
         double price = config.getDouble(pricePath, 0.0);
-        double playerBalance = PlayerDataManager.getPlayerMoney(player);
-
-        if (playerBalance < price) {
-            player.sendMessage(ChatColor.RED + "Bạn không đủ tiền để mua món đồ này");
-            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
+        if (!config.getBoolean("shops.open", false) || ownerUUID.equals(player.getUniqueId())
+                || !Double.isFinite(price) || price < 0 || slot < 27 || slot > 53
+                || e.getClickedInventory() != e.getView().getTopInventory()) return;
+        ItemStack item = config.getItemStack("shops.items." + slot + ".item");
+        ItemStack shown = e.getCurrentItem();
+        if (item == null || shown == null || !removePriceFromLore(item).equals(removePriceFromLore(shown))
+                || !shown.hasItemMeta() || !shown.getItemMeta().hasLore()
+                || shown.getItemMeta().getLore().stream().noneMatch(line -> ChatColor.stripColor(line).equals("Giá: " + price + "$"))) {
+            player.sendMessage("§cMặt hàng đã thay đổi, hãy mở lại shop.");
             return;
         }
-
-        String itemPath = "shops.items." + slot + ".item";
-        String itemName = config.getString("shops.items." + slot + ".display", "Unknown Item");
-
-        try {
-            // Thực hiện mua hàng
-            if (moveItemToPlayerInventory(player, ownerUUID, itemPath)) {
-                // Trừ tiền người mua
-                PlayerDataManager.takePlayerMoney(player, price);
-
-                // Cộng tiền vào shop
-                shopManager.updateBankBalance(player, ownerUUID, price);
-
-                // Xóa item khỏi shop
-                removeSlotFromConfig(ownerUUID, slot);
-
-                // Log giao dịch
-                shopManager.logPurchase(player, ownerUUID, itemName, price);
-
-                player.sendMessage(ChatColor.GREEN + "Mua thành công " + itemName + " với giá " + price + "$");
-                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
-
-                // Mở lại GUI hoặc đóng
-                if (shopManager.hasItemsInShop(ownerUUID)) {
-                    ShopGui.openPlayerShop(player, marketplaceDir, ownerUUID);
-                } else {
-                    player.closeInventory();
-                    player.sendMessage(ChatColor.YELLOW + "Shop đã hết hàng!");
-                }
-            } else {
-                player.sendMessage(ChatColor.RED + "Không thể nhận item, kho đồ đã đầy!");
-                player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
-            }
-
-        } catch (Exception ex) {
-            player.sendMessage(ChatColor.RED + "Có lỗi xảy ra khi mua hàng!");
-            plugin.getLogger().severe("Error processing shop purchase: " + ex.getMessage());
+        double bank = config.getDouble("shops.bank", 0);
+        if (!Double.isFinite(bank) || bank < 0 || !Double.isFinite(bank + price)) return;
+        ItemStack[] before = snapshot(player);
+        if (!insertAll(player, item, before)) {
+            player.sendMessage("§cKho đồ không đủ chỗ.");
+            return;
         }
+        if (!PlayerDataManager.takePlayerMoney(player, price)) {
+            player.getInventory().setStorageContents(before);
+            player.sendMessage("§cKhông đủ tiền hoặc giao dịch thất bại.");
+            return;
+        }
+        config.set("shops.items." + slot, null);
+        config.set("shops.bank", bank + price);
+        if (!saveConfig(config, new File(marketplaceDir, ownerUUID + ".yml"))) {
+            player.getInventory().setStorageContents(before);
+            if (!Main.getEconomy().depositPlayer(player, price).transactionSuccess())
+                plugin.getLogger().severe("Shop refund failed: " + player.getUniqueId() + " amount=" + price);
+            player.sendMessage("§cKhông thể lưu giao dịch.");
+            return;
+        }
+        e.getView().getTopInventory().setItem(slot, null);
+        shopManager.logPurchase(player, ownerUUID, item.getType().name(), price);
+        player.sendMessage("§aMua thành công với giá " + price + "$");
     }
 
     @EventHandler
@@ -161,7 +151,7 @@ public class ShopListener implements Listener {
         boolean isValidSlot = Arrays.stream(validSlots).anyMatch(s -> s == slot);
 
         // Xử lý chỉ khi là right click và trong khoảng slot hợp lệ
-        if (!e.getClick().isRightClick()) {
+        if (e.getClickedInventory() != e.getView().getTopInventory() || !e.getClick().isRightClick()) {
             return;
         }
 
@@ -178,7 +168,7 @@ public class ShopListener implements Listener {
             // Toggle shop status
             boolean isOpen = config.getBoolean("shops.open", false);
             config.set("shops.open", !isOpen);
-            saveConfig(config, playerFile);
+            if (!saveConfig(config, playerFile)) return;
 
             // Update item lore
             updateShopStatusItem(clickedItem, !isOpen);
@@ -187,14 +177,16 @@ public class ShopListener implements Listener {
         } else if (slot == 22) {
             // Withdraw money
             double bankBalance = config.getDouble("shops.bank", 0.0);
-            if (bankBalance > 0) {
-                double playerMoney = PlayerDataManager.getPlayerMoney(player);
-                PlayerDataManager.setPlayerMoney(player, playerMoney + bankBalance);
+            if (Double.isFinite(bankBalance) && bankBalance > 0) {
                 config.set("shops.bank", 0.0);
-                saveConfig(config, playerFile);
-
-                ShopGui.openShopGui(player, marketplaceDir);
-                player.sendMessage(ChatColor.GREEN + "Bạn đã rút " + bankBalance + "$ về tài khoản cá nhân");
+                if (!saveConfig(config, playerFile)) return;
+                if (!Main.getEconomy().depositPlayer(player, bankBalance).transactionSuccess()) {
+                    config.set("shops.bank", bankBalance);
+                    if (!saveConfig(config, playerFile)) plugin.getLogger().severe("Bank rollback failed: " + playerUUID);
+                    return;
+                }
+                player.sendMessage("§aĐã rút " + bankBalance + "$");
+                Bukkit.getScheduler().runTask(plugin, () -> { if (player.isOnline()) ShopGui.openShopGui(player, marketplaceDir); });
             }
 
         } else if (isValidSlot) {
@@ -202,35 +194,28 @@ public class ShopListener implements Listener {
             String itemPath = "shops.items." + slot + ".item";
             ItemStack originalItem = config.getItemStack(itemPath);
 
-            if (originalItem != null) {
-                // ✅ FIX: Lấy item gốc từ config (không có lore price)
-                ItemStack itemToGive = removePriceFromLore(clickedItem);
-
-                HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(itemToGive);
-                if (leftover.isEmpty()) {
-                    config.set("shops.items." + slot, null);
-                    saveConfig(config, playerFile);
-                    e.getInventory().setItem(slot, new ItemStack(Material.AIR));
-                    player.sendMessage(ChatColor.GREEN + "Đã lấy item từ shop");
-                } else {
-                    player.sendMessage(ChatColor.RED + "Không thể nhận item, kho đồ đã đầy!");
+            if (originalItem != null && removePriceFromLore(originalItem).equals(removePriceFromLore(clickedItem))) {
+                ItemStack[] before = snapshot(player);
+                if (!insertAll(player, originalItem, before)) {
+                    player.sendMessage("§cKho đồ không đủ chỗ.");
+                    return;
                 }
+                config.set("shops.items." + slot, null);
+                if (!saveConfig(config, playerFile)) {
+                    player.getInventory().setStorageContents(before);
+                    return;
+                }
+                e.getInventory().setItem(slot, null);
+                player.sendMessage("§aĐã lấy item từ shop");
             }
         }
     }
 
     @EventHandler
-    public void handleInventoryClose(InventoryCloseEvent event) {
-        Player player = (Player) event.getPlayer();
+    public void onShopDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
         String title = event.getView().getOriginalTitle();
-
-        if (!title.equals(player.getName() + "'s Shop Editor")) {
-            return;
-        }
-
-        // Save all shop items
-        List<Integer> slotsToSave = Arrays.asList(27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53);
-        saveShopItems(player, event.getInventory(), slotsToSave);
+        if (title.contains("Shop của") || title.endsWith("'s Shop Editor") || title.equals("Admin Gui Shops"))
+            event.setCancelled(true);
     }
 
     @EventHandler
@@ -255,65 +240,15 @@ public class ShopListener implements Listener {
 
     // ========== PRIVATE HELPER METHODS ==========
 
-    private boolean moveItemToPlayerInventory(Player player, UUID ownerUUID, String itemPath) {
-        YamlConfiguration config = shopManager.loadShopConfig(ownerUUID);
-        if (config == null) return false;
-
-        ItemStack item = config.getItemStack(itemPath);
-        if (item == null) return false;
-
-        HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(item);
-        if (!leftover.isEmpty()) {
-            player.getInventory().removeItem(item);
-            return false;
-        }
-
-        return true;
+    private ItemStack[] snapshot(Player player) {
+        return Arrays.stream(player.getInventory().getStorageContents())
+                .map(item -> item == null ? null : item.clone()).toArray(ItemStack[]::new);
     }
 
-    private void removeSlotFromConfig(UUID ownerUUID, int slot) {
-        YamlConfiguration config = shopManager.loadShopConfig(ownerUUID);
-        if (config == null) return;
-
-        config.set("shops.items." + slot, null);
-        saveConfig(config, new File(marketplaceDir, ownerUUID.toString() + ".yml"));
-    }
-
-    private void saveShopItems(Player player, Inventory inventory, List<Integer> slots) {
-        UUID playerUUID = player.getUniqueId();
-        File playerFile = new File(marketplaceDir, playerUUID.toString() + ".yml");
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(playerFile);
-
-        for (int slot : slots) {
-            ItemStack item = inventory.getItem(slot);
-            if (item != null && item.getType() != Material.AIR) {
-                ItemStack itemToSave = removePriceFromLore(item);
-                config.set("shops.items." + slot + ".item", itemToSave);
-
-                // Save display name and price if available
-                if (itemToSave.hasItemMeta()) {
-                    ItemMeta meta = itemToSave.getItemMeta();
-                    if (meta.hasDisplayName()) {
-                        config.set("shops.items." + slot + ".display", meta.getDisplayName());
-                    }
-                    if (meta.hasLore()) {
-                        for (String lore : meta.getLore()) {
-                            if (lore.contains("Giá:")) {
-                                try {
-                                    double price = Double.parseDouble(ChatColor.stripColor(lore).replace("Giá:", "").replace("$", "").trim());
-                                    config.set("shops.items." + slot + ".price", price);
-                                    break;
-                                } catch (NumberFormatException ignored) {}
-                            }
-                        }
-                    }
-                }
-            } else {
-                config.set("shops.items." + slot, null);
-            }
-        }
-
-        saveConfig(config, playerFile);
+    private boolean insertAll(Player player, ItemStack item, ItemStack[] before) {
+        if (player.getInventory().addItem(item.clone()).isEmpty()) return true;
+        player.getInventory().setStorageContents(before);
+        return false;
     }
 
     private void processAdminAction(Player admin, String shopName, boolean isShiftClick, boolean isLeftClick, boolean isRightClick) {
@@ -410,11 +345,19 @@ public class ShopListener implements Listener {
         return newItem;
     }
 
-    private void saveConfig(YamlConfiguration config, File file) {
+    private boolean saveConfig(YamlConfiguration config, File file) {
+        java.nio.file.Path temp = null;
         try {
-            config.save(file);
+            temp = java.nio.file.Files.createTempFile(file.toPath().toAbsolutePath().getParent(), "shop-", ".tmp");
+            config.save(temp.toFile());
+            java.nio.file.Files.move(temp, file.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (IOException e) {
-            plugin.getLogger().severe("Failed to save config: " + file.getName());
+            plugin.getLogger().severe("Failed to save config: " + file.getName() + ": " + e.getMessage());
+            return false;
+        } finally {
+            if (temp != null) try { java.nio.file.Files.deleteIfExists(temp); } catch (IOException ignored) {}
         }
     }
 

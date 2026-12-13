@@ -73,6 +73,8 @@ public class ItemSkinListener implements Listener {
                 return;
             }
 
+            String selectedSkin = clicked.getItemMeta().getPersistentDataContainer().get(SKIN_ID_KEY, PersistentDataType.STRING);
+            if (selectedSkin == null || !itemSkinManager.hasSkin(player.getUniqueId(), selectedSkin) || skinLibrary.get(selectedSkin) == null) return;
             // Skin data
             Material newMaterial = clicked.getType();
             int newModelId = clicked.getItemMeta().hasCustomModelData()
@@ -83,11 +85,9 @@ public class ItemSkinListener implements Listener {
             ItemStack skinnedWeapon = new ItemStack(newMaterial);
             if(original.getAmount()!=1||!skinnedWeapon.setItemMeta(original.getItemMeta()))return;
 
-            if (newModelId != -1) {
-                ItemMeta meta = skinnedWeapon.getItemMeta();
-                meta.setCustomModelData(newModelId);
-                skinnedWeapon.setItemMeta(meta);
-            }
+            ItemMeta changedMeta = skinnedWeapon.getItemMeta();
+            changedMeta.setCustomModelData(newModelId == -1 ? null : newModelId);
+            if (!skinnedWeapon.setItemMeta(changedMeta)) return;
 
             gui.setItem(4, skinnedWeapon);
 
@@ -106,7 +106,7 @@ public class ItemSkinListener implements Listener {
          */
 
         // Phải click inventory người chơi
-        if (clickedInv == null || clickedInv != player.getInventory()) return;
+        if (event.isCancelled() || clickedInv == null || clickedInv != player.getInventory() || event.getView().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING) return;
 
         // Không cho shift click
         if (event.getClick().isShiftClick()) return;
@@ -116,11 +116,17 @@ public class ItemSkinListener implements Listener {
 
         if (event.getClick() == ClickType.RIGHT && ItemManager.isWeaponItem(clickedItem)) {
             event.setCancelled(true);
-            skinGui.openWeaponSkinGui(player, clickedItem);
+            int sourceSlot = event.getSlot();
+            ItemStack expected = clickedItem.clone();
+            var view = event.getView();
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline() && player.getOpenInventory().getTopInventory() == view.getTopInventory())
+                    skinGui.openWeaponSkinGui(player, expected, sourceSlot);
+            });
         }
     }
 
-    @EventHandler public void skinDrag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTitle().equals(ItemSkinGui.WEAPON_SKIN_GUI_TITLE))e.setCancelled(true);}
+    @EventHandler public void skinDrag(org.bukkit.event.inventory.InventoryDragEvent e){if(e.getView().getTitle().equals(ItemSkinGui.WEAPON_SKIN_GUI_TITLE)||e.getView().getTitle().equals(ItemSkinGui.OWNED_SKIN_GUI_TITLE))e.setCancelled(true);}
     @EventHandler
     public void onItemSkinGuiClose(InventoryCloseEvent event) {
         if (!(event.getPlayer() instanceof Player player)) return;
@@ -134,20 +140,8 @@ public class ItemSkinListener implements Listener {
         // Lấy item từ slot 4 (vũ khí gốc)
         ItemStack weapon = inventory.getItem(4);
         if (weapon != null && weapon.getType().isItem()) {
-            // Trả item về túi đồ
-            player.getInventory().addItem(weapon).forEach((index, remaining) -> {
-                // Nếu túi đồ đầy, drop item xuống đất
-                player.getWorld().dropItem(player.getLocation(), remaining);
-            });
-            // Xóa item khỏi slot 4
             inventory.setItem(4, null);
-        } else if (playerWeaponCache.containsKey(uuid)) {
-            // Nếu slot 4 rỗng nhưng có item trong cache
-            ItemStack cachedWeapon = playerWeaponCache.get(uuid);
-            player.getInventory().addItem(cachedWeapon).forEach((index, remaining) -> {
-                // Nếu túi đồ đầy, drop item xuống đất
-                player.getWorld().dropItem(player.getLocation(), remaining);
-            });
+            king.rpgtest.ItemSystem.NativeEquipmentListener.returnItem(player, weapon);
         }
 
         // Xóa tất cả item còn lại trong GUI để tránh giữ lại
@@ -162,7 +156,7 @@ public class ItemSkinListener implements Listener {
         if (!event.getView().getTitle().equals(ItemSkinGui.OWNED_SKIN_GUI_TITLE)) return;
         event.setCancelled(true);
 
-        if (event.getClick() != ClickType.RIGHT) return;
+        if (event.getClick() != ClickType.RIGHT || event.getClickedInventory() != event.getView().getTopInventory()) return;
 
         Player player = (Player) event.getWhoClicked();
         ItemStack clickedItem = event.getCurrentItem();
@@ -181,8 +175,7 @@ public class ItemSkinListener implements Listener {
         }
 
         // Xóa skin khỏi danh sách của người chơi
-        itemSkinManager.removeSkin(player.getUniqueId(), skinId);
-        itemSkinManager.save(player.getUniqueId());
+        if (!itemSkinManager.removeSkin(player.getUniqueId(), skinId)) return;
 
         // Cấp item giấy
         ItemStack paperItem = createSkinItem(skinMeta, player);
@@ -261,6 +254,7 @@ public class ItemSkinListener implements Listener {
         ItemStack item = player.getInventory().getItemInMainHand();
 
         if (!isSkinItem(item)) return;
+        event.setCancelled(true);
 
         // Lấy skinId từ item
         ItemMeta meta = item.getItemMeta();
@@ -283,7 +277,8 @@ public class ItemSkinListener implements Listener {
         boolean success = itemSkinManager.addSkin(uuid, skinId);
         if (success) {
             // Xoá item khỏi tay
-            player.getInventory().setItemInMainHand(null);
+            if (item.getAmount() > 1) { item.setAmount(item.getAmount() - 1); player.getInventory().setItemInMainHand(item); }
+            else player.getInventory().setItemInMainHand(null);
 
             player.sendMessage("§aBạn đã thêm thành công skin: §e" +
                     (meta.hasDisplayName() ? meta.getDisplayName() : skinId));

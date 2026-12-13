@@ -1023,7 +1023,7 @@ public class ItemManager {
         HashMap<Integer, ItemStack> excessItems = player.getInventory().addItem(item.clone());
         if (!excessItems.isEmpty()) {
             // Nếu không đủ chỗ trong kho chứa, thả item ra ngoài
-            for(ItemStack remaining:excessItems.values())player.getWorld().dropItem(player.getLocation(),remaining);
+            for(ItemStack remaining:excessItems.values())player.getWorld().dropItem(player.getLocation(),remaining).setOwner(player.getUniqueId());
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.full_inventory", null));
 
         } else {

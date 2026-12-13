@@ -47,13 +47,15 @@ public class ItemSkinGui {
         return clonedItem;
     }
 
-    public void openWeaponSkinGui(Player player, ItemStack weapon) {
+    public void openWeaponSkinGui(Player player, ItemStack weapon, int sourceSlot) {
+        if (weapon == null || weapon.getAmount() != 1 || !weapon.equals(player.getInventory().getItem(sourceSlot))) return;
         Inventory skinInventory = Bukkit.createInventory(player, 27, WEAPON_SKIN_GUI_TITLE);
 
-        skinInventory.setItem(4, hideItemFlags(weapon));
+        skinInventory.setItem(4, weapon.clone());
 
         UUID uuid = player.getUniqueId();
         ItemSkinData data = skinManager.get(uuid);
+        if (data == null || data.skins == null) return;
         List<String> ownedSkins = data.skins;
 
         int index = 9;
@@ -70,9 +72,8 @@ public class ItemSkinGui {
             }
         }
 
-        playerWeaponCache.put(uuid, weapon.clone());
-        player.getInventory().removeItem(weapon);
-        Bukkit.getScheduler().runTask(plugin, () -> player.openInventory(skinInventory));
+        player.getInventory().setItem(sourceSlot, null);
+        player.openInventory(skinInventory);
     }
 
     public void openOwnedSkinGui(Player player) {
