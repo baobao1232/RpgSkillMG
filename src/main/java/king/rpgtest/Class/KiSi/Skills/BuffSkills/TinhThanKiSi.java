@@ -85,21 +85,15 @@ public class TinhThanKiSi extends Skill {
         Buff strBuff = new Buff(name, "DEF", defAmount, timebuff, Buff.BuffType.BUFF);
 
         // Áp dụng buff cho từng thành viên
-        hpBuff.apply(caster);
-        strBuff.apply(caster);
+        if (hpBuff.install(caster, () -> {
+            if (PlayerDataManager.getCharacterData(caster) != playerData) return;
+            PlayerDataManager.modifyStat(caster.getUniqueId(),"HP",hpAmount,false);
+            PlayerDataManager.modifyStat(caster.getUniqueId(),"DEF",defAmount,false);
+        })) {
+            PlayerDataManager.modifyStat(caster.getUniqueId(),"HP",hpAmount,true);
+            PlayerDataManager.modifyStat(caster.getUniqueId(),"DEF",defAmount,true);
+            PlayerDataManager.displaySkills(caster);
+        }
 
-        // Tăng sức mạnh cho member
-        PlayerDataManager.modifyStat(caster.getUniqueId(), "HP", hpAmount, true);
-        PlayerDataManager.modifyStat(caster.getUniqueId(), "DEF", defAmount, true);
-//        skillManager.removeCooldown(caster);
-        PlayerDataManager.displaySkills(caster);
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                PlayerDataManager.modifyStat(caster.getUniqueId(), "HP", hpAmount, false);
-                PlayerDataManager.modifyStat(caster.getUniqueId(), "DEF", defAmount, false);
-            }
-        }.runTaskLater(Main.getPlugin(), timebuff * 20L);
     }
 }

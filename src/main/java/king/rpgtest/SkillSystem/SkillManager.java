@@ -338,64 +338,17 @@ public class SkillManager {
 
     //Debuff
 
-    public static void lockAllSkills(Player player, long durationSeconds) {
-        // Chuyển đổi từ giây sang mili giây
-        long durationMillis = durationSeconds * 1000L;
-
-        // Tính thời gian hết hạn
-        long expireTime = System.currentTimeMillis() + durationMillis;
-        lockExpireTimes.put(player, expireTime);
-        lockedPlayers.add(player);
-
-        // Debug thông tin khóa
-        Bukkit.getLogger().info("Locked skills for player " + player.getName() + " until " + expireTime);
-
-        Buff khoaSkill = new Buff("Câm Lặng", "None", 0, (int) durationSeconds, Buff.BuffType.DEBUFF);
-        khoaSkill.apply(player);
-
-        // Chuyển đổi mili giây sang ticks
-        long ticks = durationMillis / 50L;
-
-        // Tạo một task để tự động mở khóa sau thời gian hết hạn
-        Bukkit.getScheduler().runTaskLater(Main.getPlugin(), () -> {
-            unlockAllSkills(player);  // Mở khóa kỹ năng
-            khoaSkill.remove(player); // Xóa buff "Câm Lặng"
-        }, ticks);
+    public static void lockAllSkills(Player player,long durationSeconds) {
+        if(durationSeconds<=0)return;
+        Buff current=Buff.getActiveBuffForPlayer(player).get("Câm Lặng");
+        int seconds=(int)Math.min(Integer.MAX_VALUE,durationSeconds);
+        if(current!=null){int extra=(int)Math.max(0,seconds-(current.remainingMillis()+999)/1000);current.extend(extra);}
+        else new Buff("Câm Lặng","None",0,seconds,Buff.BuffType.DEBUFF).apply(player);
     }
-
-
-    // Mở khóa tất cả kỹ năng của người chơi
-    public static void unlockAllSkills(Player player) {
-        // Debug thông tin mở khóa
-        Bukkit.getLogger().info("Unlocking skills for player " + player.getName());
-
-        lockedPlayers.remove(player);
-        lockExpireTimes.remove(player);
+    public static void unlockAllSkills(Player player){Buff.removeBuffByName(player,"Câm Lặng");}
+    public static boolean isSkillLocked(Player player){
+        return Buff.hasBuff(player,"Câm Lặng")||king.rpgtest.SkillSystem.Buff.StatusEffect.locksSkills(player);
     }
-
-    // Kiểm tra xem người chơi có đang bị khóa không
-    public static boolean isSkillLocked(Player player) {
-        // Kiểm tra thời gian hết hạn
-        Long expireTime = lockExpireTimes.get(player);
-
-        if (expireTime != null) {
-            // Debug thông tin hết hạn
-            Bukkit.getLogger().info("Checking lock for player " + player.getName() + ": expireTime = " + expireTime);
-
-            if (System.currentTimeMillis() > expireTime) {
-                // Thời gian khóa đã hết, mở khóa
-                unlockAllSkills(player);
-                return false;
-            }
-        }
-
-        // Debug thông tin trạng thái khóa
-        boolean isLocked = lockedPlayers.contains(player);
-        Bukkit.getLogger().info("Player " + player.getName() + " is " + (isLocked ? "locked" : "not locked"));
-
-        return isLocked;
-    }
-
 
     public static int healAmout(Player player, int baseHeal, double factor, String name) {
         CharacterData playerData = PlayerDataManager.getCharacterData(player);

@@ -52,12 +52,6 @@ public class TinhNhuNuocDong extends Skill {
         noDebuffBuff.apply(caster);
 
         deactivateSkill(caster);
-        // Tự động xóa buff sau 10 giây
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                noDebuffBuff.remove(caster);
-            }
-        }.runTaskLater(Main.getPlugin(), timebuff * 20L); // 200 ticks = 10 giây
+
     }
 }

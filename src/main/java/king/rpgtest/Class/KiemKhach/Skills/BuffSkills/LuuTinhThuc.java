@@ -79,20 +79,17 @@ public class LuuTinhThuc extends Skill {
             Buff defBuff = new Buff(name, "DEF", buffDEFamout, time, Buff.BuffType.BUFF);
             //member.sendMessage("amount HP " + buffHPamout);
             //member.sendMessage("amount DEF " + buffDEFamout);
-            hpBuff.apply(member);
-            defBuff.apply(member);
+            if (!hpBuff.install(member, () -> {
+                if (PlayerDataManager.getCharacterData(member) != memberData) return;
+                PlayerDataManager.modifyStat(member.getUniqueId(),"HP",buffHPamout,false);
+                PlayerDataManager.modifyStat(member.getUniqueId(),"DEF",buffDEFamout,false);
+            })) continue;
 
             PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), true);
             PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), true);
             member.sendMessage("Bạn nhận được buff tăng 20% " + buffHPamout + " máu và "+ buffDEFamout +" phòng thủ!");
             SkillManager.itemdisplaySkill(member,null, Material.PAPER,2191, 2194, 1, 0, 0, 0, time);
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    PlayerDataManager.modifyStat(member.getUniqueId(), hpBuff.getStatType(), hpBuff.getAmount(), false);
-                    PlayerDataManager.modifyStat(member.getUniqueId(), defBuff.getStatType(), defBuff.getAmount(), false);
-                }
-            }.runTaskLater(Main.getPlugin(), time * 20L);
+
 
         }
         deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng

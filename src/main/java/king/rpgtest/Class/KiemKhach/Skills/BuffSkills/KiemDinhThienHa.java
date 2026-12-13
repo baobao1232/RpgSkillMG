@@ -76,18 +76,17 @@ public class KiemDinhThienHa extends Skill {
             Buff strengthBuff = new Buff(name, "STR", buffAmount, time, Buff.BuffType.BUFF);
 
             // Áp dụng buff cho từng thành viên
-            strengthBuff.apply(member);
+            CharacterData buffCharacter = PlayerDataManager.getCharacterData(member);
+            if (buffCharacter == null || !strengthBuff.install(member, () -> {
+                if (PlayerDataManager.getCharacterData(member) == buffCharacter)
+                    PlayerDataManager.modifyStat(member.getUniqueId(),"STR",buffAmount,false);
+            })) continue;
 
             // Tăng sức mạnh cho member
             PlayerDataManager.modifyStat(member.getUniqueId(), strengthBuff.getStatType(), buffAmount, true);
             member.sendMessage("Bạn nhận được buff tăng 20% sức mạnh từ KiemDinhThienHa!");
 
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    PlayerDataManager.modifyStat(member.getUniqueId(), strengthBuff.getStatType(), buffAmount, false);
-                }
-            }.runTaskLater(Main.getPlugin(), time * 20L);
+
         }
 
         deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng

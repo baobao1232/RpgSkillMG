@@ -152,6 +152,7 @@ public final class TrainingDummy implements Listener {
             +"\n§fĐòn cuối: §e"+fmt(a.latest)+" §8| §fMax: §c"+fmt(a.peak)
             +"\n§fHit: §a"+a.hits+" §8| §fMiss: §7"+a.misses+" §8| §fCrit: §e"+fmt(a.hits==0?0:100.0*a.crits/a.hits)+"%"
             +"\n§7"+s.attacker+(s.respawnAt!=0?" §c(Đang hồi phục)":"");
+        for(String effect:king.rpgtest.SkillSystem.Buff.StatusEffect.describe(s.target))text+="\n§d"+effect;
         if(!text.equals(s.lastText)){s.display.text(LegacyComponentSerializer.legacySection().deserialize(text));s.lastText=text;}
     }
     private static void tick(){
@@ -163,10 +164,11 @@ public final class TrainingDummy implements Listener {
             s.target.setVelocity(new Vector());
             Location above=anchor.clone().add(0,s.def.height,0);
             if(!s.display.getWorld().equals(above.getWorld())||s.display.getLocation().distanceSquared(above)>.0004)s.display.teleport(above);
-            if(s.respawnAt!=0&&now>=s.respawnAt){s.health=s.def.hp;s.respawnAt=0;render(s);}
+            if(s.respawnAt!=0&&now>=s.respawnAt){s.health=s.def.hp;s.respawnAt=0;}
+            render(s);
         }
     }
-    private static void unload(Session s){ACTIVE.remove(s.target.getUniqueId());LOADED.remove(s.def.id);s.target.remove();s.display.remove();}
+    private static void unload(Session s){king.rpgtest.SkillSystem.Buff.StatusEffect.clear(s.target);ACTIVE.remove(s.target.getUniqueId());LOADED.remove(s.def.id);s.target.remove();s.display.remove();}
     private static Session nearest(Player p){
         Session best=null;double dist=100;
         for(Session s:ACTIVE.values()){Location l=s.def.location();if(l==null||!l.getWorld().equals(p.getWorld()))continue;double n=l.distanceSquared(p.getLocation());if(n<=dist){dist=n;best=s;}}

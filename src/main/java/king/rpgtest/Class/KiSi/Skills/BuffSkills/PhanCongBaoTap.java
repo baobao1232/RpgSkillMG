@@ -63,27 +63,16 @@ public class PhanCongBaoTap extends Skill {
             if (playerBuffs.containsKey(name)) {
                 Buff existTinhThanKSi = playerBuffs.get(name);
                 existTinhThanKSi.extend(time); // Kéo dài thời gian buff nếu đã tồn tại
-                return;
+                continue;
             }
             SkillManager.itemdisplaySkill(member,null, Material.PAPER, 2216, 2219, 1, 0, 0, 0, time); // Hiển thị item skill
             Buff phanDmg = new Buff(name, "Phản Damage", 0, time, Buff.BuffType.BUFF);
-            phanDmg.apply(member); // Áp dụng buff phản damage
-
-            applyShield(member); // Áp dụng khiên
+            if (phanDmg.install(member, () -> removeShield(member))) applyShield(member);
 
             // Tắt kỹ năng sau khi sử dụng
             deactivateSkill(caster);
         }
 
-        // Đặt thời gian cho buff
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                for (Player member : partyMembers) {
-                    removeShield(member); // Xóa khiên khi hết buff
-                }
-            }
-        }.runTaskLater(Main.getPlugin(), time * 20L); // Xóa khiên sau khi buff hết thời gian
     }
 
     private void applyShield(Player player) {

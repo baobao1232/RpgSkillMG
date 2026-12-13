@@ -61,7 +61,7 @@ public class BuffCommands implements CommandExecutor {
                 int remainingTime = duration - elapsedTime; // Thời gian còn lại
 
                 if (remainingTime <= 0) {
-                    iterator.remove(); // Xóa buff nếu hết thời gian
+                    // Expiry is managed centrally; GUI never mutates active state.
                     continue;
                 }
 

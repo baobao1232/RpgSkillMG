@@ -118,6 +118,7 @@ public class Main extends JavaPlugin {
         king.rpgtest.effect.NativeHologramManager.start();
         king.rpgtest.CombatSystem.DamageEngine.reload();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.start();
+        king.rpgtest.SkillSystem.Buff.StatusLifecycle.start();
 
         // PlaceholderAPI
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -134,6 +135,7 @@ public class Main extends JavaPlugin {
     @Override
     public void onDisable() {
         getLogger().info("🔄 Đang tắt RPGTEST...");
+        king.rpgtest.SkillSystem.Buff.StatusLifecycle.shutdown();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.shutdown();
         king.rpgtest.effect.NativeHologramManager.shutdown();
         long startTime = System.currentTimeMillis();

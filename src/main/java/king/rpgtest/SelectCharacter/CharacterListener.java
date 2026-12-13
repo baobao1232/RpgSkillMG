@@ -223,6 +223,7 @@ public class CharacterListener implements Listener {
                     unlockPlayer(player, playerData);
 
                     // Load nhân vật
+                    king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
                     playerData.setLastCharacterSelect(characterId);
                     PlayerDataManager.savePlayerData(playerData, currentCharacterId);
                     PlayerDataManager.loadPlayerData(player);

@@ -61,6 +61,10 @@ public class Commands implements CommandExecutor {
                 return true;
             }
 
+            if (args[0].equalsIgnoreCase("status")) {
+                king.rpgtest.SkillSystem.Buff.StatusLifecycle.command(player,args);
+                return true;
+            }
             if (args[0].equalsIgnoreCase("combat")) {
                 king.rpgtest.CombatSystem.DamageEngine.command(player, args);
                 return true;

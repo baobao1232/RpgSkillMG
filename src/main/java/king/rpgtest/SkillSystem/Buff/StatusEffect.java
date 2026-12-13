@@ -47,113 +47,116 @@ public class StatusEffect {
         this.displayName = displayName;
     }
 
-    private static final Map<LivingEntity, Entity> displays = new HashMap<>();
-
-    public static void apply(LivingEntity target, long durationSec, StatusEffect effect) {
-        removeDisplay(target);
-        createDisplay(target, effect);
-
-        Buff buff = new Buff(effect.name, "none", 0, (int) durationSec, effect.type);
-
-        if (target.getType() == EntityType.PLAYER) {
-            Player player = (Player) target;
-            buff.apply(player);
-            if (effect.lockSkills) SkillManager.lockAllSkills(player, durationSec);
-            effect.potionEffects.forEach(player::addPotionEffect);
-        } else {
-            target.setAI(false);
-            target.setSilent(true);
-            target.setVelocity(new Vector(0, 0, 0));
-            target.setGravity(false);
-            if (target instanceof Mob mob) mob.setTarget(null);
-        }
-
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                if (!target.isValid()) return;
-
-                if (target.getType() == EntityType.PLAYER) {
-                    Player player = (Player) target;
-                    Buff.getActiveBuffForPlayer(player).remove(effect.name);
-                    if (effect.lockSkills) SkillManager.unlockAllSkills(player);
-                    effect.potionEffects.forEach(p -> player.removePotionEffect(p.getType()));
-                } else {
-                    target.setAI(true);
-                    target.setGravity(true);
-                    target.setSilent(false);
-                }
-                removeDisplay(target);
-            }
-        }.runTaskLater(Main.getPlugin(), durationSec * 20L);
+    private static final String TAG="rpg_status_display";
+    private static final Map<UUID,State> states=new HashMap<>();
+    private static org.bukkit.scheduler.BukkitTask task;
+    private static final class Active {
+        final StatusEffect effect;
+        final Entity display;
+        final long expires;
+        Buff marker;
+        float angle;
+        Active(StatusEffect e,Entity d,long end){effect=e;display=d;expires=end;}
     }
-
-    private static void createDisplay(LivingEntity target, StatusEffect effect) {
-        Location loc = target.getLocation().clone().add(0, 0, 0);
-
-        if (effect.displayType == DisplayType.ARMOR_STAND) {
-            ArmorStand armorStand = target.getWorld().spawn(loc, ArmorStand.class);
-            armorStand.setInvisible(true);
-            armorStand.setMarker(true);
-            armorStand.setGravity(false);
-            ItemStack item = new ItemStack(Material.PAPER);
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null) {
-                meta.setCustomModelData(effect.modelData);
-                item.setItemMeta(meta);
-            }
-            armorStand.getEquipment().setHelmet(item);
-            displays.put(target, armorStand);
-
-            new BukkitRunnable() {
-                float angle = 0;
-                @Override
-                public void run() {
-                    if (!armorStand.isValid() || !target.isValid() || !displays.containsKey(target)) {
-                        cancel();
-                        return;
-                    }
-                    angle = (angle - 5 + 360) % 360;
-                    Location follow = target.getLocation().clone().add(0, 0, 0);
-                    follow.setYaw(angle);
-                    armorStand.teleport(follow);
-                }
-            }.runTaskTimer(Main.getPlugin(), 0L, 2L);
-        } else {
-            ItemDisplay display = target.getWorld().spawn(loc, ItemDisplay.class);
-            ItemStack item = new ItemStack(Material.PAPER);
-            ItemMeta meta = item.getItemMeta();
-            if (meta != null) {
-                meta.setCustomModelData(effect.modelData);
-                item.setItemMeta(meta);
-            }
-            display.setItemStack(item);
-            display.setCustomName(effect.displayName);
-            display.setCustomNameVisible(true);
-            display.setTransformation(new Transformation(
-                    new Vector3f(0, 0, 0),
-                    new Quaternionf(),
-                    new Vector3f((float) effect.scale.getX(), (float) effect.scale.getY(), (float) effect.scale.getZ()),
-                    new Quaternionf()
-            ));
-            displays.put(target, display);
-
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    if (!display.isValid() || !target.isValid() || !displays.containsKey(target)) {
-                        cancel();
-                        return;
-                    }
-                    Location follow = target.getLocation().clone().add(0, 0, 0);
-                    display.teleport(follow);
-                }
-            }.runTaskTimer(Main.getPlugin(), 0L, 2L);
+    private static final class State {
+        final LivingEntity target;
+        final boolean ai,gravity,silent;
+        final Map<String,Active> effects=new LinkedHashMap<>();
+        final Map<org.bukkit.potion.PotionEffectType,PotionEffect> originals=new HashMap<>();
+        final Map<org.bukkit.potion.PotionEffectType,PotionEffect> applied=new HashMap<>();
+        final long started=System.currentTimeMillis();
+        State(LivingEntity t){target=t;ai=t.hasAI();gravity=t.hasGravity();silent=t.isSilent();}
+    }
+    public static void start(){
+        if(task!=null)return;
+        for(World w:Bukkit.getWorlds())for(Entity e:w.getEntities())if(e.getScoreboardTags().contains(TAG))e.remove();
+        task=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),StatusEffect::tick,1L,2L);
+    }
+    public static void apply(LivingEntity target,long durationSec,StatusEffect effect){
+        if(target==null||!target.isValid()||target.isDead()||durationSec<=0||effect==null)return;
+        State s=states.computeIfAbsent(target.getUniqueId(),k->new State(target));
+        Active old=s.effects.get(effect.name);
+        // Preserve existing no-stack behavior for identical effects; longer reapplications refresh.
+        long expires=System.currentTimeMillis()+Math.min(Integer.MAX_VALUE,durationSec)*1000L;
+        if(old!=null&&old.expires>=expires)return;
+        if(old!=null){old.display.remove();if(old.marker!=null&&target instanceof Player p)old.marker.remove(p);}
+        Active a=new Active(effect,createDisplay(target,effect),expires);
+        s.effects.put(effect.name,a);
+        if(target instanceof Player p){
+            a.marker=new Buff(effect.name,"none",0,(int)Math.min(Integer.MAX_VALUE,durationSec),effect.type);
+            a.marker.apply(p);
+            refreshPotions(s);
+        }else{
+            target.setAI(false);target.setSilent(true);target.setVelocity(new Vector());target.setGravity(false);
+            if(target instanceof Mob m)m.setTarget(null);
         }
     }
-
-    private static void removeDisplay(LivingEntity target) {
-        Entity display = displays.remove(target);
-        if (display != null && display.isValid()) display.remove();
+    public static boolean locksSkills(Player p){
+        State s=states.get(p.getUniqueId());if(s==null)return false;
+        long now=System.currentTimeMillis();
+        return s.effects.values().stream().anyMatch(a->a.effect.lockSkills&&a.expires>now);
+    }
+    private static void refreshPotions(State s){
+        if(!(s.target instanceof Player p))return;
+        Map<org.bukkit.potion.PotionEffectType,PotionEffect> wanted=new HashMap<>();
+        long now=System.currentTimeMillis();
+        for(Active a:s.effects.values())for(PotionEffect e:a.effect.potionEffects){
+            int ticks=(int)Math.min(e.getDuration(),Math.max(1,(a.expires-now+49)/50));
+            PotionEffect candidate=new PotionEffect(e.getType(),ticks,e.getAmplifier(),e.isAmbient(),e.hasParticles(),e.hasIcon());
+            wanted.merge(e.getType(),candidate,(x,y)->x.getAmplifier()>y.getAmplifier()||(x.getAmplifier()==y.getAmplifier()&&x.getDuration()>=y.getDuration())?x:y);
+        }
+        for(var type:new HashSet<>(s.applied.keySet())){
+            if(wanted.containsKey(type))continue;
+            PotionEffect ours=s.applied.remove(type),current=p.getPotionEffect(type);
+            boolean owned=current==null||current.getAmplifier()==ours.getAmplifier()&&current.getDuration()<=ours.getDuration()+2;
+            PotionEffect original=s.originals.remove(type);
+            if(owned){p.removePotionEffect(type);if(original!=null){int left=original.getDuration()-(int)((now-s.started)/50);if(left>0)p.addPotionEffect(new PotionEffect(type,left,original.getAmplifier(),original.isAmbient(),original.hasParticles(),original.hasIcon()));}}
+        }
+        for(var entry:wanted.entrySet()){
+            var type=entry.getKey();PotionEffect next=entry.getValue();
+            if(!s.originals.containsKey(type))s.originals.put(type,p.getPotionEffect(type));
+            PotionEffect current=p.getPotionEffect(type);
+            if(current==null||current.getAmplifier()<=next.getAmplifier()){p.addPotionEffect(next);s.applied.put(type,next);}
+        }
+    }
+    private static Entity createDisplay(LivingEntity target,StatusEffect effect){
+        Location loc=target.getLocation();
+        ItemStack item=new ItemStack(Material.PAPER);ItemMeta meta=item.getItemMeta();
+        if(meta!=null){meta.setCustomModelData(effect.modelData);item.setItemMeta(meta);}
+        if(effect.displayType==DisplayType.ARMOR_STAND){
+            return target.getWorld().spawn(loc,ArmorStand.class,e->{e.addScoreboardTag(TAG);e.setPersistent(false);e.setInvisible(true);e.setMarker(true);e.setGravity(false);e.getEquipment().setHelmet(item);});
+        }
+        return target.getWorld().spawn(loc,ItemDisplay.class,e->{e.addScoreboardTag(TAG);e.setPersistent(false);e.setGravity(false);e.setItemStack(item);e.setCustomName(effect.displayName);e.setCustomNameVisible(true);
+            e.setTransformation(new Transformation(new Vector3f(),new Quaternionf(),new Vector3f((float)effect.scale.getX(),(float)effect.scale.getY(),(float)effect.scale.getZ()),new Quaternionf()));});
+    }
+    private static void tick(){
+        long now=System.currentTimeMillis();
+        for(State s:new ArrayList<>(states.values())){
+            if(!s.target.isValid()||s.target.isDead()){clear(s.target);continue;}
+            boolean changed=false;
+            for(Active a:new ArrayList<>(s.effects.values())){
+                if(a.expires<=now){s.effects.remove(a.effect.name,a);a.display.remove();if(a.marker!=null&&s.target instanceof Player p)a.marker.remove(p);changed=true;continue;}
+                if(a.display.isValid()){Location l=s.target.getLocation();if(a.effect.rotate){a.angle=(a.angle-5+360)%360;l.setYaw(a.angle);}a.display.teleport(l);}
+            }
+            if(s.effects.isEmpty()){clear(s.target);continue;}
+            if(changed)refreshPotions(s);
+        }
+    }
+    public static void clear(LivingEntity target){
+        State s=states.remove(target.getUniqueId());if(s==null)return;
+        for(Active a:s.effects.values()){a.display.remove();if(a.marker!=null&&target instanceof Player p)a.marker.remove(p);}
+        s.effects.clear();
+        if(target instanceof Player)refreshPotions(s);
+        else if(target.isValid()&&!target.isDead()){target.setAI(s.ai);target.setGravity(s.gravity);target.setSilent(s.silent);}
+    }
+    public static List<String> describe(LivingEntity target){
+        State s=states.get(target.getUniqueId());if(s==null)return List.of();
+        long now=System.currentTimeMillis();List<String> out=new ArrayList<>();
+        for(Active a:s.effects.values())if(a.expires>now)out.add(a.effect.name+": "+String.format(Locale.US,"%.1fs",(a.expires-now)/1000.0));
+        return out;
+    }
+    public static void shutdown(){
+        if(task!=null){task.cancel();task=null;}
+        for(State s:new ArrayList<>(states.values()))clear(s.target);
     }
 }

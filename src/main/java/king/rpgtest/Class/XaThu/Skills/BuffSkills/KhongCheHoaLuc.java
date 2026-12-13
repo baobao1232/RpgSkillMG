@@ -72,18 +72,17 @@ public class KhongCheHoaLuc extends Skill {
             Buff dexBuff = new Buff(name, "DEX", buffAmount, time, Buff.BuffType.BUFF);
 
             // Áp dụng buff cho từng thành viên
-            dexBuff.apply(member);
+            CharacterData buffCharacter = PlayerDataManager.getCharacterData(member);
+            if (buffCharacter == null || !dexBuff.install(member, () -> {
+                if (PlayerDataManager.getCharacterData(member) == buffCharacter)
+                    PlayerDataManager.modifyStat(member.getUniqueId(),"DEX",buffAmount,false);
+            })) continue;
 
             // Tăng sức mạnh cho member
             PlayerDataManager.modifyStat(member.getUniqueId(), "DEX", buffAmount, true);
             member.sendMessage("Bạn nhận được buff tăng 10% tỉ lệ crit từ Khống Chế Hoả Lực!");
 
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    PlayerDataManager.modifyStat(member.getUniqueId(), "DEX", buffAmount, false);
-                }
-            }.runTaskLater(Main.getPlugin(), time * 20L);
+
         }
         deactivateSkill(caster); // Đảm bảo kỹ năng bị hủy sau khi sử dụng
     }
