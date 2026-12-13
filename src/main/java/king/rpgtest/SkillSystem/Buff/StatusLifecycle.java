@@ -15,7 +15,7 @@ public final class StatusLifecycle implements Listener {
         Buff.start();StatusEffect.start();
         Bukkit.getPluginManager().registerEvents(new StatusLifecycle(),Main.getPlugin());
     }
-    public static void clear(Player p){king.rpgtest.SkillSystem.SkillManager.clearExecution(p);StatusEffect.clear(p);Buff.removeAllBuffs(p);}
+    public static void clear(Player p){king.rpgtest.SkillSystem.ExecutionSession.invalidate(p);king.rpgtest.Class.TrieuHoiSu.PetManager.removeAllPets(p);king.rpgtest.SkillSystem.SkillManager.clearExecution(p);StatusEffect.clear(p);Buff.removeAllBuffs(p);}
     public static void shutdown(){for(Player p:Bukkit.getOnlinePlayers())king.rpgtest.SkillSystem.SkillManager.clearExecution(p);king.rpgtest.SkillSystem.SkillManager.clearExecutions();StatusEffect.shutdown();Buff.shutdown();}
     @EventHandler(priority=EventPriority.LOWEST)
     public void quit(PlayerQuitEvent e){clear(e.getPlayer());}

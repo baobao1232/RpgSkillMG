@@ -133,7 +133,7 @@ public class LoanKichTien extends Skill {
             case 0:
                 // Thiêu đốt đối tượng (Fire)
                 SkillManager.itemdisplaySkill(target, null, Material.PAPER, 4100001, 4100006, 2,0,0,0,0);
-                target.setFireTicks(durationTime * 20); // Thiêu đốt trong 5 giây
+                king.rpgtest.CombatSystem.AttributedEffects.burn(shooter,target,durationTime * 20); // Thiêu đốt trong 5 giây
                 shooter.getWorld().playSound(target.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1.0f, 1.0f);
                 break;
             case 1:

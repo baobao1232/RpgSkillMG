@@ -39,7 +39,7 @@ public class TrieuHoiSuListener implements Listener {
 
     /* -------------------- Damage handlers -------------------- */
 
-    @EventHandler
+    @EventHandler(ignoreCancelled=true)
     public void onPlayerAttack(EntityDamageByEntityEvent e) {
         if (!(e.getDamager() instanceof Player)) return;
         if (!(e.getEntity() instanceof LivingEntity)) return;
@@ -61,7 +61,7 @@ public class TrieuHoiSuListener implements Listener {
         lastPlayerTarget.put(player.getUniqueId(), target);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled=true)
     public void onAttackPlayer(EntityDamageByEntityEvent e) {
         if (!(e.getEntity() instanceof Player)) return;
         if (!(e.getDamager() instanceof LivingEntity)) return;
@@ -304,7 +304,7 @@ public class TrieuHoiSuListener implements Listener {
 
     private boolean isValidTarget(LivingEntity target, Player owner) {
         if (target == null || !target.isValid() || target.isDead()) return false;
-        if (owner == null) return false;
+        if (owner == null || !king.rpgtest.PlayerData.DamageSystem.canHit(owner,target)) return false;
         if (target.equals(owner)) return false;
 
         for (LivingEntity p : petManager.getPets(owner)) {

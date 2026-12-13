@@ -50,6 +50,7 @@ public class QuyAm extends Skill {
 
     public void ThucHienSkill(Player caster) {
         deactivateSkill(caster);
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
         LivingEntity target = LayTargetTrongTamNhin(caster, 10);
         if (target == null || !target.isValid()) return;
 
@@ -64,7 +65,7 @@ public class QuyAm extends Skill {
 
             @Override
             public void run() {
-                if (!target.isValid() || !caster.isOnline() || itemDisplay.isDead()) {
+                if (!session.valid() || !target.isValid() || !target.getWorld().equals(caster.getWorld()) || itemDisplay.isDead()) {
                     deactivateSkill(caster);
                     itemDisplay.remove();
                     this.cancel();
@@ -101,6 +102,8 @@ public class QuyAm extends Skill {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
         int duration = 5 + levelSkill;
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
+        var returning=new java.util.concurrent.atomic.AtomicBoolean();
 
         ItemDisplay follower = SkillManager.createItemDisplay(target.getLocation().add(0, 1, 0), Material.PAPER, 123, 1f, false, null, 0f, 0f, 0f);
 
@@ -114,27 +117,27 @@ public class QuyAm extends Skill {
 
             @Override
             public void run() {
-                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId()) || !target.isValid()) {
+                if (!session.valid() || !target.isValid() || !target.getWorld().equals(caster.getWorld())) {
                     follower.remove();
                     this.cancel();
                     return;
                 }
 
                 if (PlayerDeathManager.isPlayerDead(target.getUniqueId())) {
-                    returnToCaster(caster, follower);
+                    if(returning.compareAndSet(false,true))returnToCaster(caster,follower);
                     Buff.removeBuffByName((Player) target, name);
                     this.cancel();
                     return;
                 }
 
                 if (target instanceof Player && !Buff.hasBuff((Player) target, name)) {
-                    returnToCaster(caster, follower);
+                    if(returning.compareAndSet(false,true))returnToCaster(caster,follower);
                     this.cancel();
                     return;
                 }
 
                 if (ticks >= duration * 20) {
-                    returnToCaster(caster, follower);
+                    if(returning.compareAndSet(false,true))returnToCaster(caster,follower);
                     this.cancel();
                     return;
                 }
@@ -149,8 +152,9 @@ public class QuyAm extends Skill {
 
             @Override
             public void run() {
+                if(!session.valid()||!target.isValid()||!target.getWorld().equals(caster.getWorld())||returning.get()){cancel();return;}
                 if (PlayerDeathManager.isPlayerDead(target.getUniqueId()) || seconds >= duration) {
-                    returnToCaster(caster, follower);
+                    if(returning.compareAndSet(false,true))returnToCaster(caster,follower);
                     this.cancel();
                     return;
                 }
@@ -168,10 +172,11 @@ public class QuyAm extends Skill {
     }
 
     private void returnToCaster(Player caster, ItemDisplay follower) {
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
         new BukkitRunnable() {
             @Override
             public void run() {
-                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())) {
+                if (!session.valid()||!follower.isValid()||!follower.getWorld().equals(caster.getWorld())) {
                     follower.remove();
                     this.cancel();
                     return;
@@ -180,7 +185,7 @@ public class QuyAm extends Skill {
                 double distance = follower.getLocation().distance(caster.getLocation());
                 if (distance < 1) {
                     follower.remove();
-                    caster.setHealth(Math.min(caster.getMaxHealth(), caster.getHealth() + 4));
+                    king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(caster,caster,4);
                     caster.getWorld().spawnParticle(Particle.HEART, caster.getLocation().add(0, 1, 0), 10, 0.5, 0.5, 0.5, 0);
                     this.cancel();
                     return;

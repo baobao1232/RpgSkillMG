@@ -52,9 +52,9 @@ public class ThuatHoiMau extends Skill {
             return;
         }
 
-        caster.setHealth(newHealth);
+        king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(caster,caster,totalHeal);
         HealParticles.createHealParticles(caster);
-        PlayerDataManager.showHologram(caster, "buff", totalHeal);
+
         deactivateSkill(caster);
     }
 }

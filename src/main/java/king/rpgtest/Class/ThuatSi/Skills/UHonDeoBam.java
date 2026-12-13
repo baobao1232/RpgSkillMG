@@ -73,7 +73,7 @@ public class UHonDeoBam extends Skill {
             entity.addPassenger(armorStand);
 
             entity.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, duration * 20, 3));
-            entity.setFireTicks(duration * 20);
+            king.rpgtest.CombatSystem.AttributedEffects.burn(caster,entity,duration * 20);
             entity.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, duration * 20, 3));
 
             entity.setMetadata("UHonDeoBamEffect", new FixedMetadataValue(Main.getPlugin(), true));

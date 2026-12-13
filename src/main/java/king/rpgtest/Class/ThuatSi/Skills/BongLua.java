@@ -54,6 +54,7 @@ public class BongLua extends Skill {
     public void ThucHienSkill(Player caster){
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int levelSkill = playerData.getSkillLevel(name);
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
 
         double radius = (levelSkill == 1) ? 2 :
                 (levelSkill == 2) ? 3:
@@ -93,6 +94,7 @@ public class BongLua extends Skill {
 
                     @Override
                     public void run() {
+                        if(!session.valid()||!livingEntity.isValid()){cancel();return;}
                         if (count >= burnTime || livingEntity.isDead()) {
                             if (livingEntity instanceof Player) {
                                 BongLuaDeBuff.remove((Player) livingEntity); // Chỉ áp dụng cho Player
@@ -100,7 +102,7 @@ public class BongLua extends Skill {
                             cancel();
                             return;
                         }
-                        livingEntity.setFireTicks(timedot * 20); // Đốt lửa trong 1 giây
+                        king.rpgtest.CombatSystem.AttributedEffects.burn(caster,livingEntity,timedot * 20); // Đốt lửa trong 1 giây
                         livingEntity.getWorld().spawnParticle(Particle.SMOKE, entity.getLocation(), 5, 0.2, 0.5, 0.2, 0.01);
                         count++;
                     }

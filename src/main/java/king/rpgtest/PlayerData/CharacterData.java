@@ -184,8 +184,39 @@ public class CharacterData {
                 + getElementValue("ICE") * 2;
     }
 
+    private Map<String,Integer> passiveBonusLedger;
+    private int passiveValue(String name,int level){
+        int l=Math.max(0,level);
+        return switch(name){
+            case "Cố Thủ","Kiếm Vũ Tinh Thông" -> new int[]{0,3,5,7,9,15}[Math.min(l,5)];
+            case "Khí Thế Bùng Nổ" -> new int[]{0,2,4,7,11,18}[Math.min(l,5)];
+            case "Tinh Hoa Pháp Thuật" -> Math.min(l,10)*2;
+            default -> 0;
+        };
+    }
+    public void updatePassive(String name,int previousLevel,int level){
+        if(STATS==null)return;
+        if(!java.util.Set.of("Cố Thủ","Kiếm Vũ Tinh Thông","Khí Thế Bùng Nổ","Tinh Hoa Pháp Thuật").contains(name))return;
+        if(passiveBonusLedger==null)passiveBonusLedger=new java.util.HashMap<>();
+        // Existing characters may contain historical bonuses. Adopt expected previous level without guessing excess.
+        int old=passiveBonusLedger.getOrDefault(name,passiveValue(name,previousLevel));
+        int value=passiveValue(name,level),delta=value-old;
+        switch(name){
+            case "Cố Thủ" -> STATS.setDEF(Math.max(0,STATS.getDEF()+delta));
+            case "Kiếm Vũ Tinh Thông" -> STATS.setSTR(Math.max(0,STATS.getSTR()+delta));
+            case "Khí Thế Bùng Nổ" -> STATS.setSPD(Math.max(0,STATS.getSPD()+delta));
+            case "Tinh Hoa Pháp Thuật" -> STATS.setAP(Math.max(0,STATS.getAP()+delta));
+        }
+        passiveBonusLedger.put(name,value);
+    }
     public void setSkillLevel(String skillName, int level) {
+        int previous=getSkillLevel(skillName);
         this.SKILLS.put(skillName, level);
+        updatePassive(skillName,previous,level);
+    }
+    public void clearPassiveBonuses(){
+        for(String name:java.util.List.of("Cố Thủ","Kiếm Vũ Tinh Thông","Khí Thế Bùng Nổ","Tinh Hoa Pháp Thuật"))
+            updatePassive(name,getSkillLevel(name),0);
     }
 
     public int getSkillLevel(String skillName) {
@@ -233,6 +264,7 @@ public class CharacterData {
     }
 
     public void resetStats() {
+        passiveBonusLedger=new java.util.HashMap<>();
         this.STATS.setHP(1);
         this.setCURRENTHP(10);
         this.STATS.setMP(1);

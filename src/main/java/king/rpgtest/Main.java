@@ -413,6 +413,8 @@ public class Main extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.Newbie.NewbieListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.PhapSuNguyenTo.PhapSuNguyenToListener(), this);
         getServer().getPluginManager().registerEvents(new king.rpgtest.Class.ThuatSi.ThuatSiListener(), this);
+        getServer().getPluginManager().registerEvents(new king.rpgtest.Class.NhacCong.NhacCongListener(), this);
+        king.rpgtest.CombatSystem.AttributedEffects.start();
         trieuHoiSuListener = new TrieuHoiSuListener(petManager);
         getServer().getPluginManager().registerEvents(trieuHoiSuListener, this);
 

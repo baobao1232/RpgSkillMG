@@ -24,34 +24,7 @@ public class CoThu extends Skill {
     }
 
     public void applyCoThu(Player player){
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        int currentLevel = playerData.getSkillLevel(super.getName());
-
-        // Tổng điểm STR cần thêm
-        int totalAdditionalDEF = 0;
-        for (int level = 1; level <= currentLevel; level++) {
-            switch (level) {
-                case 1:
-                    totalAdditionalDEF = 3;
-                    break;
-                case 2:
-                    totalAdditionalDEF = 5;
-                    break;
-                case 3:
-                    totalAdditionalDEF = 7;
-                    break;
-                case 4:
-                    totalAdditionalDEF = 9;
-                    break;
-                case 5:
-                    totalAdditionalDEF = 15;
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        // Cập nhật điểm STR cho người chơi
-        PlayerDataManager.modifyStat(player.getUniqueId(), "DEF", totalAdditionalDEF, true);
+        CharacterData data=PlayerDataManager.getCharacterData(player);
+        if(data!=null){int level=data.getSkillLevel(getName());data.updatePassive(getName(),level,level);}
     }
 }

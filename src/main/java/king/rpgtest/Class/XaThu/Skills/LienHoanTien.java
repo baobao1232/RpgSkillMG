@@ -53,6 +53,7 @@ public class LienHoanTien extends Skill {
     public void ThucHienSkill(Player caster){
 
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
         int numBullets = playerData.getSkillLevel(name) * 3; // Số đạn sẽ bằng level của skill * 3
         double maxDistance = 10.0; // Đạn bay tối đa 10m
         double bulletSpeed = 2.2; // Tốc độ bay của đạn
@@ -74,6 +75,7 @@ public class LienHoanTien extends Skill {
 
             @Override
             public void run() {
+                if(!session.valid()){cancel();return;}
                 if (count >= numBullets) {
                     deactivateSkill(caster);
                     cancel(); // Dừng nếu đã bắn đủ số đạn
@@ -105,6 +107,7 @@ public class LienHoanTien extends Skill {
 
                     @Override
                     public void run() {
+                        if(!session.valid()||!bullet.isValid()){bullet.remove();cancel();return;}
                         // Cập nhật vị trí đạn
                         bullet.teleport(bullet.getLocation().add(direction));
 

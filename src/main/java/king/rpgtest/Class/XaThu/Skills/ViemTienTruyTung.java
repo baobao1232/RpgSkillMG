@@ -56,6 +56,7 @@ public class ViemTienTruyTung extends Skill {
     public void ThucHienSkill(Player caster) {
         CharacterData playerData = PlayerDataManager.getCharacterData(caster);
         int skillLevel = playerData.getSkillLevel(name);
+        var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
         int radius = 3 * skillLevel;
 
         Location startLocation = caster.getLocation().add(0, 2, 0);
@@ -93,13 +94,11 @@ public class ViemTienTruyTung extends Skill {
 
                 @Override
                 public void run() {
-                    if (fireworkDisplay.isDead() || target.isDead()) {
+                    if (!session.valid()||!fireworkDisplay.isValid()||target.isDead()||!target.getWorld().equals(caster.getWorld())) {
                         deactivateSkill(caster);
                         fireworkDisplay.remove();
                         activeDisplays.remove(fireworkDisplay);
-                        if (activeDisplays.isEmpty()) {
-                            this.cancel();
-                        }
+                        this.cancel();
                         return;
                     }
 
@@ -138,16 +137,6 @@ public class ViemTienTruyTung extends Skill {
                         }
 
                         if (loc.distanceSquared(target.getLocation()) < 0.5) {
-                            if (target instanceof Player && PlayerDataListener.phanDmg.contains(target.getUniqueId())) {
-                                DamageSystem.dealDamage((Player) target, caster, damage, true, false, 1.7);
-                                target.getWorld().createExplosion(target.getLocation(), 0, false, false);
-                                fireworkDisplay.remove();
-                                activeDisplays.remove(fireworkDisplay);
-                                if (activeDisplays.isEmpty()) {
-                                    this.cancel();
-                                }
-                                return;
-                            }
                             SkillManager.itemdisplaySkill(target, null, Material.PAPER, 2726, 2731, 1, 0, 0, 0, 0);
 
                             DamageSystem.dealDamage(caster, target, damage, true, false, 1.8);

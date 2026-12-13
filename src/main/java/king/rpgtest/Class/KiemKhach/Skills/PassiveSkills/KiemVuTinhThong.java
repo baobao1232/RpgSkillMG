@@ -23,37 +23,8 @@ public class KiemVuTinhThong extends Skill {
     }
 
     public void applyPassiveKiemVuTinhThong(Player player) {
-        CharacterData playerData = PlayerDataManager.getCharacterData(player);
-        int currentLevel = playerData.getSkillLevel(name);
-
-        // Tổng điểm STR cần thêm
-        int totalAdditionalSTR = 0;
-
-        // Tính tổng điểm STR từ tất cả các cấp độ đã đạt được
-        for (int level = 1; level <= currentLevel; level++) {
-            switch (level) {
-                case 1:
-                    totalAdditionalSTR = 3;
-                    break;
-                case 2:
-                    totalAdditionalSTR = 5;
-                    break;
-                case 3:
-                    totalAdditionalSTR = 7;
-                    break;
-                case 4:
-                    totalAdditionalSTR = 9;
-                    break;
-                case 5:
-                    totalAdditionalSTR = 15;
-                    break;
-                default:
-                    break;
-            }
-        }
-
-        // Cập nhật điểm STR cho người chơi
-        PlayerDataManager.modifyStat(player.getUniqueId(), "STR", totalAdditionalSTR, true);
+        CharacterData data=PlayerDataManager.getCharacterData(player);
+        if(data!=null){int level=data.getSkillLevel(getName());data.updatePassive(getName(),level,level);}
     }
 
 }

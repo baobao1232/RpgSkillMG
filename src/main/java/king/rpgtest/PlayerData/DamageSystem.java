@@ -29,6 +29,7 @@ import java.util.HashMap;
 
 public class DamageSystem {
 
+    public static boolean canHit(Player attacker,LivingEntity target){return validHit(attacker,target);}
     private static boolean validHit(Player attacker,LivingEntity target){
         if(attacker==null||target==null||(!attacker.isOnline()&&!attacker.hasMetadata("NPC")&&!CitizensAPI.getNPCRegistry().isNPC(attacker))||attacker.isDead()||!target.isValid()||target.isDead()||target instanceof ArmorStand||attacker.equals(target)||!attacker.getWorld().equals(target.getWorld()))return false;
         if(PlayerDeathManager.isPlayerDead(attacker.getUniqueId())||PlayerDataManager.getCharacterData(attacker)==null)return false;
@@ -54,7 +55,7 @@ public class DamageSystem {
     }
 
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
-        if(!validHit(attacker,target)||CastManager.isCasting(attacker.getName()))return 0;
+        if(!validHit(attacker,target))return 0;
         CharacterData data=PlayerDataManager.getCharacterData(attacker);
 
         boolean isMagicClass = data.getCLASS().matches("(?i)MUCSU|PHAPSUNGUYENTO|THUATSI|NHACCONG");

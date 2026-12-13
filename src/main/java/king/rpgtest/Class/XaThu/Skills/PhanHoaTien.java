@@ -94,7 +94,7 @@ public class PhanHoaTien extends Skill {
                             continue;
                         }
                         LivingEntity target = (LivingEntity) entity;
-                        target.setFireTicks(40);
+                        king.rpgtest.CombatSystem.AttributedEffects.burn(player,target,40);
                         DamageSystem.dealDamage(player, target, damage, true, false, 1.6);
                         itemDisplay.remove();
                         this.cancel();

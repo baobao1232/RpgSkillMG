@@ -154,14 +154,15 @@ public class SkillManager {
             return -1;
         }
         if (!hasCooldown(player, skill.getName())) {
-            skill.use(player);
             characterData.setCURRENTMP(playerMana - manaCost);
+            skill.use(player);
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
             setCooldown(player, skill.getName(), reducedCooldown);
             updateItemStack(player, skill, reducedCooldown, hotbarSlot);
             new BukkitRunnable() {
                 @Override
                 public void run() {
+                    if(!player.isOnline()||PlayerDataManager.getCharacterData(player)!=characterData){cancel();return;}
                     long remaining = getRemainingCooldown(player, skill.getName());
                     if (remaining > 0) {
                         updateItemStack(player, skill, remaining, hotbarSlot);

@@ -134,7 +134,7 @@ public class HuyetPhe extends Skill {
                         }
                         HuyetPheDebuff.apply(target);
                         DamageSystem.dealDamage(caster, target, damage, true, false, 1.3);
-                        target.addPotionEffect(new PotionEffect(PotionEffectType.POISON, duration * 20, 3));
+                        king.rpgtest.CombatSystem.AttributedEffects.poison(caster,target,duration * 20,3);
                         target.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, duration * 20, 3));
                         arrow.remove();
                         cancel();

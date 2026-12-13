@@ -1465,6 +1465,7 @@ public class PlayerDataManager {
         int skillPoints = characterData.getLEVEL() + 1;
 
         // Reset kỹ năng và slot kỹ năng của nhân vật
+        characterData.clearPassiveBonuses();
         characterData.getSKILLS().clear();
         characterData.getSLOTSKILL().clear();
 
@@ -1505,6 +1506,7 @@ public class PlayerDataManager {
 
         // Reset lại tất cả stats của nhân vật
         characterData.resetStats();
+        for(String name:java.util.List.of("Cố Thủ","Kiếm Vũ Tinh Thông","Khí Thế Bùng Nổ","Tinh Hoa Pháp Thuật"))characterData.updatePassive(name,0,characterData.getSkillLevel(name));
         characterData.resetElements();
         // Đặt lại tổng điểm
         characterData.getSTATS().settotalPoints(levelPoints);
