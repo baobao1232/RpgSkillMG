@@ -125,7 +125,7 @@ public final class CompanionAI implements Listener {
     private static double hp(Player p){return p.getHealth()/Math.max(1,p.getMaxHealth());}
     private static double mp(Player p){CharacterData d=PlayerDataManager.getCharacterData(p);return d==null?1:(double)d.getCURRENTMP()/Math.max(1,d.getMAXMP());}
     private static boolean cast(Player bot,NPCSkillUser u,Skill s){
-        if(s==null||s.getCast()==null||s.getCast().isBlank()||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot))return false;
+        if(s==null||s.getCast()==null||s.getCast().isBlank()||u.getSkillLevel(SkillManager.extractName(s.getName()))<=0||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot))return false;
         if(!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation())){status.put(bot.getUniqueId(),"BLOCKED: WorldGuard PVP flag");return false;}
         if(!king.rpgtest.ItemSystem.ItemManager.checkAndWarn(bot,bot.getInventory().getItemInMainHand())){status.put(bot.getUniqueId(),"INVALID WEAPON");return false;}
         CharacterData d=u.getCharacterData();int cost=Math.max(0,s.getMana());if(d.getCURRENTMP()<cost)return false;
@@ -172,7 +172,7 @@ public final class CompanionAI implements Listener {
             if(members.stream().anyMatch(p->hp(p)<n("healer.hp-threshold",.65,.1,.95))){
                 stop(bot);if(named(bot,u,"ThanhQuangTriLieu"))return;
                 Player injured=members.stream().min(Comparator.comparingDouble(CompanionAI::hp)).orElse(leader);
-                boolean areaHeal=NPCClassSkills.getSkillsForClass(cls).stream().anyMatch(s->normalized(s.getName()).equals("Ánh Sáng Phước Lành")&&u.getLevel()>=s.getLevelRequired()&&cooldowns.getOrDefault(id,Collections.emptyMap()).getOrDefault(s.getName(),0L)<=now);
+                boolean areaHeal=NPCClassSkills.getSkillsForClass(cls).stream().anyMatch(s->normalized(s.getName()).equals("Ánh Sáng Phước Lành")&&u.getSkillLevel(SkillManager.extractName(s.getName()))>0&&cooldowns.getOrDefault(id,Collections.emptyMap()).getOrDefault(s.getName(),0L)<=now);
                 if(areaHeal&&!near(bot,injured,1.3)){navigate(bot,injured,1.3);status.put(id,"APPROACH HEAL TARGET");return;}
                 if(areaHeal&&named(bot,u,"AnhSangPhuocLanh"))return;
                 if(!status(bot).startsWith("BLOCKED")&&!status(bot).equals("INVALID WEAPON"))status.put(id,"HEAL WAIT: level / MP / cooldown");return;
@@ -190,7 +190,7 @@ public final class CompanionAI implements Listener {
         List<Skill> ready=new ArrayList<>();
         for(Skill skill:NPCClassSkills.getSkillsForClass(cls)){
             String name=normalized(skill.getName());
-            if(!OFFENSE.getOrDefault(cls,List.of()).contains(name)||skill.getLevelRequired()>u.getLevel()||skill.getMana()>u.getMana())continue;
+            if(!OFFENSE.getOrDefault(cls,List.of()).contains(name)||u.getSkillLevel(SkillManager.extractName(skill.getName()))<=0||skill.getMana()>u.getMana())continue;
             if(cooldowns.getOrDefault(id,Collections.emptyMap()).getOrDefault(skill.getName(),0L)>now)continue;
             if(cls.equals("TRIEUHOISU")&&!king.rpgtest.Class.TrieuHoiSu.PetManager.getPets(bot).isEmpty())continue;
             ready.add(skill);

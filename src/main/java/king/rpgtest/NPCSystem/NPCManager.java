@@ -160,14 +160,15 @@ public class NPCManager {
         entity.setHealth(maxHealth);
     }
 
-    private void learnClassSkills(NPCSkillUser npcUser) {
+    public void learnClassSkills(NPCSkillUser npcUser) {
         List<Skill> classSkills = NPCClassSkills.getSkillsForClass(npcUser.getClassName());
 
         for (Skill skill : classSkills) {
-            if(skill.getLevelRequired()>npcUser.getLevel())continue;
-            npcUser.setSkillLevel(skill.getName(), 1);
-            npcUser.setSkillLevel(SkillManager.extractName(skill.getName()),1);
-            Bukkit.getLogger().info("NPC " + npcUser.getName() + " learned: " + skill.getName());
+            int maxLevel=Math.max(1,skill.getmaxLevel());
+            String key=SkillManager.extractName(skill.getName());
+            npcUser.setSkillLevel(key,maxLevel);
+            if(!key.equals(skill.getName()))npcUser.getCharacterData().getSKILLS().put(skill.getName(),maxLevel);
+            Bukkit.getLogger().info("NPC " + npcUser.getName() + " learned: " + skill.getName()+" MAX "+maxLevel);
         }
     }
 

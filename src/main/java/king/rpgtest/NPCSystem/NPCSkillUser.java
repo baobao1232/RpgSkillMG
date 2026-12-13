@@ -259,7 +259,7 @@ public class NPCSkillUser {
     }
 
     public void setSkillLevel(String skillName, int level) {
-        npcData.getSKILLS().put(skillName, level);
+        npcData.setSkillLevel(skillName, level);
     }
 
     public boolean hasSkill(String skillName) {

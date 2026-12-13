@@ -30,9 +30,10 @@ public class NPCSkillSystem implements CommandExecutor {
         Player player = (Player) sender;
 
         if(!player.hasPermission("rpgtest.rpg.admin")){player.sendMessage("§cKhông có quyền.");return true;}
-        if(args.length==2&&(args[0].equalsIgnoreCase("remove")||args[0].equalsIgnoreCase("inspect")||args[0].equalsIgnoreCase("equip"))){
+        if(args.length==2&&(args[0].equalsIgnoreCase("remove")||args[0].equalsIgnoreCase("inspect")||args[0].equalsIgnoreCase("equip")||args[0].equalsIgnoreCase("maxskills"))){
             Player bot=CompanionAI.lookup(args[1]);if(bot==null){player.sendMessage("§cKhông tìm thấy Bot.");return true;}
             if(args[0].equalsIgnoreCase("remove"))npcManager.removeNPC(bot);
+            else if(args[0].equalsIgnoreCase("maxskills")){npcManager.learnClassSkills(npcManager.getNPC(bot));player.sendMessage("§aĐã nâng toàn bộ kỹ năng Bot lên MAX.");}
             else if(args[0].equalsIgnoreCase("equip")){CompanionAI.equip(bot,npcManager.getNPC(bot));player.sendMessage("§eWeapon: "+bot.getInventory().getItemInMainHand().getType());}
             else {NPCSkillUser u=npcManager.getNPC(bot);player.sendMessage("§e"+u.getName()+" "+u.getClassName()+" HP "+bot.getHealth()+"/"+bot.getMaxHealth()+" MP "+u.getMana()+" | Weapon "+bot.getInventory().getItemInMainHand().getType()+" | Learned "+u.getCharacterData().getSKILLS().size()+" | "+CompanionAI.status(bot));}
             return true;
