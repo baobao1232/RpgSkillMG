@@ -1,0 +1,23 @@
+# Legacy coefficients, corrected target EVA and single DEF subtraction.
+damage:
+  minimum: 1
+critical:
+  enabled: true
+  chance-per-dex: 0.005
+  max-chance: 1.0
+  multiplier: 2.0
+evasion:
+  enabled: true
+  chance-per-eva: 0.001
+  max-chance: 0.5
+defense:
+  enabled: true
+  multiplier: 1.0
+soul:
+  enabled: true
+  below-20-multiplier: 0.1
+  below-50-multiplier: 0.5
+knockback:
+  enabled: true
+  horizontal: 0.4
+  vertical: 0.25

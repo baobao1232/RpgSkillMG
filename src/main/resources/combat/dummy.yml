@@ -1,0 +1,5 @@
+# -1 = unlimited; 0 disables new spawns.
+max-dummies: -1
+session-idle-seconds: 10
+respawn-seconds: 3
+dummies: {}

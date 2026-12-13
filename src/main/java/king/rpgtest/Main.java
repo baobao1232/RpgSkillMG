@@ -116,6 +116,7 @@ public class Main extends JavaPlugin {
         updatePlayerData();
         getLogger().info("Native Paper equipment tracking enabled.");
         king.rpgtest.effect.NativeHologramManager.start();
+        king.rpgtest.CombatSystem.DamageEngine.reload();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.start();
 
         // PlaceholderAPI

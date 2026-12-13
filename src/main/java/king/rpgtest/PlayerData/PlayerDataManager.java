@@ -1365,15 +1365,7 @@ public class PlayerDataManager {
         // Tính sát thương cơ bản (bao gồm crit)
         double finalDamage = PlayerUntil.crit(stats, characterData.getSTATS().getDEX(), characterData.getSTATS().getID(), intBaseDmg, entity, "attack");
 
-        // 🔥 Giảm sát thương nếu Soul thấp
-        if (currentSoul < 20) {
-            finalDamage *= 0.1; // Giảm 90%
-        } else if (currentSoul < 50) {
-            finalDamage *= 0.5; // Giảm 50%
-        }
-
-        // Gửi thông tin sát thương cho người chơi
-        player.sendMessage("Calculated Damage: " + finalDamage);
+        finalDamage = king.rpgtest.CombatSystem.DamageEngine.soul(finalDamage, currentSoul);
 
         return finalDamage;
     }
