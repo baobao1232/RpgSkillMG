@@ -44,7 +44,8 @@ public class CastManager {
 
     // Xóa chuỗi cast sau khi hoàn thành
     public static void clearCastEvent(String playerName) {
-        castMap.put(playerName, new StringBuilder());  // Xóa chuỗi cast đã lưu
+        CastInput.reset(playerName);
+        castMap.remove(playerName);  // Xóa chuỗi cast đã lưu
         castingStatusMap.remove(playerName);  // Xóa trạng thái casting
     }
 

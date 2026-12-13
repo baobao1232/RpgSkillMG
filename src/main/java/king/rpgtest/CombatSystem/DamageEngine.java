@@ -14,6 +14,7 @@ public final class DamageEngine {
     private static final Set<UUID> DEBUG = new HashSet<>();
     public record Result(int damage, boolean critical, boolean missed) {}
     public static void reload() {
+        SwordAttackVisual.reload();
         File file = new File(Main.getPlugin().getDataFolder(), "combat/damage.yml");
         if (!file.exists()) Main.getPlugin().saveResource("combat/damage.yml", false);
         YamlConfiguration next = new YamlConfiguration();

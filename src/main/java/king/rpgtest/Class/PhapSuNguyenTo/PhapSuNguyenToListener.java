@@ -59,6 +59,11 @@ public class PhapSuNguyenToListener implements Listener {
     @EventHandler
     public void onMageListener(PlayerInteractEvent event) {
         Player player = event.getPlayer();
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        if (CastManager.isCasting(player.getName())) {
+            event.setCancelled(true);
+            return;
+        }
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         CharacterData data = PlayerDataManager.getCharacterData(player);
 

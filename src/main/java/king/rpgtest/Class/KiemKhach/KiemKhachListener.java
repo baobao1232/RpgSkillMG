@@ -32,6 +32,12 @@ public class KiemKhachListener implements Listener {
     public void onKiemKhachAttk(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player) {
             Player player = (Player) event.getDamager();
+            if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+            if (king.rpgtest.SkillSystem.Cast.CastManager.isCasting(player.getName())) {
+                event.setCancelled(true);
+                return;
+            }
+            if (!(event.getEntity() instanceof LivingEntity)) return;
             UUID playerUUID = player.getUniqueId();
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
             ItemStack item = player.getInventory().getItemInMainHand();
@@ -64,7 +70,7 @@ public class KiemKhachListener implements Listener {
                 }
 
                 event.setCancelled(true);
-                SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2702, 2708, 2, 0, 0, 180, 0);
+                king.rpgtest.CombatSystem.SwordAttackVisual.play(player);
                 // Tính toán và tự gây damage theo hệ thống custom
                 DamageSystem.dealDamage(player, target, 0, false, false, 1.0);
 

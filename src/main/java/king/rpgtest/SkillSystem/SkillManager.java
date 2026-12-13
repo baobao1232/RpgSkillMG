@@ -665,6 +665,7 @@ public class SkillManager {
 
         // Tạo ItemDisplay
         ItemDisplay itemDisplay = (ItemDisplay) location.getWorld().spawn(location, ItemDisplay.class);
+        itemDisplay.setPersistent(false);
         itemDisplay.setItemStack(itemstack);
 
         // Lấy Transformation hiện tại của itemDisplay
@@ -691,6 +692,11 @@ public class SkillManager {
 
             @Override
             public void run() {
+                if (!entity.isValid() || entity.isDead() || !itemDisplay.isValid()) {
+                    itemDisplay.remove();
+                    cancel();
+                    return;
+                }
                 // Dừng khi đạt đến model ID cuối
                 if (currentModelID > endModelID) {
                     if (duration > 0) {

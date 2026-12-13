@@ -1,0 +1,7 @@
+# Kiếm Khách normal attack. Enable the original model animation after verifying PAPER frames in your resource pack.
+kiemkhach:
+  sweep-particle: true
+  custom-model:
+    enabled: false
+    first: 2702
+    last: 2708

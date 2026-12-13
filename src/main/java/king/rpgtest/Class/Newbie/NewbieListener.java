@@ -29,6 +29,12 @@ public class NewbieListener implements Listener {
     public void onNEWBIEATK(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player) {
             Player player = (Player) event.getDamager();
+            if (event.getCause() != EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+            if (king.rpgtest.SkillSystem.Cast.CastManager.isCasting(player.getName())) {
+                event.setCancelled(true);
+                return;
+            }
+            if (!(event.getEntity() instanceof LivingEntity)) return;
             UUID playerUUID = player.getUniqueId();
             String playerCLASS = PlayerDataManager.getPlayerClass(player);
             ItemStack item = player.getInventory().getItemInMainHand();

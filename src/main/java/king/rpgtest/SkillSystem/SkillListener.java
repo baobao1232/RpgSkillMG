@@ -446,42 +446,43 @@ public class SkillListener implements Listener {
 
     }
 
-    //cast skill
-    @EventHandler
+    // A single input path handles air, block and entity interactions.
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
     public void onCastSkill(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        String playerClass = PlayerDataManager.getPlayerClass(player);
-        // Kiểm tra nếu player đang trong trạng thái casting
-        if (!CastManager.isCasting(player.getName())) {
-            return; // Nếu không trong trạng thái casting thì không xử lý
+        Player player=event.getPlayer();
+        if(!CastManager.isCasting(player.getName())) return;
+        event.setCancelled(true);
+        if(event.getHand()!=EquipmentSlot.HAND)return;
+        switch(event.getAction()){
+            case LEFT_CLICK_AIR, LEFT_CLICK_BLOCK -> king.rpgtest.SkillSystem.Cast.CastInput.accept(player,"L","interact");
+            case RIGHT_CLICK_AIR, RIGHT_CLICK_BLOCK -> king.rpgtest.SkillSystem.Cast.CastInput.accept(player,"R","interact");
+            default -> {}
         }
+    }
 
-        // Kiểm tra nếu action đến từ tay chính (main hand)
-        if (event.getHand() == EquipmentSlot.HAND) {
-            ItemStack item = player.getInventory().getItemInMainHand();
-            String requiredClassList = PlayerDataManager.getRequiredClass(item);
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onCastEntity(org.bukkit.event.player.PlayerInteractEntityEvent event){
+        Player p=event.getPlayer();
+        if(!CastManager.isCasting(p.getName()))return;
+        event.setCancelled(true);
+        if(event.getHand()==EquipmentSlot.HAND)
+            king.rpgtest.SkillSystem.Cast.CastInput.accept(p,"R","entity");
+    }
 
-            if (!ItemManager.isClassAllowed(playerClass, requiredClassList)) {
-                player.sendMessage(Main.getPlugin().getMessage("message.skills.member.skill_wrong_weapon", null));
-                event.setCancelled(true); // Hủy sự kiện nếu class không khớp
-                return;
-            }
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onCastAtEntity(org.bukkit.event.player.PlayerInteractAtEntityEvent event){
+        Player p=event.getPlayer();
+        if(!CastManager.isCasting(p.getName()))return;
+        event.setCancelled(true);
+        if(event.getHand()==EquipmentSlot.HAND)
+            king.rpgtest.SkillSystem.Cast.CastInput.accept(p,"R","at-entity");
+    }
 
-            // Kiểm tra nếu người chơi click chuột trái
-            if (event.getAction() == Action.LEFT_CLICK_AIR || event.getAction() == Action.LEFT_CLICK_BLOCK) {
-                // Người chơi nhấn chuột trái - "L"
-                CastManager.addCastEvent(player.getName(), "L");
-//                displayHologramWithEffect(player, "L");
-                event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột trái
-            }
-            // Kiểm tra nếu người chơi click chuột phải
-            else if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
-                // Người chơi nhấn chuột phải - "R"
-                CastManager.addCastEvent(player.getName(), "R");
-//                displayHologramWithEffect(player, "R");
-                event.setCancelled(true); // Hủy sự kiện nếu xử lý chuột phải
-            }
-        }
+    @EventHandler
+    public void clearCastOnQuit(org.bukkit.event.player.PlayerQuitEvent event){
+        String name=event.getPlayer().getName();
+        CastManager.clearCastEvent(name);
+        CastManager.clearRequiredCast(name);
     }
 
 //    public static void displayHologramWithEffect(Player player, String castType) {

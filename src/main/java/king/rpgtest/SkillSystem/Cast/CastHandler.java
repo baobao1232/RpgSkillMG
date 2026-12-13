@@ -63,6 +63,8 @@ public class CastHandler {
             return;
         }
 
+        CastManager.clearCastEvent(caster.getName());
+        CastManager.setRequiredCast(caster.getName(), requiredCast);
         CastManager.setCastingStatus(caster.getName(), true);
         long startTime = System.currentTimeMillis();
 
@@ -78,7 +80,7 @@ public class CastHandler {
                     return;
                 }
 
-                if (PlayerDeathManager.isPlayerDead(caster.getUniqueId())) {
+                if (!caster.isOnline() || caster.isDead() || PlayerDeathManager.isPlayerDead(caster.getUniqueId()) || !CastManager.isCasting(caster.getName())) {
                     stopCasting();
                     cancel();
                     return;

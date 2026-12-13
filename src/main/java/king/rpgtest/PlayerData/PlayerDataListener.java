@@ -380,16 +380,13 @@ public class PlayerDataListener implements Listener {
     public void onDropItem(PlayerDropItemEvent event){
         event.setCancelled(true);
     }
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Player damager && event.getEntity() instanceof LivingEntity target) {
-            if (CastManager.isCasting(damager.getName())) {
-                    CastManager.addCastEvent(damager.getName(), "L");
-//                    SkillListener.displayHologramWithEffect(damager, "L");
-                    event.setCancelled(true);
-                    return;
-                }
-        }
+        if (!(event.getDamager() instanceof Player damager)) return;
+        if (event.getCause()!=EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+        if (!CastManager.isCasting(damager.getName())) return;
+        event.setCancelled(true);
+        king.rpgtest.SkillSystem.Cast.CastInput.accept(damager,"L","attack");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

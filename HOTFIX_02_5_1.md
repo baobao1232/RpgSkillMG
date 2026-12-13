@@ -1,0 +1,5 @@
+# Cast input and normal attack visual hotfix
+
+Air/block/entity right click and melee attack left click now share CastInput with same-tick cross-event suppression. Main hand only. Completed combos ignore extra events until processed by CastHandler. Normal melee and ranged attack listeners return early while casting; pet attack target does not change from cast melee input. Custom damage events do not enter combo. Clear cast state on quit and initialize clean state on start. Existing skill combo, mana, duration and cooldown settings unchanged.
+
+Kiếm Khách's normal attack previously rendered PAPER CustomModelData 2702–2708. No resource pack mappings exist in this repository, so exact offending frame is unverified. Default uses vanilla sweep particle instead, original animation is retained as configurable opt-in in combat/attack-visuals.yml. /rpg combat reload reloads visuals. General itemdisplaySkill animation now nonpersistent and cleans up invalid targets. No runtime or compilation test; verify entity interaction and repeated LL/RR combos in Paper, and check resource-pack frames before enabling original visuals.

@@ -45,6 +45,11 @@ public class TrieuHoiSuListener implements Listener {
         if (!(e.getEntity() instanceof LivingEntity)) return;
 
         Player player = (Player) e.getDamager();
+        if (e.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK
+                && king.rpgtest.SkillSystem.Cast.CastManager.isCasting(player.getName())) {
+            e.setCancelled(true);
+            return;
+        }
         LivingEntity target = (LivingEntity) e.getEntity();
 
         // If target is one of player's pets => cancel (owner hitting their pet)
