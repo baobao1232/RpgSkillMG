@@ -37,7 +37,7 @@ public final class ThreatManager {
         double v=config.getDouble(key,fallback);
         return Double.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
     }
-    private static double range(){return n("chase-range",30,2,256);}
+    private static double range(Encounter e){return MobBehavior.chase(e.mob,n("chase-range",30,2,256));}
     public static void bind(LivingEntity entity){
         if(entity instanceof Mob mob)encounters.putIfAbsent(mob.getUniqueId(),new Encounter(mob));
     }
@@ -48,7 +48,7 @@ public final class ThreatManager {
                 &&!PlayerDeathManager.isPlayerDead(p.getUniqueId())&&!p.hasMetadata("NPC")&&PlayerDataManager.getCharacterData(p)!=null;
     }
     private static boolean valid(Encounter e,Player p){
-        return eligible(p)&&p.getWorld().equals(e.home.getWorld())&&p.getLocation().distanceSquared(e.home)<=range()*range();
+        return eligible(p)&&p.getWorld().equals(e.home.getWorld())&&p.getLocation().distanceSquared(e.home)<=range(e)*range(e);
     }
     private static Player owner(Entity source){
         if(source instanceof Projectile projectile&&projectile.getShooter() instanceof Entity shooter)source=shooter;
@@ -64,11 +64,13 @@ public final class ThreatManager {
         return n("class-multiplier."+cls.toUpperCase(Locale.ROOT),1,0,100);
     }
     private static void add(Encounter e,Player p,double amount){
-        if(!enabled()||e.returning||!valid(e,p)||!Double.isFinite(amount)||amount<=0)return;
+        if(!enabled()||MobBehavior.passive(e.mob)||e.returning||!valid(e,p)||!Double.isFinite(amount)||amount<=0)return;
         king.rpgtest.CombatSystem.Statistics.CombatStatistics.threat(p,amount);
         double v=e.points.merge(p.getUniqueId(),amount,(a,b)->Math.min(1e12,a+b));
         if(debug.contains(p.getUniqueId()))p.sendMessage("§7[Threat] "+e.mob.getName()+" +"+Math.round(amount)+" = "+Math.round(v));
     }
+    public static boolean engaged(LivingEntity target){Encounter e=encounters.get(target.getUniqueId());return e!=null&&!e.points.isEmpty();}
+    public static void provoke(Mob mob,Player player){Encounter e=encounters.get(mob.getUniqueId());if(e!=null&&valid(e,player)){add(e,player,1);if(!e.points.isEmpty()){MobBehavior.engage(mob);mob.setTarget(player);}}}
     public static boolean manages(LivingEntity target){return enabled()&&encounters.containsKey(target.getUniqueId());}
     public static boolean returning(LivingEntity target){
         Encounter e=encounters.get(target.getUniqueId());return enabled()&&e!=null&&e.returning;
@@ -77,7 +79,10 @@ public final class ThreatManager {
         Encounter e=encounters.get(target.getUniqueId());
         Player p=owner(source);
         if(e==null||!valid(e,p))return;
+        boolean first=e.points.isEmpty();
+        MobBehavior.engage(target);
         add(e,p,Math.min(amount,target.getHealth())*multiplier(p));
+        if(first&&!e.points.isEmpty())MobBehavior.assist(target,p);
     }
     public static void bonus(Player p,LivingEntity target,double amount){
         Encounter e=encounters.get(target.getUniqueId());if(e!=null)add(e,p,amount*n("shield-hit-bonus-multiplier",1,0,100));
@@ -85,9 +90,10 @@ public final class ThreatManager {
     public static boolean taunt(Player p,LivingEntity target,int seconds){
         Encounter e=encounters.get(target.getUniqueId());
         if(!enabled()||e==null)return false;
-        if(e.returning||!valid(e,p))return true;
+        if(e.returning||!valid(e,p)||MobBehavior.passive(target)||MobBehavior.tauntImmune(target))return true;
         double highest=e.points.values().stream().mapToDouble(Double::doubleValue).max().orElse(0);
         e.points.put(p.getUniqueId(),Math.max(e.points.getOrDefault(p.getUniqueId(),0.0),highest*n("taunt.multiplier",1.2,1,10)+1));
+        MobBehavior.engage(target);
         e.forced=p.getUniqueId();e.forcedUntil=System.currentTimeMillis()+seconds*1000L;
         king.rpgtest.PartySystem.EncounterRewards.tank(p,target);
         if(e.mob.hasAI())e.mob.setTarget(p);
@@ -107,10 +113,11 @@ public final class ThreatManager {
         return amount;
     }
     private static void reset(Encounter e){
+        MobBehavior.reset(e.mob);
         king.rpgtest.PartySystem.EncounterRewards.clear(e.mob.getUniqueId());
         e.points.clear();e.forced=null;e.forcedUntil=0;
         e.mob.setTarget(null);
-        if(config.getBoolean("return-to-spawn",true)&&e.mob.getWorld().equals(e.home.getWorld())){
+        if(MobBehavior.returnHome(e.mob,config.getBoolean("return-to-spawn",true))&&e.mob.getWorld().equals(e.home.getWorld())){
             e.returning=true;
             if(!e.mob.teleport(e.home)){e.returning=false;return;}
         }
@@ -121,8 +128,9 @@ public final class ThreatManager {
         Encounter e=encounters.get(entity.getUniqueId());
         if(e==null||!enabled()||!e.mob.hasAI())return;
         if(!e.mob.getWorld().equals(e.home.getWorld())){e.points.clear();e.forced=null;e.mob.setTarget(null);return;}
+        if(MobBehavior.passive(entity)){e.points.clear();e.forced=null;e.mob.setTarget(null);return;}
         boolean engaged=!e.points.isEmpty()||e.forced!=null;
-        if(e.mob.getLocation().distanceSquared(e.home)>range()*range() && config.getBoolean("return-to-spawn",true)){reset(e);return;}
+        if(e.mob.getLocation().distanceSquared(e.home)>range(e)*range(e) && MobBehavior.returnHome(e.mob,config.getBoolean("return-to-spawn",true))){reset(e);return;}
         e.points.keySet().removeIf(id->!valid(e,Bukkit.getPlayer(id)));
         Player forced=e.forced==null?null:Bukkit.getPlayer(e.forced);
         if(System.currentTimeMillis()<e.forcedUntil&&valid(e,forced)){
@@ -131,7 +139,7 @@ public final class ThreatManager {
         }
         e.forced=null;
         LivingEntity current=e.mob.getTarget();
-        if(!engaged&&current instanceof Player p&&valid(e,p)&&e.points.isEmpty())e.points.put(p.getUniqueId(),1.0);
+        if(!engaged&&current instanceof Player p&&valid(e,p)&&e.points.isEmpty()){if(MobBehavior.neutral(entity))e.mob.setTarget(null);else {e.points.put(p.getUniqueId(),1.0);MobBehavior.engage(entity);}}
         if(e.points.isEmpty()){
             if(engaged){reset(e);return;}
             // Respect MythicMobs/vanilla detection and passive AI: no forced proximity aggro.

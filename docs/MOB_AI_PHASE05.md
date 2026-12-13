@@ -1,0 +1,3 @@
+# Phase 05 — AI and boss phases
+
+Opt-in behavior MYTHIC/PASSIVE/NEUTRAL/AGGRESSIVE/ASSIST. ASSIST reacts to first hit of same configured mob type. Per-mob detection/chase/return settings; phase thresholds, incoming damage, melee override damage, speed, taunt immunity, enrage, nearby announcements. Phase flags in entity PDC for integration; Mythic skill execution/navigation remain MythicMobs responsibility. No direct Mythic skill casting, patrol/ranged retreat, interrupt, shield break or schedule in this commit. Phase state resets on encounter reset; unload/restart does not persist in-memory phase state. World boss loot remains Phase 04. Disabled template must be copied/enabled with a real Mythic ID. Build and live tests required.

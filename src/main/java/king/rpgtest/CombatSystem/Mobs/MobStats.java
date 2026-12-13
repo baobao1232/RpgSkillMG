@@ -6,7 +6,7 @@ import java.util.*;
 public record MobStats(String id,String mythic,String name,int level,Rank rank,LootType lootType,
                        double hp,double str,double ap,double def,double dex,double eva,double spd,double atkspd,
                        Map<String,Double> resistance,boolean overrideAttack,boolean overrideRewards,
-                       int exp,double moneyMin,double moneyMax,double labelHeight,boolean alwaysShow) {
+                       int exp,double moneyMin,double moneyMax,double labelHeight,boolean alwaysShow,MobBehavior.Rules behavior) {
     public enum LootType { NORMAL, WORLD_BOSS }
     public enum Rank {
         NORMAL("§7","NORMAL"), ELITE("§a","ELITE"), RARE("§b","RARE"),
@@ -34,7 +34,7 @@ public record MobStats(String id,String mythic,String name,int level,Rank rank,L
                 n(c,"stats.DEF",0,0,1000000),n(c,"stats.DEX",0,0,1000000),n(c,"stats.EVA",0,0,1000000),
                 n(c,"stats.SPD",100,0,1000),n(c,"stats.ATKSPD",100,1,1000),
                 Map.copyOf(res),c.getBoolean("combat.override-melee",false),c.getBoolean("rewards.override",false),
-                (int)n(c,"rewards.exp",0,0,1000000),low,high,n(c,"display.height",.45,0,20),c.getBoolean("display.always-show",false));
+                (int)n(c,"rewards.exp",0,0,1000000),low,high,n(c,"display.height",.45,0,20),c.getBoolean("display.always-show",false),MobBehavior.parse(c));
     }
     public double resist(String element){return resistance.getOrDefault(element,0.0);}
     public double money(){return Math.round((moneyMin+Math.random()*(moneyMax-moneyMin))*100)/100.0;}

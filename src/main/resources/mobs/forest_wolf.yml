@@ -32,3 +32,13 @@ display:
   height: 0.45
   # Full inspect display is now always visible for RPG mobs.
   always-show: true
+
+# Optional AI controller; MYTHIC preserves existing target selection.
+ai:
+  behavior: MYTHIC
+  detection-range: 16
+  chase-range: 30
+  return-to-spawn: true
+  assist-range: 8
+boss:
+  enabled: false

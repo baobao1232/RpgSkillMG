@@ -98,6 +98,7 @@ public final class MobManager implements Listener {
         State state=new State(mob,d);
         active.put(mob.getUniqueId(),state);
         hideOriginalName(state);
+        MobBehavior.bind(mob,d.behavior());
         ThreatManager.bind(mob);
     }
     private static void restore(LivingEntity mob){
@@ -122,6 +123,15 @@ public final class MobManager implements Listener {
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void hit(EntityDamageEvent e){if(e.getFinalDamage()>0&&e.getEntity() instanceof LivingEntity mob)touch(mob);}
+    @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
+    public void bossDamage(EntityDamageEvent e){
+        if(e.getEntity() instanceof LivingEntity l)e.setDamage(e.getDamage()*MobBehavior.incoming(l));
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void targetPolicy(EntityTargetLivingEntityEvent e){
+        if(!(e.getEntity() instanceof Mob mob)||e.getTarget()==null)return;
+        if(MobBehavior.passive(mob)||(MobBehavior.neutral(mob)&&!ThreatManager.engaged(mob)))e.setCancelled(true);
+    }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void protectReturning(EntityDamageEvent e){
         if(e.getEntity() instanceof LivingEntity l&&ThreatManager.returning(l))e.setCancelled(true);
@@ -144,7 +154,7 @@ public final class MobManager implements Listener {
         s.lastAttack=now;
         var result=DamageEngine.calculate(s.stats.str(),(int)s.stats.dex(),0,victim,false,true);
         if(result.missed()){e.setCancelled(true);PlayerDataManager.showHologram(victim,"Né",0);return;}
-        e.setDamage(result.damage());
+        e.setDamage(result.damage()*MobBehavior.outgoing(mob));
     }
     public static double elementalBonus(CharacterData data,LivingEntity target){
         MobStats d=stats(target);
@@ -163,6 +173,7 @@ public final class MobManager implements Listener {
             LivingEntity mob=s.mob;
             if(!mob.isValid()||mob.isDead()){remove(mob.getUniqueId());continue;}
             ThreatManager.tick(mob);
+            MobBehavior.tick(mob);
             hideOriginalName(s);
             Location at=mob.getLocation().add(0,mob.getHeight()+s.stats.labelHeight(),0);
             if(s.label==null||!s.label.isValid()){
@@ -180,6 +191,7 @@ public final class MobManager implements Listener {
             String color=bars>9?"§a":bars>4?"§e":"§c";
             String text=s.stats.rank().color+s.stats.rank().label+"\n§7[Lv."+s.stats.level()+"] §f"+ChatColor.translateAlternateColorCodes('&',s.stats.name())
                     +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars);
+            String phase=MobBehavior.label(mob);if(!phase.isBlank())text+="\n"+phase;
             String target=ThreatManager.targetName(mob);
             if(target!=null)text+="\n§c⚔ Target: "+target;
             if(!text.equals(s.lastText)){s.label.text(LegacyComponentSerializer.legacySection().deserialize(text));s.lastText=text;}
@@ -189,8 +201,8 @@ public final class MobManager implements Listener {
     private static void restoreOriginalName(State s){
         if(!s.mob.isDead()){s.mob.customName(s.originalName);s.mob.setCustomNameVisible(s.originalNameVisible);}
     }
-    private static void remove(UUID id){king.rpgtest.PartySystem.EncounterRewards.clear(id);ThreatManager.remove(id);State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
-    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();ThreatManager.shutdown();king.rpgtest.PartySystem.EncounterRewards.shutdown();}
+    private static void remove(UUID id){king.rpgtest.PartySystem.EncounterRewards.clear(id);ThreatManager.remove(id);MobBehavior.remove(id);State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
+    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();MobBehavior.shutdown();ThreatManager.shutdown();king.rpgtest.PartySystem.EncounterRewards.shutdown();}
     private static LivingEntity look(Player p){
         RayTraceResult ray=p.getWorld().rayTraceEntities(p.getEyeLocation(),p.getEyeLocation().getDirection(),12,.4,
                 entity->entity instanceof LivingEntity l&&l!=p&&stats(l)!=null);
