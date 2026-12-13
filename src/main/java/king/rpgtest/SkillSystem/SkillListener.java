@@ -157,7 +157,13 @@ public class SkillListener implements Listener {
                 String strippedSkillName = ChatColor.stripColor(skillName);
                 Skill skill = skillManager.getSkillByName(strippedSkillName);
 
-                if (skill != null) {
+                if (skill != null && newHotbarSlot >= 3) {
+                    CharacterData data = PlayerDataManager.getCharacterData(player);
+                    if (!DynamicSkillTree.assignableSkill(data, skill) || data.getSLOTSKILL()==null
+                            || !skill.getName().equals(data.getSLOTSKILL().get(newHotbarSlot+42))) {
+                        player.getInventory().setHeldItemSlot(event.getPreviousSlot());
+                        return;
+                    }
                     ItemStack weapon = player.getInventory().getItemInMainHand();
                     if (!ItemManager.checkAndWarn(player, weapon)){
                         player.sendMessage(Main.getPlugin().getMessage("message.items.admin.skill_noweapon", null));

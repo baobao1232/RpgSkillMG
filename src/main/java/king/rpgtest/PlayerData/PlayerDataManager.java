@@ -1088,7 +1088,7 @@ public class PlayerDataManager {
                     Skill skill = getSkillByName(skillName);
                     int skillLevel = characterData.getSkillLevel(skillName);
 
-                    if (skill != null) {
+                    if (king.rpgtest.SkillSystem.DynamicSkillTree.assignableSkill(characterData, skill)) {
                         ItemStack skillItem = createSkillItem(skillName);
                         Map<String, Integer> prerequisites = skill.getPrerequisites();
 
