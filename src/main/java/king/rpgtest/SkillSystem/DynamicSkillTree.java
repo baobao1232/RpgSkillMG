@@ -108,68 +108,127 @@ public final class DynamicSkillTree {
         return value instanceof Number n ? n.intValue() : fallback;
     }
 
+    // Default layout follows the actual prerequisite graph, not character-level order.
+    // Legacy generated node coordinates are ignored unless the admin explicitly chooses manual mode.
     private static void readLayout(Holder h) {
-        Set<Point> used = new HashSet<>();
-        for (Map<?, ?> node : h.config.getMapList("nodes")) {
-            Object raw = node.get("skill");
-            if (!(raw instanceof String name) || !h.skills.containsKey(name) || h.positions.containsKey(name)) continue;
-            if (!(node.get("x") instanceof Number) || !(node.get("y") instanceof Number)) continue;
-            Point pt = new Point(bound(number(node.get("x"), 0)), bound(number(node.get("y"), 0)));
-            if (!used.add(pt)) {
-                Main.getPlugin().getLogger().warning("Duplicate tree position in " + h.className + ": " + name);
-                continue;
-            }
-            h.positions.put(name, pt);
-        }
-        // Deterministic fallback: every configured skill remains reachable, even with incomplete layouts.
-        int i = 0;
-        for (String name : h.skills.keySet()) {
-            if (h.positions.containsKey(name)) continue;
-            Point pt;
-            do {
-                pt = new Point((i % 3 - 1) * 3, (i / 3) * 3);
-                i++;
-            } while (used.contains(pt));
-            used.add(pt);
-            h.positions.put(name, pt);
-        }
+        boolean manual = h.config.getString("layout-mode", "progression").equalsIgnoreCase("manual");
         Set<Edge> links = new LinkedHashSet<>();
-        if (h.config.getBoolean("auto-connections", true)) {
-            for (Skill s : h.skills.values()) {
-                if (s.getPrerequisites() == null) continue;
-                for (String from : s.getPrerequisites().keySet()) {
-                    if (from != null && h.skills.containsKey(from) && !from.equals(s.getName()))
-                        links.add(new Edge(from, s.getName()));
+        Map<String, List<String>> parents = new LinkedHashMap<>();
+        Map<String, List<String>> children = new LinkedHashMap<>();
+        for (String name : h.skills.keySet()) {
+            parents.put(name,new ArrayList<>());
+            children.put(name,new ArrayList<>());
+        }
+        for (Skill skill : h.skills.values()) {
+            if (skill.getPrerequisites() == null) continue;
+            for (String parent : skill.getPrerequisites().keySet()) {
+                if (parent == null || !h.skills.containsKey(parent) || parent.equals(skill.getName())) continue;
+                parents.get(skill.getName()).add(parent);
+                children.get(parent).add(skill.getName());
+                if (!manual || h.config.getBoolean("auto-connections",true))
+                    links.add(new Edge(parent,skill.getName()));
+            }
+        }
+        if (manual) {
+            Set<Point> used = new HashSet<>();
+            for (Map<?, ?> node : h.config.getMapList("nodes")) {
+                if (!(node.get("skill") instanceof String name) || !h.skills.containsKey(name)
+                        || h.positions.containsKey(name) || !(node.get("x") instanceof Number)
+                        || !(node.get("y") instanceof Number)) continue;
+                Point point = new Point(bound(number(node.get("x"),0)),bound(number(node.get("y"),0)));
+                if (used.add(point)) h.positions.put(name,point);
+            }
+            for (Map<?, ?> edge : h.config.getMapList("connections")) {
+                if (edge.get("from") instanceof String from && edge.get("to") instanceof String to
+                        && h.skills.containsKey(from) && h.skills.containsKey(to) && !from.equals(to))
+                    links.add(new Edge(from,to));
+            }
+            // Missing manual nodes are placed below the configured layout, without overwriting it.
+            int nextY=h.positions.values().stream().mapToInt(Point::y).max().orElse(-2)+2;
+            int col=0;
+            for (String name:h.skills.keySet()) if(!h.positions.containsKey(name)){
+                Point point=new Point(col*2,nextY);
+                while(!used.add(point)){nextY+=2;point=new Point(col*2,nextY);}
+                h.positions.put(name,point);
+                if(++col==5){col=0;nextY+=2;}
+            }
+        } else {
+            // Topological ranks guarantee a prerequisite always precedes its dependent.
+            Map<String,Integer> depth=new LinkedHashMap<>();
+            Map<String,Integer> indegree=new LinkedHashMap<>();
+            Deque<String> queue=new ArrayDeque<>();
+            for(String name:h.skills.keySet()){
+                int count=parents.get(name).size();
+                indegree.put(name,count);
+                if(count==0){depth.put(name,0);queue.add(name);}
+            }
+            List<String> order=new ArrayList<>();
+            while(!queue.isEmpty()){
+                String name=queue.removeFirst();
+                order.add(name);
+                for(String child:children.get(name)){
+                    depth.merge(child,depth.get(name)+1,Math::max);
+                    if(indegree.merge(child,-1,Integer::sum)==0)queue.addLast(child);
+                }
+            }
+            Set<String> ranked=new HashSet<>(order);
+            // Pick the deepest prerequisite as the visual primary parent for multi-parent skills.
+            Map<String,List<String>> branches=new LinkedHashMap<>();
+            for(String name:order)branches.put(name,new ArrayList<>());
+            List<String> roots=new ArrayList<>();
+            for(String name:order){
+                String primary=parents.get(name).stream().filter(ranked::contains)
+                        .max(Comparator.comparingInt(depth::get)).orElse(null);
+                if(primary==null)roots.add(name);
+                else branches.get(primary).add(name);
+            }
+            // Keep the longest progression on a single horizontal lane.
+            Map<String,Integer> tail=new HashMap<>();
+            for(int i=order.size()-1;i>=0;i--){
+                String name=order.get(i);
+                tail.put(name,1+branches.get(name).stream().mapToInt(tail::get).max().orElse(0));
+            }
+            Comparator<String> longest=Comparator.<String>comparingInt(tail::get).reversed()
+                    .thenComparingInt(n->h.skills.get(n).getLevelRequired()).thenComparing(n->n);
+            roots.sort(longest);
+            branches.values().forEach(list->list.sort(longest));
+            int[] nextLane={0};
+            for(String root:roots)
+                placeBranch(h,root,nextLane[0]++,nextLane,depth,branches);
+            // Invalid cyclic prerequisites are still visible, but their rules remain untouched.
+            if(order.size()!=h.skills.size()){
+                Main.getPlugin().getLogger().warning("Cyclic skill prerequisites in "+h.className+"; check skills config");
+                int col=0;
+                int row=nextLane[0]*2;
+                for(String name:h.skills.keySet())if(!ranked.contains(name)){
+                    h.positions.put(name,new Point(col*2,row));
+                    if(++col==5){col=0;row+=2;}
                 }
             }
         }
-        for (Map<?, ?> e : h.config.getMapList("connections")) {
-            if (e.get("from") instanceof String from && e.get("to") instanceof String to
-                    && h.skills.containsKey(from) && h.skills.containsKey(to) && !from.equals(to))
-                links.add(new Edge(from, to));
-        }
         h.edges.addAll(links);
-        h.homeX = bound(h.config.getInt("camera.x", 0));
-        h.homeY = bound(h.config.getInt("camera.y", 0));
-        h.minX = h.maxX = h.homeX;
-        h.minY = h.maxY = h.homeY;
-        for (Point p : h.positions.values()) {
-            h.minX = Math.min(h.minX, p.x()); h.maxX = Math.max(h.maxX, p.x());
-            h.minY = Math.min(h.minY, p.y()); h.maxY = Math.max(h.maxY, p.y());
-        }
-        h.x = h.homeX; h.y = h.homeY;
-        // Export the effective node positions for admins without replacing any existing layout.
-        if (!h.positions.isEmpty() && h.config.getMapList("nodes").isEmpty()) {
-            List<Map<String, Object>> nodes = new ArrayList<>();
-            h.positions.forEach((name, p) -> {
-                Map<String, Object> node = new LinkedHashMap<>();
-                node.put("skill", name); node.put("x", p.x()); node.put("y", p.y()); nodes.add(node);
-            });
-            h.config.set("nodes", nodes);
-            File file = new File(Main.getPlugin().getDataFolder(), "skilltree/" + h.className.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "") + ".yml");
-            try { h.config.save(file); }
-            catch (IOException e) { Main.getPlugin().getLogger().warning("Could not export layout: " + e.getMessage()); }
-        }
+        int left=h.positions.values().stream().mapToInt(Point::x).min().orElse(0);
+        int right=h.positions.values().stream().mapToInt(Point::x).max().orElse(0);
+        int top=h.positions.values().stream().mapToInt(Point::y).min().orElse(0);
+        int bottom=h.positions.values().stream().mapToInt(Point::y).max().orElse(0);
+        // Camera starts at the first prerequisites and never scrolls into an empty viewport.
+        h.minX=right-left<WIDTH?(left+right)/2:left+4;
+        h.maxX=right-left<WIDTH?h.minX:right-4;
+        h.minY=top+1;
+        h.maxY=Math.max(h.minY,bottom-2);
+        h.homeX=manual?Math.max(h.minX,Math.min(h.maxX,h.config.getInt("camera.x",h.minX))):h.minX;
+        h.homeY=manual?Math.max(h.minY,Math.min(h.maxY,h.config.getInt("camera.y",h.minY))):h.minY;
+        h.x=h.homeX;h.y=h.homeY;
+    }
+
+    private static void placeBranch(Holder h,String name,int row,int[] nextLane,
+                                    Map<String,Integer> depth,Map<String,List<String>> branches){
+        h.positions.put(name,new Point(depth.get(name)*2,row*2));
+        List<String> next=branches.get(name);
+        if(next.isEmpty())return;
+        placeBranch(h,next.getFirst(),row,nextLane,depth,branches);
+        for(int i=1;i<next.size();i++)
+            placeBranch(h,next.get(i),nextLane[0]++,nextLane,depth,branches);
     }
 
     private static int slot(Holder h, int x, int y) {
@@ -209,8 +268,20 @@ public final class DynamicSkillTree {
     private static void drawEdge(Holder h, Edge e) {
         Point a = h.positions.get(e.from()), b = h.positions.get(e.to());
         if (a == null || b == null) return;
-        boolean active = h.level(e.from()) > 0;
-        // Same dominant-axis-first orthogonal routing as the original Guild Skill Tree.
+        Skill child=h.skills.get(e.to());
+        int needed=child.getPrerequisites()==null?1:child.getPrerequisites().getOrDefault(e.from(),1);
+        boolean active=h.level(e.from())>=needed;
+        if(!h.config.getString("layout-mode","progression").equalsIgnoreCase("manual") && b.x()>a.x()){
+            // Route branching edges through the empty connector column, never through a skill node.
+            int x=a.x()+1;
+            lane(h,x,a.y(),true,active);
+            for(int y=a.y();y!=b.y();){
+                y+=Integer.compare(b.y(),y);
+                lane(h,x,y,y==b.y(),active);
+            }
+            while(++x<b.x())lane(h,x,b.y(),true,active);
+            return;
+        }
         int x = a.x(), y = a.y();
         boolean horizontalFirst = Math.abs(b.x()-x) >= Math.abs(b.y()-y);
         for (int leg = 0; leg < 2; leg++) {
@@ -256,6 +327,10 @@ public final class DynamicSkillTree {
             lore.add(""); lore.add("§7Cấp: §f" + level + "/" + s.getmaxLevel() + (delta > 0 ? " §b(+" + delta + ")" : ""));
             lore.add("§7Cấp nhân vật yêu cầu: " + s.getLevelRequired());
             lore.add(state);
+            if(s.getPrerequisites()!=null) s.getPrerequisites().forEach((parent,needed)->
+                    lore.add("§7Tiên quyết: "+parent+" §f"+h.level(parent)+"/"+needed));
+            for(Edge edge:h.edges)if(edge.from().equals(name))
+                lore.add("§7Tiếp theo: §e"+edge.to());
             lore.add("§ePhải: +1 điểm §7| §eShift phải: -1 dự kiến");
             lore.add(assignable(h, name) ? "§aTrái: chọn để gán hotbar" : "§7Chưa thể gán hotbar (cần cấp 1, không phải nội tại)");
             if (name.equals(h.selected)) lore.add("§bĐANG CHỌN - bấm ô hotbar bên dưới");

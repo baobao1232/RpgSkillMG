@@ -1,5 +1,7 @@
 # Layout only; skill balance and learning requirements remain in skills/<class>.yml.
-# On first opening, empty nodes are populated from the existing configured skills.
+# Progression mode automatically places skills by real prerequisites, left to right.
+# Set layout-mode: manual to use explicit node coordinates. Old generated nodes are ignored by default.
+layout-mode: progression
 # Example: {skill: "Exact skill name from skills YAML", x: 0, y: 0}
 camera:
   x: 0
