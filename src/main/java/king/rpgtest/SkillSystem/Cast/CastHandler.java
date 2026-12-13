@@ -54,6 +54,7 @@ public class CastHandler {
             character=PlayerDataManager.getCharacterData(caster);
             sessions.put(caster.getUniqueId(),this);
             long delay=Math.max(5,Math.min(100,timeout/100));
+            if(skill!=null)king.rpgtest.NPCSystem.CompanionAI.casting(caster,skill.getName(),delay);
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{
                 if(sessions.get(caster.getUniqueId())!=this)return;
                 if(!caster.isValid()||caster.isDead()||!king.rpgtest.NPCSystem.CompanionAI.mayFinishCast(caster)||character!=PlayerDataManager.getCharacterData(caster)||king.rpgtest.SkillSystem.SkillManager.isSkillLocked(caster)){stopCasting();onTimeout.run();return;}

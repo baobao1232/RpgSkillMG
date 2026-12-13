@@ -66,7 +66,10 @@ public final class CombatHolograms implements Listener {
             else if(source!=null&&party!=null&&party.contains(p))opt="party";
             else if(source==null)opt="other"; // Legacy API lacks source attribution.
             else opt="other";
-            if(option(p,opt))result.add(p.getUniqueId());
+            if(p.hasMetadata("NPC"))continue;
+            boolean companion=king.rpgtest.NPCSystem.CompanionAI.isBot(source)||king.rpgtest.NPCSystem.CompanionAI.isBot(target);
+            boolean ownerOrParty=companion&&((source!=null&&king.rpgtest.NPCSystem.CompanionAI.mayInvite(p,source))||(target instanceof Player bot&&king.rpgtest.NPCSystem.CompanionAI.mayInvite(p,bot))||(source!=null&&party.contains(p))||(target instanceof Player bot&&PartyManager.getPartyMembers(bot).contains(p)));
+            if(option(p,opt)||ownerOrParty&&config.getBoolean("companions.show-to-party",true))result.add(p.getUniqueId());
         }
         return result;
     }
@@ -109,7 +112,8 @@ public final class CombatHolograms implements Listener {
         Set<UUID> viewers=viewers(source,target,kind);
         if(viewers.isEmpty())return;
         Location at=target.getLocation().add((Math.random()-.5)*.7,target.getHeight()+.25,(Math.random()-.5)*.7);
-        if(kind.equals("skill"))at=target.getLocation().add(0,target.getHeight()+.75,0);
+        if(kind.equals("skill"))at=target.getLocation().add(0,target.getHeight()+(king.rpgtest.NPCSystem.CompanionAI.isBot(target)?1.55:.75),0);
+        else if(king.rpgtest.NPCSystem.CompanionAI.isBot(target))at.add(0,1.1,0);
         Set<UUID> plain=new HashSet<>(),merge=new HashSet<>(),noCrit=new HashSet<>();
         boolean damage=Set.of("damage","critical","magic","fire","ice","poison","wilted").contains(kind);
         for(UUID id:viewers){

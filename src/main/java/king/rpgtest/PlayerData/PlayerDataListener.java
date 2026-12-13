@@ -400,7 +400,7 @@ public class PlayerDataListener implements Listener {
         Player player = (Player) event.getDamager();
 
         // Ngăn toàn bộ đánh thường của player (chỉ giữ lại skill hoặc custom damage nếu có phân biệt)
-        if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+        if (event.getDamager() instanceof Player && event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
             event.setCancelled(true);
 //            player.sendMessage("§cĐánh thường bị vô hiệu hóa. Sử dụng kỹ năng!");
         }
