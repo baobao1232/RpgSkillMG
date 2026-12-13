@@ -38,6 +38,9 @@ public final class CompanionAI implements Listener {
                 x.setDefaultBackground(false);x.setBackgroundColor(Color.fromARGB(0,0,0,0));x.setViewRange(1.0f);x.setTeleportDuration(2);
                 var tr=x.getTransformation();tr.getScale().set(.85f,.85f,.85f);x.setTransformation(tr);
             });labels.put(id,d);
+            var npc=CitizensAPI.getNPCRegistry().getNPC(bot);
+            if(npc!=null)npc.data().setPersistent("nameplate-visible",false);
+            bot.setCustomNameVisible(false);
         }
         String cast=castUntil.getOrDefault(id,0L)>System.currentTimeMillis()?casting.get(id):null;
         d.text(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
