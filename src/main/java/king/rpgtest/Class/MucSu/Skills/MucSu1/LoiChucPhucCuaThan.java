@@ -48,22 +48,27 @@ public class LoiChucPhucCuaThan extends Skill {
 
     public void ThucHienSkill(Player player){
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
+        if(playerData==null){deactivateSkill(player);return;}
         int levelSkill = playerData.getSkillLevel(name);
         int percentage=switch(levelSkill){case 2->15;case 3->29;default->5;};
+        // The caster's maximum MP determines the support power for every recipient.
+        int restoreAmount=(int)(Math.max(0L,(long)playerData.getMAXMP())*percentage/100L);
 
         // Lấy danh sách các thành viên trong đội của người chơi
         List<Player> partyMembers = PartyManager.getPartyMembers(player);
 
         if (partyMembers != null) {
             // Duyệt qua tất cả người chơi trong đội và hồi mana cho họ
-            for (Player member : partyMembers) {
-                restoreMana(player, member, percentage);
+            java.util.Set<Player> recipients=new java.util.LinkedHashSet<>(partyMembers);
+            recipients.add(player);
+            for (Player member : recipients) {
+                restoreMana(player, member, restoreAmount);
             }
         }
         deactivateSkill(player); // Hủy kích hoạt kỹ năng sau khi niệm chú xong
     }
 
-    private void restoreMana(Player player, Player member, int percentage) {
+    private void restoreMana(Player player, Player member, int restoreAmount) {
         if(member==null||!member.isOnline()||member.isDead()||king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(member.getUniqueId()))return;
         CharacterData playerData = PlayerDataManager.getCharacterData(member);
 
@@ -74,9 +79,7 @@ public class LoiChucPhucCuaThan extends Skill {
         int currentMP = playerData.getCURRENTMP();
         int maxMP = playerData.getMAXMP();
 
-        int restoreAmount = (maxMP * percentage) / 100;
-
-        int newMP = Math.min(currentMP + restoreAmount, maxMP); // Đảm bảo không vượt quá max mana
+        int newMP = (int)Math.min((long)currentMP + restoreAmount, (long)maxMP); // Đảm bảo không vượt quá max mana
         if(newMP<=currentMP)return;
         playerData.setCURRENTMP(newMP);
         HealParticles.createHealParticles(member);
