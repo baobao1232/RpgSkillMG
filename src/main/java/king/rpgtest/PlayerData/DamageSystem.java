@@ -57,7 +57,7 @@ public class DamageSystem {
         int id = (int) stats.combat(StatType.ID);
         int eva = (int) stats.combat(StatType.EVA);
 
-        int elementalBonus = isSkill ? data.getTotalElementalDamageBonus() : 0;
+        double elementalBonus = isSkill ? king.rpgtest.CombatSystem.Mobs.MobManager.elementalBonus(data,target) : 0;
         double rawDamage = (baseDamage + power) * scale + elementalBonus;
 
         if (data.getCLASS().equalsIgnoreCase("KISI")) {

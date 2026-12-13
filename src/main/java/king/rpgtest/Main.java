@@ -119,6 +119,7 @@ public class Main extends JavaPlugin {
         king.rpgtest.effect.NativeHologramManager.start();
         king.rpgtest.CombatSystem.DamageEngine.reload();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.start();
+        king.rpgtest.CombatSystem.Mobs.MobManager.start();
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.start();
         king.rpgtest.CombatSystem.CombatTag.start();
         king.rpgtest.CombatSystem.AttackSwingGuard.start();
@@ -142,6 +143,7 @@ public class Main extends JavaPlugin {
         king.rpgtest.CombatSystem.CombatTag.shutdown();
         king.rpgtest.CombatSystem.AttackSwingGuard.shutdown();
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.shutdown();
+        king.rpgtest.CombatSystem.Mobs.MobManager.shutdown();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.shutdown();
         king.rpgtest.effect.NativeHologramManager.shutdown();
         long startTime = System.currentTimeMillis();

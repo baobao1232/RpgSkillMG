@@ -73,6 +73,10 @@ public class Commands implements CommandExecutor {
                 }
                 return true;
             }
+            if (args[0].equalsIgnoreCase("mob")) {
+                king.rpgtest.CombatSystem.Mobs.MobManager.command(player,args);
+                return true;
+            }
             if (args[0].equalsIgnoreCase("dummy")) {
                 king.rpgtest.CombatSystem.Dummy.TrainingDummy.command(player, args);
                 return true;

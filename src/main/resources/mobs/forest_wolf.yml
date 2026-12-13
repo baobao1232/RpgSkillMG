@@ -1,0 +1,31 @@
+# Set mythic-mob to the internal ID in MythicMobs. RPGTest does not create the MythicMob itself.
+enabled: true
+mythic-mob: ForestWolf
+name: "&fSói Hoang"
+level: 25
+rank: ELITE
+stats:
+  HP: 1000
+  STR: 45
+  AP: 0
+  DEF: 20
+  DEX: 15
+  EVA: 10
+  SPD: 120
+  ATKSPD: 100
+resistance:
+  FIRE: 10
+  ICE: 20
+  POISON: 5
+  WILTED: 0
+combat:
+  # Enable only if RPGTest should replace normal melee damage; Mythic skill damage remains unchanged.
+  override-melee: true
+rewards:
+  # Replaces MythicMobs EXP in existing loot handler, not an extra EXP grant.
+  override: true
+  exp: 150
+  money: "20-50"
+display:
+  height: 0.45
+  always-show: false

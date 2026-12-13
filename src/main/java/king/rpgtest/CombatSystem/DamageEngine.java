@@ -27,6 +27,8 @@ public final class DamageEngine {
     }
     public static double defense(LivingEntity target) {
         if (TrainingDummy.isDummy(target)) return TrainingDummy.defense(target);
+        var mob=king.rpgtest.CombatSystem.Mobs.MobManager.stats(target);
+        if(mob!=null)return mob.def();
         if (target instanceof Player p) {
             CharacterData data = PlayerDataManager.getCharacterData(p);
             if (data != null && data.getSTATS() != null) return data.getSTATS().getDEF();
@@ -35,6 +37,8 @@ public final class DamageEngine {
     }
     public static double evasion(LivingEntity target) {
         if (TrainingDummy.isDummy(target)) return TrainingDummy.evasion(target);
+        var mob=king.rpgtest.CombatSystem.Mobs.MobManager.stats(target);
+        if(mob!=null)return mob.eva();
         if (target instanceof Player p) {
             CharacterData data = PlayerDataManager.getCharacterData(p);
             if (data != null && data.getSTATS() != null) return data.getSTATS().getEVA();

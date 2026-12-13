@@ -593,7 +593,7 @@ public class ItemListener implements Listener {
             }
         }
 
-        LastDamagerTracker.clear(mob);
+        Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->LastDamagerTracker.clear(mob),100L);
     }
 
 
@@ -607,10 +607,20 @@ public class ItemListener implements Listener {
 
         Player killer = LastDamagerTracker.getLastDamager(mob); // <-- Lấy từ tracker
 
-        if (killer == null) return;
+        if (killer == null) killer=mob.getKiller();
+        if (killer == null || PlayerDataManager.getCharacterData(killer)==null) return;
+        if(recentKillers.containsKey(mob.getUniqueId())){event.setExp(0);return;}
 //        Bukkit.getLogger().info("4");
 
         int exp = event.getExp();
+        var definition=king.rpgtest.CombatSystem.Mobs.MobManager.rewardDefinition(mob);
+        if(definition!=null&&definition.overrideRewards()){
+            exp=definition.exp();
+            double reward=definition.money();
+            var economy=Main.getEconomy();
+            if(reward>0&&economy!=null&&economy.depositPlayer(killer,reward).transactionSuccess())
+                killer.sendMessage("§a+"+reward+" tiền");
+        }
         event.setExp(0); // Chặn exp orb rơi
 
         killer.sendMessage("§e[DEBUG] Giết mob: " + mob.getName() + " | Exp: " + exp);
@@ -619,7 +629,7 @@ public class ItemListener implements Listener {
         Bukkit.getPluginManager().callEvent(expEvent);
 
         if (expEvent.getAmount() > 0) {
-            killer.giveExp(expEvent.getAmount());
+            PlayerDataManager.updatePlayerExpAndLevel(killer,expEvent.getAmount());
         }
 
         // Gán người giết để xử lý quyền nhặt đồ
