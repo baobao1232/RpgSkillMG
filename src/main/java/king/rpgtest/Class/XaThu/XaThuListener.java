@@ -134,6 +134,7 @@ public class XaThuListener implements Listener {
             }.runTaskTimer(Main.getPlugin(), 0L, 1L);
 
             attackTimestamps.put(playerUUID, currentTime);
+            king.rpgtest.CombatSystem.AttackSwingGuard.record(player,currentTime,cooldownSeconds);
             player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
         }
     }

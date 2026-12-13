@@ -78,6 +78,7 @@ public class MucSuListener implements Listener {
 
                 // Cập nhật cooldown
                 attackTimestamps.put(playerUUID, currentTime);
+                king.rpgtest.CombatSystem.AttackSwingGuard.record(player,currentTime,atkCooldown);
                 player.setCooldown(player.getItemInHand().getType(), (int) (atkCooldown * 20));
             }
         }

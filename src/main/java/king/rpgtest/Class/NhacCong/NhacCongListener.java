@@ -91,6 +91,7 @@ public class NhacCongListener {
 
 
             attackTimestamps.put(playerUUID, currentTime);
+            king.rpgtest.CombatSystem.AttackSwingGuard.record(player,currentTime,cooldownSeconds);
             player.setCooldown(player.getItemInHand().getType(), (int) (cooldownSeconds * 20));
         }
     }

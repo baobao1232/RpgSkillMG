@@ -25,5 +25,13 @@ public final class CastInput {
         if(previous!=null&&previous.tick()==tick&&previous.type().equals(type)&&!previous.source().equals(source))return;
         last.put(name,new Last(type,source,tick));
         CastManager.addCastEvent(name,type);
+        // Show only accepted combo input, never duplicate or rejected events.
+        int index=CastManager.getCast(name).length();
+        org.bukkit.Location origin=p.getLocation();
+        double yaw=Math.toRadians(origin.getYaw());
+        double side=type.equals("L")?-1:1;
+        double distance=.85+.16*((index-1)%3);
+        origin.add(Math.cos(yaw)*side*distance,1.35+.12*((index-1)%3),Math.sin(yaw)*side*distance);
+        king.rpgtest.effect.NativeHologramManager.floating(origin,type.equals("L")?"§e§lL":"§b§lR",20,.65);
     }
 }

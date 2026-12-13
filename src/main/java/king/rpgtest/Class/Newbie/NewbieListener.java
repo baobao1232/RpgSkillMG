@@ -83,6 +83,7 @@ public class NewbieListener implements Listener {
                 player.sendMessage("default cooldown: " + atkCooldown);
 
                 attackTimestamps.put(playerUUID, currentTime);
+                king.rpgtest.CombatSystem.AttackSwingGuard.record(player,currentTime,atkCooldown);
                 player.setCooldown(player.getItemInHand().getType(), (int) (atkCooldown * 20));
             }
         }
