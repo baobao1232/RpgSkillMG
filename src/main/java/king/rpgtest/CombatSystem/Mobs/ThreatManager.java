@@ -65,6 +65,7 @@ public final class ThreatManager {
     }
     private static void add(Encounter e,Player p,double amount){
         if(!enabled()||e.returning||!valid(e,p)||!Double.isFinite(amount)||amount<=0)return;
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.threat(p,amount);
         double v=e.points.merge(p.getUniqueId(),amount,(a,b)->Math.min(1e12,a+b));
         if(debug.contains(p.getUniqueId()))p.sendMessage("§7[Threat] "+e.mob.getName()+" +"+Math.round(amount)+" = "+Math.round(v));
     }
@@ -94,6 +95,7 @@ public final class ThreatManager {
     public static double heal(Player caster,Player target,double requested){
         if(!eligible(target)||!Double.isFinite(requested)||requested<=0)return 0;
         double amount=Math.min(requested,Math.max(0,target.getMaxHealth()-target.getHealth()));
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.heal(caster,requested,amount);
         if(amount<=0)return 0;
         target.setHealth(target.getHealth()+amount);
         king.rpgtest.effect.CombatHolograms.show(caster,target,"heal",amount,null);

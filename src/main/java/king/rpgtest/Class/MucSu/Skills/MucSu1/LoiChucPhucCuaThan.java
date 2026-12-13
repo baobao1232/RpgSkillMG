@@ -82,6 +82,7 @@ public class LoiChucPhucCuaThan extends Skill {
         int newMP = (int)Math.min((long)currentMP + restoreAmount, (long)maxMP); // Đảm bảo không vượt quá max mana
         if(newMP<=currentMP)return;
         playerData.setCURRENTMP(newMP);
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.mana(player,0,newMP-currentMP);
         HealParticles.createHealParticles(member);
         king.rpgtest.effect.CombatHolograms.show(player,member,"mana",newMP-currentMP,null);
 

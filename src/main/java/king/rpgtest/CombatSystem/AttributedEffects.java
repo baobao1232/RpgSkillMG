@@ -54,6 +54,7 @@ public final class AttributedEffects implements Listener {
             if(source instanceof LivingEntity l)owner=king.rpgtest.Class.TrieuHoiSu.PetManager.ownerOf(l);
         }
         if(owner==null||!DamageSystem.canHit(owner,target))return;
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(owner,target,f==null?"Pet":e.getCause()==EntityDamageEvent.DamageCause.POISON?"Độc":"Thiêu đốt",Math.min(target.getHealth(),e.getFinalDamage()),false,false);
         LastDamagerTracker.setLastDamager(target,owner);
         if(f!=null)ThreatManager.damage(owner,target,e.getFinalDamage());
         king.rpgtest.effect.CombatHolograms.show(owner,target,f==null?"damage":e.getCause()==EntityDamageEvent.DamageCause.POISON?"poison":"fire",Math.min(target.getHealth(),e.getFinalDamage()),null);

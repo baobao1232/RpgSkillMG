@@ -125,6 +125,7 @@ public class CastHandler {
     private void completeCast(){
         sessions.remove(caster.getUniqueId(),this);
         if(skill!=null)king.rpgtest.effect.CombatHolograms.show(caster,caster,"skill",0,skill.getName());
+        if(skill!=null)king.rpgtest.CombatSystem.Statistics.CombatStatistics.cast(caster,skill.getName());
         onSuccess.run();
     }
 

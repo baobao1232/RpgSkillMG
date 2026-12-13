@@ -77,6 +77,7 @@ public class Commands implements CommandExecutor {
                 return true;
             }
             if (args[0].equalsIgnoreCase("combat")) {
+                if(king.rpgtest.CombatSystem.Statistics.CombatStatistics.command(player,args))return true;
                 if(args.length>1&&(args[1].equalsIgnoreCase("info")||args[1].equalsIgnoreCase("clear"))) king.rpgtest.CombatSystem.CombatTag.command(player,args);
                 else {
                     king.rpgtest.CombatSystem.DamageEngine.command(player, args);

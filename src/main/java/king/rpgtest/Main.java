@@ -123,6 +123,7 @@ public class Main extends JavaPlugin {
         king.rpgtest.CombatSystem.Mobs.MobManager.start();
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.start();
         king.rpgtest.CombatSystem.CombatTag.start();
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.start();
         king.rpgtest.CombatSystem.AttackSwingGuard.start();
 
         // PlaceholderAPI
@@ -141,6 +142,7 @@ public class Main extends JavaPlugin {
     public void onDisable() {
         getLogger().info("🔄 Đang tắt RPGTEST...");
         if(deathListener!=null)deathListener.shutdown();
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.shutdown();
         king.rpgtest.CombatSystem.CombatTag.shutdown();
         king.rpgtest.CombatSystem.AttackSwingGuard.shutdown();
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.shutdown();

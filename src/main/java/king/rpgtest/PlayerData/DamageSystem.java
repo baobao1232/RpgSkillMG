@@ -48,10 +48,13 @@ public class DamageSystem {
         double actual=Math.min(amount,target.getHealth());
         // Dummy uses simulated HP; never convert simulated drain into real healing.
         if(king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker,target,amount,true,false,false)){
+            king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(attacker,target,"Kỹ năng cố định",amount,false,false);
             king.rpgtest.effect.CombatHolograms.show(attacker,target,magic?"magic":"damage",amount,null);
             return 0;
         }
-        return applyValidatedDamage(attacker,target,actual,magic?"magic":"damage",false);
+        double dealt=applyValidatedDamage(attacker,target,actual,magic?"magic":"damage",false);
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(attacker,target,"Kỹ năng cố định",dealt,false,false);
+        return dealt;
     }
 
     public static int dealDamage(Player attacker, LivingEntity target, int baseDamage, boolean isSkill, boolean ignoreDef, double scale) {
@@ -79,16 +82,21 @@ public class DamageSystem {
         result = new king.rpgtest.CombatSystem.DamageEngine.Result(finalDamage, result.critical(), result.missed());
         king.rpgtest.CombatSystem.DamageEngine.debug(attacker, rawDamage, result);
         String hologramKind=result.critical()?"critical":isMagicClass?"magic":"damage";
+        String category=isSkill?"Kỹ năng (legacy)":"Đánh thường / legacy";
         if (king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker, target, finalDamage, isSkill, result.critical(), result.missed())) {
+            king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(attacker,target,category,finalDamage,result.critical(),result.missed());
             king.rpgtest.effect.CombatHolograms.show(attacker,target,result.missed()?"miss":hologramKind,finalDamage,null);
             return finalDamage;
         }
         if (result.missed()) {
+            king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(attacker,target,category,0,false,true);
             king.rpgtest.effect.CombatHolograms.show(attacker,target,"miss",0,null);
             return 0;
         }
         if (finalDamage <= 0) return 0;
-        return (int)Math.min(Integer.MAX_VALUE,applyValidatedDamage(attacker,target,finalDamage,hologramKind,true));
+        double dealt=applyValidatedDamage(attacker,target,finalDamage,hologramKind,true);
+        king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(attacker,target,category,dealt,result.critical(),false);
+        return (int)Math.min(Integer.MAX_VALUE,dealt);
     }
 
     private static double applyValidatedDamage(Player damager,LivingEntity target,double damage,String hologramKind,boolean normalEffects){
@@ -102,6 +110,7 @@ public class DamageSystem {
             double reflected=Math.min(damager.getHealth(),finalDamage);
             double newHealth=Math.max(0,damager.getHealth()-reflected);
             if(!king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(damager,targetPlayer,newHealth))damager.setHealth(newHealth);
+            king.rpgtest.CombatSystem.Statistics.CombatStatistics.damage(targetPlayer,damager,"Phản đòn",reflected,false,false);
             king.rpgtest.effect.CombatHolograms.show(targetPlayer,damager,"reflect",reflected,null);
             return 0;
         }

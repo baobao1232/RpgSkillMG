@@ -155,6 +155,7 @@ public class SkillManager {
         }
         if (!hasCooldown(player, skill.getName())) {
             characterData.setCURRENTMP(playerMana - manaCost);
+            king.rpgtest.CombatSystem.Statistics.CombatStatistics.mana(player,manaCost,0);
             skill.use(player);
             int reducedCooldown = SkillManager.getCooldownByLevel(player, skill);
             setCooldown(player, skill.getName(), reducedCooldown);
