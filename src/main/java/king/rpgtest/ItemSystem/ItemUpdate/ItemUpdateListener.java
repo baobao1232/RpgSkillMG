@@ -289,7 +289,7 @@ public class ItemUpdateListener implements Listener {
         String selectedStat = statNames.get(random.nextInt(statNames.size()));
 
         // Lấy giá trị hiện tại của dòng stats được chọn
-        int currentValue = itemStats.get(selectedStat);
+        int currentValue = ItemManager.getAttributeValue(pdc, selectedStat);
         int cuongHoaLevel = getCurrentCuongHoaLevel(itemToUpgrade);
 
         double chanceup = 0.0;
@@ -299,9 +299,9 @@ public class ItemUpdateListener implements Listener {
                 chanceup = item6Container.get(new NamespacedKey(Main.getPlugin(), "chance_up"), PersistentDataType.DOUBLE);
             }
         }
-        double successRate = Math.max(0,Math.min(1,getSuccessRate(cuongHoaLevel) + chanceup));
+        double successRate = combinedChance(cuongHoaLevel, chanceup);
 
-        if (random.nextDouble() <= successRate) {
+        if (random.nextDouble() < successRate) {
             double increaseRate = 0.0;
 
             if (cuongHoaLevel >= 0 && cuongHoaLevel <= 3) {
@@ -335,8 +335,7 @@ public class ItemUpdateListener implements Listener {
 
                 // Cập nhật lore của stats đã nâng cấp
                 updateItemLore(player, itemToUpgrade, selectedStat, newStatValue);
-                player.sendMessage("SelectStat la " + selectedStat);
-                player.sendMessage("Stat convert la " + convertStatname(selectedStat));
+
             }
 
             // Tăng lvcuonghoa lên 1
@@ -570,7 +569,7 @@ public class ItemUpdateListener implements Listener {
         if (meta != null) {
             int lvcuonghoa = getCurrentCuongHoaLevel(itemInSlot2);
             double chance = getSuccessRate(lvcuonghoa);
-            double totalchance = chance + buatangchance;
+            double totalchance = combinedChance(lvcuonghoa, buatangchance);
             // Lấy danh sách lore hiện tại
             List<String> lore = meta.getLore();
             if (lore != null) {
@@ -596,6 +595,10 @@ public class ItemUpdateListener implements Listener {
     }
 
 
+
+    private double combinedChance(int level, double bonus) {
+        return Math.max(0, Math.min(1, getSuccessRate(level) + (Double.isFinite(bonus) ? Math.max(0, bonus) : 0)));
+    }
 
     private double getSuccessRate(int cuongHoaLevel) {
         // Định nghĩa các tỉ lệ thành công tương ứng với cấp độ cường hoá

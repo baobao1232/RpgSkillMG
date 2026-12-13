@@ -1228,7 +1228,7 @@ public class ItemListener implements Listener {
                 }
 
                 if(itemInSlot25!=null&&!itemInSlot25.getType().isAir())return;
-                if(itemInSlot19.getAmount()!=1||itemManager.isItemUnidentified(itemInSlot19)||!itemManager.hasNoneSlot(itemInSlot19)||!itemManager.hasRuneMetadata(itemRune))return;
+                if(!(itemManager.isWeapon(itemInSlot19)||itemManager.isArmor(itemInSlot19))||itemInSlot19.getAmount()!=1||itemManager.isItemUnidentified(itemInSlot19)||!itemManager.hasNoneSlot(itemInSlot19)||!itemManager.hasRuneMetadata(itemRune))return;
                 ItemStack newItem = transferRuneMetadata(itemRune, itemInSlot19.clone());
                 if(newItem.equals(itemInSlot19))return;
                 player.getOpenInventory().setItem(25, newItem);
@@ -1349,9 +1349,11 @@ public class ItemListener implements Listener {
         // Lấy giá trị từ metadata của itemRune
         String runeType = null;
         for (NamespacedKey key : containerRune.getKeys()) {
-            if (key.getKey().startsWith("rune_")) {
-                runeType = containerRune.get(key, PersistentDataType.STRING);
-                break;
+            if (key.getNamespace().equals(new NamespacedKey(Main.getPlugin(), "rune").getNamespace()) && key.getKey().startsWith("rune_")) {
+                String candidate = containerRune.get(key, PersistentDataType.STRING);
+                if (!ItemManager.validRuneData(candidate)) continue;
+                if (runeType != null) return itemInSlot19; // ambiguous multi-stat rune: do not consume
+                runeType = candidate;
             }
         }
         if (runeType == null || !runeType.matches("-?\\d+_[A-Za-z]+") || !ItemManager.isValidStat(runeType.substring(runeType.indexOf('_')+1).toUpperCase(java.util.Locale.ROOT))) {
@@ -1371,7 +1373,7 @@ public class ItemListener implements Listener {
         }
         // Tìm slot trống đầu tiên từ 1 đến numberOfSlots và thêm metadata rune vào slot đó
         for (NamespacedKey key : keys) {
-            if (!containerSlot19.has(key, PersistentDataType.STRING) || "NONE".equals(containerSlot19.get(key, PersistentDataType.STRING))) {
+            if ("NONE".equalsIgnoreCase(containerSlot19.get(key, PersistentDataType.STRING))) {
                 // Thêm metadata rune vào slot trống
                 containerSlot19.set(key, PersistentDataType.STRING, runeType); // Lưu giá trị metadata nguyên bản
                 break; // Đã thêm metadata vào slot trống đầu tiên, không cần kiểm tra tiếp

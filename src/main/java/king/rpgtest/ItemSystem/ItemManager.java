@@ -1349,7 +1349,7 @@ public class ItemManager {
             if (!container.has(runeKey, PersistentDataType.STRING)) continue;
 
             String runeData = container.get(runeKey, PersistentDataType.STRING);
-            if (runeData == null || runeData.equalsIgnoreCase("NONE")) continue;
+            if (!validRuneData(runeData)) continue;
 
             String[] parts = runeData.split("_");
             if (parts.length < 2) continue;
@@ -1406,7 +1406,7 @@ public class ItemManager {
             if (!container.has(runeKey, PersistentDataType.STRING)) continue;
 
             String runeData = container.get(runeKey, PersistentDataType.STRING);
-            if (runeData == null || runeData.equalsIgnoreCase("NONE")) continue;
+            if (!validRuneData(runeData)) continue;
 
             String[] parts = runeData.split("_");
             if (parts.length < 2) continue;
@@ -1973,12 +1973,19 @@ public class ItemManager {
         // Duyệt qua tất cả các key trong PersistentDataContainer
         for (NamespacedKey key : container.getKeys()) {
             // Kiểm tra nếu key bắt đầu bằng "rune_"
-            if (key.getKey().startsWith("rune_")) {
+            if (key.getNamespace().equals(new NamespacedKey(plugin, "rune").getNamespace()) && key.getKey().startsWith("rune_") && validRuneData(container.get(key, PersistentDataType.STRING))) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    public static boolean validRuneData(String data) {
+        if (data == null || !data.matches("-?\\d+_[A-Za-z]+")) return false;
+        String[] parts = data.split("_");
+        try { Integer.parseInt(parts[0]); return isValidStat(parts[1].toUpperCase(java.util.Locale.ROOT)); }
+        catch (NumberFormatException ex) { return false; }
     }
 
     public static int runeSlotCount(PersistentDataContainer container){

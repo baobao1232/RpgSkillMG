@@ -26,15 +26,21 @@ public class SetBonusManager {
     private static final Map<String, Map<Integer, Map<String, Integer>>> setBonuses = new HashMap<>();
 
     public static void loadSetBonuses(FileConfiguration config) {
+        setBonuses.clear();
         for (String setId : config.getKeys(false)) {
             Map<Integer, Map<String, Integer>> bonusesByPiece = new HashMap<>();
             ConfigurationSection bonusSec = config.getConfigurationSection(setId + ".bonuses");
+            if (bonusSec == null) continue;
             for (String countStr : bonusSec.getKeys(false)) {
-                int count = Integer.parseInt(countStr);
+                int count;
+                try { count = Integer.parseInt(countStr); } catch (NumberFormatException ex) { continue; }
+                if (count <= 0) continue;
                 ConfigurationSection statSec = bonusSec.getConfigurationSection(countStr + ".stats");
+                if (statSec == null) continue;
                 Map<String, Integer> stats = new HashMap<>();
                 for (String stat : statSec.getKeys(false)) {
-                    stats.put(stat.toUpperCase(), statSec.getInt(stat));
+                    String normalized = stat.toUpperCase(Locale.ROOT);
+                    if (ItemManager.isValidStat(normalized) && statSec.isInt(stat)) stats.put(normalized, statSec.getInt(stat));
                 }
                 bonusesByPiece.put(count, stats);
             }
@@ -53,11 +59,13 @@ public class SetBonusManager {
 
     public static Map<String, Integer> calculateBonuses(Collection<ItemStack> equipment) {
         Map<String, Integer> counts = new HashMap<>();
+        Set<UUID> instances = new HashSet<>();
         for (ItemStack item : equipment) {
             if (item == null || item.getType().isAir() || !item.hasItemMeta()) continue;
             String id = item.getItemMeta().getPersistentDataContainer().get(
                     new NamespacedKey(Main.getPlugin(), "item_set"), PersistentDataType.STRING);
-            if (id != null) counts.merge(id, 1, Integer::sum);
+            UUID instance = ItemInstance.id(item);
+            if (id != null && !id.isBlank() && (instance == null || instances.add(instance))) counts.merge(id, 1, Integer::sum);
         }
         Map<String, Integer> result = new HashMap<>();
         counts.forEach((id, count) -> {
