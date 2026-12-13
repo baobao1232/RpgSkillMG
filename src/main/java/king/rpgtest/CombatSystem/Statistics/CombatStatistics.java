@@ -81,7 +81,9 @@ public final class CombatStatistics implements Listener {
     public static boolean command(Player p,String[] args){
         String page=args.length<2?"stats":args[1].toLowerCase(Locale.ROOT);
         if(page.equals("meter")){boolean on=meters.add(p.getUniqueId());if(!on)meters.remove(p.getUniqueId());p.sendMessage(on?"§aDPS meter bật":"§7DPS meter tắt");return true;}
-        if(!Set.of("stats","skills","party","history","report").contains(page))return false;
-        CombatDialog.open(p,page);return true;
+        if(!Set.of("stats","skills","party","history","report","detail","skilldetail","session").contains(page))return false;
+        int index=0;String detail=args.length>2?args[2]:"";
+        try{index=Integer.parseInt(detail);}catch(NumberFormatException ignored){}
+        CombatDialog.open(p,page,index,detail);return true;
     }
 }
