@@ -17,6 +17,7 @@ public class NPCSkillSystem implements CommandExecutor {
     public NPCSkillSystem() {
         this.npcManager = NPCManager.getInstance();
         setupCleanupTask();
+        CompanionAI.start();
     }
 
     @Override
@@ -28,6 +29,13 @@ public class NPCSkillSystem implements CommandExecutor {
 
         Player player = (Player) sender;
 
+        if(!player.hasPermission("rpgtest.rpg.admin")){player.sendMessage("§cKhông có quyền.");return true;}
+        if(args.length==2&&(args[0].equalsIgnoreCase("remove")||args[0].equalsIgnoreCase("inspect"))){
+            Player bot=CompanionAI.lookup(args[1]);if(bot==null){player.sendMessage("§cKhông tìm thấy Bot.");return true;}
+            if(args[0].equalsIgnoreCase("remove"))npcManager.removeNPC(bot);
+            else {NPCSkillUser u=npcManager.getNPC(bot);player.sendMessage("§e"+u.getName()+" "+u.getClassName()+" HP "+bot.getHealth()+"/"+bot.getMaxHealth()+" MP "+u.getMana()+" | "+CompanionAI.status(bot));}
+            return true;
+        }
         if (args.length < 2) {
             showUsage(player);
             return true;
@@ -63,10 +71,12 @@ public class NPCSkillSystem implements CommandExecutor {
             return true;
         }
 
+        if(!npcName.matches("[A-Za-z0-9_]{1,16}")||Bukkit.getPlayerExact(npcName)!=null||CompanionAI.lookup(npcName)!=null){player.sendMessage("§cTên Bot không hợp lệ hoặc đã tồn tại.");return true;}
         Location spawnLocation = player.getLocation().add(3, 0, 3);
         NPCSkillUser npc = npcManager.spawnNPC(spawnLocation, className, npcName, level);
 
         if (npc != null) {
+            CompanionAI.own(npc,player);
             player.sendMessage("§aĐã spawn NPC §e" + npcName + " §7(" + className + ") level §6" + level);
         } else {
             player.sendMessage("§cKhông thể spawn NPC!");
@@ -101,7 +111,7 @@ public class NPCSkillSystem implements CommandExecutor {
             Collection<NPCSkillUser> npcs = new ArrayList<>(npcManager.getAllNPCs());
             for (NPCSkillUser npc : npcs) {
                 if (npc != null && npc.getEntity() != null) {
-                    npc.getEntity().remove();
+                    npcManager.removeNPC(npc.getEntity());
                 }
             }
             Bukkit.getLogger().info("Cleaned up " + npcs.size() + " NPCs on disable");

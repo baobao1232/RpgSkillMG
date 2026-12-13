@@ -33,6 +33,7 @@ public class DamageSystem {
     private static boolean validHit(Player attacker,LivingEntity target){
         if(attacker==null||target==null||(!attacker.isOnline()&&!attacker.hasMetadata("NPC")&&!CitizensAPI.getNPCRegistry().isNPC(attacker))||attacker.isDead()||!target.isValid()||target.isDead()||target instanceof ArmorStand||attacker.equals(target)||!attacker.getWorld().equals(target.getWorld()))return false;
         if(PlayerDeathManager.isPlayerDead(attacker.getUniqueId())||PlayerDataManager.getCharacterData(attacker)==null)return false;
+        if(king.rpgtest.NPCSystem.CompanionAI.isBot(attacker)&&target instanceof Player)return false;
         if(target instanceof Player p){
             if(p.getGameMode()==GameMode.CREATIVE||p.getGameMode()==GameMode.SPECTATOR||PlayerDeathManager.isPlayerDead(p.getUniqueId())||SkillManager.isTargetInParty(attacker,p))return false;
             if(!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(attacker.getLocation())||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(p.getLocation()))return false;
@@ -127,7 +128,7 @@ public class DamageSystem {
         target.playHurtAnimation(1);
 
         // Giảm độ bền item
-        if(normalEffects)ItemManager.setDurabilityItem(damager, damager.getInventory().getItemInMainHand());
+        if(normalEffects&&!king.rpgtest.NPCSystem.CompanionAI.isBot(damager))ItemManager.setDurabilityItem(damager, damager.getInventory().getItemInMainHand());
 
         if (normalEffects && target instanceof Player) {
             // Giảm độ bền giáp nếu target là player

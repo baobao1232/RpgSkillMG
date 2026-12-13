@@ -154,7 +154,7 @@ public class NPCManager {
         entity.setInvulnerable(false);
 
         // 🛡️ QUAN TRỌNG: SET HEALTH VÀ MAX HEALTH CHO NPC
-        int maxHealth = 100 + (level * 10); // Ví dụ: 100 + 10 mỗi level
+        int maxHealth = Math.min(1024,100 + (level * 10)); // Ví dụ: 100 + 10 mỗi level
         entity.setMaxHealth(maxHealth);
         entity.setHealth(maxHealth);
     }
@@ -189,6 +189,7 @@ public class NPCManager {
                     npcUser.regenerateHealth();
                 }
 
+                if(entity instanceof Player p&&CompanionAI.isBot(p)){CompanionAI.tick(npcUser);return;}
                 // Find target
                 Player target = findNearestPlayer(entity, 15);
 
@@ -495,7 +496,7 @@ public class NPCManager {
                 onNPCDeath(npc, damager);
             }
 
-            Bukkit.getLogger().info("NPC " + npcUser.getName() + " took " + damage + " damage from " + damager.getName());
+            Bukkit.getLogger().info("NPC " + npcUser.getName() + " took " + damage + " damage from " + (damager==null?"environment":damager.getName()));
         }
     }
 
@@ -528,6 +529,7 @@ public class NPCManager {
 
     public void removeNPC(LivingEntity npc) {
         NPCSkillUser npcUser = activeNPCs.remove(npc);
+        if(npc instanceof Player p)CompanionAI.clear(p);
         if (npcUser != null) {
             npcCooldowns.remove(npcUser);
             npcActionCooldowns.remove(npcUser);

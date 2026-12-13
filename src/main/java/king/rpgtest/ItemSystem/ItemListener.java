@@ -476,6 +476,7 @@ public class ItemListener implements Listener {
         Player player = LastDamagerTracker.getLastDamager(mob);
         if(player==null)player=mob.getKiller();
         var definition=king.rpgtest.CombatSystem.Mobs.MobManager.rewardDefinition(mob);
+        if(king.rpgtest.NPCSystem.CompanionAI.isBot(player))return;
         var ownership=king.rpgtest.PartySystem.EncounterRewards.resolve(mob,player,definition);
         if(!processedDrops.add(mob.getUniqueId()))return;
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->processedDrops.remove(mob.getUniqueId()),200L);
@@ -573,6 +574,7 @@ public class ItemListener implements Listener {
 
         if (killer == null) killer=mob.getKiller();
         var definition=king.rpgtest.CombatSystem.Mobs.MobManager.rewardDefinition(mob);
+        if(king.rpgtest.NPCSystem.CompanionAI.isBot(killer)){event.setExp(0);return;}
         var result=king.rpgtest.PartySystem.EncounterRewards.resolve(mob,killer,definition);
         int exp=event.getExp();event.setExp(0);
         UUID entityId=mob.getUniqueId();

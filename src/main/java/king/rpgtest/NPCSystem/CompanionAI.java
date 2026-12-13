@@ -1,0 +1,102 @@
+package king.rpgtest.NPCSystem;
+
+import king.rpgtest.Main;
+import king.rpgtest.PartySystem.PartyManager;
+import king.rpgtest.PlayerData.*;
+import king.rpgtest.SkillSystem.*;
+import king.rpgtest.CombatSystem.Mobs.*;
+import net.citizensnpcs.api.CitizensAPI;
+import org.bukkit.*;
+import org.bukkit.entity.*;
+import org.bukkit.event.*;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.configuration.file.YamlConfiguration;
+import java.io.File;
+import java.util.*;
+
+/** Companion mode uses existing NPC character data and actual skill implementations. */
+public final class CompanionAI implements Listener {
+    private record Focus(LivingEntity target,long expires){}
+    private static final Map<UUID,Focus> focus=new HashMap<>();
+    private static final Map<UUID,UUID> owners=new HashMap<>();
+    private static final Map<UUID,Map<String,Long>> cooldowns=new HashMap<>();
+    private static final Map<UUID,Long> nextAction=new HashMap<>();
+    private static final Map<UUID,String> status=new HashMap<>();
+    private static YamlConfiguration config;
+    public static void start(){
+        File f=new File(Main.getPlugin().getDataFolder(),"bots/companion.yml");
+        if(!f.exists())Main.getPlugin().saveResource("bots/companion.yml",false);
+        config=YamlConfiguration.loadConfiguration(f);
+        Bukkit.getPluginManager().registerEvents(new CompanionAI(),Main.getPlugin());
+    }
+    public static void own(NPCSkillUser bot,Player p){owners.put(bot.getEntity().getUniqueId(),p.getUniqueId());}
+    public static boolean isBot(Entity e){return e!=null&&owners.containsKey(e.getUniqueId());}
+    public static boolean mayInvite(Player p,Player bot){return isBot(bot)&&p.getUniqueId().equals(owners.get(bot.getUniqueId()));}
+    public static Player lookup(String name){for(NPCSkillUser u:NPCManager.getInstance().getAllNPCs())if(u.getEntity() instanceof Player p&&p.isValid()&&u.getName().equalsIgnoreCase(name))return p;return null;}
+    public static String status(Player p){return status.getOrDefault(p.getUniqueId(),"IDLE");}
+    public static void clear(Player p){UUID id=p.getUniqueId();owners.remove(id);focus.remove(id);cooldowns.remove(id);nextAction.remove(id);status.remove(id);SkillManager.clearExecution(p);ExecutionSession.invalidate(p);king.rpgtest.SkillSystem.Buff.Buff.removeAllBuffs(p);king.rpgtest.SkillSystem.Buff.StatusEffect.clear(p);king.rpgtest.Class.TrieuHoiSu.PetManager.removeAllPets(p);if(PartyManager.parties!=null)for(List<Player> list:PartyManager.parties.values())list.remove(p);}
+    private static boolean real(Player p){return p!=null&&p.isOnline()&&!p.isDead()&&!p.hasMetadata("NPC");}
+    private static boolean target(LivingEntity e){return e!=null&&e.isValid()&&!e.isDead()&&!(e instanceof Player)&&!(e instanceof ArmorStand)&&!e.hasMetadata("NPC")&&king.rpgtest.Class.TrieuHoiSu.PetManager.ownerOf(e)==null;}
+    private static void mark(Player p,LivingEntity mob){if(real(p)&&target(mob))focus.put(p.getUniqueId(),new Focus(mob,System.currentTimeMillis()+10000));}
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void hit(EntityDamageByEntityEvent e){
+        if(e.getFinalDamage()<=0)return;
+        Entity source=e.getDamager();if(source instanceof Projectile projectile&&projectile.getShooter() instanceof Entity shooter)source=shooter;
+        if(source instanceof Player p&&e.getEntity() instanceof LivingEntity l)mark(p,l);
+        if(e.getEntity() instanceof Player p&&source instanceof LivingEntity l)mark(p,l);
+    }
+    @EventHandler public void quit(PlayerQuitEvent e){focus.remove(e.getPlayer().getUniqueId());for(NPCSkillUser u:new ArrayList<>(NPCManager.getInstance().getAllNPCs()))if(e.getPlayer().getUniqueId().equals(owners.get(u.getEntity().getUniqueId())))NPCManager.getInstance().removeNPC(u.getEntity());}
+    @EventHandler(priority=EventPriority.HIGHEST) public void pickup(EntityPickupItemEvent e){if(isBot(e.getEntity()))e.setCancelled(true);}
+    private static double n(String k,double d,double min,double max){double v=config==null?d:config.getDouble(k,d);return Double.isFinite(v)?Math.max(min,Math.min(max,v)):d;}
+    private static boolean near(Player p,LivingEntity e,double range){return p.getWorld().equals(e.getWorld())&&p.getLocation().distanceSquared(e.getLocation())<=range*range;}
+    private static void navigate(Player bot,LivingEntity to,double range){
+        var npc=CitizensAPI.getNPCRegistry().getNPC(bot);if(npc==null)return;
+        if(!bot.getWorld().equals(to.getWorld())){npc.getNavigator().cancelNavigation();return;}
+        if(near(bot,to,range)){npc.getNavigator().cancelNavigation();npc.faceLocation(to.getEyeLocation());}
+        else {npc.getNavigator().setTarget(to.getLocation());npc.getNavigator().getLocalParameters().speedModifier(1.1f);}
+    }
+    private static void stop(Player p){var npc=CitizensAPI.getNPCRegistry().getNPC(p);if(npc!=null)npc.getNavigator().cancelNavigation();}
+    private static double hp(Player p){return p.getHealth()/Math.max(1,p.getMaxHealth());}
+    private static double mp(Player p){CharacterData d=PlayerDataManager.getCharacterData(p);return d==null?1:(double)d.getCURRENTMP()/Math.max(1,d.getMAXMP());}
+    private static boolean cast(Player bot,NPCSkillUser u,Skill s){
+        if(s==null||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot)||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation()))return false;
+        CharacterData d=u.getCharacterData();int cost=Math.max(0,s.getMana());if(d.getCURRENTMP()<cost)return false;
+        Map<String,Long> cd=cooldowns.computeIfAbsent(bot.getUniqueId(),x->new HashMap<>());long now=System.currentTimeMillis();if(cd.getOrDefault(s.getName(),0L)>now)return false;
+        d.setCURRENTMP(d.getCURRENTMP()-cost);cd.put(s.getName(),now+1000L*Math.max(1,SkillManager.getCooldownByLevel(bot,s)));
+        try{s.use(bot);status.put(bot.getUniqueId(),s.getName());return true;}catch(RuntimeException ex){SkillManager.clearExecution(bot);Main.getPlugin().getLogger().warning("Companion skill "+s.getName()+": "+ex.getMessage());return false;}
+    }
+    private static boolean named(Player bot,NPCSkillUser u,String... names){for(String name:names)for(Skill s:NPCClassSkills.getSkillsForClass(u.getClassName()))if(s.getClass().getSimpleName().equals(name)&&cast(bot,u,s))return true;return false;}
+    public static void tick(NPCSkillUser u){
+        if(!(u.getEntity() instanceof Player bot))return;
+        UUID id=bot.getUniqueId();UUID owner=owners.get(id);UUID leaderId=PartyManager.getLeaderUUIDByPlayer(bot);Player leader=leaderId==null?null:Bukkit.getPlayer(leaderId);
+        if(owner==null||!owner.equals(leaderId)||!real(leader)||!bot.getWorld().equals(leader.getWorld())){stop(bot);status.put(id,"IDLE");return;}
+        if(SkillManager.hasActiveSkill(bot)){stop(bot);return;}
+        if(SkillManager.isSkillLocked(bot)){stop(bot);status.put(id,"CONTROLLED");return;}
+        long now=System.currentTimeMillis();Focus f=focus.get(leaderId);LivingEntity mob=f!=null&&f.expires>now&&target(f.target)&&near(leader,f.target,24)?f.target:null;
+        if(mob==null)focus.remove(leaderId);
+        if(!near(bot,leader,n("follow.max-distance",20,6,48))){navigate(bot,leader,3);status.put(id,"FOLLOW");return;}
+        List<Player> members=PartyManager.getPartyMembers(bot).stream().filter(p->p!=bot&&!p.isDead()&&near(bot,p,18)&&(real(p)||isBot(p))).toList();
+        String cls=u.getClassName().toUpperCase(Locale.ROOT);
+        if(now<nextAction.getOrDefault(id,0L))return;
+        nextAction.put(id,now+750);
+        if(cls.equals("MUCSU")){
+            if(members.stream().anyMatch(p->hp(p)<n("healer.hp-threshold",.65,.1,.95))){stop(bot);if(named(bot,u,"ThanhQuangTriLieu","AnhSangPhuocLanh","ThanhQuang"))return;}
+            if(members.stream().anyMatch(p->mp(p)<n("healer.mp-threshold",.4,.1,.9))){stop(bot);if(named(bot,u,"LoiChucPhucCuaThan"))return;}
+        }
+        if(mob==null){navigate(bot,leader,n("follow.distance",3,2,8));status.put(id,"FOLLOW");return;}
+        u.setInCombat();
+        boolean ranged=Set.of("MUCSU","XATHU","PHAPSUNGUYENTO","THUATSI","TRIEUHOISU").contains(cls);
+        double range=ranged?8:3;
+        if(!near(bot,mob,range)||!bot.hasLineOfSight(mob)){navigate(bot,mob,range);status.put(id,"APPROACH");return;}
+        stop(bot);var npc=CitizensAPI.getNPCRegistry().getNPC(bot);if(npc!=null)npc.faceLocation(mob.getEyeLocation());
+        if(cls.equals("KISI")&&ThreatManager.taunt(bot,mob,3)){status.put(id,"TAUNT");}
+        // Only offensive skills with positive configured damage; support skills explicitly selected above.
+        if(!cls.equals("MUCSU")){
+            List<Skill> skills=new ArrayList<>(NPCClassSkills.getSkillsForClass(cls));Collections.shuffle(skills);
+            for(Skill s:skills)if(s.getDamage()>0&&cast(bot,u,s))return;
+        }
+        if(near(bot,mob,3)&&bot.hasLineOfSight(mob)){bot.swingMainHand();DamageSystem.dealDamage(bot,mob,0,false,false,1);status.put(id,"ATTACK");}
+        else status.put(id,"SUPPORT");
+    }
+}

@@ -43,7 +43,7 @@ public class NPCSkillUser {
     }
 
     private int calculateMaxHealth(int level) {
-        return 100 + (level * 10);
+        return Math.min(1024,100 + (level * 10));
     }
 
     private CharacterData createNPCData(int level) {
@@ -179,7 +179,7 @@ public class NPCSkillUser {
     }
 
     public int getMana() {
-        return mana;
+        return npcData.getCURRENTMP();
     }
 
     public void setMana(int mana) {
@@ -188,12 +188,12 @@ public class NPCSkillUser {
     }
 
     public void reduceMana(int amount) {
-        this.mana = Math.max(0, this.mana - amount);
+        this.mana = Math.max(0, getMana() - amount);
         npcData.setCURRENTMP(this.mana);
     }
 
     public int getHealth() {
-        return health;
+        return (int)Math.ceil(npc.getHealth());
     }
 
     public void setHealth(int health) {
@@ -209,7 +209,7 @@ public class NPCSkillUser {
     }
 
     public void damage(int amount) {
-        this.health = Math.max(0, this.health - amount);
+        this.health = Math.max(0, getHealth() - amount);
         npcData.setCURRENTHP(this.health);
 
         // FIX: CẬP NHẬT HEALTH CHO ENTITY ĐÚNG CÁCH
@@ -273,22 +273,24 @@ public class NPCSkillUser {
     }
 
     public void regenerateMana() {
+        mana=npcData.getCURRENTMP();
         if (mana < maxMana) {
-            mana = Math.min(maxMana, mana + (maxMana / 20));
+            mana = Math.min(maxMana, mana + Math.max(1, maxMana / 200));
             npcData.setCURRENTMP(mana);
         }
     }
 
     public void regenerateHealth() {
+        health=(int)Math.ceil(npc.getHealth());
         if (health < maxHealth) {
-            health = Math.min(maxHealth, health + (maxHealth / 50));
+            health = Math.min(maxHealth, health + Math.max(1,maxHealth / 200));
             npcData.setCURRENTHP(health);
             npc.setHealth(health);
         }
     }
 
     public boolean isAlive() {
-        return !npc.isDead() && health > 0;
+        return npc.isValid()&&!npc.isDead()&&npc.getHealth()>0;
     }
 
     // Combat state methods

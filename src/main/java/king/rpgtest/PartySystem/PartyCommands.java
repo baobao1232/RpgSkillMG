@@ -95,7 +95,8 @@ public class PartyCommands implements CommandExecutor {
                 }
 
                 Player target = Bukkit.getPlayer(args[1]);
-                if (target == null || !target.isOnline()) {
+                if(target==null)target=king.rpgtest.NPCSystem.CompanionAI.lookup(args[1]);
+                if (target == null || (!target.isOnline()&&!king.rpgtest.NPCSystem.CompanionAI.isBot(target))) {
                     player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
                     return true;
                 }
@@ -137,7 +138,8 @@ public class PartyCommands implements CommandExecutor {
                 }
 
                 Player target = player.getServer().getPlayer(args[1]);
-                if (target == null || !target.isOnline()) {
+                if(target==null)target=king.rpgtest.NPCSystem.CompanionAI.lookup(args[1]);
+                if (target == null || (!target.isOnline()&&!king.rpgtest.NPCSystem.CompanionAI.isBot(target))) {
                     player.sendMessage(PartyManager.prefix + "Người chơi " + args[1] + " không tồn tại hoặc không đang online.");
                     return true;
                 }
@@ -147,6 +149,11 @@ public class PartyCommands implements CommandExecutor {
                     return true;
                 }
 
+                if(king.rpgtest.NPCSystem.CompanionAI.isBot(target)){
+                    if(!king.rpgtest.NPCSystem.CompanionAI.mayInvite(player,target)){player.sendMessage("§cBot không thuộc quyền quản lý của bạn.");return true;}
+                    if(PartyManager.getPartySize(player)>=EncounterRewards.maxMembers()){player.sendMessage("§cParty đầy.");return true;}
+                    partyManager.addPlayerToParty(player,target);player.sendMessage("§a"+target.getName()+" đã tự động chấp nhận lời mời.");return true;
+                }
                 // Mời người chơi vào nhóm
                 partyManager.invitePlayer(player, target);
                 player.sendMessage(PartyManager.prefix + "Bạn đã mời §e" + target.getName() + "§f vào nhóm, vui lòng đợi họ đồng ý");
@@ -254,7 +261,7 @@ public class PartyCommands implements CommandExecutor {
 
                 if (args[1].equalsIgnoreCase("invite")) {
                     Player target = Bukkit.getPlayer(args[2]);
-                    if (target == null || !target.isOnline()) {
+                    if (target == null || (!target.isOnline()&&!king.rpgtest.NPCSystem.CompanionAI.isBot(target))) {
                         player.sendMessage(PartyManager.prefix + "Người chơi " + args[2] + " không tồn tại hoặc không đang online.");
                         return true;
                     }

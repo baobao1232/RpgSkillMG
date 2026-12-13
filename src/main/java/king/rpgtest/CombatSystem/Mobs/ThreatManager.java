@@ -43,9 +43,10 @@ public final class ThreatManager {
     }
     public static void remove(UUID id){encounters.remove(id);}
     public static void shutdown(){encounters.clear();debug.clear();}
+    private static Player player(UUID id){Player p=Bukkit.getPlayer(id);if(p!=null)return p;for(var u:king.rpgtest.NPCSystem.NPCManager.getInstance().getAllNPCs())if(u.getEntity() instanceof Player bot&&bot.getUniqueId().equals(id))return bot;return null;}
     private static boolean eligible(Player p){
-        return p!=null&&p.isOnline()&&!p.isDead()&&p.getGameMode()!=GameMode.CREATIVE&&p.getGameMode()!=GameMode.SPECTATOR
-                &&!PlayerDeathManager.isPlayerDead(p.getUniqueId())&&!p.hasMetadata("NPC")&&PlayerDataManager.getCharacterData(p)!=null;
+        return p!=null&&(p.isOnline()||king.rpgtest.NPCSystem.CompanionAI.isBot(p))&&!p.isDead()&&p.getGameMode()!=GameMode.CREATIVE&&p.getGameMode()!=GameMode.SPECTATOR
+                &&!PlayerDeathManager.isPlayerDead(p.getUniqueId())&&(!p.hasMetadata("NPC")||king.rpgtest.NPCSystem.CompanionAI.isBot(p))&&PlayerDataManager.getCharacterData(p)!=null;
     }
     private static boolean valid(Encounter e,Player p){
         return eligible(p)&&p.getWorld().equals(e.home.getWorld())&&p.getLocation().distanceSquared(e.home)<=range(e)*range(e);
@@ -131,8 +132,8 @@ public final class ThreatManager {
         if(MobBehavior.passive(entity)){e.points.clear();e.forced=null;e.mob.setTarget(null);return;}
         boolean engaged=!e.points.isEmpty()||e.forced!=null;
         if(e.mob.getLocation().distanceSquared(e.home)>range(e)*range(e) && MobBehavior.returnHome(e.mob,config.getBoolean("return-to-spawn",true))){reset(e);return;}
-        e.points.keySet().removeIf(id->!valid(e,Bukkit.getPlayer(id)));
-        Player forced=e.forced==null?null:Bukkit.getPlayer(e.forced);
+        e.points.keySet().removeIf(id->!valid(e,player(id)));
+        Player forced=e.forced==null?null:player(e.forced);
         if(System.currentTimeMillis()<e.forcedUntil&&valid(e,forced)){
             if(!forced.equals(e.mob.getTarget()))e.mob.setTarget(forced);
             return;
@@ -147,7 +148,7 @@ public final class ThreatManager {
         }
         var best=e.points.entrySet().stream().max(Map.Entry.comparingByValue()).orElse(null);
         if(best==null)return;
-        Player target=Bukkit.getPlayer(best.getKey());
+        Player target=player(best.getKey());
         if(current instanceof Player p&&valid(e,p)){
             double old=e.points.getOrDefault(p.getUniqueId(),0.0);
             if(old>0&&best.getValue()<old*n("target-switch-threshold",1.15,1,10))return;

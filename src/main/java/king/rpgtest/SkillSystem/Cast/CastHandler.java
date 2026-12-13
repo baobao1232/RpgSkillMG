@@ -50,13 +50,17 @@ public class CastHandler {
         CastManager.setCastingStatus(player.getName(),false);
     }
     public void start() {
-        // 🎯 THÊM CHECK NPC - BỎ QUA CAST NẾU LÀ NPC
-        if (isNPC(caster)) {
-            Bukkit.getLogger().info("🎭 CastHandler bypassed for NPC: " + caster.getName());
-            completeCast();
+        if(king.rpgtest.NPCSystem.CompanionAI.isBot(caster)){
+            character=PlayerDataManager.getCharacterData(caster);
+            sessions.put(caster.getUniqueId(),this);
+            long delay=Math.max(5,Math.min(100,timeout/100));
+            Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{
+                if(sessions.get(caster.getUniqueId())!=this)return;
+                if(!caster.isValid()||caster.isDead()||character!=PlayerDataManager.getCharacterData(caster)||king.rpgtest.SkillSystem.SkillManager.isSkillLocked(caster)){stopCasting();onTimeout.run();return;}
+                try{completeCast();}finally{if(skill!=null)skill.deactivateSkill(caster);}
+            },delay);
             return;
         }
-
         character = PlayerDataManager.getCharacterData(caster);
         if(character==null){if(skill!=null)skill.deactivateSkill(caster);return;}
         sessions.put(caster.getUniqueId(),this);
