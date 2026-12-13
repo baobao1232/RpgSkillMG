@@ -149,8 +149,10 @@ public class PlayerDataManager {
         // INVENTORY
         String encoded = cd.getInventoryBase64();
         if (encoded == null || encoded.isBlank()) {
-            // Legacy uninitialized inventory: keep live items, never clear them.
-        } else if (!InventoryUtils.tryRestore(player.getInventory(), encoded)) {
+            encoded=InventoryUtils.emptyBase64(player.getInventory());
+            cd.setInventoryBase64(encoded);
+        }
+        if (!InventoryUtils.tryRestore(player.getInventory(), encoded)) {
             playerDataCache.remove(player.getUniqueId());
             player.kickPlayer("Dữ liệu túi đồ lỗi. Liên hệ quản trị viên để khôi phục.");
             return;
@@ -158,11 +160,11 @@ public class PlayerDataManager {
 
         // HP
         int maxHP = cd.getMAXHP();
-        int curHP = Math.min(cd.getCURRENTHP(), maxHP);
+        int curHP = Math.max(1,Math.min(cd.getCURRENTHP(), Math.max(1,maxHP)));
         cd.setCURRENTHP(curHP);
 
         AttributeInstance attr = player.getAttribute(Attribute.MAX_HEALTH);
-        if (attr != null) attr.setBaseValue(maxHP);
+        if (attr != null) attr.setBaseValue(Math.max(1,maxHP));
 
         player.setHealth(curHP);
         player.setHealthScale(20);
@@ -291,81 +293,76 @@ public class PlayerDataManager {
 //    }
 
 
-    public static void setLastCharacterSelect(Player player, int newCharacterId) {
-        UUID playerUUID = player.getUniqueId();
-
-        if (playerDataCache.containsKey(playerUUID)) {
-            PlayerData playerData = playerDataCache.get(playerUUID);
-            int previousCharacterId = playerData.getLastCharacterSelect(); // 🟢 Lưu ID nhân vật cũ
-
-            //Bukkit.getLogger().info("🔄 Switching character: " + previousCharacterId + " -> " + newCharacterId);
-
-            // ✅ Lưu inventory của nhân vật hiện tại trước khi đổi
-            savePlayerData(playerData, previousCharacterId);
-
-            // ✅ Cập nhật nhân vật mới sau khi đã lưu nhân vật cũ
-            playerData.setLastCharacterSelect(newCharacterId);
-
-            // ✅ Lưu lại dữ liệu mới
-            savePlayerData(playerData, newCharacterId);
-
-            // ✅ Cập nhật cache để tránh giữ dữ liệu cũ
-            playerDataCache.put(playerUUID, playerData);
-        }
+    public static void setLastCharacterSelect(Player player,int newCharacterId){
+        switchCharacter(player,newCharacterId);
     }
 
-    public static void saveAccountOnly(PlayerData data) {
-        if (!playerFolder.exists()) playerFolder.mkdirs();
-        try {
-            Files.writeString(new File(playerFolder, data.getUUID() + ".json").toPath(), gson.toJson(data), StandardCharsets.UTF_8);
-        } catch (IOException e) {
-            Bukkit.getLogger().severe("Cannot save character account: " + e.getMessage());
+    public static boolean switchCharacter(Player player,int targetId){
+        PlayerData account=playerDataCache.get(player.getUniqueId());
+        if(account==null||!player.isOnline())return false;
+        int oldId=account.getLastCharacterSelect();
+        CharacterData target=account.getCharacters().get(targetId);
+        if(target==null)return false;
+        if(oldId==targetId)return true;
+        String next=target.getInventoryBase64();
+        if(next==null||next.isBlank())next=InventoryUtils.emptyBase64(player.getInventory());
+        if(!InventoryUtils.valid(player.getInventory(),next)){
+            player.sendMessage("§cDữ liệu túi đồ nhân vật đích lỗi. Không chuyển nhân vật.");
+            return false;
         }
+        CharacterData old=account.getCharacters().get(oldId);
+        king.rpgtest.SkillSystem.Cast.CastManager.clearCastEvent(player.getName());
+        king.rpgtest.SkillSystem.Cast.CastManager.clearRequiredCast(player.getName());
+        king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
+        if(old!=null){
+            String snapshot=InventoryUtils.toBase64(player.getInventory());
+            if(snapshot==null)return false;
+            old.setInventoryBase64(snapshot);
+            old.setLocation(player.getLocation());
+            old.setCURRENTHP(Math.max(1,(int)player.getHealth()));
+        }
+        if(!writeAccount(account))return false;
+        target.setInventoryBase64(next);
+        if(!InventoryUtils.tryRestore(player.getInventory(),next))return false;
+        account.setLastCharacterSelect(targetId);
+        applyPlayerData(player,account);
+        if(!player.isOnline()||playerDataCache.get(player.getUniqueId())!=account)return false;
+        player.getInventory().setHeldItemSlot(0);
+        PlayerDataListener.setNametag(player);
+        return writeAccount(account);
     }
 
-    public static void savePlayerData(PlayerData playerData, int previousCharacterId) {
-        UUID playerUUID = playerData.getUUID();
+    private static boolean writeAccount(PlayerData data){
+        if(!playerFolder.exists())playerFolder.mkdirs();
+        java.nio.file.Path file=new File(playerFolder,data.getUUID()+".json").toPath();
+        java.nio.file.Path temp=null;
+        try{
+            temp=Files.createTempFile(playerFolder.toPath(),"account-",".tmp");
+            Files.writeString(temp,gson.toJson(data),StandardCharsets.UTF_8);
+            try{Files.move(temp,file,java.nio.file.StandardCopyOption.REPLACE_EXISTING,java.nio.file.StandardCopyOption.ATOMIC_MOVE);}
+            catch(java.nio.file.AtomicMoveNotSupportedException e){Files.move(temp,file,java.nio.file.StandardCopyOption.REPLACE_EXISTING);}
+            return true;
+        }catch(IOException|RuntimeException e){
+            Bukkit.getLogger().severe("Cannot save character account: "+e.getMessage());
+            return false;
+        }finally{if(temp!=null)try{Files.deleteIfExists(temp);}catch(IOException ignored){}}
+    }
 
-        if (!playerFolder.exists()) {
-            playerFolder.mkdirs();
+    public static void saveAccountOnly(PlayerData data){writeAccount(data);}
+
+    public static void savePlayerData(PlayerData account,int characterId){
+        Player player=Bukkit.getPlayer(account.getUUID());
+        if(player!=null&&characterId==account.getLastCharacterSelect()){
+            CharacterData selected=account.getCharacters().get(characterId);
+            if(selected!=null){
+                String encoded=InventoryUtils.toBase64(player.getInventory());
+                if(encoded==null)return;
+                selected.setInventoryBase64(encoded);
+                selected.setLocation(player.getLocation());
+                selected.setCURRENTHP(Math.max(1,(int)player.getHealth()));
+            }
         }
-
-        File playerFile = new File(playerFolder, playerUUID + ".json");
-
-        try {
-            if (!playerFile.exists()) {
-                playerFile.createNewFile();
-            }
-
-            Player player = Bukkit.getPlayer(playerUUID);
-
-            // 🟢 Debug: ID nhân vật trước và sau khi đổi
-            int lastCharacterSelectId = playerData.getLastCharacterSelect();
-            Bukkit.getLogger().info("💾 [DEBUG] Saving player data...");
-            Bukkit.getLogger().info("🔄 [DEBUG] Previous character ID: " + previousCharacterId);
-            Bukkit.getLogger().info("🔄 [DEBUG] Last character selected: " + lastCharacterSelectId);
-
-            // Lưu inventory của nhân vật trước khi đổi
-            CharacterData previousCharacter = playerData.getCharacters().get(previousCharacterId);
-            if (previousCharacter != null && player != null) {
-                String encoded = InventoryUtils.toBase64(player.getInventory());
-                if (encoded != null) previousCharacter.setInventoryBase64(encoded);
-                Bukkit.getLogger().info("💾 [DEBUG] Final inventory save for character ID " + previousCharacterId + " -> " + previousCharacter.getNAME());
-            }
-
-            String jsonData = gson.toJson(playerData);
-
-            try (FileWriter writer = new FileWriter(playerFile)) {
-                writer.write(jsonData);
-            }
-
-            // 🟢 Debug sau khi lưu file
-            Bukkit.getLogger().info("✅ [DEBUG] Player data saved for " + playerUUID);
-
-        } catch (IOException e) {
-            Bukkit.getLogger().severe("❌ [ERROR] Lỗi khi lưu dữ liệu người chơi " + playerUUID + ": " + e.getMessage());
-            e.printStackTrace();
-        }
+        writeAccount(account);
     }
 
     public static void updatePlayerExpAndLevel(Player player, int expToAdd) {

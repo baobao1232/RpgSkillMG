@@ -1,0 +1,3 @@
+# Character inventory isolation
+
+New characters always start with an explicitly serialized empty inventory. Blank legacy inventory is treated as empty; invalid nonblank inventory rejects switching. Outgoing inventory is saved before changing selection, and saves cannot copy live inventory into inactive character IDs. Account writes use temporary files and atomic replacement where supported. Existing populated snapshots are not modified automatically, including historical duplicated items. Test first creation, A→B→A, relog, hotbar, armor/offhand, invalid snapshots and disk write failures before production. No build or runtime testing performed.

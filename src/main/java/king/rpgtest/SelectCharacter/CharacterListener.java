@@ -30,6 +30,7 @@ public class CharacterListener implements Listener {
 
         if (!event.getView().getTitle().equals(CharacterManager.SELECT_GUI_TITLE)) return;
         event.setCancelled(true);
+        if (player.hasMetadata("locked") || PlayerDeathManager.isPlayerDead(player.getUniqueId())) return;
         if (king.rpgtest.CombatSystem.CombatTag.deny(player,"character-switch")) return;
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
@@ -112,7 +113,7 @@ public class CharacterListener implements Listener {
         );
 
         Location spawnLocation = PlayerDataManager.resolveSpawn(player);
-        String defaultInvBase64 = playerData.getCharacters().isEmpty() ? InventoryUtils.toBase64(player.getInventory()) : InventoryUtils.emptyBase64(player.getInventory());
+        String defaultInvBase64 = InventoryUtils.emptyBase64(player.getInventory());
         if (defaultInvBase64 == null) { player.sendMessage("§cKhông thể tạo dữ liệu túi đồ."); return; }
 
         CharacterData newCharacter = new CharacterData(
@@ -172,28 +173,12 @@ public class CharacterListener implements Listener {
         if (playerData == null) return;
 
         int currentCharacterId = playerData.getLastCharacterSelect();
+        if (!playerData.getCharacters().containsKey(characterId)||player.hasMetadata("locked"))return;
         if (requiresSelection(player)) {
-            playerData.setLastCharacterSelect(characterId);
-            PlayerDataManager.loadPlayerData(player);
-            if (!player.isOnline() || PlayerDataManager.getCharacterData(player) == null) return;
-            PlayerDataManager.saveAccountOnly(playerData);
-            PlayerDataListener.setNametag(player);
+            if(!PlayerDataManager.switchCharacter(player,characterId))return;
             player.closeInventory();
             player.sendMessage("§aĐã chọn nhân vật!");
             return;
-        }
-
-        // Lưu nhân vật hiện tại
-        if (playerData.getCharacters().containsKey(currentCharacterId)) {
-            CharacterData currentCharacter = playerData.getCharacters().get(currentCharacterId);
-            if (currentCharacter != null) {
-                currentCharacter.setLocation(player.getLocation());
-                String encoded = InventoryUtils.toBase64(player.getInventory());
-                if (encoded == null) return;
-                currentCharacter.setInventoryBase64(encoded);
-                currentCharacter.setCURRENTHP((int) player.getHealth());
-                currentCharacter.setCURRENTMP(currentCharacter.getCURRENTMP());
-            }
         }
 
         // Gửi title đếm ngược và khóa chuyển động
@@ -224,19 +209,15 @@ public class CharacterListener implements Listener {
 
                     unlockPlayer(player, playerData);
 
-                    // Load nhân vật
-                    king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
-                    playerData.setLastCharacterSelect(characterId);
-                    PlayerDataManager.savePlayerData(playerData, currentCharacterId);
-                    PlayerDataManager.loadPlayerData(player);
-                    if (!player.isOnline() || PlayerDataManager.getCharacterData(player) == null) return;
-
-                    CharacterData newChar = playerData.getCharacters().get(characterId);
-                    if (newChar != null) {
-                        player.setLevel(newChar.getLEVEL());
-                        player.setExp((float) newChar.getEXP() / newChar.getEXP_REQUIRED_FOR_NEXT_LEVEL());
-                        player.setHealth(Math.min(newChar.getCURRENTHP(), player.getMaxHealth()));
-                        player.setFoodLevel(newChar.getCURRENTMP());
+                    if(!PlayerDataManager.switchCharacter(player,characterId)){
+                        player.sendMessage("§cKhông thể hoàn tất chuyển nhân vật.");
+                        return;
+                    }
+                    CharacterData newChar=PlayerDataManager.getCharacterData(player);
+                    if(newChar!=null){
+                        player.setExp(Math.max(0f,Math.min(1f,(float)newChar.getEXP()/Math.max(1,newChar.getEXP_REQUIRED_FOR_NEXT_LEVEL()))));
+                        player.setFoodLevel(Math.max(0,Math.min(20,newChar.getCURRENTMP())));
+                        PlayerDataManager.setPlayerSpeed(player,newChar.getSTATS().getSPD());
                     }
 
                     player.sendTitle(ChatColor.GREEN + "Đã chuyển!", "", 10, 40, 10);
@@ -331,11 +312,11 @@ public class CharacterListener implements Listener {
     }
     @EventHandler
     public void onSelectionDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
-        if (event.getWhoClicked() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+        if (event.getWhoClicked() instanceof Player player && (requiresSelection(player)||player.hasMetadata("locked"))) event.setCancelled(true);
     }
     @EventHandler
     public void onSelectionInteract(org.bukkit.event.player.PlayerInteractEvent event) {
-        if (requiresSelection(event.getPlayer())) event.setCancelled(true);
+        if (requiresSelection(event.getPlayer()) || event.getPlayer().hasMetadata("locked")) event.setCancelled(true);
     }
     @EventHandler
     public void onSelectionDrop(org.bukkit.event.player.PlayerDropItemEvent event) {
@@ -343,7 +324,7 @@ public class CharacterListener implements Listener {
     }
     @EventHandler
     public void onSelectionPickup(org.bukkit.event.entity.EntityPickupItemEvent event) {
-        if (event.getEntity() instanceof Player player && requiresSelection(player)) event.setCancelled(true);
+        if (event.getEntity() instanceof Player player && (requiresSelection(player)||player.hasMetadata("locked"))) event.setCancelled(true);
     }
     @EventHandler
     public void onSelectionDamage(org.bukkit.event.entity.EntityDamageEvent event) {
@@ -375,4 +356,12 @@ public class CharacterListener implements Listener {
         }
     }
 
+    @EventHandler(priority=org.bukkit.event.EventPriority.LOWEST)
+    public void blockSwitchInventory(InventoryClickEvent event){
+        if(event.getWhoClicked() instanceof Player p&&p.hasMetadata("locked"))event.setCancelled(true);
+    }
+    @EventHandler
+    public void clearSwitchLock(org.bukkit.event.player.PlayerQuitEvent event){
+        event.getPlayer().removeMetadata("locked",Main.getPlugin());
+    }
 }
