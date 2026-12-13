@@ -275,8 +275,10 @@ public class NPCSkillUser {
     public void regenerateMana() {
         mana=npcData.getCURRENTMP();
         if (mana < maxMana) {
+            int before=mana;
             mana = Math.min(maxMana, mana + Math.max(1, maxMana / 200));
             npcData.setCURRENTMP(mana);
+            if(npc instanceof org.bukkit.entity.Player p&&CompanionAI.isBot(p)&&mana>before)king.rpgtest.effect.CombatHolograms.show(p,p,"mana",mana-before,null);
         }
     }
 

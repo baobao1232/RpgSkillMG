@@ -57,7 +57,7 @@ public class CastHandler {
             Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{
                 if(sessions.get(caster.getUniqueId())!=this)return;
                 if(!caster.isValid()||caster.isDead()||!king.rpgtest.NPCSystem.CompanionAI.mayFinishCast(caster)||character!=PlayerDataManager.getCharacterData(caster)||king.rpgtest.SkillSystem.SkillManager.isSkillLocked(caster)){stopCasting();onTimeout.run();return;}
-                try{completeCast();king.rpgtest.NPCSystem.CompanionAI.castResult(caster,"CAST OK: "+skill.getName());}catch(RuntimeException ex){king.rpgtest.NPCSystem.CompanionAI.castResult(caster,"CAST ERROR: "+ex.getClass().getSimpleName());Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"Bot cast "+(skill==null?"unknown":skill.getName()),ex);if(skill!=null)skill.deactivateSkill(caster);}
+                try{king.rpgtest.NPCSystem.CompanionAI.aimCast(caster);completeCast();king.rpgtest.NPCSystem.CompanionAI.castResult(caster,"CAST OK: "+skill.getName());}catch(RuntimeException ex){king.rpgtest.NPCSystem.CompanionAI.castResult(caster,"CAST ERROR: "+ex.getClass().getSimpleName());Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"Bot cast "+(skill==null?"unknown":skill.getName()),ex);if(skill!=null)skill.deactivateSkill(caster);}
             },delay);
             return;
         }

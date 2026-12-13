@@ -70,6 +70,7 @@ public class DiaNgucSamSet extends Skill {
                                                         (levelSkill == 7)? 8: 1;
         int scale = (levelSkill == 1) ? 2 : (levelSkill == 4) ? 3 : (levelSkill == 7) ? 5 : 1;
         final Location center = caster.getLocation();
+        final var session=king.rpgtest.SkillSystem.ExecutionSession.capture(caster);
 
         deactivateSkill(caster);
         SkillManager.itemdisplaySkill(caster, null, Material.PAPER, 1311301, 1311304, scale, 0,0,0,0);
@@ -80,23 +81,14 @@ public class DiaNgucSamSet extends Skill {
 
             @Override
             public void run() {
-                List<Entity> nearbyEntities = center.getWorld().getEntities();
-                for (Entity entity : nearbyEntities) {
-                    if (entity.getLocation().distance(center) <= RADIUS && entity instanceof LivingEntity) {
-                        LivingEntity livingEntity = (LivingEntity) entity;
-                        if (livingEntity instanceof ArmorStand){
-                            continue;
-                        }
-
-                        // Kiểm tra nếu entity không phải là caster
-                        if (livingEntity != caster) {
-                            SkillManager.itemdisplaySkill(livingEntity,null, Material.PAPER, 2686, 2694, 2, 0,0,0,0);
-                            // Gây sát thương
-                            int finalDamage = DamageSystem.dealDamage(caster, livingEntity, damage, true, false, 1.6);
-                            // Tạo hiệu ứng nổ không gây sát thương tại vị trí của entity
-                            livingEntity.getWorld().createExplosion(livingEntity.getLocation(), 0.5f, false, false);
-                        }
-                    }
+                if(!session.valid()){cancel();return;}
+                for(Entity entity:center.getWorld().getNearbyEntities(center,RADIUS,RADIUS,RADIUS)){
+                    if(!(entity instanceof LivingEntity livingEntity)||livingEntity.getLocation().distanceSquared(center)>RADIUS*RADIUS||!DamageSystem.canHit(caster,livingEntity))continue;
+                    SkillManager.itemdisplaySkill(livingEntity,null,Material.PAPER,2686,2694,2,0,0,0,0);
+                    DamageSystem.dealDamage(caster,livingEntity,damage,true,false,1.6);
+                    Location impact=livingEntity.getLocation();
+                    impact.getWorld().spawnParticle(org.bukkit.Particle.EXPLOSION,impact,1);
+                    impact.getWorld().playSound(impact,org.bukkit.Sound.ENTITY_GENERIC_EXPLODE,.5f,1.4f);
                 }
 
                 elapsedTime++;
