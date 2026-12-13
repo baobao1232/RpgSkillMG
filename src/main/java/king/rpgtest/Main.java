@@ -117,6 +117,7 @@ public class Main extends JavaPlugin {
         updatePlayerData();
         getLogger().info("Native Paper equipment tracking enabled.");
         king.rpgtest.effect.NativeHologramManager.start();
+        king.rpgtest.effect.CombatHolograms.start();
         king.rpgtest.CombatSystem.DamageEngine.reload();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.start();
         king.rpgtest.CombatSystem.Mobs.MobManager.start();
@@ -145,6 +146,7 @@ public class Main extends JavaPlugin {
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.shutdown();
         king.rpgtest.CombatSystem.Mobs.MobManager.shutdown();
         king.rpgtest.CombatSystem.Dummy.TrainingDummy.shutdown();
+        king.rpgtest.effect.CombatHolograms.shutdown();
         king.rpgtest.effect.NativeHologramManager.shutdown();
         long startTime = System.currentTimeMillis();
 

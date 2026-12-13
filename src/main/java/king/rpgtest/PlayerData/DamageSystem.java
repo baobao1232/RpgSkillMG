@@ -68,19 +68,20 @@ public class DamageSystem {
         int finalDamage = (int) king.rpgtest.CombatSystem.DamageEngine.soul(result.damage(), data.getSOUL());
         result = new king.rpgtest.CombatSystem.DamageEngine.Result(finalDamage, result.critical(), result.missed());
         king.rpgtest.CombatSystem.DamageEngine.debug(attacker, rawDamage, result);
+        String hologramKind=result.critical()?"critical":isMagicClass?"magic":"damage";
         if (king.rpgtest.CombatSystem.Dummy.TrainingDummy.record(attacker, target, finalDamage, isSkill, result.critical(), result.missed())) {
-            PlayerDataManager.showHologram(target, result.missed() ? "Né" : "attack", finalDamage);
+            king.rpgtest.effect.CombatHolograms.show(attacker,target,result.missed()?"miss":hologramKind,finalDamage,null);
             return finalDamage;
         }
         if (result.missed()) {
-            PlayerDataManager.showHologram(target, "Né", 0);
+            king.rpgtest.effect.CombatHolograms.show(attacker,target,"miss",0,null);
             return 0;
         }
         if (finalDamage <= 0) return 0;
-        return applyCustomDamage(attacker, target, finalDamage);
+        return applyCustomDamage(attacker, target, finalDamage,hologramKind);
     }
 
-    private static int applyCustomDamage(Player damager, LivingEntity target, int damage) {
+    private static int applyCustomDamage(Player damager, LivingEntity target, int damage,String hologramKind) {
         if (target.isDead()) return 0;
         if (target instanceof ArmorStand) return 0;
         if (target instanceof Player && ((Player) target).getGameMode() == GameMode.CREATIVE) return 0;
@@ -95,7 +96,7 @@ public class DamageSystem {
                 Bukkit.getLogger().info("Damager: " + damager.getName());
                 Bukkit.getLogger().info("Target: " + targetPlayer.getName());
                 Bukkit.getLogger().info("Damage: " + damage);
-                PlayerDataManager.showHologram(damager, "phan", damage);
+                king.rpgtest.effect.CombatHolograms.show(targetPlayer,damager,"reflect",damage,null);
 //                PlayerDataListener.phanDmg.remove(targetPlayer.getUniqueId()); // Xóa trạng thái phản dmg
                 return 0;
             }
@@ -112,8 +113,12 @@ public class DamageSystem {
         if (!Double.isFinite(finalDamage) || finalDamage <= 0 || target.isDead()) return 0;
         king.rpgtest.CombatSystem.Mobs.ThreatManager.damage(damager,target,finalDamage);
         LastDamagerTracker.setLastDamager(target, damager);
+        double displayedDamage=Math.min(target.getHealth(),finalDamage);
         double newHealth = Math.max(0, target.getHealth() - finalDamage);
-        if(target instanceof Player victim && king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(victim,damager,newHealth))return (int)Math.min(Integer.MAX_VALUE,finalDamage);
+        if(target instanceof Player victim && king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(victim,damager,newHealth)){
+            king.rpgtest.effect.CombatHolograms.show(damager,target,hologramKind,displayedDamage,null);
+            return (int)Math.min(Integer.MAX_VALUE,finalDamage);
+        }
         target.setHealth(newHealth);
         target.playHurtAnimation(1);
 
@@ -125,7 +130,7 @@ public class DamageSystem {
             ItemManager.reduceArmorDurability((Player) target);
         }
 
-        PlayerDataManager.showHologram(target, "attack", (int) finalDamage);
+        king.rpgtest.effect.CombatHolograms.show(damager,target,hologramKind,displayedDamage,null);
 
         if (king.rpgtest.CombatSystem.DamageEngine.knockback()) applyKnockback(damager, target);
         return (int)Math.min(Integer.MAX_VALUE, finalDamage);

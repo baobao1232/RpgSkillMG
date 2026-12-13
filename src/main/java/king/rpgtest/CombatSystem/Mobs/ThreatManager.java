@@ -96,6 +96,7 @@ public final class ThreatManager {
         double amount=Math.min(requested,Math.max(0,target.getMaxHealth()-target.getHealth()));
         if(amount<=0)return 0;
         target.setHealth(target.getHealth()+amount);
+        king.rpgtest.effect.CombatHolograms.show(caster,target,"heal",amount,null);
         if(enabled()&&eligible(caster))for(Encounter e:encounters.values())
             if(valid(e,caster)&&e.points.containsKey(target.getUniqueId()))
                 add(e,caster,amount*n("heal-multiplier",.5,0,100));

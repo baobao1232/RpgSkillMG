@@ -55,7 +55,6 @@ public class ThanhQuangTriLieu extends Skill {
                 double currentHealth = member.getHealth();
                 // Áp dụng hồi máu cho thành viên
                 king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(caster,member,totalHeal);
-                PlayerDataManager.showHologram(member, "buff", totalHeal);
                 // Hiển thị hiệu ứng hồi máu
                 HealParticles.createHealParticles(member);
             }

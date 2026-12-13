@@ -300,7 +300,7 @@ public class CharacterData {
                 newMP = maxMP;
             }
             if (mpRestoreAmount > 0) {
-                PlayerDataManager.showHologram(player, "mp", mpRestoreAmount);
+                PlayerDataManager.showHologram(player, "mp", newMP-currentMP);
             }
             setCURRENTMP(newMP);
         }
@@ -321,7 +321,7 @@ public class CharacterData {
         if (currentHP < maxHP && hpRegenBonus > 0) {
             int newHP = Math.min(currentHP + hpRegenBonus, maxHP);
             player.setHealth(newHP);
-            PlayerDataManager.showHologram(player, "buff", hpRegenBonus);
+            PlayerDataManager.showHologram(player, "buff", newHP-currentHP);
         }
     }
 

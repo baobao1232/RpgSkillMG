@@ -45,7 +45,7 @@ public class CastHandler {
         // 🎯 THÊM CHECK NPC - BỎ QUA CAST NẾU LÀ NPC
         if (isNPC(caster)) {
             Bukkit.getLogger().info("🎭 CastHandler bypassed for NPC: " + caster.getName());
-            onSuccess.run();
+            completeCast();
             return;
         }
 
@@ -59,7 +59,7 @@ public class CastHandler {
 
         // Nếu có buff đặc biệt -> bỏ qua cast
         if (hasSkipCastBuff(caster)) {
-            onSuccess.run();
+            completeCast();
             return;
         }
 
@@ -97,7 +97,7 @@ public class CastHandler {
 
                 if (CastManager.checkCast(caster.getName(), requiredCast)) {
                     stopCasting();
-                    onSuccess.run();
+                    completeCast();
                     cancel();
                 }
             }
@@ -107,6 +107,11 @@ public class CastHandler {
         CastManager.setRequiredCast(caster.getName(), requiredCast);
         startGlobalActionBarTask();
 
+    }
+
+    private void completeCast(){
+        if(skill!=null)king.rpgtest.effect.CombatHolograms.show(caster,caster,"skill",0,skill.getName());
+        onSuccess.run();
     }
 
     private void stopCasting() {

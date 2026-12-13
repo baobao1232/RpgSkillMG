@@ -1,0 +1,29 @@
+enabled: true
+damage:
+  format: "&f-{amount}"
+  scale: 0.8
+  duration: 20
+  rise-height: 0.8
+critical:
+  format: "&6✦ {amount}!"
+  scale: 1.3
+  duration: 30
+  rise-height: 1.2
+magic:
+  format: "&b-{amount}"
+heal:
+  format: "&a+{amount} HP"
+mana:
+  format: "&b+{amount} MP"
+miss:
+  format: "&7MISS"
+skill:
+  enabled: true
+  format: "&6✦ {label} ✦"
+  duration: 20
+multi-hit:
+  enabled: true
+  merge-window-ticks: 5
+performance:
+  max-active-displays: 2048
+  max-view-distance: 32

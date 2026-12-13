@@ -48,7 +48,6 @@ public class HaoQuangHoMenh extends Skill {
         int totalHeal = SkillManager.healAmout(caster, 5, 0.5, name);
         double maxHealth = playerData.getMAXHP();
         king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(caster,caster,totalHeal);
-        PlayerDataManager.showHologram(caster, "buff", totalHeal);
         deactivateSkill(caster);
     }
 

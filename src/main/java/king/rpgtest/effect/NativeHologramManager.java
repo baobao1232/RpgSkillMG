@@ -17,7 +17,9 @@ import java.util.function.Supplier;
 public final class NativeHologramManager {
     private NativeHologramManager() {}
     private static final String TAG = "rpgtest_native_hologram";
-    private static final int MAX_ACTIVE = 2048;
+    private static int maxActive = 2048;
+    public static void setMaxActive(int value){maxActive=Math.max(64,Math.min(8192,value));}
+    public static boolean exists(String id){Entry e=ACTIVE.get(id);return e!=null&&e.display.isValid();}
     private static final Map<String, Entry> ACTIVE = new LinkedHashMap<>();
     private static BukkitTask task;
     private static final LegacyComponentSerializer COLORS = LegacyComponentSerializer.legacySection();
@@ -47,25 +49,29 @@ public final class NativeHologramManager {
     }
 
     public static void floating(Location location, String message, int lifetime, double rise) {
-        spawn(UUID.randomUUID().toString(), location, message, lifetime, rise, null, false);
+        spawn(UUID.randomUUID().toString(), location, message, lifetime, rise, null, false,1f,.75f,null);
     }
 
     public static void follow(String id, Location location, String message, int lifetime,
                               Supplier<Location> target, boolean particles) {
-        spawn(id, location, message, lifetime, 0, target, particles);
+        spawn(id, location, message, lifetime, 0, target, particles,1f,.75f,null);
+    }
+
+    public static void combat(String id,Location location,String message,int lifetime,double rise,float scale,float viewRange,Set<UUID> viewers){
+        spawn(id,location,message,lifetime,rise,null,false,scale,viewRange,viewers);
     }
 
     private static void spawn(String id, Location location, String message, int lifetime, double rise,
-                              Supplier<Location> follow, boolean particles) {
+                              Supplier<Location> follow, boolean particles,float scale,float viewRange,Set<UUID> viewers) {
         if (location == null || location.getWorld() == null || message == null || !Main.getPlugin().isEnabled()) return;
         Location origin = location.clone();
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(Main.getPlugin(), () -> spawn(id, origin, message, lifetime, rise, follow, particles));
+            Bukkit.getScheduler().runTask(Main.getPlugin(), () -> spawn(id, origin, message, lifetime, rise, follow, particles,scale,viewRange,viewers));
             return;
         }
         if (!origin.isWorldLoaded() || !origin.getWorld().isChunkLoaded(origin.getBlockX() >> 4, origin.getBlockZ() >> 4)) return;
         remove(id);
-        if (ACTIVE.size() >= MAX_ACTIVE) return;
+        if (ACTIVE.size() >= maxActive) return;
         try {
             TextDisplay display = origin.getWorld().spawn(origin, TextDisplay.class, entity -> {
                 entity.addScoreboardTag(TAG);
@@ -78,9 +84,14 @@ public final class NativeHologramManager {
                 entity.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
                 entity.setTextOpacity((byte) 255);
                 entity.setTeleportDuration(1);
-                entity.setViewRange(0.75f);
+                entity.setViewRange(viewRange);
+                var transform=entity.getTransformation();
+                transform.getScale().set(scale,scale,scale);
+                entity.setTransformation(transform);
+                if(viewers!=null)entity.setVisibleByDefault(false);
                 entity.text(COLORS.deserialize(org.bukkit.ChatColor.translateAlternateColorCodes('&', message)));
             });
+            if(viewers!=null)for(UUID uuid:viewers){var viewer=Bukkit.getPlayer(uuid);if(viewer!=null)viewer.showEntity(Main.getPlugin(),display);}
             ACTIVE.put(id, new Entry(display, origin, Math.max(1, lifetime), rise, follow, particles));
         } catch (RuntimeException ex) {
             Main.getPlugin().getLogger().warning("Cannot spawn native hologram: " + ex.getMessage());

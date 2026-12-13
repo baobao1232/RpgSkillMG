@@ -65,6 +65,17 @@ public class Commands implements CommandExecutor {
                 king.rpgtest.SkillSystem.Buff.StatusLifecycle.command(player,args);
                 return true;
             }
+            if (args[0].equalsIgnoreCase("settings")) {
+                king.rpgtest.effect.CombatHolograms.open(player);
+                return true;
+            }
+            if (args[0].equalsIgnoreCase("hologram")) {
+                if(player.hasPermission("rpgtest.rpg.admin")&&args.length>1&&args[1].equalsIgnoreCase("reload")){
+                    king.rpgtest.effect.CombatHolograms.reload();
+                    player.sendMessage("§aĐã reload hologram.yml");
+                }else player.sendMessage("§e/rpg settings");
+                return true;
+            }
             if (args[0].equalsIgnoreCase("combat")) {
                 if(args.length>1&&(args[1].equalsIgnoreCase("info")||args[1].equalsIgnoreCase("clear"))) king.rpgtest.CombatSystem.CombatTag.command(player,args);
                 else {

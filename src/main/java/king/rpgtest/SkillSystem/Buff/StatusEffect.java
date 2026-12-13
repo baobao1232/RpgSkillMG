@@ -76,6 +76,7 @@ public class StatusEffect {
         if(target==null||!target.isValid()||target.isDead()||durationSec<=0||effect==null)return;
         State s=states.computeIfAbsent(target.getUniqueId(),k->new State(target));
         Active old=s.effects.get(effect.name);
+        if(old==null)king.rpgtest.effect.CombatHolograms.show(null,target,"status",0,effect.name);
         // Preserve existing no-stack behavior for identical effects; longer reapplications refresh.
         long expires=System.currentTimeMillis()+Math.min(Integer.MAX_VALUE,durationSec)*1000L;
         if(old!=null&&old.expires>=expires)return;

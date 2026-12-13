@@ -152,7 +152,6 @@ public class AnhSangPhuocLanh extends Skill {
         for (Player partyMember : PartyManager.getPartyMembers(originPlayer)) {
             double distance = partyMember.getLocation().distance(skillLocation);
             if (distance <= finalRadius) {
-                PlayerDataManager.showHologram(partyMember, "buff", totalHeal);
                 HealParticles.createHealParticles(partyMember);
                 king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(originPlayer,partyMember,totalHeal);
             }

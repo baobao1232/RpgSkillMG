@@ -1211,31 +1211,8 @@ public class PlayerDataManager {
         return "§7[" + playerLV + "§7] " + "[" + playerClass + "§7] [" + playerName + "§7] > §f" + message;
     }
 
-    public static void showHologram(Entity entity, String type, int amount) {
-        Location entityLocation = entity.getLocation();
-        double yOffset = 1.0;
-        double distanceOffset = 1.0;
-
-        Vector direction = entityLocation.getDirection().normalize().multiply(-distanceOffset);
-        double randomOffsetX = (Math.random() * 0.6) - 0.3;
-        double randomOffsetZ = (Math.random() * 0.6) - 0.3;
-
-        Location location = entityLocation.clone()
-                .add(direction)
-                .add(randomOffsetX, yOffset, randomOffsetZ);
-
-        String message = switch (type.toLowerCase()) {
-            case "attack" -> "§fᏈ§c " + amount;
-            case "buff" -> ChatColor.of("#36ff94") + "+ " + amount;
-            case "mp" -> ChatColor.of("#31c9f7") + "Ꭴ " + amount;
-            case "exp" -> ChatColor.of("#d7f542") + " " + amount + " Exp";
-            case "phandon" -> "§fᎤ " + ChatColor.of("#d7f542") + "Ꮝ " + amount;
-            default -> null;
-        };
-
-        if (message == null) return;
-
-        NativeHologramManager.floating(location, message, 24, 1.2);
+    public static void showHologram(Entity entity,String type,int amount){
+        king.rpgtest.effect.CombatHolograms.legacy(entity,type,amount);
     }
 
     public static void showHoloSkill(Player player, String message) {

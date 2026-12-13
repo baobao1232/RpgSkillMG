@@ -450,7 +450,7 @@ public class ItemListener implements Listener {
                     if (current < max) {
                         setValueFunc.accept(newVal);
                         HealParticles.createHealParticles(player);
-                        PlayerDataManager.showHologram(player, "buff", value);
+                        PlayerDataManager.showHologram(player, "Mana".equals(type)?"mp":"buff", newVal-current);
 
                         item.setAmount(item.getAmount() - 1);
                         if (item.getAmount() == 0) {
@@ -618,8 +618,10 @@ public class ItemListener implements Listener {
             exp=definition.exp();
             double reward=definition.money();
             var economy=Main.getEconomy();
-            if(reward>0&&economy!=null&&economy.depositPlayer(killer,reward).transactionSuccess())
+            if(reward>0&&economy!=null&&economy.depositPlayer(killer,reward).transactionSuccess()){
                 killer.sendMessage("§a+"+reward+" tiền");
+                king.rpgtest.effect.CombatHolograms.show(killer,killer,"money",reward,null);
+            }
         }
         event.setExp(0); // Chặn exp orb rơi
 
