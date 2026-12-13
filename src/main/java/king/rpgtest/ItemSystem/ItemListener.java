@@ -1749,6 +1749,8 @@ public class ItemListener implements Listener {
 
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!ItemManager.isBookItem(item)) return;
+        if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
+        event.setCancelled(true);
 
         ItemMeta meta = item.getItemMeta();
         if (meta == null) return;
@@ -1763,6 +1765,14 @@ public class ItemListener implements Listener {
 
         String skillName = container.get(skillKey, PersistentDataType.STRING);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
+
+        if (playerData == null || playerData.getSKILLS() == null) return;
+        boolean valid = king.rpgtest.SkillSystem.SkillManager.getSkillsList().stream().anyMatch(skill ->
+                skill.getName().equals(skillName) && skill.getclassNAME().equalsIgnoreCase(playerData.getCLASS()));
+        if (!valid) {
+            player.sendMessage("§cSách kỹ năng không phù hợp nghề hoặc kỹ năng chưa được cấu hình.");
+            return;
+        }
 
         if (playerData.getSKILLS().containsKey(skillName)) {
             player.sendMessage(ChatColor.YELLOW + "Bạn đã học kỹ năng " + skillName + " rồi.");

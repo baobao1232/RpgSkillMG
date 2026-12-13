@@ -87,6 +87,12 @@ public class ItemCommand implements CommandExecutor {
         }
 
 
+        if (args[0].equalsIgnoreCase("skillbooks")) {
+            int count = SkillBookExporter.exportMissing();
+            player.sendMessage("§aĐã xuất " + count + " sách kỹ năng mới. Xem /it admingui → skillbooks.");
+            return true;
+        }
+
         if (args[0].equalsIgnoreCase("give")) {
             if (args.length < 3) {
                 for (String line : helpMessages) {

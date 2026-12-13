@@ -73,6 +73,7 @@ public class SkillManager {
         for (String classKey : skillClasses.keySet()) {
             loadSkillsFromYAML(classKey.toLowerCase(Locale.ROOT), classKey, skillClasses.get(classKey));
         }
+        king.rpgtest.ItemSystem.SkillBookExporter.exportMissing();
     }
 
     private static void loadSkillsFromYAML(String fileName, String className, Class<? extends Skill> skillClass) {
