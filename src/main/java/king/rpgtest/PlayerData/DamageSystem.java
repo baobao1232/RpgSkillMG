@@ -91,7 +91,7 @@ public class DamageSystem {
             if (SkillManager.onPhanDmg(targetPlayer)) {
                 // Phản damage ngược lại cho damager
                 double newHealth = Math.max(0, damager.getHealth() - damage);
-                damager.setHealth(newHealth);
+                if(!king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(damager,targetPlayer,newHealth))damager.setHealth(newHealth);
                 Bukkit.getLogger().info("Damager: " + damager.getName());
                 Bukkit.getLogger().info("Target: " + targetPlayer.getName());
                 Bukkit.getLogger().info("Damage: " + damage);
@@ -112,6 +112,7 @@ public class DamageSystem {
         if (!Double.isFinite(finalDamage) || finalDamage <= 0 || target.isDead()) return 0;
         LastDamagerTracker.setLastDamager(target, damager);
         double newHealth = Math.max(0, target.getHealth() - finalDamage);
+        if(target instanceof Player victim && king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(victim,damager,newHealth))return (int)Math.min(Integer.MAX_VALUE,finalDamage);
         target.setHealth(newHealth);
         target.playHurtAnimation(1);
 

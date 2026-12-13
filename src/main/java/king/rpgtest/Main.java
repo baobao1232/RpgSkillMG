@@ -62,6 +62,7 @@ public class Main extends JavaPlugin {
     private ItemSkinGui itemSkinGui;
     private MovementBlockerListener movementBlocker;
     private NPCManager npcManager;
+    private PlayerDeathListener deathListener;
     private NPCSkillSystem npcSkillSystem;
     private PetManager petManager;
     private TrieuHoiSuListener trieuHoiSuListener;
@@ -137,6 +138,7 @@ public class Main extends JavaPlugin {
     @Override
     public void onDisable() {
         getLogger().info("🔄 Đang tắt RPGTEST...");
+        if(deathListener!=null)deathListener.shutdown();
         king.rpgtest.CombatSystem.CombatTag.shutdown();
         king.rpgtest.CombatSystem.AttackSwingGuard.shutdown();
         king.rpgtest.SkillSystem.Buff.StatusLifecycle.shutdown();
@@ -386,6 +388,8 @@ public class Main extends JavaPlugin {
             getServer().getPluginManager().registerEvents(new ChatListener(), this);
             movementBlocker = new MovementBlockerListener(this);
             getServer().getPluginManager().registerEvents(new CharacterListener(), this);
+            deathListener = new PlayerDeathListener(npcManager);
+            getServer().getPluginManager().registerEvents(deathListener,this);
             getServer().getPluginManager().registerEvents(new FaEListener(), this);
             getServer().getPluginManager().registerEvents(new PlayerGuiStatsListener(this, partyManager), this);
 

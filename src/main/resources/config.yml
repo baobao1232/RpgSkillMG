@@ -1,5 +1,12 @@
 Main-World: world
 
+# RPG death recovery location (world defaults to Main-World if omitted).
+death:
+  respawn:
+    x: 932
+    y: 67
+    z: -1216
+
 item_lore:
   lore:
     - "&7 뀁 "

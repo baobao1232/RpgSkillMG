@@ -38,109 +38,112 @@ public class PlayerDeathListener implements Listener {
 
     public PlayerDeathListener(NPCManager npcManager) {
         this.npcManager = npcManager;
+        active=this;
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    private record PendingDeath(Location location, Player killer, String cause) {}
+    private final Map<UUID,PendingDeath> pendingDeaths = new HashMap<>();
+    private static PlayerDeathListener active;
+    public static boolean managed(Player p) {
+        return p != null && !p.hasMetadata("NPC")
+                && !net.citizensnpcs.api.CitizensAPI.getNPCRegistry().isNPC(p)
+                && PlayerDataManager.getCharacterData(p) != null;
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerTakeDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-
-        double finalHealth = player.getHealth() - event.getFinalDamage();
-        if (finalHealth > 0) return; // Chưa chết thì không xử lý
-
-        event.setCancelled(true); // Hủy chết mặc định
-        player.setHealth(1.0); // Đặt máu về 1 để ngăn chết ngay lập tức
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_DEATH, 1.0f, 1.0f);
-
-        // Lấy người gây sát thương cuối cùng
-        Player killer = null;
-        if (event instanceof EntityDamageByEntityEvent damageByEntityEvent) {
-            killer = getDamager(damageByEntityEvent.getDamager());
-            if (killer != null) {
-                Bukkit.getLogger().info("✅ Người giết là: " + killer.getName());
-            } else {
-                Bukkit.getLogger().info("❌ Không tìm thấy kẻ giết!");
-            }
+        if (!(event.getEntity() instanceof Player player) || !managed(player)) return;
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+            event.setCancelled(true); return;
         }
+        if (player.getGameMode()==GameMode.CREATIVE || player.getGameMode()==GameMode.SPECTATOR) return;
+        // Normal melee is replaced by the RPG damage engine, never process its vanilla damage.
+        if(event instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player
+                && event.getCause()==EntityDamageEvent.DamageCause.ENTITY_ATTACK) return;
+        if (player.getHealth() - event.getFinalDamage() > 0) return;
+        event.setCancelled(true);
+        Player killer=event instanceof EntityDamageByEntityEvent hit?getDamager(hit.getDamager()):null;
+        beginDeath(player, killer, player.getLocation(), event.getCause().name());
+    }
 
-        // Xử lý khi người chơi chết
-        handlePlayerDeath(player, killer);
-        dropItemsOnDeath(player);
+    // Used by damage paths that write health directly instead of firing a real damage event.
+    public static boolean preventLethal(Player player, Player killer, double newHealth) {
+        if(active==null || !managed(player))return false;
+        if(PlayerDeathManager.isPlayerDead(player.getUniqueId()))return true;
+        if(newHealth>0)return false;
+        active.beginDeath(player,killer,player.getLocation(),"CUSTOM");
+        return true;
+    }
+
+    private void beginDeath(Player player, Player killer, Location location, String cause) {
+        if (!managed(player) || PlayerDeathManager.isPlayerDead(player.getUniqueId())) return;
+        if (player.isDead()) return;
+        if (killer!=null && (killer.equals(player)||!managed(killer))) killer=null;
+        PlayerDeathManager.addDeadPlayer(player.getUniqueId());
+        player.setHealth(Math.min(1.0,player.getMaxHealth()));
         CastManager.clearCastEvent(player.getName());
-        CastManager.setCastingStatus(player.getName(), false);
-        // Tăng số kill cho kẻ giết
-        if (killer != null) {
-            PlayerData killerData = PlayerDataManager.getPlayerDataCache().get(killer.getUniqueId());
-            if (killerData != null) {
-                int newKills = killerData.getKILLER() + 1;
-                killerData.setKILLER(newKills);
-
-//                if (newKills >= 5) {
-//                    PlayerDataManager.setPlayerSuffix(killer, "&CKILLER");
-//                }
-            }
-            player.sendMessage("1");
-            Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị " + killer.getName() + " giết!");
-        } else {
-            player.sendMessage("2");
-            Bukkit.getServer().broadcastMessage(ChatColor.RED + player.getName() + " đã bị giết bởi "
-                    + event.getCause().name().toLowerCase().replace("_", " ") + "!");
+        CastManager.clearRequiredCast(player.getName());
+        king.rpgtest.CombatSystem.CombatTag.clear(player);
+        king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
+        player.playSound(player.getLocation(),Sound.ENTITY_PLAYER_DEATH,1f,1f);
+        handlePlayerDeath(player,killer,location);
+        dropItemsOnDeath(player,location);
+        if(killer!=null){
+            PlayerData account=PlayerDataManager.getPlayerDataCache().get(killer.getUniqueId());
+            if(account!=null)account.setKILLER(account.getKILLER()+1);
         }
-
-        // Xóa khỏi map để tránh lỗi
+        Bukkit.broadcastMessage(ChatColor.RED+player.getName()+" đã chết bởi "+(killer==null?cause.toLowerCase(Locale.ROOT):killer.getName())+"!");
         lastDamagerMap.remove(player.getUniqueId());
+        king.rpgtest.PlayerData.LastDamagerTracker.clear(player);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player player)) return;
-
-        Player damager = getDamager(event.getDamager());
-        if (damager != null && damager instanceof Player) {
-            lastDamagerMap.put(player.getUniqueId(), damager.getUniqueId()); // Lưu lại ai gây sát thương cuối cùng
-            Bukkit.getLogger().info("Người gây sát thương cuối cùng: " + damager.getName());
+    // Fallback for /kill and other plugins bypassing damage events. Preserve inventory
+    // until the RPG death rules can run after the vanilla respawn, exactly once.
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void onVanillaDeath(org.bukkit.event.entity.PlayerDeathEvent event){
+        Player p=event.getEntity();
+        if(!managed(p))return;
+        event.setKeepInventory(true);
+        event.getDrops().clear();
+        event.setKeepLevel(true);
+        event.setDroppedExp(0);
+        if(!PlayerDeathManager.isPlayerDead(p.getUniqueId())){
+            pendingDeaths.putIfAbsent(p.getUniqueId(),new PendingDeath(p.getLocation().clone(),p.getKiller(),"CUSTOM"));
         }
+        Bukkit.getScheduler().runTask(Main.getPlugin(),()->{if(p.isOnline()&&p.isDead())p.spigot().respawn();});
     }
 
-    private Player getDamager(Entity entity) {
-        if (entity instanceof Player) return (Player) entity;
+    @EventHandler(priority=EventPriority.HIGHEST)
+    public void onVanillaRespawn(PlayerRespawnEvent event){
+        Player p=event.getPlayer();
+        PendingDeath pending=pendingDeaths.get(p.getUniqueId());
+        if(pending==null)return;
+        Location at=pending.location();
+        if(at.getWorld()!=null && at.getY()>=at.getWorld().getMinHeight())event.setRespawnLocation(at);
+        Bukkit.getScheduler().runTask(Main.getPlugin(),()->{
+            if(!p.isOnline()||p.isDead())return;
+            if(pendingDeaths.remove(p.getUniqueId(),pending))beginDeath(p,pending.killer(),pending.location(),pending.cause());
+        });
+    }
 
-        if (entity instanceof Projectile projectile && projectile.getShooter() instanceof Player shooter) {
-            return shooter; // Nếu là cung, trứng, fireball, tuyết => lấy người bắn
-        }
+    @EventHandler(priority=EventPriority.MONITOR)
+    public void onJoinPending(PlayerJoinEvent event){
+        Player p=event.getPlayer();
+        PendingDeath pending=pendingDeaths.get(p.getUniqueId());
+        if(pending==null)return;
+        Bukkit.getScheduler().runTask(Main.getPlugin(),()->{
+            if(!p.isOnline())return;
+            if(p.isDead()){p.spigot().respawn();return;}
+            if(pendingDeaths.remove(p.getUniqueId(),pending))beginDeath(p,pending.killer(),pending.location(),pending.cause());
+        });
+    }
 
-        if (npcManager.getNPC((LivingEntity) entity) != null) {
-            NPCSkillUser npc = npcManager.getNPC((LivingEntity) entity);
-
-            Bukkit.getLogger().info("⚔ NPC " + npc.getName() + " đã gây sát thương!");
-            return null;
-        }
-
-
-        if (entity instanceof ItemDisplay itemDisplay) {
-            NamespacedKey key = new NamespacedKey(Main.getPlugin(), "shooter_uuid");
-            PersistentDataContainer container = itemDisplay.getPersistentDataContainer();
-
-            if (container.has(key, PersistentDataType.STRING)) {
-                String shooterUUIDString = container.get(key, PersistentDataType.STRING);
-                Bukkit.getLogger().info("🔍 PDC của ItemDisplay có UUID: " + shooterUUIDString);
-
-                try {
-                    UUID shooterUUID = UUID.fromString(shooterUUIDString);
-                    Player shooter = Bukkit.getPlayer(shooterUUID);
-                    if (shooter != null) {
-                        Bukkit.getLogger().info("✅ Người bắn là: " + shooter.getName());
-                        return shooter; // Trả về người bắn thực sự
-                    } else {
-                        Bukkit.getLogger().info("❌ Không tìm thấy Player từ UUID!");
-                    }
-                } catch (IllegalArgumentException e) {
-                    Bukkit.getLogger().warning("❌ UUID trong PDC không hợp lệ: " + shooterUUIDString);
-                }
-            } else {
-                Bukkit.getLogger().info("❌ PDC không có UUID của người bắn!");
-            }
-        }
-
+    private Player getDamager(Entity entity){
+        if(entity instanceof Player p)return p;
+        if(entity instanceof Projectile projectile && projectile.getShooter() instanceof Player p)return p;
+        if(entity==null)return null;
+        String owner=entity.getPersistentDataContainer().get(new NamespacedKey(Main.getPlugin(),"shooter_uuid"),PersistentDataType.STRING);
+        if(owner!=null)try{return Bukkit.getPlayer(UUID.fromString(owner));}catch(IllegalArgumentException ignored){}
         return null;
     }
 
@@ -155,7 +158,7 @@ public class PlayerDeathListener implements Listener {
     @EventHandler
     public void onUseCMD(PlayerCommandPreprocessEvent event) {
         Player player = event.getPlayer();
-        if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+        if (PlayerDeathManager.isPlayerDead(player.getUniqueId()) && !event.getMessage().equalsIgnoreCase("/respawn")) {
             event.setCancelled(true);
         }
     }
@@ -168,24 +171,22 @@ public class PlayerDeathListener implements Listener {
         }
     }
 
-    private void handlePlayerDeath(Player player, Player killer) {
-        // Xóa buff khi chết
-        if (Buff.hasAnyBuff(player)) {
-            Buff.removeAllBuffs(player);
-        }
+    private void handlePlayerDeath(Player player, Player killer, Location deathLocation) {
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
-        king.rpgtest.CombatSystem.CombatTag.clear(player);
-        king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
-        PlayerDeathManager.addDeadPlayer(player.getUniqueId());
-
-        Location deathLocation = player.getLocation();
+        if(deathLocation.getWorld()==null || deathLocation.getY()<deathLocation.getWorld().getMinHeight())
+            deathLocation=PlayerDataManager.resolveSpawn(player);
+        ArmorStand old=armorStandMap.remove(player.getUniqueId());
+        if(old!=null)old.remove();
 
         // **Tạo ArmorStand đại diện cho người chết**
-        ArmorStand armorStand = (ArmorStand) player.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
+        ArmorStand armorStand = (ArmorStand) deathLocation.getWorld().spawnEntity(deathLocation, EntityType.ARMOR_STAND);
         armorStand.setCustomName(player.getName());
         armorStand.setCustomNameVisible(true);
         armorStand.setVisible(false);
-        armorStand.setGravity(true);
+        armorStand.setGravity(false);
+        armorStand.setInvulnerable(true);
+        armorStand.setPersistent(false);
+        armorStand.setMarker(true);
 
         setArmorStandPlayerHead(armorStand, player);
 
@@ -195,6 +196,7 @@ public class PlayerDeathListener implements Listener {
 
         ItemStack item = new ItemStack(Material.PAPER);
         int currentDeathID = playerData.getCurrentDeathId();
+        if(currentDeathID<=0)currentDeathID=1000000;
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setCustomModelData(currentDeathID);
@@ -215,7 +217,7 @@ public class PlayerDeathListener implements Listener {
 
             @Override
             public void run() {
-                if (player.getGameMode() != GameMode.SPECTATOR) {
+                if (!player.isOnline() || !PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     cancel();
                     return;
                 }
@@ -238,21 +240,27 @@ public class PlayerDeathListener implements Listener {
 
     // Xử lý hồi sinh người chơi
     private void respawnPlayer(Player player, Player killer) {
+        if(!PlayerDeathManager.isPlayerDead(player.getUniqueId()))return;
         int currentSoul = SoulManager.currentSoul(player);
         int newSoul = SoulManager.deductRandomSoulPoints(currentSoul);
         PlayerDeathManager.removeDeadPlayer(player.getUniqueId());
-        String mainWorld = Main.getPlugin().getConfig().getString("Main-World");
-        Location safeLocation = new Location(Bukkit.getWorld(mainWorld), 932, 67, -1216);
-        player.teleport(safeLocation);
+        Location safeLocation=PlayerDataManager.resolveSpawn(player);
+        var cfg=Main.getPlugin().getConfig();
+        String mainWorld=cfg.getString("death.respawn.world",cfg.getString("Main-World","world"));
+        World world=Bukkit.getWorld(mainWorld);
+        if(world!=null)safeLocation=new Location(world,cfg.getDouble("death.respawn.x",932),
+                cfg.getDouble("death.respawn.y",67),cfg.getDouble("death.respawn.z",-1216));
+        player.setFallDistance(0);
         player.setGameMode(GameMode.SURVIVAL);
+        player.teleport(safeLocation);
         player.setHealth(player.getMaxHealth() / 2.0);
         SoulManager.setSoul(player, newSoul);
         player.sendMessage(ChatColor.GREEN + "Bạn đã được đưa về thành dưỡng thương!");
         ArmorStand stand = armorStandMap.remove(player.getUniqueId());
-        if (stand != null) {
-            stand.remove();
-        }
+        if (stand != null) stand.remove();
         canRespawnMap.remove(player.getUniqueId());
+        CharacterData character=PlayerDataManager.getCharacterData(player);
+        if(character!=null)character.setCURRENTHP((int)player.getHealth());
     }
 
     // Xử lý lệnh /respawn
@@ -324,7 +332,7 @@ public class PlayerDeathListener implements Listener {
         player.sendMessage(ChatColor.RED + "Bạn đã mất " + expToSubtract + " exp sau khi chết.");
     }
 
-    @EventHandler
+    @EventHandler(priority=EventPriority.LOWEST)
     public void onPlayerQuitonDeath(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID uuid = player.getUniqueId();
@@ -358,7 +366,7 @@ public class PlayerDeathListener implements Listener {
             event.setCancelled(true); // Ngăn chặn hành động mặc định
 
             ItemStack clickedItem = event.getCurrentItem();
-            if (clickedItem != null && clickedItem.getType() != Material.AIR) {
+            if (event.getRawSlot()>=0 && event.getRawSlot()<event.getView().getTopInventory().getSize() && clickedItem != null && clickedItem.hasItemMeta() && clickedItem.getItemMeta().hasCustomModelData()) {
                 // Lấy model data ID
                 int modelDataId = clickedItem.getItemMeta().getCustomModelData();
 
@@ -413,7 +421,9 @@ public class PlayerDeathListener implements Listener {
         }
     }
 
-    public void dropItemsOnDeath(Player player) {
+    public void dropItemsOnDeath(Player player) { dropItemsOnDeath(player,player.getLocation()); }
+    private void dropItemsOnDeath(Player player,Location deathLocation) {
+        if(deathLocation.getWorld()==null||deathLocation.getY()<deathLocation.getWorld().getMinHeight())deathLocation=PlayerDataManager.resolveSpawn(player);
         int soul = SoulManager.currentSoul(player);
         int dropCount = getDropCountBasedOnSoul(soul);
         double playerMoney = PlayerDataManager.getPlayerMoney(player);
@@ -425,27 +435,27 @@ public class PlayerDeathListener implements Listener {
         double moneyToDrop = Math.round(playerMoney * 0.1 * 100.0) / 100.0;
 //        Bukkit.getLogger().info("Tiền dự kiến drop: " + moneyToDrop);
 
-        List<ItemStack> droppableItems = new ArrayList<>();
+        List<Integer> droppableItems = new ArrayList<>();
         PlayerInventory inventory = player.getInventory();
 
         // Lấy danh sách item từ slot 18 trở đi
         for (int i = 18; i <= 35; i++) { // Chỉ lấy slot 18 -> 35
             ItemStack item = inventory.getItem(i);
             if (item != null && !item.getType().isAir()) {
-                droppableItems.add(item);
+                droppableItems.add(i);
             }
         }
-
-        Location deathLocation = player.getLocation();
 
         // Drop item nếu có
         if (!droppableItems.isEmpty()) {
             Collections.shuffle(droppableItems);
-            List<ItemStack> itemsToDrop = droppableItems.subList(0, Math.min(dropCount, droppableItems.size()));
+            List<Integer> itemsToDrop = droppableItems.subList(0, Math.min(dropCount, droppableItems.size()));
 
-            for (ItemStack item : itemsToDrop) {
-                player.getWorld().dropItemNaturally(deathLocation, item);
-                inventory.remove(item);
+            for (int slot : itemsToDrop) {
+                ItemStack item=inventory.getItem(slot);
+                if(item==null||item.getType().isAir())continue;
+                deathLocation.getWorld().dropItemNaturally(deathLocation,item.clone());
+                inventory.setItem(slot,null);
             }
         }
 
@@ -487,7 +497,7 @@ public class PlayerDeathListener implements Listener {
                     List<Map.Entry<Integer, ItemStack>> selectedItems = droppableList.subList(0, Math.min(itemDropCount, droppableList.size()));
 
                     for (Map.Entry<Integer, ItemStack> entry : selectedItems) {
-                        player.getWorld().dropItemNaturally(deathLocation, entry.getValue());
+                        deathLocation.getWorld().dropItemNaturally(deathLocation, entry.getValue().clone());
                         inventory.setItem(entry.getKey(), null); // Xóa đúng slot đã drop
                     }
 
@@ -497,14 +507,10 @@ public class PlayerDeathListener implements Listener {
         }
 
         // Drop 10% tiền
-        if (moneyToDrop > 0) {
+        if (moneyToDrop > 0 && PlayerDataManager.takePlayerMoney(player,moneyToDrop)) {
             player.sendMessage("💸 Bạn đã đánh rơi " + moneyToDrop + " tiền (10%)!");
             ItemStack moneyItem = createMoneyItem(moneyToDrop);
-            player.getWorld().dropItemNaturally(deathLocation, moneyItem);
-
-            // Giảm tiền của player (đảm bảo không giảm quá số tiền hiện có)
-            double newMoney = Math.max(0, playerMoney - moneyToDrop);
-            PlayerDataManager.setPlayerMoney(player, newMoney);
+            deathLocation.getWorld().dropItemNaturally(deathLocation, moneyItem);
         }
     }
 
@@ -531,7 +537,7 @@ public class PlayerDeathListener implements Listener {
         return money;
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled=true)
     public void onPickupMoney(PlayerPickupItemEvent event) {
         Item itemEntity = event.getItem(); // Item trong thế giới
         ItemStack itemStack = itemEntity.getItemStack();
@@ -547,7 +553,9 @@ public class PlayerDeathListener implements Listener {
 
                 // Cộng tiền vào tài khoản của player
                 double currentMoney = PlayerDataManager.getPlayerMoney(player);
-                PlayerDataManager.setPlayerMoney(player, currentMoney + moneyAmount);
+                if(!Double.isFinite(moneyAmount)||moneyAmount<=0||!PlayerDataManager.setPlayerMoney(player,currentMoney+moneyAmount*itemStack.getAmount())) {
+                    event.setCancelled(true);return;
+                }
 
                 // Xóa item sau khi nhặt
                 itemEntity.remove();
@@ -583,6 +591,7 @@ public class PlayerDeathListener implements Listener {
             return;
         }
 
+        if(event.getRawSlot()<0 || event.getRawSlot()>=event.getView().getTopInventory().getSize() || PlayerDataManager.getCharacterData(player)==null)return;
         if (event.getSlot() == 3) {
             double cost = lostExp * 5.0;
             double currentMoney = PlayerDataManager.getPlayerMoney(player);
@@ -590,7 +599,7 @@ public class PlayerDeathListener implements Listener {
             if (currentMoney < cost) {
                 player.sendMessage(ChatColor.RED + "Bạn không đủ tiền (" + cost + ") để chuộc lại EXP.");
             } else {
-                PlayerDataManager.setPlayerMoney(player, currentMoney - cost);
+                if(!PlayerDataManager.takePlayerMoney(player,cost))return;
                 PlayerDataManager.getCharacterData(player).addEXP(lostExp / 2);
                 player.sendMessage("§aChuộc thành công 50% EXP: +" + (lostExp / 2));
                 deathExpMap.remove(uuid);
@@ -599,7 +608,7 @@ public class PlayerDeathListener implements Listener {
         } else if (event.getSlot() == 5) {
             int points = PlayerDataManager.getPlayerPoints(player);
             int required = lostExp / 10;
-            if (points < required) {
+            if (Main.getPlayerPoints()==null || points < required) {
                 player.sendMessage(ChatColor.RED + "Bạn cần " + required + " điểm để chuộc 100% EXP.");
             } else {
                 PlayerDataManager.setPlayerPoints(player, points - required);
@@ -613,4 +622,22 @@ public class PlayerDeathListener implements Listener {
     }
 
 
+    @EventHandler
+    public void protectGrave(PlayerArmorStandManipulateEvent event){
+        if(armorStandMap.containsValue(event.getRightClicked()))event.setCancelled(true);
+    }
+    @EventHandler
+    public void protectGraveDamage(EntityDamageEvent event){
+        if(armorStandMap.containsValue(event.getEntity()))event.setCancelled(true);
+    }
+    @EventHandler
+    public void protectDeathGui(org.bukkit.event.inventory.InventoryDragEvent event){
+        String title=event.getView().getTitle();
+        if(title.equals("Kho bia mộ")||title.equals("Chuộc lại EXP"))event.setCancelled(true);
+    }
+    public void shutdown(){
+        for(Player p:Bukkit.getOnlinePlayers())if(PlayerDeathManager.isPlayerDead(p.getUniqueId()))respawnPlayer(p,null);
+        for(ArmorStand stand:armorStandMap.values())stand.remove();
+        armorStandMap.clear();canRespawnMap.clear();pendingDeaths.clear();deathExpMap.clear();active=null;
+    }
 }
