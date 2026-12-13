@@ -36,6 +36,7 @@ public class MarketPlaceCommand implements CommandExecutor {
         }
 
         Player player = (Player) sender;
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"trade")) return true;
 
         if (args.length < 1) {
             player.sendMessage(ChatColor.YELLOW + "===== Marketplace Commands =====");

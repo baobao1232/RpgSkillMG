@@ -1752,31 +1752,57 @@ public class ItemListener implements Listener {
         if (event.getHand() != org.bukkit.inventory.EquipmentSlot.HAND) return;
         event.setCancelled(true);
 
+        if (learnSkillBook(player,item)) consumeSkillBook(player,player.getInventory().getHeldItemSlot(),item);
+    }
+
+    @EventHandler(priority = org.bukkit.event.EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onInventorySkillBook(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)) return;
+        if (event.getView().getTopInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING
+                || event.getClickedInventory() != player.getInventory()
+                || event.getClick() != org.bukkit.event.inventory.ClickType.RIGHT) return;
+        if (event.getSlot() < 0 || event.getSlot() > 35) return;
+        if (event.getCursor() != null && !event.getCursor().getType().isAir()) return;
+        ItemStack item = event.getCurrentItem();
+        if (item == null || !ItemManager.isBookItem(item)) return;
+        event.setCancelled(true);
+        if (learnSkillBook(player,item)) consumeSkillBook(player,event.getSlot(),item);
+    }
+
+    private void consumeSkillBook(Player player,int slot,ItemStack item) {
+        ItemStack remaining = item.getAmount() > 1 ? item.clone() : null;
+        if (remaining != null) remaining.setAmount(item.getAmount()-1);
+        player.getInventory().setItem(slot,remaining);
+    }
+
+    private boolean learnSkillBook(Player player,ItemStack item) {
+        if (player.isDead() || king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(player.getUniqueId())
+                || player.getGameMode() == org.bukkit.GameMode.SPECTATOR) return false;
         ItemMeta meta = item.getItemMeta();
-        if (meta == null) return;
+        if (meta == null) return false;
 
         PersistentDataContainer container = meta.getPersistentDataContainer();
         NamespacedKey skillKey = new NamespacedKey(Main.getPlugin(), "skill_name");
 
         if (!container.has(skillKey, PersistentDataType.STRING)) {
             player.sendMessage(ChatColor.RED + "Sách kỹ năng bị lỗi (thiếu tên kỹ năng).");
-            return;
+            return false;
         }
 
         String skillName = container.get(skillKey, PersistentDataType.STRING);
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
-        if (playerData == null || playerData.getSKILLS() == null) return;
+        if (playerData == null || playerData.getSKILLS() == null) return false;
         boolean valid = king.rpgtest.SkillSystem.SkillManager.getSkillsList().stream().anyMatch(skill ->
                 skill.getName().equals(skillName) && skill.getclassNAME().equalsIgnoreCase(playerData.getCLASS()));
         if (!valid) {
             player.sendMessage("§cSách kỹ năng không phù hợp nghề hoặc kỹ năng chưa được cấu hình.");
-            return;
+            return false;
         }
 
         if (playerData.getSKILLS().containsKey(skillName)) {
             player.sendMessage(ChatColor.YELLOW + "Bạn đã học kỹ năng " + skillName + " rồi.");
-            return;
+            return false;
         }
 
         // ✅ Chưa có → học skill mới
@@ -1785,11 +1811,6 @@ public class ItemListener implements Listener {
         player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1, 0), 30, 0.5, 0.5, 0.5, 0.05);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
 
-        // Xoá sách
-        item.setAmount(item.getAmount() - 1);
-        if (item.getAmount() <= 0) {
-            player.getInventory().setItem(player.getInventory().getHeldItemSlot(), null);
-        }
+        return true;
     }
-
 }

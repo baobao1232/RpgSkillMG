@@ -30,6 +30,7 @@ public class CharacterListener implements Listener {
 
         if (!event.getView().getTitle().equals(CharacterManager.SELECT_GUI_TITLE)) return;
         event.setCancelled(true);
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"character-switch")) return;
 
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(playerUUID);
         if (playerData == null) {
@@ -209,6 +210,7 @@ public class CharacterListener implements Listener {
             @Override
             public void run() {
                 if (!player.isOnline()) { this.cancel(); return; }
+                if (king.rpgtest.CombatSystem.CombatTag.deny(player,"character-switch")) { this.cancel(); unlockPlayer(player,playerData); return; }
                 if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     this.cancel();
                     unlockPlayer(player, playerData);

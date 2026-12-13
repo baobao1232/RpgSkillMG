@@ -1,0 +1,26 @@
+# Icon appended to existing player name team suffix; no actionbar/bossbar.
+pve:
+  enabled: true
+  duration: 10
+  icon: "&6⚔"
+  restrictions:
+    teleport: false
+pvp:
+  enabled: true
+  duration: 30
+  icon: "&c⚔"
+  restrictions:
+    teleport: true
+restrictions:
+  character-switch: true
+  summon-horse: true
+  teleport: true
+  trade: true
+  campfire: true
+  equipment-change: false
+training-dummy:
+  ignore-combat-tag: true
+# PLUGIN excluded to preserve movement skills; known teleport commands blocked separately.
+teleport-block-causes: [COMMAND, ENDER_PEARL, CHORUS_FRUIT, NETHER_PORTAL, END_PORTAL, END_GATEWAY, SPECTATE]
+teleport-commands: [tp, teleport, tpa, tpaccept, tpyes, tpahere, home, spawn, warp, back, rtp, wild]
+trade-commands: [trade, market, mk, pay]

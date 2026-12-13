@@ -58,6 +58,7 @@ public class CampfireManager {
     }
 
     public static void createCampfire(Player owner, long durationMillis) {
+        if (king.rpgtest.CombatSystem.CombatTag.deny(owner,"campfire")) return;
         ArmorStand campfire = owner.getWorld().spawn(owner.getLocation(), ArmorStand.class, stand -> {
             stand.setInvisible(true);
             stand.setInvulnerable(true);

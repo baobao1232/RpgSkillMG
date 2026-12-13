@@ -56,6 +56,7 @@ public class HorseListener implements Listener {
         if (!event.getView().getTitle().equals("HorseInventory")) return;
 
         event.setCancelled(true);
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"summon-horse")) return;
         ItemStack clickedItem = event.getCurrentItem();
         if (clickedItem == null || !clickedItem.hasItemMeta()) return;
 
@@ -199,6 +200,14 @@ public class HorseListener implements Listener {
         }
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!owner.isOnline() || !entity.isValid()) return;
+            if (king.rpgtest.CombatSystem.CombatTag.deny(owner,"summon-horse")) {
+                ActiveMob active=summonedMounts.get(owner.getUniqueId());
+                if(active!=null&&active.getEntity().getBukkitEntity().equals(entity)){
+                    removeHorse(active,owner);summonedMounts.remove(owner.getUniqueId());
+                }
+                return;
+            }
             ModeledEntity modeledEntity = ModelEngineAPI.getModeledEntity(entity);
 
             if (modeledEntity != null) {

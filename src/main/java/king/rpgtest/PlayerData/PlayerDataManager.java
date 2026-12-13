@@ -1573,6 +1573,7 @@ public class PlayerDataManager {
 
         String formattedSuffix = ChatColor.translateAlternateColorCodes('&', " " + suffix);
         team.setSuffix(formattedSuffix);
+        king.rpgtest.CombatSystem.CombatTag.refresh(player);
         team.addEntry(player.getName()); // Thêm player vào team
 
         // Cập nhật tên trong TAB
@@ -1588,6 +1589,7 @@ public class PlayerDataManager {
         Team team = scoreboard.getTeam(player.getName());
         if (team != null) {
             team.setSuffix(""); // Chỉ xoá suffix
+            king.rpgtest.CombatSystem.CombatTag.refresh(player);
             // KHÔNG xoá team, giữ nguyên prefix
         }
 

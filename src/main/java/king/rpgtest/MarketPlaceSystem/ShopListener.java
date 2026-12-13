@@ -46,6 +46,7 @@ public class ShopListener implements Listener {
 
         e.setCancelled(true);
 
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"trade")) return;
         if (e.getClick() != ClickType.RIGHT) {
             return;
         }
@@ -154,6 +155,7 @@ public class ShopListener implements Listener {
         }
 
         e.setCancelled(true);
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"trade")) return;
         int slot = e.getRawSlot();
         int[] validSlots = {27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53};
         boolean isValidSlot = Arrays.stream(validSlots).anyMatch(s -> s == slot);

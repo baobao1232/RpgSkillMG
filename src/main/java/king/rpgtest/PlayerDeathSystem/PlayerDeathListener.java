@@ -174,6 +174,8 @@ public class PlayerDeathListener implements Listener {
             Buff.removeAllBuffs(player);
         }
         PlayerData playerData = PlayerDataManager.getPlayerDataCache().get(player.getUniqueId());
+        king.rpgtest.CombatSystem.CombatTag.clear(player);
+        king.rpgtest.SkillSystem.Buff.StatusLifecycle.clear(player);
         PlayerDeathManager.addDeadPlayer(player.getUniqueId());
 
         Location deathLocation = player.getLocation();

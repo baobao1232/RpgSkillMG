@@ -35,6 +35,7 @@ public class HorseManager {
     }
 
     public void summonHorse(Player player, ItemStack item, String horseKey) {
+        if (king.rpgtest.CombatSystem.CombatTag.deny(player,"summon-horse")) return;
         // Kiểm tra xem MythicMob với key có tồn tại không
         MythicMob mythicMob = MythicBukkit.inst().getMobManager().getMythicMob(horseKey).orElse(null);
         if (mythicMob == null) {
