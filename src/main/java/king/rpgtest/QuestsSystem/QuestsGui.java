@@ -22,10 +22,11 @@ public final class QuestsGui {
             for(var o:q.goals())lore.add("§7"+o.label()+" §e"+QuestManager.progress(p,q,o)+"/"+o.amount());
             lore.add("§aEXP "+q.reward().exp()+" | Vàng "+q.reward().money());
             lore.add("§7"+String.join(", ",q.reward().items()));
-            lore.add("§eChuột trái: nhận / trả");lore.add("§7Shift + chuột phải: bỏ nhiệm vụ");
+            lore.add("§eChuột trái: nhận / trả");lore.add("§bChuột phải: chỉ hướng NPC");if(q.id().equals(QuestManager.tracked(p)))lore.add("§aĐang theo dõi");lore.add("§7Shift + chuột phải: bỏ nhiệm vụ");
             meta.setLore(lore);item.setItemMeta(meta);menu.inventory.setItem(i,item);menu.quests.put(i,q.id());
         }
         for(int slot:new int[]{45,53}){ItemStack item=new ItemStack(Material.ARROW);var meta=item.getItemMeta();meta.setDisplayName(slot==45?"§eTrang trước":"§eTrang sau");item.setItemMeta(meta);menu.inventory.setItem(slot,item);}
+        ItemStack stop=new ItemStack(Material.BARRIER);var sm=stop.getItemMeta();sm.setDisplayName("§cTắt chỉ hướng");stop.setItemMeta(sm);menu.inventory.setItem(49,stop);
         p.openInventory(menu.inventory);
     }
 }

@@ -25,8 +25,10 @@ public final class QuestsGuiListener implements Listener {
         if(!(e.getView().getTopInventory().getHolder() instanceof QuestsGui.Menu m))return;e.setCancelled(true);
         if(!(e.getWhoClicked() instanceof Player p)||e.getRawSlot()<0||e.getRawSlot()>=54)return;
         if(e.getRawSlot()==45||e.getRawSlot()==53){QuestsGui.open(p,m.npc,m.page+(e.getRawSlot()==45?-1:1));return;}
+        if(e.getRawSlot()==49){QuestManager.untrack(p);Bukkit.getScheduler().runTask(Main.getPlugin(),()->p.closeInventory());return;}
         var q=QuestManager.get(m.quests.get(e.getRawSlot()));if(q==null)return;
         if(e.isShiftClick()&&e.isRightClick())QuestManager.abandon(p,q);
+        else if(e.isRightClick()){if(QuestManager.track(p,q))Bukkit.getScheduler().runTask(Main.getPlugin(),()->p.closeInventory());else p.sendMessage("§cKhông thể theo dõi nhiệm vụ.");return;}
         else if(e.isLeftClick()){if(QuestManager.ready(p,q)){if(!QuestManager.claim(p,q))p.sendMessage("§cKhông thể trả nhiệm vụ tại đây.");}else if(!QuestManager.accept(p,q))p.sendMessage("§7Kiểm tra điều kiện và tiến độ.");}
         QuestsGui.open(p,m.npc,m.page);
     }

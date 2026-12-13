@@ -39,13 +39,14 @@ public final class QuestManager {
             File f=new File(folder,name+".yml");if(!f.exists())Main.getPlugin().saveResource("quests/"+name+".yml",false);
         }
         reload();
+        QuestArrow.start();
         Bukkit.getPluginManager().registerEvents(new QuestsGuiListener(),Main.getPlugin());
         ticker=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{
             for(Player p:Bukkit.getOnlinePlayers())if(key(p)!=null)scan(p);
             QuestsGuiListener.markers();
         },20L,20L);
     }
-    public static void shutdown(){if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
+    public static void shutdown(){QuestArrow.shutdown();if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
     private static String id(String s){return s==null?"":s.toLowerCase(Locale.ROOT).trim();}
     private static boolean validId(String s){return s.matches("[a-z0-9_-]{1,64}");}
     public static void reload(){
@@ -70,6 +71,9 @@ public final class QuestManager {
     }
     public static Collection<Quest> definitions(){return Collections.unmodifiableCollection(defs.values());}
     public static Quest get(String id){return defs.get(id(id));}
+    public static String tracked(Player p){YamlConfiguration y=state(key(p));return y==null?"":y.getString("tracked","");}
+    public static boolean track(Player p,Quest q){Key k=key(p);YamlConfiguration y=state(k);if(y==null||q==null)return false;String s=status(p,q);if(!s.equals("ACTIVE")&&!(s.equals("NEW")&&eligible(p,q)&&q.type()!=Type.HIDDEN))return false;y.set("tracked",q.id);if(!save(k,y))return false;QuestArrow.forget(p);p.sendMessage("§aTheo dõi: "+q.name);return true;}
+    public static void untrack(Player p){Key k=key(p);YamlConfiguration y=state(k);if(y!=null){y.set("tracked",null);save(k,y);}QuestArrow.forget(p);p.sendMessage("§eĐã tắt chỉ hướng nhiệm vụ.");}
     private static Key key(Player p){
         if(!PlayerDataManager.canReceiveRpgExp(p)||p.isDead())return null;
         PlayerData account=PlayerDataManager.getPlayerDataCache().get(p.getUniqueId());return account==null?null:new Key(p.getUniqueId(),account.getLastCharacterSelect());
@@ -87,7 +91,7 @@ public final class QuestManager {
             Files.move(tmp,f.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);return true;
         }catch(IOException ex){failed.add(k);states.remove(k);Main.getPlugin().getLogger().severe("Quest save failed "+f+": "+ex.getMessage());return false;}
     }
-    public static void unload(Player p){states.keySet().removeIf(k->k.account.equals(p.getUniqueId()));failed.removeIf(k->k.account.equals(p.getUniqueId()));}
+    public static void unload(Player p){QuestArrow.forget(p);states.keySet().removeIf(k->k.account.equals(p.getUniqueId()));failed.removeIf(k->k.account.equals(p.getUniqueId()));}
     private static String path(Quest q){return "quests."+q.id;}
     private static String cycle(Quest q){
         LocalDate d=LocalDate.now(ZONE);
@@ -112,7 +116,7 @@ public final class QuestManager {
     }
     public static boolean accept(Player p,Quest q){
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||!status(p,q).equals("NEW")||!eligible(p,q)||!nearNpc(p,q.start))return false;
-        String root=path(q);y.set(root+".progress",null);y.set(root+".status","ACTIVE");y.set(root+".cycle",cycle(q));
+        String root=path(q);y.set(root+".progress",null);y.set(root+".status","ACTIVE");y.set(root+".cycle",cycle(q));y.set("tracked",q.id);
         if(!save(k,y))return false;
         p.sendMessage("§aĐã nhận: "+q.name);scan(p);return true;
     }
@@ -180,20 +184,21 @@ public final class QuestManager {
             c.getSTATS().setSkillPoints(c.getSTATS().getSkillPoints()+reward.skillPoints);
             PlayerDataManager.updatePlayerExpAndLevel(p,reward.exp);
             PlayerDataManager.savePlayerData(PlayerDataManager.getPlayerDataCache().get(p.getUniqueId()),k.character);
-            y.set(root+".status","DONE");y.set(root+".ever-completed",true);y.set(root+".completed-at",System.currentTimeMillis());
+            y.set(root+".status","DONE");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(root+".ever-completed",true);y.set(root+".completed-at",System.currentTimeMillis());
             if(!save(k,y))return false;
             p.sendMessage("§aHoàn thành: "+q.name);record(p,Goal.COMPLETE_QUEST,q.id,1);return true;
         }catch(RuntimeException ex){Main.getPlugin().getLogger().log(java.util.logging.Level.SEVERE,"Quest claim needs admin review "+k+" "+q.id,ex);return false;}
     }
     public static void abandon(Player p,Quest q){
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||!status(p,q).equals("ACTIVE"))return;
-        y.set(path(q)+".status","NEW");y.set(path(q)+".progress",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
+        y.set(path(q)+".status","NEW");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(path(q)+".progress",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
     }
     public static void command(Player p,String[] args){
         if(args.length==1||args[1].equalsIgnoreCase("list")){QuestsGui.openQuestGUI(p);return;}
         if(args[1].equalsIgnoreCase("reload")&&p.hasPermission("rpgtest.rpg.admin")){reload();p.sendMessage("§aLoaded "+defs.size()+" quests");return;}
-        if(args.length<3){p.sendMessage("§e/rpg quest list|accept|claim|abandon <id>");return;}
+        if(args[1].equalsIgnoreCase("untrack")){untrack(p);return;}
+        if(args.length<3){p.sendMessage("§e/rpg quest list|accept|claim|abandon|track <id>; /rpg quest untrack");return;}
         Quest q=get(args[2]);if(q==null){p.sendMessage("§cKhông tìm thấy nhiệm vụ.");return;}
-        switch(args[1].toLowerCase(Locale.ROOT)){case "accept"->{if(!accept(p,q))p.sendMessage("§cChưa đủ điều kiện nhận nhiệm vụ.");}case "claim"->{if(!claim(p,q))p.sendMessage("§cChưa thể trả nhiệm vụ; kiểm tra tiến độ, NPC và túi đồ.");}case "abandon"->abandon(p,q);default->QuestsGui.openQuestGUI(p);}
+        switch(args[1].toLowerCase(Locale.ROOT)){case "accept"->{if(!accept(p,q))p.sendMessage("§cChưa đủ điều kiện nhận nhiệm vụ.");}case "claim"->{if(!claim(p,q))p.sendMessage("§cChưa thể trả nhiệm vụ; kiểm tra tiến độ, NPC và túi đồ.");}case "abandon"->abandon(p,q);case "track"->{if(!track(p,q))p.sendMessage("§cKhông thể theo dõi nhiệm vụ.");}default->QuestsGui.openQuestGUI(p);}
     }
 }
