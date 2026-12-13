@@ -376,6 +376,7 @@ public class ItemUpdateListener implements Listener {
                 player.getOpenInventory().setItem(26, newItem);
             }
 
+            king.rpgtest.QuestsSystem.QuestManager.record(player,king.rpgtest.QuestsSystem.QuestManager.Goal.UPGRADE_ITEM,king.rpgtest.ItemSystem.ItemInstance.definition(itemToUpgrade),1);
             player.sendMessage(Main.getPlugin().getMessage("message.items.member.item_update_success",null));
         } else {
             if(buaBaoHo==null)resetCuongHoa(itemToUpgrade);

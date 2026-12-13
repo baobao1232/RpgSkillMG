@@ -1,0 +1,15 @@
+id: weekly_world_boss
+name: "Thợ săn Boss"
+type: WEEKLY
+requirements:
+  level: 30
+party:
+  share-kill-progress: true
+objectives:
+  boss:
+    type: KILL_BOSS
+    target: "*"
+    amount: 1
+rewards:
+  exp: 1000
+  money: 300

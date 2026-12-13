@@ -85,6 +85,7 @@ public class Commands implements CommandExecutor {
                 }
                 return true;
             }
+            if(args[0].equalsIgnoreCase("quest")){king.rpgtest.QuestsSystem.QuestManager.command(player,args);return true;}
             if (args[0].equalsIgnoreCase("mob")) {
                 king.rpgtest.CombatSystem.Mobs.MobManager.command(player,args);
                 return true;

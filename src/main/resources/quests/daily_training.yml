@@ -1,0 +1,14 @@
+id: daily_training
+name: "Rèn luyện hằng ngày"
+type: DAILY
+requirements:
+  level: 10
+objectives:
+  kill:
+    type: KILL_MOB
+    target: "*"
+    amount: 15
+    label: "Tiêu diệt quái"
+rewards:
+  exp: 300
+  money: 100

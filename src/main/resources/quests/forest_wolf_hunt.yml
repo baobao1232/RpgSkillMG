@@ -1,0 +1,21 @@
+id: forest_wolf_hunt
+name: "Mối đe dọa từ rừng sâu"
+type: SIDE
+description: "Tiêu diệt bầy sói rừng."
+requirements:
+  level: 5
+  completed-quests: [first_adventure]
+npc:
+  start: -1
+  finish: -1
+party:
+  share-kill-progress: true
+objectives:
+  wolf:
+    type: KILL_MOB
+    target: ForestWolf
+    amount: 20
+    label: "Tiêu diệt Sói Rừng"
+rewards:
+  exp: 1500
+  money: 500

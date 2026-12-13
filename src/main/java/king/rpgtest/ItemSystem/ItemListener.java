@@ -688,6 +688,7 @@ public class ItemListener implements Listener {
         }
         gui.setItem(19,null);
         gui.setItem(25,itemFromFile);
+        king.rpgtest.QuestsSystem.QuestManager.record(player,king.rpgtest.QuestsSystem.QuestManager.Goal.IDENTIFY_ITEM,king.rpgtest.ItemSystem.ItemInstance.definition(itemFromFile),1);
 
         player.sendMessage(Main.getPlugin().getMessage("message.items.admin.item_identified_success", null));
     }
@@ -897,6 +898,7 @@ public class ItemListener implements Listener {
                 player.getOpenInventory().setItem(25, newItem);
                 player.getOpenInventory().setItem(19, null); // Xóa item cũ ở slot 19
                 if(itemRune.getAmount()>1){itemRune.setAmount(itemRune.getAmount()-1);player.getOpenInventory().setItem(21,itemRune);}else player.getOpenInventory().setItem(21,null);
+                king.rpgtest.QuestsSystem.QuestManager.record(player,king.rpgtest.QuestsSystem.QuestManager.Goal.SOCKET_RUNE,king.rpgtest.ItemSystem.ItemInstance.definition(newItem),1);
                 return;
             }
 

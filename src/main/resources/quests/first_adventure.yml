@@ -1,0 +1,17 @@
+id: first_adventure
+name: "Bước chân đầu tiên"
+type: MAIN
+description: "Đạt cấp 5 để bắt đầu hành trình."
+requirements:
+  level: 1
+npc:
+  start: -1
+  finish: -1
+objectives:
+  level:
+    type: REACH_LEVEL
+    amount: 5
+    label: "Đạt cấp 5"
+rewards:
+  exp: 100
+  money: 50

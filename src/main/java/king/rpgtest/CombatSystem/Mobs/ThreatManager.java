@@ -106,6 +106,7 @@ public final class ThreatManager {
         king.rpgtest.CombatSystem.Statistics.CombatStatistics.heal(caster,requested,amount);
         if(amount<=0)return 0;
         target.setHealth(target.getHealth()+amount);
+        if(!caster.equals(target)&&king.rpgtest.PartySystem.PartyManager.getPartyMembers(caster).contains(target))king.rpgtest.QuestsSystem.QuestManager.record(caster,king.rpgtest.QuestsSystem.QuestManager.Goal.HEAL_PARTY,"*",(int)Math.floor(amount));
         king.rpgtest.PartySystem.EncounterRewards.support(caster,target,amount);
         king.rpgtest.effect.CombatHolograms.show(caster,target,"heal",amount,null);
         if(enabled()&&eligible(caster))for(Encounter e:encounters.values())

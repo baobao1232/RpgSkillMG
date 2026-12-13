@@ -1,0 +1,18 @@
+id: equipment_master
+name: "Thử thách thợ rèn"
+type: SIDE
+requirements:
+  level: 15
+objectives:
+  upgrade:
+    type: UPGRADE_ITEM
+    amount: 1
+  rune:
+    type: SOCKET_RUNE
+    amount: 1
+  identify:
+    type: IDENTIFY_ITEM
+    amount: 1
+rewards:
+  exp: 500
+  stat-points: 1

@@ -89,6 +89,7 @@ public final class ItemCore {
         if(!player.getInventory().addItem(reward).isEmpty()||(bonus!=null&&!player.getInventory().addItem(bonus).isEmpty())){
             player.getInventory().setStorageContents(before);player.sendMessage("§cKhông đủ chỗ chứa nguyên liệu.");return true;
         }
+        king.rpgtest.QuestsSystem.QuestManager.record(player,king.rpgtest.QuestsSystem.QuestManager.Goal.SALVAGE_ITEM,ItemInstance.definition(item),1);
         NativeEquipmentListener.queue(player);player.sendMessage("§aPhân giải thành công.");return true;
     }
 }
