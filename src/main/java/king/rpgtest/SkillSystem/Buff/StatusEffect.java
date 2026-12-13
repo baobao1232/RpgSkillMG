@@ -74,6 +74,7 @@ public class StatusEffect {
     }
     public static void apply(LivingEntity target,long durationSec,StatusEffect effect){
         if(target==null||!target.isValid()||target.isDead()||durationSec<=0||effect==null)return;
+        if(effect.type==Buff.BuffType.DEBUFF&&king.rpgtest.CombatSystem.Mobs.MobBehavior.controlImmune(target))return;
         State s=states.computeIfAbsent(target.getUniqueId(),k->new State(target));
         Active old=s.effects.get(effect.name);
         if(old==null)king.rpgtest.effect.CombatHolograms.show(null,target,"status",0,effect.name);

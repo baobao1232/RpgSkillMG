@@ -36,6 +36,13 @@ boss:
       hp-percent: 50
       damage-multiplier: 1.3
       taunt-immune: true
+      immunity:
+        control: true
+      shield:
+        hp: 300
+        duration: 30
+      # Console commands configured by admin, executed once on entry.
+      on-enter-commands: []
       incoming-multiplier: 0.8
     destruction:
       hp-percent: 25
@@ -43,3 +50,11 @@ boss:
       speed-multiplier: 1.2
       incoming-multiplier: 1.2
       message: "&cRồng đã bước vào giai đoạn hủy diệt!"
+
+spawn:
+  enabled: false
+  timezone: Asia/Ho_Chi_Minh
+  times: ['12:00', '20:00']
+  announce-before: 300
+  lifetime: 1800
+  locations: ['world,100,65,200']

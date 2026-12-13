@@ -54,6 +54,7 @@ public final class MobManager implements Listener {
         ThreatManager.reload();
         king.rpgtest.PartySystem.EncounterRewards.reload();
         File f=folder();f.mkdirs();
+        if(!new File(f,"example_world_boss.yml").exists())Main.getPlugin().saveResource("mobs/example_world_boss.yml",false);
         File sample=new File(f,"forest_wolf.yml");
         if(!sample.exists())Main.getPlugin().saveResource("mobs/forest_wolf.yml",false);
         Map<String,MobStats> next=new TreeMap<>(String.CASE_INSENSITIVE_ORDER),types=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
@@ -67,10 +68,11 @@ public final class MobManager implements Listener {
             if(types.containsKey(d.mythic()))throw new IllegalArgumentException("Duplicate mythic-mob "+d.mythic());
             next.put(d.id(),d);types.put(d.mythic(),d);
         }catch(Exception ex){Main.getPlugin().getLogger().warning("Mob config "+file.getName()+": "+ex.getMessage());}
-        defs.clear();defs.putAll(next);byMythic.clear();byMythic.putAll(types);
+        defs.clear();defs.putAll(next);byMythic.clear();byMythic.putAll(types);WorldBossScheduler.reload(defs.values());
         // Existing mobs retain their spawn-time definition; reload applies to future spawns.
         Main.getPlugin().getLogger().info("Loaded "+defs.size()+" RPG mob definitions");
     }
+    public static boolean hasAlive(String id){return active.values().stream().anyMatch(s->s.stats.id().equals(id)&&s.mob.isValid()&&!s.mob.isDead());}
     public static MobStats stats(LivingEntity mob){
         State s=active.get(mob.getUniqueId());
         return s==null?null:s.stats;
@@ -103,6 +105,7 @@ public final class MobManager implements Listener {
     }
     private static void restore(LivingEntity mob){
         if(mob.isDead())return;
+        if(WorldBossScheduler.expired(mob)){mob.remove();return;}
         String id=mob.getPersistentDataContainer().get(key(),PersistentDataType.STRING);
         MobStats d=id==null?null:defs.get(id);
         if(d!=null)bind(mob,d,false);
@@ -116,7 +119,7 @@ public final class MobManager implements Listener {
     @EventHandler public void load(EntitiesLoadEvent e){for(Entity entity:e.getEntities())if(entity instanceof LivingEntity l)restore(l);}
     @EventHandler public void unload(EntitiesUnloadEvent e){for(Entity entity:e.getEntities())remove(entity.getUniqueId());}
     @EventHandler(priority=EventPriority.MONITOR)
-    public void death(EntityDeathEvent e){UUID id=e.getEntity().getUniqueId(); State s=active.get(id); if(s!=null)removeLabel(s); Bukkit.getScheduler().runTask(Main.getPlugin(),()->remove(id));}
+    public void death(EntityDeathEvent e){WorldBossScheduler.death(e.getEntity());UUID id=e.getEntity().getUniqueId(); State s=active.get(id); if(s!=null)removeLabel(s); Bukkit.getScheduler().runTask(Main.getPlugin(),()->remove(id));}
     public static void touch(LivingEntity mob){
         State s=active.get(mob.getUniqueId());
         if(s!=null)s.showUntil=System.currentTimeMillis()+5000;
@@ -125,7 +128,11 @@ public final class MobManager implements Listener {
     public void hit(EntityDamageEvent e){if(e.getFinalDamage()>0&&e.getEntity() instanceof LivingEntity mob)touch(mob);}
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void bossDamage(EntityDamageEvent e){
-        if(e.getEntity() instanceof LivingEntity l)e.setDamage(e.getDamage()*MobBehavior.incoming(l));
+        if(e.getEntity() instanceof LivingEntity l){double damage=e.getDamage()*MobBehavior.incoming(l);e.setDamage(damage);}
+    }
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void bossShield(EntityDamageEvent e){
+        if(e.getEntity() instanceof LivingEntity l&&MobBehavior.absorb(l,e.getFinalDamage()))e.setCancelled(true);
     }
     @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
     public void targetPolicy(EntityTargetLivingEntityEvent e){
@@ -169,9 +176,11 @@ public final class MobManager implements Listener {
         if(s.mob.customName()!=null)s.mob.customName(null);
     }
     private static void tick(){
+        WorldBossScheduler.tick();
         for(State s:new ArrayList<>(active.values())){
             LivingEntity mob=s.mob;
             if(!mob.isValid()||mob.isDead()){remove(mob.getUniqueId());continue;}
+            if(WorldBossScheduler.expired(mob)){mob.remove();remove(mob.getUniqueId());continue;}
             ThreatManager.tick(mob);
             MobBehavior.tick(mob);
             hideOriginalName(s);

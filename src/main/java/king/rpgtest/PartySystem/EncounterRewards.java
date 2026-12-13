@@ -75,7 +75,7 @@ public final class EncounterRewards {
         for(var pair:f.entries.entrySet()){
             Actor a=pair.getKey();Entry e=pair.getValue();if(!e.group.equals(winner))continue;
             Player p=Bukkit.getPlayer(a.account);
-            if(boss&&e.damage>0)owners.add(a.account);
+            if(boss&&e.damage>0&&p==null)owners.add(a.account);
             if(!eligible(p)||!a.equals(actor(p))||!e.group.equals(group(p))||!near(p,mob)||now-e.last>window())continue;
             if(boss)owners.add(a.account);
             recipients.add(p);if(e.damage>highest){highest=e.damage;rep=p;}
@@ -84,6 +84,7 @@ public final class EncounterRewards {
         if(!boss&&killer!=null)rep=killer;
         Result result=new Result(Set.copyOf(owners),List.copyOf(recipients),boss,rep);
         results.put(id,result);
+        if(boss&&winner!=null){String name=rep==null?"nhóm chiến thắng":rep.getName();Bukkit.broadcastMessage("§6World Boss: quyền nhặt đồ thuộc về "+name+(winner.party?" và tổ đội":""));}
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{results.remove(id);fights.remove(id);},200L);
         return result;
     }
