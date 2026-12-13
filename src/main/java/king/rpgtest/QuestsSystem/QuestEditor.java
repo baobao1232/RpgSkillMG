@@ -109,9 +109,34 @@ public final class QuestEditor implements Listener {
         m.button(21,Material.PLAYER_HEAD,"§eChia tiến độ PT",()->{y.set("party.share-kill-progress",!y.getBoolean("party.share-kill-progress"));editor(p,d);},"§7"+y.getBoolean("party.share-kill-progress"));
         m.button(23,Material.TARGET,"§bMục tiêu",()->objectives(p,d),"§7Thêm, sửa, xóa objective");
         m.button(25,Material.CHEST,"§6Phần thưởng",()->rewards(p,d));
+        m.button(31,Material.WRITABLE_BOOK,"§bHội thoại NPC",()->dialogues(p,d));
         m.button(45,Material.BARRIER,"§cHủy bản nháp",()->confirm(p,d));
         m.button(49,Material.EMERALD_BLOCK,"§aLưu và áp dụng",()->save(p,d));
         p.openInventory(m.inv);
+    }
+    private static void dialogues(Player p,Draft d){
+        Menu m=new Menu("Hội thoại nhiệm vụ");
+        int i=10;for(String mode:List.of("offer","progress","complete")){
+            String path="dialog."+mode;
+            m.button(i++,Material.WRITABLE_BOOK,"§e"+switch(mode){case "offer"->"Giao nhiệm vụ";case "progress"->"Nhắc tiến độ";default->"Trả nhiệm vụ";},()->dialogPages(p,d,mode,0),"§7"+d.yaml.getStringList(path).size()+" trang");
+        }
+        m.button(49,Material.ARROW,"Quay lại",()->editor(p,d));p.openInventory(m.inv);
+    }
+    private static void dialogPages(Player p,Draft d,String mode,int page){
+        String path="dialog."+mode;List<String> pages=new ArrayList<>(d.yaml.getStringList(path));
+        int pg=Math.max(0,Math.min(page,Math.max(0,(pages.size()-1)/36)));Menu m=new Menu("Lời thoại "+mode);
+        for(int i=0;i<36&&pg*36+i<pages.size();i++){
+            int index=pg*36+i;
+            m.button(i,Material.PAPER,"§eTrang "+(index+1),()->{
+                Menu detail=new Menu("Chỉnh trang "+(index+1));
+                detail.button(20,Material.WRITABLE_BOOK,"§aSửa nội dung",()->prompt(p,d,"Nhập lời thoại; dùng | để xuống dòng",s->{pages.set(index,s.replace("|","\n"));d.yaml.set(path,pages);},()->dialogPages(p,d,mode,pg)));
+                detail.button(24,Material.BARRIER,"§cXóa trang",()->{pages.remove(index);d.yaml.set(path,pages);dialogPages(p,d,mode,pg);});
+                detail.button(49,Material.ARROW,"Quay lại",()->dialogPages(p,d,mode,pg));p.openInventory(detail.inv);
+            },pages.get(index).split("\\n"));
+        }
+        m.button(45,Material.ARROW,"Trang trước",()->dialogPages(p,d,mode,pg-1));
+        m.button(47,Material.EMERALD,"§aThêm trang",()->{if(pages.size()>=100)return;prompt(p,d,"Nhập lời thoại; dùng | để xuống dòng",s->{pages.add(s.replace("|","\n"));d.yaml.set(path,pages);},()->dialogPages(p,d,mode,(pages.size()-1)/36));});
+        m.button(49,Material.ARROW,"Quay lại",()->dialogues(p,d));m.button(53,Material.ARROW,"Trang sau",()->dialogPages(p,d,mode,pg+1));p.openInventory(m.inv);
     }
     private static void types(Player p,Draft d){
         Menu m=new Menu("Loại nhiệm vụ");int i=0;for(var type:QuestManager.Type.values())m.button(i++,Material.BOOK,"§e"+type,()->{d.yaml.set("type",type.name());editor(p,d);});

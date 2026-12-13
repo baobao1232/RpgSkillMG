@@ -1,0 +1,13 @@
+# Native Paper dialogue. Decoration is an optional resource-pack font glyph, not a replacement screen background.
+portrait:
+  width: 80
+  height: 80
+text:
+  width: 220
+buttons:
+  width: 104
+  columns: 3
+decoration:
+  enabled: false
+  font: "rpgquest:dialog"
+  glyph: "\uE000"

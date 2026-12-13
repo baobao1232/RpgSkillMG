@@ -25,6 +25,8 @@ public final class QuestManager {
     public record Quest(String id,String name,String description,Type type,int level,List<String> classes,List<String> requires,int start,int finish,boolean share,List<Objective> goals,Reward reward){}
     private record Key(UUID account,int character){}
     private static final Map<String,Quest> defs=new TreeMap<>();
+    private static final Map<String,Map<String,List<String>>> dialogues=new HashMap<>();
+    public static List<String> dialogPages(String id,String mode){return dialogues.getOrDefault(id,Map.of()).getOrDefault(mode,List.of());}
     private static final Map<Key,YamlConfiguration> states=new HashMap<>();
     private static final Set<UUID> deaths=new HashSet<>();
     private static final Set<Key> failed=new HashSet<>();
@@ -41,17 +43,18 @@ public final class QuestManager {
         reload();
         QuestArrow.start();
         QuestEditor.start();
+        NPCDialogManager.start();
         Bukkit.getPluginManager().registerEvents(new QuestsGuiListener(),Main.getPlugin());
         ticker=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{
             for(Player p:Bukkit.getOnlinePlayers())if(key(p)!=null)scan(p);
             QuestsGuiListener.markers();
         },20L,20L);
     }
-    public static void shutdown(){QuestEditor.shutdown();QuestArrow.shutdown();if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
+    public static void shutdown(){NPCDialogManager.shutdown();QuestEditor.shutdown();QuestArrow.shutdown();if(ticker!=null)ticker.cancel();QuestsGuiListener.clearMarkers();states.clear();failed.clear();deaths.clear();}
     private static String id(String s){return s==null?"":s.toLowerCase(Locale.ROOT).trim();}
     private static boolean validId(String s){return s.matches("[a-z0-9_-]{1,64}");}
     public static void reload(){
-        Map<String,Quest> next=new TreeMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
+        Map<String,Quest> next=new TreeMap<>();Map<String,Map<String,List<String>>> nextDialogs=new HashMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
         for(File f:files)try{
             YamlConfiguration c=new YamlConfiguration();c.load(f);if(!c.getBoolean("enabled",true))continue;
             String qid=id(c.getString("id",f.getName().replace(".yml","")));if(!validId(qid)||next.containsKey(qid))throw new IllegalArgumentException("invalid/duplicate id");
@@ -67,8 +70,9 @@ public final class QuestManager {
             double money=c.getDouble("rewards.money");if(!Double.isFinite(money)||money<0||money>1e9)throw new IllegalArgumentException("money");
             Reward reward=new Reward(Math.max(0,Math.min(1000000,c.getInt("rewards.exp"))),money,List.copyOf(c.getStringList("rewards.items")),Math.max(0,Math.min(1000,c.getInt("rewards.stat-points"))),Math.max(0,Math.min(1000,c.getInt("rewards.skill-points"))));
             next.put(qid,new Quest(qid,c.getString("name",qid),c.getString("description",""),Type.valueOf(c.getString("type","SIDE").toUpperCase(Locale.ROOT)),Math.max(1,c.getInt("requirements.level",1)),List.copyOf(c.getStringList("requirements.classes")),List.copyOf(c.getStringList("requirements.completed-quests")),c.getInt("npc.start",-1),c.getInt("npc.finish",-1),c.getBoolean("party.share-kill-progress",false),List.copyOf(goals),reward));
+            Map<String,List<String>> pages=new HashMap<>();for(String mode:List.of("offer","progress","complete"))pages.put(mode,List.copyOf(c.getStringList("dialog."+mode)));nextDialogs.put(qid,pages);
         }catch(Exception ex){Main.getPlugin().getLogger().warning("Quest "+f.getName()+": "+ex.getMessage());}
-        defs.clear();defs.putAll(next);
+        defs.clear();defs.putAll(next);dialogues.clear();dialogues.putAll(nextDialogs);
     }
     public static Collection<Quest> definitions(){return Collections.unmodifiableCollection(defs.values());}
     public static Quest get(String id){return defs.get(id(id));}
@@ -92,7 +96,7 @@ public final class QuestManager {
             Files.move(tmp,f.toPath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);return true;
         }catch(IOException ex){failed.add(k);states.remove(k);Main.getPlugin().getLogger().severe("Quest save failed "+f+": "+ex.getMessage());return false;}
     }
-    public static void unload(Player p){QuestArrow.forget(p);states.keySet().removeIf(k->k.account.equals(p.getUniqueId()));failed.removeIf(k->k.account.equals(p.getUniqueId()));}
+    public static void unload(Player p){NPCDialogManager.clear(p);QuestArrow.forget(p);states.keySet().removeIf(k->k.account.equals(p.getUniqueId()));failed.removeIf(k->k.account.equals(p.getUniqueId()));}
     private static String path(Quest q){return "quests."+q.id;}
     private static String cycle(Quest q){
         LocalDate d=LocalDate.now(ZONE);
@@ -195,6 +199,7 @@ public final class QuestManager {
         y.set(path(q)+".status","NEW");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(path(q)+".progress",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
     }
     public static void command(Player p,String[] args){
+        if(args.length>1&&args[1].equalsIgnoreCase("dialogue")){NPCDialogManager.command(p,args);return;}
         if(args.length>1&&Set.of("editor","create","edit").contains(args[1].toLowerCase(Locale.ROOT))){QuestEditor.command(p,args);return;}
         if(args.length==1||args[1].equalsIgnoreCase("list")){QuestsGui.openQuestGUI(p);return;}
         if(args[1].equalsIgnoreCase("reload")&&p.hasPermission("rpgtest.rpg.admin")){reload();p.sendMessage("§aLoaded "+defs.size()+" quests");return;}

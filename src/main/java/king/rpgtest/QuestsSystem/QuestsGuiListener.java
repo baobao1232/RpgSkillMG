@@ -14,8 +14,9 @@ public final class QuestsGuiListener implements Listener {
     private static final Map<Marker,TextDisplay> displays=new HashMap<>();
     @EventHandler public void npc(NPCRightClickEvent e){
         Player p=e.getClicker();int id=e.getNPC().getId();
-        if(QuestManager.definitions().stream().noneMatch(q->q.start()==id||q.finish()==id))return;
-        QuestManager.record(p,QuestManager.Goal.TALK_NPC,Integer.toString(id),1);QuestsGui.open(p,id,0);
+        if(!NPCDialogManager.relevant(id)||!QuestManager.nearNpc(p,id)||!king.rpgtest.PlayerData.PlayerDataManager.canReceiveRpgExp(p)||p.isDead())return;
+        if(e.getNPC().getEntity()==null||king.rpgtest.NPCSystem.CompanionAI.isBot(e.getNPC().getEntity()))return;
+        QuestManager.record(p,QuestManager.Goal.TALK_NPC,Integer.toString(id),1);NPCDialogManager.open(p,e.getNPC());
     }
     @EventHandler(priority=EventPriority.MONITOR) public void death(EntityDeathEvent e){
         var mob=e.getEntity();Player killer=king.rpgtest.PlayerData.LastDamagerTracker.getLastDamager(mob);if(killer==null)killer=mob.getKiller();
