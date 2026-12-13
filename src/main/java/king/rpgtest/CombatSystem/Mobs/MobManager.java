@@ -36,7 +36,9 @@ public final class MobManager implements Listener {
         TextDisplay label;
         long showUntil,lastAttack;
         String lastText="";
-        State(LivingEntity mob,MobStats stats){this.mob=mob;this.stats=stats;}
+        final boolean originalNameVisible;
+        final net.kyori.adventure.text.Component originalName;
+        State(LivingEntity mob,MobStats stats){this.mob=mob;this.stats=stats;this.originalNameVisible=mob.isCustomNameVisible();this.originalName=mob.customName();}
     }
     private static NamespacedKey key(){return new NamespacedKey(Main.getPlugin(),"rpg_mob_id");}
     private static File folder(){return new File(Main.getPlugin().getDataFolder(),"mobs");}
@@ -91,7 +93,9 @@ public final class MobManager implements Listener {
         // Attribute value 0.25 is the reference for 100 SPD.
         if(speed!=null)speed.setBaseValue(.25*d.spd()/100.0);
         mob.getPersistentDataContainer().set(key(),PersistentDataType.STRING,d.id());
-        active.put(mob.getUniqueId(),new State(mob,d));
+        State state=new State(mob,d);
+        active.put(mob.getUniqueId(),state);
+        hideOriginalName(state);
     }
     private static void restore(LivingEntity mob){
         if(mob.isDead())return;
@@ -137,19 +141,23 @@ public final class MobManager implements Listener {
             total+=data.getElementValue(element)*2.0*(1-d.resist(element)/100.0);
         return total;
     }
+    private static void hideOriginalName(State s){
+        if(s.mob.isCustomNameVisible())s.mob.setCustomNameVisible(false);
+        if(s.mob.customName()!=null)s.mob.customName(null);
+    }
+    private static String number(double value){return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();}
     private static void tick(){
-        long now=System.currentTimeMillis();
         for(State s:new ArrayList<>(active.values())){
             LivingEntity mob=s.mob;
             if(!mob.isValid()||mob.isDead()){remove(mob.getUniqueId());continue;}
-            if(!s.stats.alwaysShow()&&now>s.showUntil){removeLabel(s);continue;}
+            hideOriginalName(s);
             Location at=mob.getLocation().add(0,mob.getHeight()+s.stats.labelHeight(),0);
             if(s.label==null||!s.label.isValid()){
                 s.label=at.getWorld().spawn(at,TextDisplay.class,d->{
                     d.addScoreboardTag(TAG);d.setPersistent(false);d.setGravity(false);
                     d.setBillboard(Display.Billboard.CENTER);d.setShadowed(true);d.setSeeThrough(false);
                     d.setDefaultBackground(false);d.setBackgroundColor(Color.fromARGB(0,0,0,0));
-                    d.setViewRange(.75f);d.setTeleportDuration(2);
+                    d.setViewRange(.75f);d.setTeleportDuration(2);d.setLineWidth(240);
                 });s.lastText="";
             }
             if(!s.label.getWorld().equals(at.getWorld())){removeLabel(s);continue;}
@@ -158,13 +166,21 @@ public final class MobManager implements Listener {
             int bars=(int)Math.ceil(15*Math.min(1,Math.max(0,hp/Math.max(1,max))));
             String color=bars>9?"§a":bars>4?"§e":"§c";
             String text=s.stats.rank().color+s.stats.rank().label+"\n§7[Lv."+s.stats.level()+"] §f"+ChatColor.translateAlternateColorCodes('&',s.stats.name())
-                    +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars)+"\n§f"+(int)Math.ceil(hp)+" / "+(int)Math.ceil(max)+" HP";
+                    +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars)+"\n§f"+(int)Math.ceil(hp)+" / "+(int)Math.ceil(max)+" HP"
+                    +"\n§7STR §f"+number(s.stats.str())+" §8| §7AP §f"+number(s.stats.ap())+" §8| §7DEF §f"+number(s.stats.def())
+                    +"\n§7DEX §f"+number(s.stats.dex())+" §8| §7EVA §f"+number(s.stats.eva())
+                    +"\n§7SPD §f"+number(s.stats.spd())+" §8| §7ATKSPD §f"+number(s.stats.atkspd())
+                    +"\n§cFIRE "+number(s.stats.resist("FIRE"))+"% §bICE "+number(s.stats.resist("ICE"))+"%"
+                    +"\n§aPOISON "+number(s.stats.resist("POISON"))+"% §5WILTED "+number(s.stats.resist("WILTED"))+"%";
             if(!text.equals(s.lastText)){s.label.text(LegacyComponentSerializer.legacySection().deserialize(text));s.lastText=text;}
         }
     }
     private static void removeLabel(State s){if(s.label!=null)s.label.remove();s.label=null;}
-    private static void remove(UUID id){State s=active.remove(id);if(s!=null)removeLabel(s);}
-    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values())removeLabel(s);active.clear();}
+    private static void restoreOriginalName(State s){
+        if(!s.mob.isDead()){s.mob.customName(s.originalName);s.mob.setCustomNameVisible(s.originalNameVisible);}
+    }
+    private static void remove(UUID id){State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
+    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();}
     private static LivingEntity look(Player p){
         RayTraceResult ray=p.getWorld().rayTraceEntities(p.getEyeLocation(),p.getEyeLocation().getDirection(),12,.4,
                 entity->entity instanceof LivingEntity l&&l!=p&&stats(l)!=null);

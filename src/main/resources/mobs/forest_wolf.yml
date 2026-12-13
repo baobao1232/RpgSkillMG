@@ -28,4 +28,5 @@ rewards:
   money: "20-50"
 display:
   height: 0.45
-  always-show: false
+  # Full inspect display is now always visible for RPG mobs.
+  always-show: true
