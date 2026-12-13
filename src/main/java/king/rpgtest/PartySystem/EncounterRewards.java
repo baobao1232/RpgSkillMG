@@ -88,6 +88,8 @@ public final class EncounterRewards {
         Bukkit.getScheduler().runTaskLater(Main.getPlugin(),()->{results.remove(id);fights.remove(id);},200L);
         return result;
     }
+    private static final Set<PlayerExpChangeEvent> distributedExp=Collections.newSetFromMap(new IdentityHashMap<>());
+    public static boolean isDistributedExp(PlayerExpChangeEvent event){return distributedExp.contains(event);}
     public static void exp(Result r,LivingEntity mob,MobStats def,int base){
         if(base<=0||r.recipients.isEmpty())return;
         List<Player> players=r.recipients;double bonus=cfg.getDouble("experience.bonus-per-member",.3);if(!Double.isFinite(bonus))bonus=.3;
@@ -101,7 +103,8 @@ public final class EncounterRewards {
             double factor=factors.get(i);if(!Double.isFinite(factor))factor=0;
             int amount=(int)Math.min(Integer.MAX_VALUE,Math.floor(each*Math.max(0,Math.min(1,factor))));
             if(amount<=0)continue;
-            PlayerExpChangeEvent event=new PlayerExpChangeEvent(p,amount);Bukkit.getPluginManager().callEvent(event);
+            PlayerExpChangeEvent event=new PlayerExpChangeEvent(p,amount);distributedExp.add(event);
+            try{Bukkit.getPluginManager().callEvent(event);}finally{distributedExp.remove(event);}
             if(event.getAmount()>0)PlayerDataManager.updatePlayerExpAndLevel(p,event.getAmount());
         }
     }

@@ -77,7 +77,7 @@ public class AnhSangPhuocLanh extends Skill {
 
         // Bắt đầu hồi máu và tạo vòng ánh sáng
         healTask = new BukkitRunnable() {
-            private int duration = initialDuration * skillLevel; // 140 ticks
+            private int duration = initialDuration * skillLevel * 20; // 140 ticks
 
             @Override
             public void run() {
@@ -150,6 +150,7 @@ public class AnhSangPhuocLanh extends Skill {
 
     private void healPlayersInArea(Player originPlayer, double finalRadius, int totalHeal) {
         for (Player partyMember : PartyManager.getPartyMembers(originPlayer)) {
+            if(partyMember.isDead()||!partyMember.getWorld().equals(skillLocation.getWorld()))continue;
             double distance = partyMember.getLocation().distance(skillLocation);
             if (distance <= finalRadius) {
                 HealParticles.createHealParticles(partyMember);

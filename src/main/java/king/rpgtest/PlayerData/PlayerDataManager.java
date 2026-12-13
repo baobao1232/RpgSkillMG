@@ -367,9 +367,16 @@ public class PlayerDataManager {
         writeAccount(account);
     }
 
+    public static boolean canReceiveRpgExp(Player player){
+        if(player==null||player.hasMetadata("NPC")||!player.isOnline())return false;
+        PlayerData data=playerDataCache.get(player.getUniqueId());
+        return data!=null&&data.getCharacters()!=null&&data.getCharacters().get(data.getLastCharacterSelect())!=null;
+    }
     public static void updatePlayerExpAndLevel(Player player, int expToAdd) {
+        if(expToAdd<=0||!canReceiveRpgExp(player))return;
         UUID playerUUID = player.getUniqueId();
         PlayerData playerData = playerDataCache.get(playerUUID);
+        if(playerData==null)return;
 
         // Lấy nhân vật đã chọn từ playerData (sử dụng lastCharacterSelect)
         int selectedCharacterId = playerData.getLastCharacterSelect();
@@ -384,7 +391,7 @@ public class PlayerDataManager {
         characterData.setEXP(characterData.getEXP() + expToAdd);
 
         // Kiểm tra nếu nhân vật đạt đủ điều kiện để lên cấp
-        while (characterData.getEXP() >= characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL()) {
+        while (characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL()>0 && characterData.getEXP() >= characterData.getEXP_REQUIRED_FOR_NEXT_LEVEL()) {
             // Tăng cấp độ của nhân vật
             characterData.setLEVEL(characterData.getLEVEL() + 1);
 

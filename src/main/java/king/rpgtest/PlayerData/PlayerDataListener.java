@@ -211,14 +211,17 @@ public class PlayerDataListener implements Listener {
     @EventHandler
     public void onExpChange(PlayerExpChangeEvent event) {
         Player player = event.getPlayer();
+        if(!PlayerDataManager.canReceiveRpgExp(player)){event.setAmount(0);return;}
         int baseExp = event.getAmount();
+        if(baseExp<=0)return;
+        boolean distributed=king.rpgtest.PartySystem.EncounterRewards.isDistributedExp(event);
 
         // ====== Party share ======
         double sharePercent = 0.10; // 10%
         int expToShare = (int) (baseExp * sharePercent);
 
-        for (Player member : PartyManager.getPartyMembers(player)) {
-            if (!member.equals(player)
+        if(!distributed&&expToShare>0)for (Player member : PartyManager.getPartyMembers(player)) {
+            if (PlayerDataManager.canReceiveRpgExp(member)&&!member.equals(player)
                     && member.getWorld().equals(player.getWorld())
                     && member.getLocation().distance(player.getLocation()) <= 30) {
 
@@ -268,7 +271,7 @@ public class PlayerDataListener implements Listener {
 
             if (activeCampfire != null) {
                 for (Player member : partyMembers) {
-                    if (member.getWorld().equals(activeCampfire.getCampfireEntity().getWorld())
+                    if (PlayerDataManager.canReceiveRpgExp(member)&&(member.equals(player)||!distributed)&&member.getWorld().equals(activeCampfire.getCampfireEntity().getWorld())
                             && member.getLocation().distance(activeCampfire.getCampfireEntity().getLocation()) <= radius) {
 
                         int campfireBonus = (int) (finalExp * 0.20); // +20%
@@ -294,8 +297,9 @@ public class PlayerDataListener implements Listener {
         Player player = event.getPlayer();
         CharacterData playerData = PlayerDataManager.getCharacterData(player);
 
+        if(!PlayerDataManager.canReceiveRpgExp(player)||playerData==null)return;
         // Cập nhật cấp độ của người chơi
-        player.setLevel(playerData.getLEVEL());
+        if(player.getLevel()!=playerData.getLEVEL())player.setLevel(playerData.getLEVEL());
         updateNametag(player);
         // Tính toán EXP yêu cầu cho cấp độ tiếp theo
         int requiredExp = playerData.getExpRequirementForLevel();

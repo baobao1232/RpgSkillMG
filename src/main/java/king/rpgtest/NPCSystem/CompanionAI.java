@@ -80,14 +80,33 @@ public final class CompanionAI implements Listener {
     private static double hp(Player p){return p.getHealth()/Math.max(1,p.getMaxHealth());}
     private static double mp(Player p){CharacterData d=PlayerDataManager.getCharacterData(p);return d==null?1:(double)d.getCURRENTMP()/Math.max(1,d.getMAXMP());}
     private static boolean cast(Player bot,NPCSkillUser u,Skill s){
-        if(s==null||s.getCast()==null||s.getCast().isBlank()||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot)||!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation()))return false;
+        if(s==null||s.getCast()==null||s.getCast().isBlank()||u.getLevel()<s.getLevelRequired()||SkillManager.hasActiveSkill(bot)||SkillManager.isSkillLocked(bot))return false;
+        if(!king.rpgtest.Hook.WorldGuardHook.isPvPEnabled(bot.getLocation())){status.put(bot.getUniqueId(),"BLOCKED: WorldGuard PVP flag");return false;}
         if(!king.rpgtest.ItemSystem.ItemManager.checkAndWarn(bot,bot.getInventory().getItemInMainHand())){status.put(bot.getUniqueId(),"INVALID WEAPON");return false;}
         CharacterData d=u.getCharacterData();int cost=Math.max(0,s.getMana());if(d.getCURRENTMP()<cost)return false;
         Map<String,Long> cd=cooldowns.computeIfAbsent(bot.getUniqueId(),x->new HashMap<>());long now=System.currentTimeMillis();if(cd.getOrDefault(s.getName(),0L)>now)return false;
         d.setCURRENTMP(d.getCURRENTMP()-cost);cd.put(s.getName(),now+1000L*Math.max(1,SkillManager.getCooldownByLevel(bot,s)));
         try{s.use(bot);status.put(bot.getUniqueId(),"CAST "+s.getName());return true;}catch(RuntimeException ex){SkillManager.clearExecution(bot);Main.getPlugin().getLogger().warning("Companion skill "+s.getName()+": "+ex.getMessage());return false;}
     }
-    private static boolean named(Player bot,NPCSkillUser u,String... names){for(String name:names)for(Skill s:NPCClassSkills.getSkillsForClass(u.getClassName()))if(s.getClass().getSimpleName().equals(name)&&cast(bot,u,s))return true;return false;}
+    private static final Map<String,String> SKILL_NAMES=Map.ofEntries(
+        Map.entry("ThanhQuangTriLieu","Thánh Quang Trị Liệu"),
+        Map.entry("AnhSangPhuocLanh","Ánh Sáng Phước Lành"),
+        Map.entry("LoiChucPhucCuaThan","Lời Chúc Phúc Của Thần"),
+        Map.entry("SongAnhSang","Sóng Ánh Sáng"),
+        Map.entry("ThienPhat","Thiên Phạt"),
+        Map.entry("KhieuKhich","Khiêu Khích"),
+        Map.entry("GamRu","Gầm Rú"),
+        Map.entry("TrieuHoiSoi","Triệu Hồi Sói"),
+        Map.entry("TrieuHoiGriffin","Triệu Hồi Griffin"));
+    private static String normalized(String s){return java.text.Normalizer.normalize(ChatColor.stripColor(SkillManager.extractName(s)),java.text.Normalizer.Form.NFC).trim();}
+    private static boolean named(Player bot,NPCSkillUser u,String... names){
+        for(String name:names)for(Skill s:NPCClassSkills.getSkillsForClass(u.getClassName()))
+            if(normalized(s.getName()).equalsIgnoreCase(SKILL_NAMES.getOrDefault(name,name))&&cast(bot,u,s))return true;
+        return false;
+    }
+    public static void castResult(Player p,String result){if(isBot(p))status.put(p.getUniqueId(),result);}
+    public static boolean mayFinishCast(Player p){UUID owner=owners.get(p.getUniqueId());return owner!=null&&owner.equals(PartyManager.getLeaderUUIDByPlayer(p))&&real(Bukkit.getPlayer(owner));}
+
     public static void tick(NPCSkillUser u){
         if(!(u.getEntity() instanceof Player bot))return;
         UUID id=bot.getUniqueId();UUID owner=owners.get(id);UUID leaderId=PartyManager.getLeaderUUIDByPlayer(bot);Player leader=leaderId==null?null:Bukkit.getPlayer(leaderId);
@@ -102,7 +121,14 @@ public final class CompanionAI implements Listener {
         if(now<nextAction.getOrDefault(id,0L))return;
         nextAction.put(id,now+750);
         if(cls.equals("MUCSU")){
-            if(members.stream().anyMatch(p->hp(p)<n("healer.hp-threshold",.65,.1,.95))){stop(bot);if(named(bot,u,"ThanhQuangTriLieu","AnhSangPhuocLanh","ThanhQuang"))return;}
+            if(members.stream().anyMatch(p->hp(p)<n("healer.hp-threshold",.65,.1,.95))){
+                stop(bot);if(named(bot,u,"ThanhQuangTriLieu"))return;
+                Player injured=members.stream().min(Comparator.comparingDouble(CompanionAI::hp)).orElse(leader);
+                boolean areaHeal=NPCClassSkills.getSkillsForClass(cls).stream().anyMatch(s->normalized(s.getName()).equals("Ánh Sáng Phước Lành")&&u.getLevel()>=s.getLevelRequired()&&cooldowns.getOrDefault(id,Collections.emptyMap()).getOrDefault(s.getName(),0L)<=now);
+                if(areaHeal&&!near(bot,injured,1.3)){navigate(bot,injured,1.3);status.put(id,"APPROACH HEAL TARGET");return;}
+                if(areaHeal&&named(bot,u,"AnhSangPhuocLanh"))return;
+                if(!status(bot).startsWith("BLOCKED")&&!status(bot).equals("INVALID WEAPON"))status.put(id,"HEAL WAIT: level / MP / cooldown");return;
+            }
             if(members.stream().anyMatch(p->mp(p)<n("healer.mp-threshold",.4,.1,.9))){stop(bot);if(named(bot,u,"LoiChucPhucCuaThan"))return;}
         }
         if(mob==null){navigate(bot,leader,n("follow.distance",3,2,8));status.put(id,"FOLLOW");return;}
@@ -120,6 +146,6 @@ public final class CompanionAI implements Listener {
             for(Skill s:skills)if(s.getCast()!=null&&!s.getCast().isBlank()&&cast(bot,u,s))return;
         }
         if(near(bot,mob,3)&&bot.hasLineOfSight(mob)&&king.rpgtest.ItemSystem.ItemManager.checkAndWarn(bot,bot.getInventory().getItemInMainHand())){bot.swingMainHand();DamageSystem.dealDamage(bot,mob,0,false,false,1);status.put(id,"ATTACK");}
-        else status.put(id,"WAITING: skill cooldown / range / weapon");
+        else if(!status(bot).startsWith("BLOCKED")&&!status(bot).equals("INVALID WEAPON"))status.put(id,"WAITING: skill cooldown / range / weapon");
     }
 }

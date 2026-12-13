@@ -69,7 +69,7 @@ public class LoiChucPhucCuaThan extends Skill {
     }
 
     private void restoreMana(Player player, Player member, int restoreAmount) {
-        if(member==null||!member.isOnline()||member.isDead()||king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(member.getUniqueId()))return;
+        if(member==null||(!member.isOnline()&&!king.rpgtest.NPCSystem.CompanionAI.isBot(member))||!member.getWorld().equals(player.getWorld())||member.getLocation().distanceSquared(player.getLocation())>400||member.isDead()||king.rpgtest.PlayerDeathSystem.PlayerDeathManager.isPlayerDead(member.getUniqueId()))return;
         CharacterData playerData = PlayerDataManager.getCharacterData(member);
 
         if (playerData == null){
@@ -82,6 +82,7 @@ public class LoiChucPhucCuaThan extends Skill {
         int newMP = (int)Math.min((long)currentMP + restoreAmount, (long)maxMP); // Đảm bảo không vượt quá max mana
         if(newMP<=currentMP)return;
         playerData.setCURRENTMP(newMP);
+        king.rpgtest.PartySystem.EncounterRewards.support(player,member,newMP-currentMP);
         king.rpgtest.CombatSystem.Statistics.CombatStatistics.mana(player,0,newMP-currentMP);
         HealParticles.createHealParticles(member);
         king.rpgtest.effect.CombatHolograms.show(player,member,"mana",newMP-currentMP,null);
