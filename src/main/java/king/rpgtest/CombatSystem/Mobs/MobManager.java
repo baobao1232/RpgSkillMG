@@ -145,7 +145,6 @@ public final class MobManager implements Listener {
         if(s.mob.isCustomNameVisible())s.mob.setCustomNameVisible(false);
         if(s.mob.customName()!=null)s.mob.customName(null);
     }
-    private static String number(double value){return java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();}
     private static void tick(){
         for(State s:new ArrayList<>(active.values())){
             LivingEntity mob=s.mob;
@@ -166,12 +165,7 @@ public final class MobManager implements Listener {
             int bars=(int)Math.ceil(15*Math.min(1,Math.max(0,hp/Math.max(1,max))));
             String color=bars>9?"§a":bars>4?"§e":"§c";
             String text=s.stats.rank().color+s.stats.rank().label+"\n§7[Lv."+s.stats.level()+"] §f"+ChatColor.translateAlternateColorCodes('&',s.stats.name())
-                    +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars)+"\n§f"+(int)Math.ceil(hp)+" / "+(int)Math.ceil(max)+" HP"
-                    +"\n§7STR §f"+number(s.stats.str())+" §8| §7AP §f"+number(s.stats.ap())+" §8| §7DEF §f"+number(s.stats.def())
-                    +"\n§7DEX §f"+number(s.stats.dex())+" §8| §7EVA §f"+number(s.stats.eva())
-                    +"\n§7SPD §f"+number(s.stats.spd())+" §8| §7ATKSPD §f"+number(s.stats.atkspd())
-                    +"\n§cFIRE "+number(s.stats.resist("FIRE"))+"% §bICE "+number(s.stats.resist("ICE"))+"%"
-                    +"\n§aPOISON "+number(s.stats.resist("POISON"))+"% §5WILTED "+number(s.stats.resist("WILTED"))+"%";
+                    +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars);
             if(!text.equals(s.lastText)){s.label.text(LegacyComponentSerializer.legacySection().deserialize(text));s.lastText=text;}
         }
     }
