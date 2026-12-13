@@ -51,6 +51,7 @@ public final class MobManager implements Listener {
         ticker=Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),MobManager::tick,2L,2L);
     }
     public static void reload(){
+        ThreatManager.reload();
         File f=folder();f.mkdirs();
         File sample=new File(f,"forest_wolf.yml");
         if(!sample.exists())Main.getPlugin().saveResource("mobs/forest_wolf.yml",false);
@@ -96,6 +97,7 @@ public final class MobManager implements Listener {
         State state=new State(mob,d);
         active.put(mob.getUniqueId(),state);
         hideOriginalName(state);
+        ThreatManager.bind(mob);
     }
     private static void restore(LivingEntity mob){
         if(mob.isDead())return;
@@ -119,6 +121,16 @@ public final class MobManager implements Listener {
     }
     @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
     public void hit(EntityDamageEvent e){if(e.getFinalDamage()>0&&e.getEntity() instanceof LivingEntity mob)touch(mob);}
+    @EventHandler(priority=EventPriority.HIGHEST,ignoreCancelled=true)
+    public void protectReturning(EntityDamageEvent e){
+        if(e.getEntity() instanceof LivingEntity l&&ThreatManager.returning(l))e.setCancelled(true);
+    }
+    @EventHandler(priority=EventPriority.MONITOR,ignoreCancelled=true)
+    public void threatHit(EntityDamageByEntityEvent e){
+        // CUSTOM synthetic events are recorded after validation by DamageSystem.
+        if(e.getCause()!=EntityDamageEvent.DamageCause.CUSTOM&&e.getEntity() instanceof LivingEntity l)
+            ThreatManager.damage(e.getDamager(),l,e.getFinalDamage());
+    }
     @EventHandler(priority=EventPriority.HIGH,ignoreCancelled=true)
     public void melee(EntityDamageByEntityEvent e){
         if(!(e.getDamager() instanceof LivingEntity mob)||!(e.getEntity() instanceof Player victim))return;
@@ -149,6 +161,7 @@ public final class MobManager implements Listener {
         for(State s:new ArrayList<>(active.values())){
             LivingEntity mob=s.mob;
             if(!mob.isValid()||mob.isDead()){remove(mob.getUniqueId());continue;}
+            ThreatManager.tick(mob);
             hideOriginalName(s);
             Location at=mob.getLocation().add(0,mob.getHeight()+s.stats.labelHeight(),0);
             if(s.label==null||!s.label.isValid()){
@@ -166,6 +179,8 @@ public final class MobManager implements Listener {
             String color=bars>9?"§a":bars>4?"§e":"§c";
             String text=s.stats.rank().color+s.stats.rank().label+"\n§7[Lv."+s.stats.level()+"] §f"+ChatColor.translateAlternateColorCodes('&',s.stats.name())
                     +"\n"+color+"▮".repeat(bars)+"§8"+"▮".repeat(15-bars);
+            String target=ThreatManager.targetName(mob);
+            if(target!=null)text+="\n§c⚔ Target: "+target;
             if(!text.equals(s.lastText)){s.label.text(LegacyComponentSerializer.legacySection().deserialize(text));s.lastText=text;}
         }
     }
@@ -173,8 +188,8 @@ public final class MobManager implements Listener {
     private static void restoreOriginalName(State s){
         if(!s.mob.isDead()){s.mob.customName(s.originalName);s.mob.setCustomNameVisible(s.originalNameVisible);}
     }
-    private static void remove(UUID id){State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
-    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();}
+    private static void remove(UUID id){ThreatManager.remove(id);State s=active.remove(id);if(s!=null){removeLabel(s);restoreOriginalName(s);}}
+    public static void shutdown(){if(ticker!=null)ticker.cancel();ticker=null;for(State s:active.values()){removeLabel(s);restoreOriginalName(s);}active.clear();ThreatManager.shutdown();}
     private static LivingEntity look(Player p){
         RayTraceResult ray=p.getWorld().rayTraceEntities(p.getEyeLocation(),p.getEyeLocation().getDirection(),12,.4,
                 entity->entity instanceof LivingEntity l&&l!=p&&stats(l)!=null);
@@ -194,6 +209,7 @@ public final class MobManager implements Listener {
                 var spawned=type.spawn(BukkitAdapter.adapt(p.getLocation().add(p.getLocation().getDirection().multiply(2))),1.0);
                 p.sendMessage(spawned==null?"§cSpawn thất bại.":"§aĐã spawn "+d.id());
             }
+            case "threat", "reset" -> ThreatManager.command(p,look(p),args);
             case "inspect" -> {
                 LivingEntity mob=look(p);if(mob==null){p.sendMessage("§cHãy nhìn vào quái RPG.");return;}
                 MobStats d=stats(mob);touch(mob);
@@ -207,7 +223,7 @@ public final class MobManager implements Listener {
                 if(d==null){p.sendMessage("§c/rpg mob edit <id>");return;}
                 openEdit(p,d.id());
             }
-            default -> p.sendMessage("§e/rpg mob <list|spawn|inspect|edit|reload>");
+            default -> p.sendMessage("§e/rpg mob <list|spawn|inspect|edit|reload|threat|reset>");
         }
     }
     private static final String[] FIELDS={"HP","STR","AP","DEF","DEX","EVA","SPD","ATKSPD"};

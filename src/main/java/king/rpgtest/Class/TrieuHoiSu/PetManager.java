@@ -13,6 +13,10 @@ public class PetManager {
 
     private static final Map<UUID, List<LivingEntity>> pets = new HashMap<>();
 
+    public static Player ownerOf(LivingEntity pet){
+        for(var entry:pets.entrySet())if(entry.getValue().contains(pet))return org.bukkit.Bukkit.getPlayer(entry.getKey());
+        return null;
+    }
     public static void addPet(Player player, LivingEntity pet) {
         UUID uid = player.getUniqueId();
         pets.putIfAbsent(uid, new ArrayList<>());

@@ -110,6 +110,7 @@ public class DamageSystem {
 
         double finalDamage = fakeEvent.getDamage();
         if (!Double.isFinite(finalDamage) || finalDamage <= 0 || target.isDead()) return 0;
+        king.rpgtest.CombatSystem.Mobs.ThreatManager.damage(damager,target,finalDamage);
         LastDamagerTracker.setLastDamager(target, damager);
         double newHealth = Math.max(0, target.getHealth() - finalDamage);
         if(target instanceof Player victim && king.rpgtest.PlayerDeathSystem.PlayerDeathListener.preventLethal(victim,damager,newHealth))return (int)Math.min(Integer.MAX_VALUE,finalDamage);

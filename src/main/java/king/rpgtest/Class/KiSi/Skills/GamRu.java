@@ -74,13 +74,16 @@ public class GamRu extends Skill {
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0,0,0, 0);
         SkillManager.itemdisplaySkill(player, null, Material.PAPER, 2815, 2821, 4, 90,0,0,0);
         // Tạo task cưỡng chế di chuyển trong 3 giây
+        for(LivingEntity entity:nearbyEntities)
+            king.rpgtest.CombatSystem.Mobs.ThreatManager.taunt(player,entity,cuongcheTime);
+
         new BukkitRunnable() {
             long endTime = System.currentTimeMillis() + (cuongcheTime * 1000); // 3 giây
 
             @Override
             public void run() {
 
-                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                if (!player.isOnline() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     deactivateSkill(player);
                     cancel(); // Hủy runnable nếu caster đã chết
                     return;
@@ -93,7 +96,7 @@ public class GamRu extends Skill {
                         if (!entity.isDead()) {
                             // Nếu là mob (quái), chuyển mục tiêu sang player
                             if (entity instanceof Mob) {
-                                ((Mob) entity).setTarget(player);
+                                if(!king.rpgtest.CombatSystem.Mobs.ThreatManager.manages(entity))((Mob) entity).setTarget(player);
                             } else {
                                 // Tính toán vector hướng đến player và kéo entity về phía player
                                 Vector direction = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();

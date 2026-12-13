@@ -1,0 +1,20 @@
+# Only configured RPG mobs with Bukkit Mob AI participate.
+enabled: true
+chase-range: 30
+return-to-spawn: true
+heal-on-reset: true
+target-switch-threshold: 1.15
+heal-multiplier: 0.5
+taunt:
+  multiplier: 1.2
+shield-hit-bonus-multiplier: 1.0
+class-multiplier:
+  KISI: 3.0
+  KIEMKHACH: 1.0
+  XATHU: 0.8
+  PHAPSUNGUYENTO: 1.0
+  THUATSI: 1.0
+  MUCSU: 1.0
+  NHACCONG: 0.7
+  TRIEUHOISU: 1.0
+  NEWBIE: 1.0

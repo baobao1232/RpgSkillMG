@@ -273,7 +273,7 @@ public class ThanhQuang extends Skill {
                             Player partyMember = (Player) livingEntity;
 
                             // Áp dụng hồi máu cho thành viên
-                            partyMember.setHealth(partyMember.getHealth() + healAmount);
+                            king.rpgtest.CombatSystem.Mobs.ThreatManager.heal(player,partyMember,healAmount);
                             PlayerDataManager.showHologram(partyMember, "buff", healAmount);
                             // Hiển thị hiệu ứng hồi máu
                             HealParticles.createHealParticles(partyMember);

@@ -83,12 +83,15 @@ public class KhieuKhich extends Skill {
 
         SkillManager.itemdisplaySkill(player,null, Material.PAPER, 2182, 2186, 2, 0, 0, 0, 0);
 
+        for(LivingEntity entity:nearbyEntities)
+            king.rpgtest.CombatSystem.Mobs.ThreatManager.taunt(player,entity,cuongcheTime);
+
         new BukkitRunnable() {
             long endTime = System.currentTimeMillis() + (cuongcheTime * 1000);
 
             @Override
             public void run() {
-                if (PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
+                if (!player.isOnline() || PlayerDeathManager.isPlayerDead(player.getUniqueId())) {
                     deactivateSkill(player);
                     cancel();
                     return;
@@ -103,7 +106,7 @@ public class KhieuKhich extends Skill {
                     if (!entity.isDead()) {
                         // Mob sẽ bị cưỡng chế tấn công player
                         if (entity instanceof Mob mob) {
-                            mob.setTarget(player);
+                            if(!king.rpgtest.CombatSystem.Mobs.ThreatManager.manages(mob))mob.setTarget(player);
                         } else {
                             // Player hoặc các entity khác thì kéo về phía caster
                             Vector dir = player.getLocation().toVector().subtract(entity.getLocation().toVector()).normalize();
