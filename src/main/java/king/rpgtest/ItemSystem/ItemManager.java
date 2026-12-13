@@ -1038,7 +1038,9 @@ public class ItemManager {
             return null;
         }
 
-        return loadItemFromFileRecursive(itemsFolder, fileName);
+        ItemStack result = loadItemFromFileRecursive(itemsFolder, fileName);
+        if (result == null) plugin.getLogger().warning("Item not found: " + fileName);
+        return result;
     }
 
     public ItemStack loadItemFromFileWithNameForGiamDinh(String fileName) {
@@ -1048,7 +1050,9 @@ public class ItemManager {
             return null;
         }
 
-        return loadItemFromFileRecursiveForGiamDinh(itemsFolder, fileName);
+        ItemStack result = loadItemFromFileRecursiveForGiamDinh(itemsFolder, fileName);
+        if (result == null) plugin.getLogger().warning("Item not found for identification: " + fileName);
+        return result;
     }
 
     private ItemStack loadItemFromFileRecursive(File folder, String fileName) {
@@ -1063,14 +1067,12 @@ public class ItemManager {
                     }
                 } else if (file.getName().equalsIgnoreCase(fileName + ".yml")) {
                     // Nếu là tệp YAML có tên khớp, load item từ tệp này và trả về
-                    plugin.getLogger().info("Found file: " + file.getAbsolutePath());
                     return loadItemFromFile(file);
                 }
             }
         }
 
         // Trả về null nếu không tìm thấy tệp YAML phù hợp
-        plugin.getLogger().info("1: File not found: " + fileName);
         return null;
     }
 
@@ -1086,14 +1088,12 @@ public class ItemManager {
                     }
                 } else if (file.getName().equalsIgnoreCase(fileName + ".yml")) {
                     // Nếu là tệp YAML có tên khớp, load item từ tệp này và trả về
-                    plugin.getLogger().info("Found file: " + file.getAbsolutePath());
                     return loadLoreGiamDinh(file);
                 }
             }
         }
 
         // Trả về null nếu không tìm thấy tệp YAML phù hợp
-        plugin.getLogger().info("2 File not found: " + fileName);
         return null;
     }
 
