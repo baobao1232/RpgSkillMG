@@ -41,7 +41,7 @@ public final class NPCDialogManager {
         return QuestManager.definitions().stream().filter(q->{
             String s=QuestManager.status(p,q);
             if(s.equals("NEW"))return q.start()==npc&&QuestManager.eligible(p,q);
-            return s.equals("ACTIVE")&&(q.start()==npc||q.finish()==npc);
+            return s.equals("ACTIVE")&&(q.start()==npc||q.finish()==npc||QuestManager.activeGoals(p,q).stream().anyMatch(o->o.type()==QuestManager.Goal.TALK_NPC&&o.target().equals(Integer.toString(npc))));
         }).sorted(Comparator.<QuestManager.Quest>comparingInt(q->QuestManager.ready(p,q)&&q.finish()==npc?0:QuestManager.status(p,q).equals("NEW")?1:2).thenComparing(QuestManager.Quest::id)).toList();
     }
     public static void open(Player p,NPC npc){
@@ -67,7 +67,7 @@ public final class NPCDialogManager {
         return "";
     }
     private static String progress(Player p,QuestManager.Quest q){
-        List<String> rows=new ArrayList<>();for(var o:q.goals())rows.add(o.label()+": "+QuestManager.progress(p,q,o)+"/"+o.amount());return String.join("\n",rows);
+        List<String> rows=new ArrayList<>();for(var o:QuestManager.currentGoals(p,q))rows.add(o.label()+": "+QuestManager.progress(p,q,o)+"/"+o.amount());return String.join("\n",rows);
     }
     private static String replace(String text,Player p,NPC npc,QuestManager.Quest q){
         String result=text.replace("{player}",p.getName()).replace("{npc}",npc.getName());
@@ -76,6 +76,7 @@ public final class NPCDialogManager {
     }
     private static List<String> pages(Player p,NPC npc,QuestManager.Quest q,String mode){
         List<String> list=q==null?npcPages(npc.getId()):QuestManager.dialogPages(q.id(),mode);
+        if(q!=null&&mode.equals("progress")){var st=QuestManager.currentStage(p,q);if(st!=null&&!st.dialogue().isEmpty())list=st.dialogue();}
         if(!list.isEmpty())return list;
         return List.of(switch(mode){
             case "offer"->q.description().isBlank()?"Ta có nhiệm vụ dành cho con.":q.description();

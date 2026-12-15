@@ -107,7 +107,7 @@ public final class QuestEditor implements Listener {
         m.button(19,Material.VILLAGER_SPAWN_EGG,"§eNPC giao",()->npcs(p,d,"npc.start",0),"§7"+y.getInt("npc.start",-1));
         m.button(20,Material.VILLAGER_SPAWN_EGG,"§eNPC trả",()->npcs(p,d,"npc.finish",0),"§7"+y.getInt("npc.finish",-1));
         m.button(21,Material.PLAYER_HEAD,"§eChia tiến độ PT",()->{y.set("party.share-kill-progress",!y.getBoolean("party.share-kill-progress"));editor(p,d);},"§7"+y.getBoolean("party.share-kill-progress"));
-        m.button(23,Material.TARGET,"§bMục tiêu",()->objectives(p,d),"§7Thêm, sửa, xóa objective");
+        m.button(23,Material.TARGET,"§bStage & Objective",()->stages(p,d),"§7Thêm, sửa, sắp xếp Stage");
         m.button(25,Material.CHEST,"§6Phần thưởng",()->rewards(p,d));
         m.button(31,Material.WRITABLE_BOOK,"§bHội thoại NPC",()->dialogues(p,d));
         m.button(45,Material.BARRIER,"§cHủy bản nháp",()->confirm(p,d));
@@ -152,28 +152,63 @@ public final class QuestEditor implements Listener {
         m.button(51,Material.PAPER,"Nhập ID",()->prompt(p,d,"Nhập ID Citizens (-1 = không gắn)",s->d.yaml.set(path,integer(s,-1,Integer.MAX_VALUE)),()->editor(p,d)));
         m.button(53,Material.ARROW,"Trang sau",()->npcs(p,d,path,pg+1));p.openInventory(m.inv);
     }
-    private static Set<String> goals(Draft d){var sec=d.yaml.getConfigurationSection("objectives");return sec==null?Set.of():sec.getKeys(false);}
-    private static void objectives(Player p,Draft d){
-        Menu m=new Menu("Mục tiêu nhiệm vụ");int i=0;
-        for(String key:goals(d)){String path="objectives."+key;m.button(i++,Material.PAPER,"§e"+key,()->objective(p,d,key),"§7"+d.yaml.getString(path+".type"),"§7"+d.yaml.getString(path+".target")+" x"+d.yaml.getInt(path+".amount",1));}
-        m.button(47,Material.EMERALD,"§aThêm mục tiêu",()->{
-            if(goals(d).size()>=32){p.sendMessage("§cTối đa 32 mục tiêu.");return;}
-            prompt(p,d,"Nhập ID mục tiêu",s->{String key=id(s);if(!valid(key)||goals(d).contains(key))throw new IllegalArgumentException("ID không hợp lệ/trùng");String path="objectives."+key;d.yaml.set(path+".type","KILL_MOB");d.yaml.set(path+".target","*");d.yaml.set(path+".amount",1);d.yaml.set(path+".label",key);},()->objectives(p,d));
-        });
+    private static List<String> stageOrder(Draft d){
+        var sec=d.yaml.getConfigurationSection("stages");if(sec==null)return new ArrayList<>();
+        List<String> order=new ArrayList<>(d.yaml.getStringList("stage-order"));if(order.isEmpty())order.addAll(sec.getKeys(false));return order;
+    }
+    private static void stages(Player p,Draft d){
+        Menu m=new Menu("Stage Editor");List<String> order=stageOrder(d);
+        if(order.isEmpty()){
+            m.button(10,Material.BOOK,"§eMục tiêu kiểu cũ",()->objectives(p,d,"objectives"),"§7Không tự chuyển stage");
+            m.button(13,Material.EMERALD,"§aChuyển sang Stage Engine",()->{
+                var old=d.yaml.getConfigurationSection("objectives");
+                if(old!=null)for(var entry:old.getValues(true).entrySet())if(!(entry.getValue() instanceof org.bukkit.configuration.ConfigurationSection))d.yaml.set("stages.stage_1.objectives."+entry.getKey(),entry.getValue());
+                d.yaml.set("stages.stage_1.name","Giai đoạn 1");d.yaml.set("stages.stage_1.mode","ALL");
+                d.yaml.set("stage-order",List.of("stage_1"));d.yaml.set("objectives",null);d.yaml.set("completion.automatic",true);stages(p,d);
+            });
+        }else{
+            for(int i=0;i<order.size()&&i<32;i++){String key=order.get(i);String root="stages."+key;
+                m.button(i,Material.BOOK,"§e"+(i+1)+". "+d.yaml.getString(root+".name",key),()->stage(p,d,key),"§7"+d.yaml.getString(root+".mode","ALL"),"§7"+goals(d,root+".objectives").size()+" mục tiêu");}
+            m.button(47,Material.EMERALD,"§aThêm Stage",()->{if(order.size()>=32)return;prompt(p,d,"Nhập ID Stage",v->{String key=id(v);if(!valid(key)||order.contains(key))throw new IllegalArgumentException("ID không hợp lệ/trùng");d.yaml.set("stages."+key+".name",key);d.yaml.set("stages."+key+".mode","ALL");order.add(key);d.yaml.set("stage-order",order);},()->stages(p,d));});
+            m.button(51,Material.LEVER,"§eTự trao thưởng khi hết Stage",()->{d.yaml.set("completion.automatic",!d.yaml.getBoolean("completion.automatic",true));stages(p,d);},"§7"+d.yaml.getBoolean("completion.automatic",true));
+            m.button(52,Material.PAPER,"§eThông báo END",()->prompt(p,d,"Nhập thông báo hoàn thành",v->d.yaml.set("completion.message",v),()->stages(p,d)));
+        }
         m.button(49,Material.ARROW,"Quay lại",()->editor(p,d));p.openInventory(m.inv);
     }
-    private static void objective(Player p,Draft d,String key){
-        String path="objectives."+key;Menu m=new Menu("Objective: "+key);
-        m.button(10,Material.TARGET,"§eLoại",()->{Menu types=new Menu("Chọn loại mục tiêu");int i=0;for(var goal:QuestManager.Goal.values())types.button(i++,Material.PAPER,"§e"+goal,()->{d.yaml.set(path+".type",goal.name());objective(p,d,key);});types.button(49,Material.ARROW,"Quay lại",()->objective(p,d,key));p.openInventory(types.inv);},"§7"+d.yaml.getString(path+".type"));
-        m.button(12,Material.NAME_TAG,"§eTarget",()->prompt(p,d,"Nhập ID mob/item/quest/NPC, hoặc world,x,y,z,radius",s->d.yaml.set(path+".target",s),()->objective(p,d,key)),"§7"+d.yaml.getString(path+".target"));
-        m.button(14,Material.PAPER,"§eSố lượng",()->prompt(p,d,"Nhập số lượng",s->d.yaml.set(path+".amount",integer(s,1,1000000)),()->objective(p,d,key)),"§7"+d.yaml.getInt(path+".amount",1));
-        m.button(16,Material.WRITABLE_BOOK,"§eMô tả",()->prompt(p,d,"Nhập mô tả mục tiêu",s->d.yaml.set(path+".label",s),()->objective(p,d,key)),"§7"+d.yaml.getString(path+".label"));
-        m.button(21,Material.COMPASS,"§aLấy vị trí hiện tại",()->{Location l=p.getLocation();d.yaml.set(path+".type","VISIT_LOCATION");d.yaml.set(path+".target",l.getWorld().getName()+","+l.getBlockX()+","+l.getBlockY()+","+l.getBlockZ()+",3");objective(p,d,key);});
-        m.button(23,Material.CHEST,"§aLấy ID item trên tay",()->{String def=ItemInstance.definition(p.getInventory().getItemInMainHand());if(def==null){p.sendMessage("§cKhông có item RPG.");return;}d.yaml.set(path+".target",def.replaceFirst("(?i)\\.yml$",""));objective(p,d,key);});
-        m.button(30,Material.COMPASS,"§aĐặt điểm chỉ đường tại đây",()->{Location l=p.getLocation();d.yaml.set(path+".waypoint",l.getWorld().getName()+","+l.getX()+","+l.getY()+","+l.getZ());objective(p,d,key);},"§7"+d.yaml.getString(path+".waypoint","Chưa đặt"));
-        m.button(32,Material.PAPER,"§eNhập điểm chỉ đường",()->prompt(p,d,"Nhập world,x,y,z hoặc - để xóa",v->{if(v.equals("-")){d.yaml.set(path+".waypoint",null);return;}String[] a=v.split(",");if(a.length!=4||Bukkit.getWorld(a[0])==null)throw new IllegalArgumentException("World hoặc tọa độ không hợp lệ");for(int i=1;i<4;i++)if(!Double.isFinite(Double.parseDouble(a[i])))throw new IllegalArgumentException("Tọa độ không hợp lệ");d.yaml.set(path+".waypoint",v);},()->objective(p,d,key)));
-        m.button(45,Material.BARRIER,"§cXóa mục tiêu",()->{Menu c=new Menu("Xác nhận xóa mục tiêu");c.button(22,Material.RED_WOOL,"§cXóa "+key,()->{d.yaml.set(path,null);objectives(p,d);});c.button(49,Material.ARROW,"Hủy",()->objective(p,d,key));p.openInventory(c.inv);});
-        m.button(49,Material.ARROW,"Quay lại",()->objectives(p,d));p.openInventory(m.inv);
+    private static void stage(Player p,Draft d,String key){
+        String root="stages."+key;Menu m=new Menu("Stage: "+key);List<String> order=stageOrder(d);
+        field(m,10,Material.NAME_TAG,"Tên Stage",p,d,root+".name","Nhập tên Stage",v->d.yaml.set(root+".name",v));
+        m.button(12,Material.LEVER,"§eChế độ",()->{var values=QuestManager.StageMode.values();var current=QuestManager.StageMode.valueOf(d.yaml.getString(root+".mode","ALL"));d.yaml.set(root+".mode",values[(current.ordinal()+1)%values.length].name());stage(p,d,key);},"§7"+d.yaml.getString(root+".mode","ALL"),"§7ALL / ANY / SEQUENTIAL");
+        m.button(14,Material.TARGET,"§aMục tiêu",()->objectives(p,d,root+".objectives"));
+        m.button(16,Material.WRITABLE_BOOK,"§eHội thoại Stage",()->prompt(p,d,"Nhập lời thoại; | phân cách trang; - để xóa",v->d.yaml.set(root+".dialogue",v.equals("-")?List.of():Arrays.asList(v.split("\\|"))),()->stage(p,d,key)));
+        m.button(22,Material.PAPER,"§eThông báo hoàn thành Stage",()->prompt(p,d,"Nhập thông báo",v->d.yaml.set(root+".complete-message",v),()->stage(p,d,key)));
+        for(int slot:new int[]{27,35})m.button(slot,Material.ARROW,slot==27?"§eĐưa lên":"§eĐưa xuống",()->{int i=order.indexOf(key),j=i+(slot==27?-1:1);if(j>=0&&j<order.size()){Collections.swap(order,i,j);d.yaml.set("stage-order",order);}stages(p,d);});
+        m.button(31,Material.BOOK,"§eSao chép Stage",()->{if(order.size()>=32)return;prompt(p,d,"Nhập ID Stage mới",v->{String dest=id(v);if(!valid(dest)||order.contains(dest))throw new IllegalArgumentException("ID không hợp lệ/trùng");var sec=d.yaml.getConfigurationSection(root);for(var entry:sec.getValues(true).entrySet())if(!(entry.getValue() instanceof org.bukkit.configuration.ConfigurationSection))d.yaml.set("stages."+dest+"."+entry.getKey(),entry.getValue());order.add(dest);d.yaml.set("stage-order",order);},()->stages(p,d));});
+        m.button(45,Material.BARRIER,"§cXóa Stage",()->{if(order.size()<=1){p.sendMessage("§cPhải giữ ít nhất một Stage.");return;}Menu c=new Menu("Xác nhận xóa Stage");c.button(22,Material.RED_WOOL,"§cXóa "+key,()->{d.yaml.set(root,null);order.remove(key);d.yaml.set("stage-order",order);stages(p,d);});c.button(49,Material.ARROW,"Hủy",()->stage(p,d,key));p.openInventory(c.inv);});
+        m.button(49,Material.ARROW,"Quay lại",()->stages(p,d));p.openInventory(m.inv);
+    }
+    private static Set<String> goals(Draft d,String base){var sec=d.yaml.getConfigurationSection(base);return sec==null?Set.of():sec.getKeys(false);}
+    private static void objectives(Player p,Draft d,String base){
+        Menu m=new Menu("Mục tiêu nhiệm vụ");int i=0;
+        for(String key:goals(d,base)){String path=base+"."+key;m.button(i++,Material.PAPER,"§e"+key,()->objective(p,d,base,key),"§7"+d.yaml.getString(path+".type"),"§7"+d.yaml.getString(path+".target")+" x"+d.yaml.getInt(path+".amount",1));}
+        m.button(47,Material.EMERALD,"§aThêm mục tiêu",()->{
+            if(goals(d,base).size()>=32){p.sendMessage("§cTối đa 32 mục tiêu.");return;}
+            prompt(p,d,"Nhập ID mục tiêu",s->{String key=id(s);if(!valid(key)||goals(d,base).contains(key))throw new IllegalArgumentException("ID không hợp lệ/trùng");String path=base+"."+key;d.yaml.set(path+".type","KILL_MOB");d.yaml.set(path+".target","*");d.yaml.set(path+".amount",1);d.yaml.set(path+".label",key);},()->objectives(p,d,base));
+        });
+        m.button(49,Material.ARROW,"Quay lại",()->stages(p,d));p.openInventory(m.inv);
+    }
+    private static void objective(Player p,Draft d,String base,String key){
+        String path=base+"."+key;Menu m=new Menu("Objective: "+key);
+        m.button(10,Material.TARGET,"§eLoại",()->{Menu types=new Menu("Chọn loại mục tiêu");int i=0;for(var goal:QuestManager.Goal.values())types.button(i++,Material.PAPER,"§e"+goal,()->{d.yaml.set(path+".type",goal.name());objective(p,d,base,key);});types.button(49,Material.ARROW,"Quay lại",()->objective(p,d,base,key));p.openInventory(types.inv);},"§7"+d.yaml.getString(path+".type"));
+        m.button(12,Material.NAME_TAG,"§eTarget",()->prompt(p,d,"Nhập ID mob/item/quest/NPC, hoặc world,x,y,z,radius",s->d.yaml.set(path+".target",s),()->objective(p,d,base,key)),"§7"+d.yaml.getString(path+".target"));
+        m.button(14,Material.PAPER,"§eSố lượng",()->prompt(p,d,"Nhập số lượng",s->d.yaml.set(path+".amount",integer(s,1,1000000)),()->objective(p,d,base,key)),"§7"+d.yaml.getInt(path+".amount",1));
+        m.button(16,Material.WRITABLE_BOOK,"§eMô tả",()->prompt(p,d,"Nhập mô tả mục tiêu",s->d.yaml.set(path+".label",s),()->objective(p,d,base,key)),"§7"+d.yaml.getString(path+".label"));
+        m.button(21,Material.COMPASS,"§aLấy vị trí hiện tại",()->{Location l=p.getLocation();d.yaml.set(path+".type","VISIT_LOCATION");d.yaml.set(path+".target",l.getWorld().getName()+","+l.getBlockX()+","+l.getBlockY()+","+l.getBlockZ()+",3");objective(p,d,base,key);});
+        m.button(23,Material.CHEST,"§aLấy ID item trên tay",()->{String def=ItemInstance.definition(p.getInventory().getItemInMainHand());if(def==null){p.sendMessage("§cKhông có item RPG.");return;}d.yaml.set(path+".target",def.replaceFirst("(?i)\\.yml$",""));objective(p,d,base,key);});
+        m.button(30,Material.COMPASS,"§aĐặt điểm chỉ đường tại đây",()->{Location l=p.getLocation();d.yaml.set(path+".waypoint",l.getWorld().getName()+","+l.getX()+","+l.getY()+","+l.getZ());objective(p,d,base,key);},"§7"+d.yaml.getString(path+".waypoint","Chưa đặt"));
+        m.button(32,Material.PAPER,"§eNhập điểm chỉ đường",()->prompt(p,d,"Nhập world,x,y,z hoặc - để xóa",v->{if(v.equals("-")){d.yaml.set(path+".waypoint",null);return;}String[] a=v.split(",");if(a.length!=4||Bukkit.getWorld(a[0])==null)throw new IllegalArgumentException("World hoặc tọa độ không hợp lệ");for(int i=1;i<4;i++)if(!Double.isFinite(Double.parseDouble(a[i])))throw new IllegalArgumentException("Tọa độ không hợp lệ");d.yaml.set(path+".waypoint",v);},()->objective(p,d,base,key)));
+        m.button(45,Material.BARRIER,"§cXóa mục tiêu",()->{Menu c=new Menu("Xác nhận xóa mục tiêu");c.button(22,Material.RED_WOOL,"§cXóa "+key,()->{d.yaml.set(path,null);objectives(p,d,base);});c.button(49,Material.ARROW,"Hủy",()->objective(p,d,base,key));p.openInventory(c.inv);});
+        m.button(49,Material.ARROW,"Quay lại",()->objectives(p,d,base));p.openInventory(m.inv);
     }
     private static void rewards(Player p,Draft d){
         Menu m=new Menu("Phần thưởng");var y=d.yaml;
@@ -189,12 +224,12 @@ public final class QuestEditor implements Listener {
     private static void save(Player p,Draft d){
         if(!admin(p)||drafts.get(p.getUniqueId())!=d)return;
         try{
-            var y=d.yaml;if(goals(d).isEmpty()||goals(d).size()>32)throw new IllegalArgumentException("Cần 1-32 mục tiêu");
+            var y=d.yaml;List<String> bases=new ArrayList<>();List<String> order=stageOrder(d);if(order.isEmpty())bases.add("objectives");else for(String stage:order){if(!valid(stage))throw new IllegalArgumentException("Stage ID");QuestManager.StageMode.valueOf(y.getString("stages."+stage+".mode","ALL"));bases.add("stages."+stage+".objectives");}for(String base:bases)if(goals(d,base).isEmpty()||goals(d,base).size()>32)throw new IllegalArgumentException("Mỗi Stage cần 1-32 mục tiêu");
             QuestManager.Type.valueOf(y.getString("type","SIDE"));
             for(String path:List.of("npc.start","npc.finish")){int npc=y.getInt(path,-1);if(npc>=0&&CitizensAPI.getNPCRegistry().getById(npc)==null)throw new IllegalArgumentException("NPC không tồn tại: "+npc);}
             for(String req:y.getStringList("requirements.completed-quests"))if(!valid(req)||req.equals(d.id)||QuestManager.get(req)==null)throw new IllegalArgumentException("Quest tiền đề không hợp lệ: "+req);
-            for(String key:goals(d)){
-                String path="objectives."+key;var type=QuestManager.Goal.valueOf(y.getString(path+".type"));String target=y.getString(path+".target","*");integer(Integer.toString(y.getInt(path+".amount")),1,1000000);
+            for(String base:bases)for(String key:goals(d,base)){
+                String path=base+"."+key;var type=QuestManager.Goal.valueOf(y.getString(path+".type"));String target=y.getString(path+".target","*");integer(Integer.toString(y.getInt(path+".amount")),1,1000000);
                 if(type==QuestManager.Goal.TALK_NPC&&CitizensAPI.getNPCRegistry().getById(integer(target,0,Integer.MAX_VALUE))==null)throw new IllegalArgumentException("NPC mục tiêu không tồn tại");
                 if(type==QuestManager.Goal.VISIT_LOCATION){String[] a=target.split(",");if(a.length!=5||Bukkit.getWorld(a[0])==null)throw new IllegalArgumentException("Vị trí không hợp lệ");for(int i=1;i<5;i++)if(!Double.isFinite(Double.parseDouble(a[i])))throw new IllegalArgumentException("Tọa độ không hợp lệ");if(Double.parseDouble(a[4])<=0)throw new IllegalArgumentException("Radius phải >0");}
                 if((type==QuestManager.Goal.COLLECT_ITEM||type==QuestManager.Goal.DELIVER_ITEM)&&!valid(target))throw new IllegalArgumentException("Item ID không hợp lệ: "+target);

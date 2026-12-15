@@ -19,7 +19,8 @@ public final class QuestsGui {
             Material material=ready?Material.LIME_DYE:switch(status){case "ACTIVE"->Material.WRITABLE_BOOK;case "DONE"->Material.BOOK;case "CLAIMING"->Material.BARRIER;default->QuestManager.eligible(p,q)?Material.ENCHANTED_BOOK:Material.GRAY_DYE;};
             ItemStack item=new ItemStack(material);var meta=item.getItemMeta();meta.setDisplayName("§e"+q.name());List<String> lore=new ArrayList<>();
             lore.add("§7"+q.type()+" | Lv."+q.level()+" | "+(ready?"READY":status));lore.add("§f"+q.description());
-            for(var o:q.goals())lore.add("§7"+o.label()+" §e"+QuestManager.progress(p,q,o)+"/"+o.amount());
+            var stage=QuestManager.currentStage(p,q);if(QuestManager.staged(q)&&stage!=null)lore.add("§bStage "+(QuestManager.stageIndex(p,q)+1)+"/"+QuestManager.stages(q).size()+": "+stage.name()+" ["+stage.mode()+"]");
+            for(var o:QuestManager.currentGoals(p,q))lore.add("§7"+o.label()+" §e"+QuestManager.progress(p,q,o)+"/"+o.amount());
             lore.add("§aEXP "+q.reward().exp()+" | Vàng "+q.reward().money());
             lore.add("§7"+String.join(", ",q.reward().items()));
             lore.add("§eChuột trái: nhận / trả");lore.add("§bChuột phải: chỉ hướng NPC");if(q.id().equals(QuestManager.tracked(p)))lore.add("§aĐang theo dõi");lore.add("§7Shift + chuột phải: bỏ nhiệm vụ");

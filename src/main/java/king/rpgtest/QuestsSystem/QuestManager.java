@@ -25,6 +25,55 @@ public final class QuestManager {
     public record Quest(String id,String name,String description,Type type,int level,List<String> classes,List<String> requires,int start,int finish,boolean share,List<Objective> goals,Reward reward){}
     private record Key(UUID account,int character){}
     private static final Map<String,Quest> defs=new TreeMap<>();
+    public enum StageMode {ALL,ANY,SEQUENTIAL}
+    public record Stage(String id,String name,StageMode mode,List<Objective> goals,List<String> dialogue,String message){}
+    private record Plan(List<Stage> stages,boolean automatic,String message){}
+    private static final Map<String,Plan> plans=new HashMap<>();
+    public static List<Stage> stages(Quest q){Plan p=plans.get(q.id());return p==null?List.of(new Stage("legacy",q.name(),StageMode.ALL,q.goals(),List.of(),"")):p.stages();}
+    public static int stageIndex(Player p,Quest q){
+        if(!status(p,q).equals("ACTIVE"))return 0;
+        YamlConfiguration y=state(key(p));return y==null?0:Math.max(0,Math.min(stages(q).size(),y.getInt(path(q)+".stage-index",0)));
+    }
+    public static Stage currentStage(Player p,Quest q){int i=stageIndex(p,q);List<Stage> list=stages(q);return i<list.size()?list.get(i):null;}
+    public static List<Objective> currentGoals(Player p,Quest q){
+        Stage stage=currentStage(p,q);return stage==null?List.of():stage.goals();
+    }
+    public static List<Objective> activeGoals(Player p,Quest q){
+        Stage stage=currentStage(p,q);if(stage==null)return List.of();
+        if(stage.mode()!=StageMode.SEQUENTIAL)return stage.goals();
+        return stage.goals().stream().filter(o->progress(p,q,o)<o.amount()).findFirst().map(List::of).orElse(List.of());
+    }
+    public static boolean automatic(Quest q){Plan p=plans.get(q.id());return p!=null&&p.automatic();}
+    public static boolean staged(Quest q){return plans.containsKey(q.id());}
+    private static List<Objective> readGoals(ConfigurationSection section,String prefix,Map<String,String> waypoints){
+        if(section==null)throw new IllegalArgumentException("missing objectives");
+        List<Objective> goals=new ArrayList<>();
+        for(String k:section.getKeys(false)){
+            if(!validId(k))throw new IllegalArgumentException("invalid objective id");
+            ConfigurationSection o=section.getConfigurationSection(k);if(o==null)throw new IllegalArgumentException(k);
+            Goal type=Goal.valueOf(o.getString("type","").toUpperCase(Locale.ROOT));String target=o.getString("target","*");
+            int count=o.getInt("amount",1);if(count<1||count>1000000)throw new IllegalArgumentException("amount");
+            String key=prefix.isEmpty()?k:prefix+"/"+k;
+            goals.add(new Objective(key,type,target,count,o.getString("label",type+" "+target)));
+            waypoints.put(key,o.getString("waypoint",""));
+        }
+        if(goals.isEmpty()||goals.size()>32)throw new IllegalArgumentException("objective count");
+        return List.copyOf(goals);
+    }
+    private static Plan readPlan(YamlConfiguration c,Map<String,String> waypoints){
+        ConfigurationSection section=c.getConfigurationSection("stages");if(section==null)return null;
+        List<Stage> list=new ArrayList<>();
+        List<String> order=c.getStringList("stage-order");if(order.isEmpty())order=new ArrayList<>(section.getKeys(false));
+        if(order.size()!=section.getKeys(false).size()||!new HashSet<>(order).equals(section.getKeys(false)))throw new IllegalArgumentException("invalid stage order");
+        for(String key:order){
+            if(!validId(key))throw new IllegalArgumentException("invalid stage id");
+            ConfigurationSection st=section.getConfigurationSection(key);if(st==null)throw new IllegalArgumentException(key);
+            StageMode mode=StageMode.valueOf(st.getString("mode","ALL").toUpperCase(Locale.ROOT));
+            list.add(new Stage(key,st.getString("name",key),mode,readGoals(st.getConfigurationSection("objectives"),key,waypoints),List.copyOf(st.getStringList("dialogue")),st.getString("complete-message","")));
+        }
+        if(list.isEmpty()||list.size()>32)throw new IllegalArgumentException("stage count");
+        return new Plan(List.copyOf(list),c.getBoolean("completion.automatic",true),c.getString("completion.message","Đã hoàn thành nhiệm vụ!"));
+    }
     private static final Map<String,Map<String,String>> navigation=new HashMap<>();
     public static String navigationWaypoint(String quest,String objective){return navigation.getOrDefault(quest,Map.of()).getOrDefault(objective,"");}
     private static final Map<String,Map<String,List<String>>> dialogues=new HashMap<>();
@@ -56,26 +105,19 @@ public final class QuestManager {
     private static String id(String s){return s==null?"":s.toLowerCase(Locale.ROOT).trim();}
     private static boolean validId(String s){return s.matches("[a-z0-9_-]{1,64}");}
     public static void reload(){
-        Map<String,Quest> next=new TreeMap<>();Map<String,Map<String,String>> nextNavigation=new HashMap<>();Map<String,Map<String,List<String>>> nextDialogs=new HashMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
+        Map<String,Quest> next=new TreeMap<>();Map<String,Plan> nextPlans=new HashMap<>();Map<String,Map<String,String>> nextNavigation=new HashMap<>();Map<String,Map<String,List<String>>> nextDialogs=new HashMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
         for(File f:files)try{
             YamlConfiguration c=new YamlConfiguration();c.load(f);if(!c.getBoolean("enabled",true))continue;
             String qid=id(c.getString("id",f.getName().replace(".yml","")));if(!validId(qid)||next.containsKey(qid))throw new IllegalArgumentException("invalid/duplicate id");
-            List<Objective> goals=new ArrayList<>();ConfigurationSection section=c.getConfigurationSection("objectives");if(section==null)throw new IllegalArgumentException("missing objectives");
-            for(String k:section.getKeys(false)){
-                if(!validId(k))throw new IllegalArgumentException("invalid objective id");
-                ConfigurationSection o=section.getConfigurationSection(k);if(o==null)throw new IllegalArgumentException(k);
-                Goal type=Goal.valueOf(o.getString("type","").toUpperCase(Locale.ROOT));String target=o.getString("target","*");
-                int count=o.getInt("amount",1);if(count<1||count>1000000)throw new IllegalArgumentException("amount");
-                goals.add(new Objective(k,type,target,count,o.getString("label",type+" "+target)));
-            }
-            if(goals.isEmpty()||goals.size()>32)throw new IllegalArgumentException("objective count");
+            Map<String,String> waypoints=new HashMap<>();Plan plan=readPlan(c,waypoints);
+            List<Objective> goals=plan==null?readGoals(c.getConfigurationSection("objectives"),"",waypoints):plan.stages().stream().flatMap(st->st.goals().stream()).toList();
             double money=c.getDouble("rewards.money");if(!Double.isFinite(money)||money<0||money>1e9)throw new IllegalArgumentException("money");
             Reward reward=new Reward(Math.max(0,Math.min(1000000,c.getInt("rewards.exp"))),money,List.copyOf(c.getStringList("rewards.items")),Math.max(0,Math.min(1000,c.getInt("rewards.stat-points"))),Math.max(0,Math.min(1000,c.getInt("rewards.skill-points"))));
             next.put(qid,new Quest(qid,c.getString("name",qid),c.getString("description",""),Type.valueOf(c.getString("type","SIDE").toUpperCase(Locale.ROOT)),Math.max(1,c.getInt("requirements.level",1)),List.copyOf(c.getStringList("requirements.classes")),List.copyOf(c.getStringList("requirements.completed-quests")),c.getInt("npc.start",-1),c.getInt("npc.finish",-1),c.getBoolean("party.share-kill-progress",false),List.copyOf(goals),reward));
-            Map<String,String> waypoints=new HashMap<>();for(Objective o:goals)waypoints.put(o.id(),c.getString("objectives."+o.id()+".waypoint",""));nextNavigation.put(qid,waypoints);
+            if(plan!=null)nextPlans.put(qid,plan);nextNavigation.put(qid,waypoints);
             Map<String,List<String>> pages=new HashMap<>();for(String mode:List.of("offer","progress","complete"))pages.put(mode,List.copyOf(c.getStringList("dialog."+mode)));nextDialogs.put(qid,pages);
         }catch(Exception ex){Main.getPlugin().getLogger().warning("Quest "+f.getName()+": "+ex.getMessage());}
-        defs.clear();defs.putAll(next);navigation.clear();navigation.putAll(nextNavigation);dialogues.clear();dialogues.putAll(nextDialogs);
+        defs.clear();defs.putAll(next);plans.clear();plans.putAll(nextPlans);navigation.clear();navigation.putAll(nextNavigation);dialogues.clear();dialogues.putAll(nextDialogs);
     }
     public static Collection<Quest> definitions(){return Collections.unmodifiableCollection(defs.values());}
     public static Quest get(String id){return defs.get(id(id));}
@@ -108,7 +150,7 @@ public final class QuestManager {
     public static String status(Player p,Quest q){
         YamlConfiguration y=state(key(p));if(y==null)return "LOCKED";
         String root=path(q),s=y.getString(root+".status","NEW");
-        if(s.equals("CLAIMING"))return s;
+        if(s.equals("CLAIMING")||s.equals("STAGE_DELIVERING"))return s;
         if((q.type==Type.DAILY||q.type==Type.WEEKLY)&&!cycle(q).equals(y.getString(root+".cycle")))return "NEW";
         if(s.equals("DONE")&&q.type==Type.REPEATABLE)return "NEW";
         return s;
@@ -124,7 +166,7 @@ public final class QuestManager {
     }
     public static boolean accept(Player p,Quest q){
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||!status(p,q).equals("NEW")||!eligible(p,q)||!nearNpc(p,q.start))return false;
-        String root=path(q);y.set(root+".progress",null);y.set(root+".status","ACTIVE");y.set(root+".cycle",cycle(q));y.set("tracked",q.id);
+        String root=path(q);y.set(root+".progress",null);y.set(root+".stage-index",0);y.set(root+".stage-id",stages(q).getFirst().id());y.set(root+".status","ACTIVE");y.set(root+".cycle",cycle(q));y.set("tracked",q.id);
         if(!save(k,y))return false;
         QuestArrow.forget(p);p.sendMessage("§aĐã nhận: "+q.name+" §7(đang theo dõi)");scan(p);return true;
     }
@@ -132,24 +174,60 @@ public final class QuestManager {
     private static int count(Player p,String target){int n=0;for(ItemStack i:p.getInventory().getStorageContents())if(i!=null&&itemId(i).equals(id(target)))n+=i.getAmount();return n;}
     public static int progress(Player p,Quest q,Objective o){
         YamlConfiguration y=state(key(p));if(y==null)return 0;
+        if(!status(p,q).equals("ACTIVE"))return status(p,q).equals("DONE")?o.amount():0;
+        if(staged(q)&&!currentGoals(p,q).contains(o))return Math.min(o.amount,Math.max(0,y.getInt(path(q)+".progress."+o.id)));
         if(o.type==Goal.COLLECT_ITEM||o.type==Goal.DELIVER_ITEM)return Math.min(o.amount,count(p,o.target));
         if(o.type==Goal.REACH_LEVEL)return Math.min(o.amount,PlayerDataManager.getCharacterData(p).getLEVEL());
         return Math.min(o.amount,Math.max(0,y.getInt(path(q)+".progress."+o.id)));
     }
-    public static boolean ready(Player p,Quest q){return status(p,q).equals("ACTIVE")&&q.goals.stream().allMatch(o->progress(p,q,o)>=o.amount);}
+    public static boolean ready(Player p,Quest q){return status(p,q).equals("ACTIVE")&&(staged(q)?stageIndex(p,q)>=stages(q).size():q.goals.stream().allMatch(o->progress(p,q,o)>=o.amount));}
+    private static boolean stageReady(Player p,Quest q,Stage stage){
+        return stage.mode()==StageMode.ANY?stage.goals().stream().anyMatch(o->progress(p,q,o)>=o.amount):stage.goals().stream().allMatch(o->progress(p,q,o)>=o.amount);
+    }
+    private static final Set<Key> advancing=new HashSet<>();
+    private static void advance(Player p){
+        Key k=key(p);YamlConfiguration y=state(k);if(y==null||!advancing.add(k))return;
+        try{
+            for(Quest q:new ArrayList<>(defs.values())){
+                if(!staged(q)||!status(p,q).equals("ACTIVE"))continue;
+                String root=path(q);int i=stageIndex(p,q);Stage st=currentStage(p,q);
+                if(st!=null){
+                    String stored=y.getString(root+".stage-id",st.id());
+                    if(!stored.equals(st.id()))continue; // incompatible live edits require admin review
+                    if(!stageReady(p,q,st))continue;
+                    List<Objective> finished=st.mode()==StageMode.ANY?st.goals().stream().filter(o->progress(p,q,o)>=o.amount).limit(1).toList():st.goals();
+                    ItemStack[] before=copy(p.getInventory().getStorageContents()),after=copy(before);
+                    boolean ok=true;boolean delivery=false;
+                    for(Objective o:finished)if(o.type==Goal.DELIVER_ITEM){delivery=true;if(!consume(after,o.target,o.amount)){ok=false;break;}}
+                    if(!ok)continue;
+                    // Reserve consumption before changing inventory. A crash leaves a locked state, not duplicate delivery.
+                    if(delivery){y.set(root+".status","STAGE_DELIVERING");if(!save(k,y))return;p.getInventory().setStorageContents(after);}
+                    for(Objective o:finished)y.set(root+".progress."+o.id,o.amount);
+                    i++;y.set(root+".stage-index",i);y.set(root+".stage-id",i<stages(q).size()?stages(q).get(i).id():"END");y.set(root+".status","ACTIVE");
+                    if(!save(k,y))return;
+                    if(!st.message().isBlank())p.sendMessage(st.message());else p.sendMessage("§a[Quest] Hoàn thành: "+st.name());
+                    if(i<stages(q).size())p.sendMessage("§e[Quest] Giai đoạn "+(i+1)+"/"+stages(q).size()+": "+stages(q).get(i).name());
+                    if(q.id().equals(tracked(p)))QuestArrow.forget(p);
+                }
+                if(ready(p,q)&&automatic(q))claim(p,q);
+            }
+        }finally{advancing.remove(k);}
+    }
     public static void record(Player p,Goal type,String target,int amount){
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||amount<=0)return;boolean changed=false;
-        for(Quest q:defs.values())if(status(p,q).equals("ACTIVE"))for(Objective o:q.goals){
+        for(Quest q:defs.values())if(status(p,q).equals("ACTIVE"))for(Objective o:activeGoals(p,q)){
             if(o.type!=type||!(o.target.equals("*")||id(o.target).equals(id(target))))continue;
             String path=path(q)+".progress."+o.id;int old=y.getInt(path),next=(int)Math.min(o.amount,(long)old+amount);
             if(next>old){y.set(path,next);changed=true;p.sendMessage("§7[Quest] "+q.name+": "+o.label+" §e"+next+"/"+o.amount);}
         }
-        if(changed)save(k,y);
+        if(changed&&save(k,y))advance(p);
     }
     public static void scan(Player p){
-        for(Quest q:defs.values())if(status(p,q).equals("ACTIVE"))for(Objective o:q.goals)if(o.type==Goal.VISIT_LOCATION&&progress(p,q,o)<o.amount){
-            try{String[] a=o.target.split(",");if(a.length!=5)continue;Location loc=new Location(Bukkit.getWorld(a[0]),Double.parseDouble(a[1]),Double.parseDouble(a[2]),Double.parseDouble(a[3]));double r=Double.parseDouble(a[4]);if(loc.getWorld()!=null&&loc.getWorld().equals(p.getWorld())&&r>0&&p.getLocation().distanceSquared(loc)<=r*r)record(p,Goal.VISIT_LOCATION,o.target,o.amount);}catch(RuntimeException ignored){}
+        Key k=key(p);YamlConfiguration y=state(k);if(y==null)return;boolean changed=false;
+        for(Quest q:defs.values())if(status(p,q).equals("ACTIVE"))for(Objective o:activeGoals(p,q))if(o.type==Goal.VISIT_LOCATION&&progress(p,q,o)<o.amount){
+            try{String[] a=o.target.split(",");if(a.length!=5)continue;Location loc=new Location(Bukkit.getWorld(a[0]),Double.parseDouble(a[1]),Double.parseDouble(a[2]),Double.parseDouble(a[3]));double r=Double.parseDouble(a[4]);if(loc.getWorld()!=null&&loc.getWorld().equals(p.getWorld())&&r>0&&p.getLocation().distanceSquared(loc)<=r*r){y.set(path(q)+".progress."+o.id,o.amount);changed=true;}}catch(RuntimeException ignored){}
         }
+        if(changed&&!save(k,y))return;advance(p);
     }
     public static void kill(LivingEntity mob,Player killer,MobStats def){
         if(mob instanceof Player||mob instanceof ArmorStand||!deaths.add(mob.getUniqueId()))return;
@@ -160,13 +238,13 @@ public final class QuestManager {
         Set<String> targets=new HashSet<>();targets.add(mob.getType().name());if(def!=null){targets.add(def.id());targets.add(def.mythic());}
         for(Player p:recipients){
             Key k=key(p);YamlConfiguration y=state(k);if(y==null)continue;boolean changed=false;
-            for(Quest q:defs.values())if(status(p,q).equals("ACTIVE")&&(q.share||p.equals(killer)))for(Objective o:q.goals){
+            for(Quest q:defs.values())if(status(p,q).equals("ACTIVE")&&(q.share||p.equals(killer)))for(Objective o:activeGoals(p,q)){
                 if(o.type!=Goal.KILL_MOB&&o.type!=Goal.KILL_BOSS)continue;
                 if(o.type==Goal.KILL_BOSS&&(def==null||(!result.boss()&&!def.rank().name().contains("BOSS"))))continue;
                 if(!o.target.equals("*")&&targets.stream().noneMatch(x->x.equalsIgnoreCase(o.target)))continue;
                 String path=path(q)+".progress."+o.id;int old=y.getInt(path);if(old<o.amount){y.set(path,old+1);changed=true;p.sendMessage("§7[Quest] "+q.name+": "+o.label+" §e"+(old+1)+"/"+o.amount);}
             }
-            if(changed)save(k,y);
+            if(changed&&save(k,y))advance(p);
         }
     }
     private static ItemStack[] copy(ItemStack[] a){return Arrays.stream(a).map(i->i==null?null:i.clone()).toArray(ItemStack[]::new);}
@@ -174,11 +252,11 @@ public final class QuestManager {
         for(int i=0;i<items.length&&need>0;i++){ItemStack item=items[i];if(item==null||!itemId(item).equals(id(target)))continue;int take=Math.min(need,item.getAmount());need-=take;item.setAmount(item.getAmount()-take);if(item.getAmount()==0)items[i]=null;}return need==0;
     }
     public static boolean claim(Player p,Quest q){
-        Key k=key(p);YamlConfiguration y=state(k);if(y==null||!ready(p,q)||!nearNpc(p,q.finish))return false;
+        Key k=key(p);YamlConfiguration y=state(k);if(y==null||!ready(p,q)||(!automatic(q)&&!nearNpc(p,q.finish)))return false;
         if(king.rpgtest.CombatSystem.CombatTag.deny(p,"trade"))return false;
         Reward reward=q.reward;var economy=Main.getEconomy();if(reward.money>0&&economy==null)return false;
         ItemStack[] before=copy(p.getInventory().getStorageContents()),after=copy(before);
-        for(Objective o:q.goals)if(o.type==Goal.DELIVER_ITEM&&!consume(after,o.target,o.amount))return false;
+        if(!staged(q))for(Objective o:q.goals)if(o.type==Goal.DELIVER_ITEM&&!consume(after,o.target,o.amount))return false;
         List<ItemStack> rewards=new ArrayList<>();ItemManager manager=new ItemManager(Main.getPlugin());
         try{for(String spec:reward.items){String[] parts=spec.trim().split("\\s+");int amount=parts.length==2?Integer.parseInt(parts[1]):1;if(amount<1||amount>64||!validId(parts[0]))return false;for(int i=0;i<amount;i++){ItemStack item=manager.loadItemFromFileWithName(parts[0]);if(item==null||item.getType().isAir())return false;rewards.add(item);}}}catch(RuntimeException ex){return false;}
         var preview=Bukkit.createInventory(null,36);preview.setStorageContents(after);
@@ -194,12 +272,12 @@ public final class QuestManager {
             PlayerDataManager.savePlayerData(PlayerDataManager.getPlayerDataCache().get(p.getUniqueId()),k.character);
             y.set(root+".status","DONE");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(root+".ever-completed",true);y.set(root+".completed-at",System.currentTimeMillis());
             if(!save(k,y))return false;
-            p.sendMessage("§aHoàn thành: "+q.name);record(p,Goal.COMPLETE_QUEST,q.id,1);return true;
+            p.sendMessage("§aHoàn thành: "+q.name);if(staged(q))p.sendMessage(plans.get(q.id()).message());record(p,Goal.COMPLETE_QUEST,q.id,1);return true;
         }catch(RuntimeException ex){Main.getPlugin().getLogger().log(java.util.logging.Level.SEVERE,"Quest claim needs admin review "+k+" "+q.id,ex);return false;}
     }
     public static void abandon(Player p,Quest q){
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||!status(p,q).equals("ACTIVE"))return;
-        y.set(path(q)+".status","NEW");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(path(q)+".progress",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
+        y.set(path(q)+".status","NEW");if(q.id.equals(y.getString("tracked")))y.set("tracked",null);y.set(path(q)+".progress",null);y.set(path(q)+".stage-index",null);y.set(path(q)+".stage-id",null);if(save(k,y))p.sendMessage("§eĐã bỏ nhiệm vụ "+q.name);
     }
     public static void command(Player p,String[] args){
         if(args.length>1&&args[1].equalsIgnoreCase("dialogue")){NPCDialogManager.command(p,args);return;}
