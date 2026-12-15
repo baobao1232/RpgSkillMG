@@ -25,6 +25,8 @@ public final class QuestManager {
     public record Quest(String id,String name,String description,Type type,int level,List<String> classes,List<String> requires,int start,int finish,boolean share,List<Objective> goals,Reward reward){}
     private record Key(UUID account,int character){}
     private static final Map<String,Quest> defs=new TreeMap<>();
+    private static final Map<String,Map<String,String>> navigation=new HashMap<>();
+    public static String navigationWaypoint(String quest,String objective){return navigation.getOrDefault(quest,Map.of()).getOrDefault(objective,"");}
     private static final Map<String,Map<String,List<String>>> dialogues=new HashMap<>();
     public static List<String> dialogPages(String id,String mode){return dialogues.getOrDefault(id,Map.of()).getOrDefault(mode,List.of());}
     private static final Map<Key,YamlConfiguration> states=new HashMap<>();
@@ -54,7 +56,7 @@ public final class QuestManager {
     private static String id(String s){return s==null?"":s.toLowerCase(Locale.ROOT).trim();}
     private static boolean validId(String s){return s.matches("[a-z0-9_-]{1,64}");}
     public static void reload(){
-        Map<String,Quest> next=new TreeMap<>();Map<String,Map<String,List<String>>> nextDialogs=new HashMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
+        Map<String,Quest> next=new TreeMap<>();Map<String,Map<String,String>> nextNavigation=new HashMap<>();Map<String,Map<String,List<String>>> nextDialogs=new HashMap<>();File[] files=folder.listFiles((d,n)->n.endsWith(".yml"));if(files==null)return;
         for(File f:files)try{
             YamlConfiguration c=new YamlConfiguration();c.load(f);if(!c.getBoolean("enabled",true))continue;
             String qid=id(c.getString("id",f.getName().replace(".yml","")));if(!validId(qid)||next.containsKey(qid))throw new IllegalArgumentException("invalid/duplicate id");
@@ -70,9 +72,10 @@ public final class QuestManager {
             double money=c.getDouble("rewards.money");if(!Double.isFinite(money)||money<0||money>1e9)throw new IllegalArgumentException("money");
             Reward reward=new Reward(Math.max(0,Math.min(1000000,c.getInt("rewards.exp"))),money,List.copyOf(c.getStringList("rewards.items")),Math.max(0,Math.min(1000,c.getInt("rewards.stat-points"))),Math.max(0,Math.min(1000,c.getInt("rewards.skill-points"))));
             next.put(qid,new Quest(qid,c.getString("name",qid),c.getString("description",""),Type.valueOf(c.getString("type","SIDE").toUpperCase(Locale.ROOT)),Math.max(1,c.getInt("requirements.level",1)),List.copyOf(c.getStringList("requirements.classes")),List.copyOf(c.getStringList("requirements.completed-quests")),c.getInt("npc.start",-1),c.getInt("npc.finish",-1),c.getBoolean("party.share-kill-progress",false),List.copyOf(goals),reward));
+            Map<String,String> waypoints=new HashMap<>();for(Objective o:goals)waypoints.put(o.id(),c.getString("objectives."+o.id()+".waypoint",""));nextNavigation.put(qid,waypoints);
             Map<String,List<String>> pages=new HashMap<>();for(String mode:List.of("offer","progress","complete"))pages.put(mode,List.copyOf(c.getStringList("dialog."+mode)));nextDialogs.put(qid,pages);
         }catch(Exception ex){Main.getPlugin().getLogger().warning("Quest "+f.getName()+": "+ex.getMessage());}
-        defs.clear();defs.putAll(next);dialogues.clear();dialogues.putAll(nextDialogs);
+        defs.clear();defs.putAll(next);navigation.clear();navigation.putAll(nextNavigation);dialogues.clear();dialogues.putAll(nextDialogs);
     }
     public static Collection<Quest> definitions(){return Collections.unmodifiableCollection(defs.values());}
     public static Quest get(String id){return defs.get(id(id));}
@@ -123,7 +126,7 @@ public final class QuestManager {
         Key k=key(p);YamlConfiguration y=state(k);if(y==null||!status(p,q).equals("NEW")||!eligible(p,q)||!nearNpc(p,q.start))return false;
         String root=path(q);y.set(root+".progress",null);y.set(root+".status","ACTIVE");y.set(root+".cycle",cycle(q));y.set("tracked",q.id);
         if(!save(k,y))return false;
-        p.sendMessage("§aĐã nhận: "+q.name);scan(p);return true;
+        QuestArrow.forget(p);p.sendMessage("§aĐã nhận: "+q.name+" §7(đang theo dõi)");scan(p);return true;
     }
     private static String itemId(ItemStack i){String name=ItemInstance.definition(i);return name==null?"":id(name.replaceFirst("(?i)\\.yml$",""));}
     private static int count(Player p,String target){int n=0;for(ItemStack i:p.getInventory().getStorageContents())if(i!=null&&itemId(i).equals(id(target)))n+=i.getAmount();return n;}

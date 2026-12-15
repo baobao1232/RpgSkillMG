@@ -82,6 +82,13 @@ public final class NPCDialogUI {
             String label=b.label();String shortLabel=width(label)>105?label.substring(0,Math.min(label.length(),16))+"…":label;
             actions.add(ActionButton.builder(Component.text(shortLabel)).tooltip(Component.text(label)).width(bound(layout,"buttons.width",108,60,140)).action(DialogAction.staticAction(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+b.action()))).build());
         }
-        p.showDialog(Dialog.create(d->d.empty().base(DialogBase.builder(Component.empty()).body(body).canCloseWithEscape(true).afterAction(DialogBase.DialogAfterAction.NONE).build()).type(DialogType.multiAction(actions,null,columns))));
+        try{
+            p.showDialog(Dialog.create(d->d.empty().base(DialogBase.builder(Component.text(" ")).body(body).canCloseWithEscape(true).afterAction(DialogBase.DialogAfterAction.NONE).build()).type(DialogType.multiAction(actions,null,columns))));
+        }catch(RuntimeException|LinkageError ex){
+            // Keep native dialogue available even when the V2 panel or action mode fails.
+            king.rpgtest.Main.getPlugin().getLogger().warning("Quest dialog V2 failed, using native fallback: "+ex);
+            ActionButton exit=ActionButton.builder(Component.text("Đóng")).width(104).build();
+            p.showDialog(Dialog.create(d->d.empty().base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(Component.text(heading+"\n\n"+text),220))).canCloseWithEscape(true).build()).type(DialogType.multiAction(actions,exit,columns))));
+        }
     }
 }
