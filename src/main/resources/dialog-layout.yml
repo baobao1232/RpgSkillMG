@@ -1,10 +1,4 @@
-# Automatically migrated at startup. Existing valid settings are preserved.
-config-version: 2
+# Native NPC quest fallback only. Custom rendering belongs to GamelifeUI.
 text:
   width: 300
   top-padding: 0
-canvas:
-  width: 360
-  top: 12
-  experimental-panel: false
-  experimental-bitmap: false
