@@ -1,7 +1,8 @@
-# Native fallback remains active until a custom client renderer is implemented.
+# Default uses safe native rendering. Enable only after loading rpg-dialog-assets.zip.
 text:
   width: 300
   top-padding: 2
 canvas:
   width: 360
   top: 12
+  experimental-bitmap: false

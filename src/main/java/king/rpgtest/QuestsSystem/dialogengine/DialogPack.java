@@ -38,6 +38,21 @@ public final class DialogPack {
                 entry(z,"pack.mcmeta","{\"pack\":{\"pack_format\":64,\"description\":\"RPG Dialog Engine assets\"}}".getBytes(StandardCharsets.UTF_8));
                 entry(z,"assets/rpgdialog/textures/gui/background.png",Files.readAllBytes(bg));
                 entry(z,"assets/rpgdialog/textures/gui/portrait.png",Files.readAllBytes(portrait));
+                // Compile one 256x64 banner into 16 narrow glyph cells. No vanilla overrides.
+                BufferedImage banner=new BufferedImage(256,64,BufferedImage.TYPE_INT_ARGB);
+                Graphics2D g=banner.createGraphics();
+                try{
+                    g.drawImage(ImageIO.read(bg.toFile()),0,0,256,64,null);
+                    g.drawImage(ImageIO.read(portrait.toFile()),4,4,56,56,null);
+                    // Opaque last pixel column fixes bitmap provider's automatic advance.
+                    for(int i=0;i<16;i++){g.setColor(new Color(156,120,66));g.fillRect(i*16+15,63,1,1);}
+                }finally{g.dispose();}
+                ByteArrayOutputStream out=new ByteArrayOutputStream();ImageIO.write(banner,"png",out);
+                entry(z,"assets/rpgdialog/textures/font/panel.png",out.toByteArray());
+                StringBuilder chars=new StringBuilder();
+                for(int i=0;i<16;i++)chars.append((char)(0xE000+i));
+                String json="{\"providers\":[{\"type\":\"bitmap\",\"file\":\"rpgdialog:font/panel.png\",\"ascent\":56,\"height\":64,\"chars\":[\""+chars+"\"]},{\"type\":\"space\",\"advances\":{\"\uE100\":-1}}]}";
+                entry(z,"assets/rpgdialog/font/panel.json",json.getBytes(StandardCharsets.UTF_8));
             }
             return Files.move(tmp,folder.resolve("rpg-dialog-assets.zip"),StandardCopyOption.REPLACE_EXISTING);
         }finally{Files.deleteIfExists(tmp);}
