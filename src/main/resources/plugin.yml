@@ -4,7 +4,7 @@ author: King
 main: king.rpgtest.Main
 api-version: '1.21.6'
 depend: [MythicMobs, PlaceholderAPI, ProtocolLib, KongGuilds, Citizens, WorldGuard]
-softdepend: [Vault, PlayerPoints, Essentials, ModelEngine, BeautyQuests]
+softdepend: [Vault, PlayerPoints, Essentials, ModelEngine, BeautyQuests, GamelifeUI]
 
 commands:
   rpg:

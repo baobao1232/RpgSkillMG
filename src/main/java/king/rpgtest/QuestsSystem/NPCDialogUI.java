@@ -1,42 +1,55 @@
 package king.rpgtest.QuestsSystem;
 
-import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.ActionButton;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
-import io.papermc.paper.registry.data.dialog.body.DialogBody;
-import io.papermc.paper.registry.data.dialog.type.DialogType;
-import net.kyori.adventure.key.Key;
-import net.kyori.adventure.nbt.api.BinaryTagHolder;
+import king.rpgtest.Main;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.citizensnpcs.api.npc.NPC;
-import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 import java.util.*;
+import java.util.function.Consumer;
 
-/** Minimal Paper fallback; custom UI engine development lives in GamelifeUI. */
+/** Chat is the default. Optional GamelifeUI is loaded only when available. */
 public final class NPCDialogUI {
     private NPCDialogUI(){}
     public record Button(String label,String action){}
-    public static void show(Player p,NPC npc,String heading,String message,String token,List<Button> buttons,YamlConfiguration config,int[] ignored){
-        int width=Math.max(160,Math.min(360,config.getInt("text.width",300)));
-        int top=Math.max(0,Math.min(4,config.getInt("text.top-padding",0)));
-        Component body=Component.empty();
-        for(int i=0;i<top;i++)body=body.append(Component.newline());
-        if(!heading.isBlank())body=body.append(Component.text(heading,NamedTextColor.GOLD)).append(Component.newline());
-        body=body.append(Component.text(message,NamedTextColor.WHITE));
-        List<Button> choices=new ArrayList<>(buttons);choices.add(new Button("Rời đi","close"));
-        List<ActionButton> actions=new ArrayList<>();
-        for(Button choice:choices){
-            Key key=Key.key("rpgquest","dialog/"+token+"/"+choice.action().replace(':','/'));
-            actions.add(ActionButton.builder(Component.text("> "+choice.label(),choice.action().equals("close")?NamedTextColor.GRAY:NamedTextColor.YELLOW))
-                .width(width).action(DialogAction.staticAction(ClickEvent.custom(key,BinaryTagHolder.binaryTagHolder("{}")))).build());
+    private static Plugin engine(){Plugin p=Bukkit.getPluginManager().getPlugin("GamelifeUI");return p!=null&&p.isEnabled()?p:null;}
+    public static void show(Player p,NPC npc,String heading,String message,String token,List<Button> buttons){
+        Plugin ui=engine();
+        if(ui!=null){
+            try{
+                Class<?> choice=Class.forName(ui.getClass().getName()+"$Choice",true,ui.getClass().getClassLoader());
+                var constructor=choice.getConstructor(String.class,String.class);
+                List<Object> rows=new ArrayList<>();
+                Map<String,String> actions=new HashMap<>();
+                for(int i=0;i<buttons.size();i++){
+                    Button b=buttons.get(i);String id="choice_"+i;
+                    rows.add(constructor.newInstance(b.label(),id));actions.put(id,b.action());
+                }
+                Consumer<String> callback=id->{String action=actions.get(id);if(action!=null)NPCDialogManager.command(p,new String[]{"quest","dialogue",token,action});};
+                ui.getClass().getMethod("open",Plugin.class,Player.class,String.class,String.class,String.class,List.class,Consumer.class)
+                    .invoke(ui,Main.getPlugin(),p,npc.getName(),heading,message,rows,callback);
+                return;
+            }catch(ReflectiveOperationException|RuntimeException|LinkageError ex){
+                Main.getPlugin().getLogger().warning("GamelifeUI unavailable; using chat: "+ex);
+            }
         }
-        List<DialogBody> bodies=List.of(DialogBody.plainMessage(body,width));
-        p.showDialog(Dialog.create(d->d.empty()
-            .base(DialogBase.builder(Component.empty()).body(bodies).canCloseWithEscape(true).pause(false).afterAction(DialogBase.DialogAfterAction.NONE).build())
-            .type(DialogType.multiAction(actions,null,1))));
+        p.sendMessage(Component.text("──── "+npc.getName()+" ────",NamedTextColor.GOLD));
+        if(!heading.isBlank())p.sendMessage(Component.text(heading,NamedTextColor.YELLOW));
+        p.sendMessage(Component.text(message,NamedTextColor.WHITE));
+        List<Button> choices=new ArrayList<>(buttons);choices.add(new Button("Rời đi","close"));
+        for(Button b:choices){
+            p.sendMessage(Component.text("  » "+b.label(),b.action().equals("close")?NamedTextColor.GRAY:NamedTextColor.YELLOW)
+                .clickEvent(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+b.action()))
+                .hoverEvent(HoverEvent.showText(Component.text("Bấm để chọn",NamedTextColor.WHITE))));
+        }
+    }
+    public static void close(Player p){
+        Plugin ui=engine();if(ui==null)return;
+        try{ui.getClass().getMethod("close",Plugin.class,Player.class).invoke(ui,Main.getPlugin(),p);}
+        catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){}
     }
 }

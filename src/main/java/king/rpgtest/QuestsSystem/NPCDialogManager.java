@@ -15,25 +15,12 @@ public final class NPCDialogManager {
     private record View(int npc,int character,String quest,String mode,int page,int listPage,String heading,String text,List<NPCDialogUI.Button> choices){}
     private static final Map<UUID,View> views=new HashMap<>();
 
-    private static YamlConfiguration layout=new YamlConfiguration();
     private static File folder;
     private static final long TIMEOUT=120000;
     private record Session(int npc,int character,String quest,String mode,int page,int listPage,String token,long expires){}
     private NPCDialogManager(){}
     public static void start(){
         folder=new File(Main.getPlugin().getDataFolder(),"npc-dialogs");folder.mkdirs();
-        File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
-        if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
-        layout=YamlConfiguration.loadConfiguration(f);
-        org.bukkit.Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener(){
-            @org.bukkit.event.EventHandler public void onDialogClick(io.papermc.paper.event.player.PlayerCustomClickEvent e){
-                var key=e.getIdentifier();if(!key.namespace().equals("rpgquest")||!key.value().startsWith("dialog/"))return;
-                if(!(e.getCommonConnection() instanceof io.papermc.paper.connection.PlayerGameConnection connection))return;
-                String[] parts=key.value().split("/",4);if(parts.length<3)return;
-                String action=parts[2]+(parts.length==4?":"+parts[3]:"");
-                Player p=connection.getPlayer();org.bukkit.Bukkit.getScheduler().runTask(Main.getPlugin(),()->{if(p.isOnline())command(p,new String[]{"quest","dialogue",parts[1],action});});
-            }
-        },Main.getPlugin());
         org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());views.keySet().retainAll(sessions.keySet());},200L,200L);
     }
     public static void shutdown(){sessions.clear();opening.clear();views.clear();}
@@ -122,17 +109,19 @@ public final class NPCDialogManager {
         views.put(p.getUniqueId(),next);
         String token=UUID.randomUUID().toString();
         sessions.put(p.getUniqueId(),new Session(npc.getId(),character(p),quest,mode,page,listPage,token,System.currentTimeMillis()+TIMEOUT));
-        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,null);}catch(RuntimeException|LinkageError ex){clear(p);Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"NPC dialog failed for NPC "+npc.getId(),ex);p.sendMessage("§cKhông thể mở hội thoại NPC. Hãy báo admin kiểm tra console.");}
+        try{NPCDialogUI.show(p,npc,heading,text,token,buttons);}catch(RuntimeException|LinkageError ex){clear(p);Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"NPC dialog failed for NPC "+npc.getId(),ex);p.sendMessage("§cKhông thể mở hội thoại NPC. Hãy báo admin kiểm tra console.");}
     }
     public static void command(Player p,String[] args){
         if(args.length!=4)return;Session s=sessions.get(p.getUniqueId());if(s==null||!s.token.equals(args[2])||s.expires<System.currentTimeMillis()||s.character!=character(p)){p.sendMessage("§cPhiên hội thoại đã hết hạn.");return;}
         NPC npc=CitizensAPI.getNPCRegistry().getById(s.npc);if(!valid(p,npc)){clear(p);p.sendMessage("§cHãy đến gần NPC.");return;}
         String action=args[3];
+        View current=views.get(p.getUniqueId());
+        if(!action.equals("close")&&(current==null||current.choices().stream().noneMatch(b->b.action().equals(action))))return;
         if(action.startsWith("select:")&&s.mode.equals("menu")){
             var q=QuestManager.get(action.substring(7));if(q!=null&&quests(p,s.npc).contains(q)){render(p,npc,q.id(),mode(p,q,s.npc),0,s.listPage);return;}
         }
         switch(action){
-            case "close"->{clear(p);p.closeDialog();}
+            case "close"->{clear(p);NPCDialogUI.close(p);}
             case "talk"->render(p,npc,"","talk",0,s.listPage);
             case "menu"->render(p,npc,"","menu",0,s.listPage);
             case "prevlist"->render(p,npc,"","menu",0,s.listPage-1);
@@ -146,8 +135,8 @@ public final class NPCDialogManager {
                     if(action.equals("claim")&&s.mode.equals("complete"))ok=QuestManager.claim(p,q);
                     if(action.equals("track")&&s.mode.equals("progress"))ok=QuestManager.track(p,q);
                 }
-                if(!ok){p.sendMessage("§cChưa thể thực hiện hành động.");render(p,npc,s.quest,s.mode,s.page,s.listPage);return;}
-                if(action.equals("track")){sessions.put(p.getUniqueId(),new Session(s.npc(),s.character(),s.quest(),s.mode(),s.page(),s.listPage(),s.token(),System.currentTimeMillis()+TIMEOUT));return;}
+                if(!ok){p.sendMessage("§cChưa thể thực hiện hành động.");views.remove(p.getUniqueId());render(p,npc,s.quest,s.mode,s.page,s.listPage);return;}
+                if(action.equals("track")){views.remove(p.getUniqueId());render(p,npc,s.quest,s.mode,s.page,s.listPage);return;}
                 render(p,npc,"","menu",0,s.listPage);
             }
             default->render(p,npc,"","menu",0,s.listPage);
