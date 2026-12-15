@@ -41,18 +41,20 @@ public final class QuestArrow {
         if(!status.equals("ACTIVE"))return null;
         if(QuestManager.ready(p,q))return QuestManager.automatic(q)?null:npc(q.finish());
         for(var o:QuestManager.activeGoals(p,q))if(QuestManager.progress(p,q,o)<o.amount()){
-            if(o.type()==QuestManager.Goal.TALK_NPC){try{return npc(Integer.parseInt(o.target()));}catch(NumberFormatException ignored){return null;}}
+            if(o.type()==QuestManager.Goal.TALK_NPC){try{Target target=npc(Integer.parseInt(o.target().trim()));if(target!=null)return target;}catch(NumberFormatException ignored){}continue;}
             if(o.type()==QuestManager.Goal.VISIT_LOCATION){
                 try{String[] a=o.target().split(",");World w=Bukkit.getWorld(a[0]);if(w!=null)return new Target(new Location(w,Double.parseDouble(a[1]),Double.parseDouble(a[2]),Double.parseDouble(a[3])),o.label(),0,"location:"+o.target());}catch(RuntimeException ignored){}
             }
         }
         // A configured objective waypoint is authoritative for combat/collection objectives.
         for(var o:QuestManager.activeGoals(p,q))if(QuestManager.progress(p,q,o)<o.amount()){
+            if(o.type()==QuestManager.Goal.TALK_NPC)continue;
             String waypoint=QuestManager.navigationWaypoint(q.id(),o.id());
             if(waypoint.isBlank())continue;
             try{String[] a=waypoint.split(",");if(a.length!=4)continue;World w=Bukkit.getWorld(a[0]);double x=Double.parseDouble(a[1]),y=Double.parseDouble(a[2]),z=Double.parseDouble(a[3]);if(w!=null&&Double.isFinite(x)&&Double.isFinite(y)&&Double.isFinite(z))return new Target(new Location(w,x,y,z),o.label(),0,"waypoint:"+o.id()+":"+waypoint);}catch(RuntimeException ignored){}
         }
         // Without a known objective destination, guide back to the quest contact.
+        if(QuestManager.activeGoals(p,q).stream().anyMatch(o->o.type()==QuestManager.Goal.TALK_NPC&&QuestManager.progress(p,q,o)<o.amount()))return null;
         Target contact=npc(q.start());return contact!=null?contact:npc(q.finish());
     }
     private static BlockDisplay piece(Player p,Location at,float x,float z,float length,float angle){

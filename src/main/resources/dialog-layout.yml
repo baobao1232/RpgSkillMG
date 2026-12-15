@@ -1,5 +1,4 @@
-# Native dialogue. Top padding is in text lines, not absolute screen coordinates.
+# Native dialogue; client controls alignment.
 text:
-  width: 240
-  approximate-left-align: true
-  top-padding: 3
+  width: 300
+  top-padding: 2

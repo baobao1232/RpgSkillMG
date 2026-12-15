@@ -200,15 +200,42 @@ public final class QuestEditor implements Listener {
     private static void objective(Player p,Draft d,String base,String key){
         String path=base+"."+key;Menu m=new Menu("Objective: "+key);
         m.button(10,Material.TARGET,"§eLoại",()->{Menu types=new Menu("Chọn loại mục tiêu");int i=0;for(var goal:QuestManager.Goal.values())types.button(i++,Material.PAPER,"§e"+goal,()->{d.yaml.set(path+".type",goal.name());objective(p,d,base,key);});types.button(49,Material.ARROW,"Quay lại",()->objective(p,d,base,key));p.openInventory(types.inv);},"§7"+d.yaml.getString(path+".type"));
+        boolean talk="TALK_NPC".equals(d.yaml.getString(path+".type"));
+        if(talk){
+            m.button(12,Material.NAME_TAG,"§eNhập ID NPC cần nói chuyện",()->prompt(p,d,"Nhập Citizens NPC ID",v->setTalkNpc(d,path,integer(v,0,Integer.MAX_VALUE)),()->objective(p,d,base,key)),"§7"+d.yaml.getString(path+".target","Chưa chọn"),"§aTự dẫn đường tới NPC");
+            m.button(13,Material.PLAYER_HEAD,"§aChọn NPC trong danh sách",()->talkNpcs(p,d,base,key,0));
+        }else{
         m.button(12,Material.NAME_TAG,"§eTarget",()->prompt(p,d,"Nhập ID mob/item/quest/NPC, hoặc world,x,y,z,radius",s->d.yaml.set(path+".target",s),()->objective(p,d,base,key)),"§7"+d.yaml.getString(path+".target"));
+        }
         m.button(14,Material.PAPER,"§eSố lượng",()->prompt(p,d,"Nhập số lượng",s->d.yaml.set(path+".amount",integer(s,1,1000000)),()->objective(p,d,base,key)),"§7"+d.yaml.getInt(path+".amount",1));
         m.button(16,Material.WRITABLE_BOOK,"§eMô tả",()->prompt(p,d,"Nhập mô tả mục tiêu",s->d.yaml.set(path+".label",s),()->objective(p,d,base,key)),"§7"+d.yaml.getString(path+".label"));
         m.button(21,Material.COMPASS,"§aLấy vị trí hiện tại",()->{Location l=p.getLocation();d.yaml.set(path+".type","VISIT_LOCATION");d.yaml.set(path+".target",l.getWorld().getName()+","+l.getBlockX()+","+l.getBlockY()+","+l.getBlockZ()+",3");objective(p,d,base,key);});
         m.button(23,Material.CHEST,"§aLấy ID item trên tay",()->{String def=ItemInstance.definition(p.getInventory().getItemInMainHand());if(def==null){p.sendMessage("§cKhông có item RPG.");return;}d.yaml.set(path+".target",def.replaceFirst("(?i)\\.yml$",""));objective(p,d,base,key);});
-        m.button(30,Material.COMPASS,"§aĐặt điểm chỉ đường tại đây",()->{Location l=p.getLocation();d.yaml.set(path+".waypoint",l.getWorld().getName()+","+l.getX()+","+l.getY()+","+l.getZ());objective(p,d,base,key);},"§7"+d.yaml.getString(path+".waypoint","Chưa đặt"));
-        m.button(32,Material.PAPER,"§eNhập điểm chỉ đường",()->prompt(p,d,"Nhập world,x,y,z hoặc - để xóa",v->{if(v.equals("-")){d.yaml.set(path+".waypoint",null);return;}String[] a=v.split(",");if(a.length!=4||Bukkit.getWorld(a[0])==null)throw new IllegalArgumentException("World hoặc tọa độ không hợp lệ");for(int i=1;i<4;i++)if(!Double.isFinite(Double.parseDouble(a[i])))throw new IllegalArgumentException("Tọa độ không hợp lệ");d.yaml.set(path+".waypoint",v);},()->objective(p,d,base,key)));
+        if(!talk)m.button(30,Material.COMPASS,"§aĐặt điểm chỉ đường tại đây",()->{Location l=p.getLocation();d.yaml.set(path+".waypoint",l.getWorld().getName()+","+l.getX()+","+l.getY()+","+l.getZ());objective(p,d,base,key);},"§7"+d.yaml.getString(path+".waypoint","Chưa đặt"));
+        if(!talk)m.button(32,Material.PAPER,"§eNhập điểm chỉ đường",()->prompt(p,d,"Nhập world,x,y,z hoặc - để xóa",v->{if(v.equals("-")){d.yaml.set(path+".waypoint",null);return;}String[] a=v.split(",");if(a.length!=4||Bukkit.getWorld(a[0])==null)throw new IllegalArgumentException("World hoặc tọa độ không hợp lệ");for(int i=1;i<4;i++)if(!Double.isFinite(Double.parseDouble(a[i])))throw new IllegalArgumentException("Tọa độ không hợp lệ");d.yaml.set(path+".waypoint",v);},()->objective(p,d,base,key)));
         m.button(45,Material.BARRIER,"§cXóa mục tiêu",()->{Menu c=new Menu("Xác nhận xóa mục tiêu");c.button(22,Material.RED_WOOL,"§cXóa "+key,()->{d.yaml.set(path,null);objectives(p,d,base);});c.button(49,Material.ARROW,"Hủy",()->objective(p,d,base,key));p.openInventory(c.inv);});
         m.button(49,Material.ARROW,"Quay lại",()->objectives(p,d,base));p.openInventory(m.inv);
+    }
+    private static void setTalkNpc(Draft d,String path,int id){
+        var npc=CitizensAPI.getNPCRegistry().getById(id);
+        if(npc==null)throw new IllegalArgumentException("NPC không tồn tại: "+id);
+        if(npc.isSpawned()&&npc.getEntity()!=null&&king.rpgtest.NPCSystem.CompanionAI.isBot(npc.getEntity()))throw new IllegalArgumentException("Không chọn bot chiến đấu");
+        d.yaml.set(path+".target",Integer.toString(id));
+        d.yaml.set(path+".waypoint",null);
+    }
+    private static void talkNpcs(Player p,Draft d,String base,String key,int page){
+        String path=base+"."+key;
+        List<net.citizensnpcs.api.npc.NPC> list=new ArrayList<>();
+        for(var npc:CitizensAPI.getNPCRegistry())if(!npc.isSpawned()||npc.getEntity()==null||!king.rpgtest.NPCSystem.CompanionAI.isBot(npc.getEntity()))list.add(npc);
+        list.sort(Comparator.comparingInt(n->n.getId()));
+        int pg=Math.max(0,Math.min(page,Math.max(0,(list.size()-1)/45)));
+        Menu m=new Menu("NPC cần nói chuyện");
+        for(int i=0;i<45&&pg*45+i<list.size();i++){
+            var n=list.get(pg*45+i);m.button(i,Material.PLAYER_HEAD,"§e"+n.getName(),()->{setTalkNpc(d,path,n.getId());objective(p,d,base,key);},"§7ID "+n.getId(),"§aTrack vị trí NPC tự động");
+        }
+        m.button(45,Material.ARROW,"Trang trước",()->talkNpcs(p,d,base,key,pg-1));
+        m.button(49,Material.ARROW,"Quay lại",()->objective(p,d,base,key));
+        m.button(53,Material.ARROW,"Trang sau",()->talkNpcs(p,d,base,key,pg+1));p.openInventory(m.inv);
     }
     private static void rewards(Player p,Draft d){
         Menu m=new Menu("Phần thưởng");var y=d.yaml;
