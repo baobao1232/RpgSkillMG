@@ -25,7 +25,11 @@ public final class NPCDialogManager {
         File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
         if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
         layout=YamlConfiguration.loadConfiguration(f);
-        NPCTextButtonPack.generate();
+        try{
+            king.rpgtest.QuestsSystem.dialogengine.DialogPack.build(Main.getPlugin().getDataFolder().toPath().resolve("dialog-engine"));
+        }catch(java.io.IOException|RuntimeException ex){
+            Main.getPlugin().getLogger().warning("Dialog engine asset pack: "+ex);
+        }
         org.bukkit.Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener(){
             @org.bukkit.event.EventHandler public void onDialogClick(io.papermc.paper.event.player.PlayerCustomClickEvent e){
                 var key=e.getIdentifier();if(!key.namespace().equals("rpgquest")||!key.value().startsWith("dialog/"))return;

@@ -1,4 +1,7 @@
-# Native dialogue; client controls alignment.
+# Native fallback remains active until a custom client renderer is implemented.
 text:
   width: 300
   top-padding: 2
+canvas:
+  width: 360
+  top: 12

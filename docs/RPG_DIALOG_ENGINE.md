@@ -1,0 +1,5 @@
+# Standalone dialog engine — Phase 1
+No GameUI code or dependency. Paper 1.21.8 / Java 21 retained.
+DialogLayout models rectangles, z-order and choice hit testing. QuestLayout composes a logical canvas with background, portrait, heading, body and choices. NativeDialogRenderer is the current working-path adapter; it uses the same Paper calls as the prior implementation. Native renderer does not honor canvas X/Y, layer, background images or custom hit testing. Native buttons retain vanilla appearance and hover, and page updates may flash. This commit is foundational, not a custom shader implementation.
+DialogPack generates dialog-engine/rpg-dialog-assets.zip and preserves editable background.png and portrait.png. The assets are not rendered by the native backend. No global vanilla widget overrides or copied GameUI assets. Remove the previous experimental button pack from your client.
+Future backend must implement version-specific rendering and verify real client hover hitboxes, shader behavior and screen updates before enabling. No full Maven or client test in this commit.
