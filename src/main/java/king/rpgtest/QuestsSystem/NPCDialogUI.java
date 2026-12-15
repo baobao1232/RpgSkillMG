@@ -72,7 +72,9 @@ public final class NPCDialogUI {
         List<Button> choices=new ArrayList<>(buttons);choices.add(new Button("Rời đi","close"));
         for(Button choice:choices)addRows(rows,"> "+choice.label(),choice.action().equals("close")?NamedTextColor.GRAY:NamedTextColor.YELLOW,choice,limit);
         int max=rows.stream().mapToInt(row->width(row.value())).max().orElse(0);
+        int topPadding=Math.max(0,Math.min(8,layout.getInt("text.top-padding",3)));
         Component body=Component.empty();
+        for(int i=0;i<topPadding;i++)body=body.append(text("\u00a0",NamedTextColor.WHITE)).append(Component.newline());
         for(int i=0;i<rows.size();i++){
             Row row=rows.get(i);
             Component line=text(row.value(),row.color());

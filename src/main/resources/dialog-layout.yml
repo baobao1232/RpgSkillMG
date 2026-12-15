@@ -1,6 +1,5 @@
-# V2: set true only after merging/loading dialog-assets/quest-dialog-pack.zip on clients.
-panel:
-  enabled: false
-buttons:
-  width: 108
-  columns: 3
+# Native dialogue. Top padding is in text lines, not absolute screen coordinates.
+text:
+  width: 240
+  approximate-left-align: true
+  top-padding: 3
