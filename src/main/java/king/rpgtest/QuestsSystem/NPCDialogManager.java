@@ -11,6 +11,8 @@ import java.util.*;
 
 public final class NPCDialogManager {
     private static final Map<UUID,Session> sessions=new HashMap<>();
+    private static final Map<UUID,UUID> opening=new HashMap<>();
+    private static final Map<UUID,int[]> portraits=new HashMap<>();
     private static YamlConfiguration layout=new YamlConfiguration();
     private static File folder;
     private static final long TIMEOUT=120000;
@@ -21,10 +23,11 @@ public final class NPCDialogManager {
         File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
         if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
         layout=YamlConfiguration.loadConfiguration(f);
-        org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis()),200L,200L);
+        NPCDialogPack.generate();
+        org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());portraits.keySet().retainAll(sessions.keySet());},200L,200L);
     }
-    public static void shutdown(){sessions.clear();}
-    public static void clear(Player p){sessions.remove(p.getUniqueId());}
+    public static void shutdown(){sessions.clear();opening.clear();portraits.clear();}
+    public static void clear(Player p){sessions.remove(p.getUniqueId());opening.remove(p.getUniqueId());portraits.remove(p.getUniqueId());}
     public static boolean configured(int id){return folder!=null&&new File(folder,id+".yml").isFile();}
     public static List<String> npcPages(int id){if(folder==null)return List.of();return YamlConfiguration.loadConfiguration(new File(folder,id+".yml")).getStringList("dialog");}
     private static int character(Player p){var a=PlayerDataManager.getPlayerDataCache().get(p.getUniqueId());return a==null?-1:a.getLastCharacterSelect();}
@@ -43,7 +46,12 @@ public final class NPCDialogManager {
     }
     public static void open(Player p,NPC npc){
         if(!valid(p,npc))return;
-        render(p,npc,"","menu",0,0);
+        clear(p);UUID request=UUID.randomUUID();opening.put(p.getUniqueId(),request);int character=character(p);
+        NPCPortrait.load(npc).completeOnTimeout(NPCPortrait.fallback(),4,java.util.concurrent.TimeUnit.SECONDS).whenComplete((face,error)->org.bukkit.Bukkit.getScheduler().runTask(Main.getPlugin(),()->{
+            if(!request.equals(opening.get(p.getUniqueId())))return;opening.remove(p.getUniqueId());
+            if(!p.isOnline()||!valid(p,npc)||character!=character(p))return;
+            portraits.put(p.getUniqueId(),error==null&&face!=null?face:NPCPortrait.fallback());render(p,npc,"","menu",0,0);
+        }));
     }
     private static String mode(Player p,QuestManager.Quest q,int npc){
         String s=QuestManager.status(p,q);
@@ -92,12 +100,12 @@ public final class NPCDialogManager {
             else if(mode.equals("offer"))buttons.add(new NPCDialogUI.Button("Nhận nhiệm vụ","accept"));
             else if(mode.equals("complete"))buttons.add(new NPCDialogUI.Button("Trả nhiệm vụ","claim"));
             else if(mode.equals("progress"))buttons.add(new NPCDialogUI.Button("Theo dõi","track"));
-            buttons.add(new NPCDialogUI.Button("Nói chuyện","talk"));
+            if(!mode.equals("talk"))buttons.add(new NPCDialogUI.Button("Nói chuyện","talk"));
             buttons.add(new NPCDialogUI.Button("Danh sách","menu"));
         }
         String token=UUID.randomUUID().toString();
         sessions.put(p.getUniqueId(),new Session(npc.getId(),character(p),quest,mode,page,listPage,token,System.currentTimeMillis()+TIMEOUT));
-        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout);}catch(RuntimeException ex){clear(p);Main.getPlugin().getLogger().warning("NPC dialog fallback: "+ex.getMessage());QuestsGui.open(p,npc.getId(),0);}
+        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,portraits.getOrDefault(p.getUniqueId(),NPCPortrait.fallback()));}catch(RuntimeException ex){clear(p);Main.getPlugin().getLogger().warning("NPC dialog fallback: "+ex.getMessage());QuestsGui.open(p,npc.getId(),0);}
     }
     public static void command(Player p,String[] args){
         if(args.length!=4)return;Session s=sessions.get(p.getUniqueId());if(s==null||!s.token.equals(args[2])||s.expires<System.currentTimeMillis()||s.character!=character(p)){p.sendMessage("§cPhiên hội thoại đã hết hạn.");return;}
@@ -107,6 +115,7 @@ public final class NPCDialogManager {
             var q=QuestManager.get(action.substring(7));if(q!=null&&quests(p,s.npc).contains(q)){render(p,npc,q.id(),mode(p,q,s.npc),0,s.listPage);return;}
         }
         switch(action){
+            case "close"->{clear(p);p.closeDialog();}
             case "talk"->render(p,npc,"","talk",0,s.listPage);
             case "menu"->render(p,npc,"","menu",0,s.listPage);
             case "prevlist"->render(p,npc,"","menu",0,s.listPage-1);
