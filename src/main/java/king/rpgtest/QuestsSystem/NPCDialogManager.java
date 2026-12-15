@@ -86,10 +86,10 @@ public final class NPCDialogManager {
     }
     private static void render(Player p,NPC npc,String quest,String mode,int page,int listPage){
         if(!valid(p,npc)){clear(p);return;}
-        List<NPCDialogUI.Button> buttons=new ArrayList<>();String heading="Hội thoại",text;
+        List<NPCDialogUI.Button> buttons=new ArrayList<>();String heading="",text;
         if(mode.equals("menu")){
             var list=quests(p,npc.getId());int max=Math.max(0,(list.size()-1)/5);listPage=Math.max(0,Math.min(listPage,max));
-            text="Chào "+p.getName()+"!\nHãy chọn nội dung muốn trao đổi.";
+            text=replace(npcPages(npc.getId()).stream().findFirst().orElse("Chào {player}! Ta có thể giúp gì cho con?"),p,npc,null);
             for(int i=listPage*5;i<Math.min(list.size(),listPage*5+5);i++){
                 var q=list.get(i);String m=mode(p,q,npc.getId());buttons.add(new NPCDialogUI.Button((m.equals("complete")?"? ":m.equals("offer")?"! ":"• ")+q.name(),"select:"+q.id()));
             }
@@ -108,11 +108,11 @@ public final class NPCDialogManager {
             else if(mode.equals("complete"))buttons.add(new NPCDialogUI.Button("Trả nhiệm vụ","claim"));
             else if(mode.equals("progress"))buttons.add(new NPCDialogUI.Button("Theo dõi","track"));
             if(!mode.equals("talk"))buttons.add(new NPCDialogUI.Button("Nói chuyện","talk"));
-            buttons.add(new NPCDialogUI.Button("Danh sách","menu"));
+            buttons.add(new NPCDialogUI.Button("Quay về hội thoại","menu"));
         }
         String token=UUID.randomUUID().toString();
         sessions.put(p.getUniqueId(),new Session(npc.getId(),character(p),quest,mode,page,listPage,token,System.currentTimeMillis()+TIMEOUT));
-        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,portraits.getOrDefault(p.getUniqueId(),NPCPortrait.fallback()));}catch(RuntimeException ex){clear(p);Main.getPlugin().getLogger().warning("NPC dialog fallback: "+ex.getMessage());QuestsGui.open(p,npc.getId(),0);}
+        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,portraits.getOrDefault(p.getUniqueId(),NPCPortrait.fallback()));}catch(RuntimeException|LinkageError ex){clear(p);Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"NPC dialog failed for NPC "+npc.getId(),ex);p.sendMessage("§cKhông thể mở hội thoại NPC. Hãy báo admin kiểm tra console.");}
     }
     public static void command(Player p,String[] args){
         if(args.length!=4)return;Session s=sessions.get(p.getUniqueId());if(s==null||!s.token.equals(args[2])||s.expires<System.currentTimeMillis()||s.character!=character(p)){p.sendMessage("§cPhiên hội thoại đã hết hạn.");return;}

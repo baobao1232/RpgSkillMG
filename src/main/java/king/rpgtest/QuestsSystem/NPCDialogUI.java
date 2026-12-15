@@ -1,9 +1,10 @@
 package king.rpgtest.QuestsSystem;
 
 import io.papermc.paper.dialog.Dialog;
-import io.papermc.paper.registry.data.dialog.ActionButton;
+import io.papermc.paper.registry.RegistryKey;
+import io.papermc.paper.registry.set.RegistrySet;
 import io.papermc.paper.registry.data.dialog.DialogBase;
-import io.papermc.paper.registry.data.dialog.action.DialogAction;
+import net.kyori.adventure.text.event.HoverEvent;
 import io.papermc.paper.registry.data.dialog.body.DialogBody;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import net.kyori.adventure.key.Key;
@@ -46,49 +47,67 @@ public final class NPCDialogUI {
             row=row.append((pack?glyph("\uE020"):Component.text("█")).color(color));
         }return row;
     }
-    private static Component packedPanel(int[] pixels,String heading,String text){
-        List<String> lines=new ArrayList<>();lines.addAll(wrap(heading,226));lines.add("");lines.addAll(wrap(text,226));
+    private record Line(String text,NamedTextColor color,String action){}
+    private static List<Line> lines(String heading,String text,List<Button> buttons,int max){
+        List<Line> lines=new ArrayList<>();
+        if(!heading.isBlank()){for(String row:wrap(heading,max))lines.add(new Line(row,NamedTextColor.GOLD,null));lines.add(new Line("",NamedTextColor.WHITE,null));}
+        for(String row:wrap(text,max))lines.add(new Line(row,NamedTextColor.WHITE,null));
+        lines.add(new Line("",NamedTextColor.WHITE,null));
+        List<Button> choices=new ArrayList<>(buttons);choices.add(new Button("Rời đi","close"));
+        for(Button choice:choices){
+            boolean first=true;
+            for(String row:wrap(choice.label(),max-14)){
+                lines.add(new Line((first?"> ":"  ")+row,choice.action().equals("close")?NamedTextColor.GRAY:NamedTextColor.YELLOW,choice.action()));
+                first=false;
+            }
+        }
+        return lines;
+    }
+    private static Component content(Line line,String token){
+        Component c=Component.text(line.text(),line.color());
+        if(line.action()!=null)c=c.clickEvent(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+line.action())).hoverEvent(HoverEvent.showText(Component.text("Bấm để chọn",NamedTextColor.YELLOW)));
+        return c;
+    }
+    private static Component packedPanel(int[] pixels,List<Line> lines,String token){
         Component panel=Component.empty();
         int rows=Math.max(12,lines.size()+2);
         for(int i=0;i<rows;i++){
             int slice=i==0?0:i==rows-1?11:1+(i-1)%10;
             Component line=glyph(String.valueOf((char)(0xE000+slice))).append(space(-321));
             int cursor=0;
-            if(i>=2&&i<10){line=line.append(space(14)).append(pixelRow(pixels,i-2,true));cursor=14+8*8;}
+            if(i>=2&&i<10){line=line.append(space(14)).append(pixelRow(pixels,i-2,true));cursor=78;}
             if(i>=1&&i-1<lines.size()){
-                String s=lines.get(i-1);line=line.append(space(94-cursor)).append(Component.text(s,i==1?NamedTextColor.GOLD:NamedTextColor.WHITE));cursor=94+width(s);
+                Line row=lines.get(i-1);line=line.append(space(94-cursor)).append(content(row,token));cursor=94+width(row.text());
             }
             line=line.append(space(321-cursor));panel=panel.append(line);if(i+1<rows)panel=panel.append(Component.newline());
-        }return panel;
+        }
+        return panel;
     }
-    private static Component plainPanel(int[] pixels,String heading,String text){
-        List<String> lines=new ArrayList<>();lines.addAll(wrap(heading,200));lines.add("");lines.addAll(wrap(text,200));
+    private static Component plainPanel(int[] pixels,List<Line> lines,String token){
         Component panel=Component.empty();int count=Math.max(8,lines.size());
         for(int i=0;i<count;i++){
-            Component row=i<8?pixelRow(pixels,i,false):Component.text("        ");
+            Component row=i<8?pixelRow(pixels,i,false):Component.text("                ");
             row=row.append(Component.text("   "));
-            if(i<lines.size())row=row.append(Component.text(lines.get(i),i==0?NamedTextColor.GOLD:NamedTextColor.WHITE));
+            if(i<lines.size())row=row.append(content(lines.get(i),token));
             panel=panel.append(row);if(i+1<count)panel=panel.append(Component.newline());
-        }return panel;
+        }
+        return panel;
+    }
+    private static void showBody(Player p,Component panel,int width){
+        // Dialog list permits zero registered dialogs. All interactive choices live in the body.
+        p.showDialog(Dialog.create(d->d.empty()
+            .base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(panel,width))).canCloseWithEscape(true).afterAction(DialogBase.DialogAfterAction.NONE).build())
+            .type(DialogType.dialogList(RegistrySet.valueSet(RegistryKey.DIALOG,List.<Dialog>of()),null,1,100))));
     }
     public static void show(Player p,NPC npc,String heading,String text,String token,List<Button> buttons,YamlConfiguration layout,int[] pixels){
         boolean pack=layout.getBoolean("panel.enabled",false);
-        Component panel=pack?packedPanel(pixels,heading,text):plainPanel(pixels,heading,text);
-        List<DialogBody> body=List.of(DialogBody.plainMessage(panel,pack?340:320));
-        List<ActionButton> actions=new ArrayList<>();
-        List<Button> all=new ArrayList<>(buttons);all.add(new Button("Tạm biệt","close"));
-        int columns=Math.min(all.size(),bound(layout,"buttons.columns",3,1,4));
-        for(Button b:all){
-            String label=b.label();String shortLabel=width(label)>105?label.substring(0,Math.min(label.length(),16))+"…":label;
-            actions.add(ActionButton.builder(Component.text(shortLabel)).tooltip(Component.text(label)).width(bound(layout,"buttons.width",108,60,140)).action(DialogAction.staticAction(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+b.action()))).build());
-        }
         try{
-            p.showDialog(Dialog.create(d->d.empty().base(DialogBase.builder(Component.text(" ")).body(body).canCloseWithEscape(true).afterAction(DialogBase.DialogAfterAction.NONE).build()).type(DialogType.multiAction(actions,null,columns))));
+            List<Line> rows=lines(heading,text,buttons,pack?210:190);
+            showBody(p,pack?packedPanel(pixels,rows,token):plainPanel(pixels,rows,token),pack?340:320);
         }catch(RuntimeException|LinkageError ex){
-            // Keep native dialogue available even when the V2 panel or action mode fails.
-            king.rpgtest.Main.getPlugin().getLogger().warning("Quest dialog V2 failed, using native fallback: "+ex);
-            ActionButton exit=ActionButton.builder(Component.text("Đóng")).width(104).build();
-            p.showDialog(Dialog.create(d->d.empty().base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(Component.text(heading+"\n\n"+text),220))).canCloseWithEscape(true).build()).type(DialogType.multiAction(actions,exit,columns))));
+            if(!pack)throw ex;
+            king.rpgtest.Main.getPlugin().getLogger().warning("Quest PNG dialog failed; trying text-only native dialog: "+ex);
+            showBody(p,plainPanel(pixels,lines(heading,text,buttons,190),token),320);
         }
     }
 }
