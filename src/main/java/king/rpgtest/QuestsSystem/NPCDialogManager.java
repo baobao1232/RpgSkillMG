@@ -12,7 +12,7 @@ import java.util.*;
 public final class NPCDialogManager {
     private static final Map<UUID,Session> sessions=new HashMap<>();
     private static final Map<UUID,UUID> opening=new HashMap<>();
-    private static final Map<UUID,int[]> portraits=new HashMap<>();
+
     private static YamlConfiguration layout=new YamlConfiguration();
     private static File folder;
     private static final long TIMEOUT=120000;
@@ -23,7 +23,7 @@ public final class NPCDialogManager {
         File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
         if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
         layout=YamlConfiguration.loadConfiguration(f);
-        NPCDialogPack.generate();
+        // Keep existing PNG assets untouched. The native renderer does not require a pack.
         org.bukkit.Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener(){
             @org.bukkit.event.EventHandler public void onDialogClick(io.papermc.paper.event.player.PlayerCustomClickEvent e){
                 var key=e.getIdentifier();if(!key.namespace().equals("rpgquest")||!key.value().startsWith("dialog/"))return;
@@ -33,10 +33,10 @@ public final class NPCDialogManager {
                 Player p=connection.getPlayer();org.bukkit.Bukkit.getScheduler().runTask(Main.getPlugin(),()->{if(p.isOnline())command(p,new String[]{"quest","dialogue",parts[1],action});});
             }
         },Main.getPlugin());
-        org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());portraits.keySet().retainAll(sessions.keySet());},200L,200L);
+        org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());},200L,200L);
     }
-    public static void shutdown(){sessions.clear();opening.clear();portraits.clear();}
-    public static void clear(Player p){sessions.remove(p.getUniqueId());opening.remove(p.getUniqueId());portraits.remove(p.getUniqueId());}
+    public static void shutdown(){sessions.clear();opening.clear();}
+    public static void clear(Player p){sessions.remove(p.getUniqueId());opening.remove(p.getUniqueId());}
     public static boolean configured(int id){return folder!=null&&new File(folder,id+".yml").isFile();}
     public static List<String> npcPages(int id){if(folder==null)return List.of();return YamlConfiguration.loadConfiguration(new File(folder,id+".yml")).getStringList("dialog");}
     private static int character(Player p){var a=PlayerDataManager.getPlayerDataCache().get(p.getUniqueId());return a==null?-1:a.getLastCharacterSelect();}
@@ -115,7 +115,7 @@ public final class NPCDialogManager {
         }
         String token=UUID.randomUUID().toString();
         sessions.put(p.getUniqueId(),new Session(npc.getId(),character(p),quest,mode,page,listPage,token,System.currentTimeMillis()+TIMEOUT));
-        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,portraits.getOrDefault(p.getUniqueId(),NPCPortrait.fallback()));}catch(RuntimeException|LinkageError ex){clear(p);Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"NPC dialog failed for NPC "+npc.getId(),ex);p.sendMessage("§cKhông thể mở hội thoại NPC. Hãy báo admin kiểm tra console.");}
+        try{NPCDialogUI.show(p,npc,heading,text,token,buttons,layout,null);}catch(RuntimeException|LinkageError ex){clear(p);Main.getPlugin().getLogger().log(java.util.logging.Level.WARNING,"NPC dialog failed for NPC "+npc.getId(),ex);p.sendMessage("§cKhông thể mở hội thoại NPC. Hãy báo admin kiểm tra console.");}
     }
     public static void command(Player p,String[] args){
         if(args.length!=4)return;Session s=sessions.get(p.getUniqueId());if(s==null||!s.token.equals(args[2])||s.expires<System.currentTimeMillis()||s.character!=character(p)){p.sendMessage("§cPhiên hội thoại đã hết hạn.");return;}
