@@ -26,6 +26,7 @@ public final class NPCDialogUI {
         return Component.text(s,color).font(TEXT).decoration(TextDecoration.ITALIC,false);
     }
     public static void show(Player p,NPC npc,String heading,String message,String token,List<Button> buttons,YamlConfiguration layout,int[] ignored){
+        if(QuestDialogBackends.show(p,npc,heading,message,token,buttons))return;
         int panelWidth=Math.max(160,Math.min(360,layout.getInt("text.width",300)));
         int topPadding=Math.max(0,Math.min(4,layout.getInt("text.top-padding",2)));
         Component body=Component.empty();
