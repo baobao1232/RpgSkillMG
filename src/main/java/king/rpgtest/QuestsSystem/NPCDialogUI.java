@@ -96,7 +96,7 @@ public final class NPCDialogUI {
     private static void showBody(Player p,Component panel,int width){
         // Dialog list permits zero registered dialogs. All interactive choices live in the body.
         p.showDialog(Dialog.create(d->d.empty()
-            .base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(panel,width))).canCloseWithEscape(true).pauseGame(false).afterAction(DialogBase.DialogAfterAction.NONE).build())
+            .base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(panel,width))).canCloseWithEscape(true).pause(false).afterAction(DialogBase.DialogAfterAction.NONE).build())
             .type(DialogType.dialogList(RegistrySet.valueSet(RegistryKey.DIALOG,List.<Dialog>of()),null,1,100))));
     }
     public static void show(Player p,NPC npc,String heading,String text,String token,List<Button> buttons,YamlConfiguration layout,int[] pixels){
