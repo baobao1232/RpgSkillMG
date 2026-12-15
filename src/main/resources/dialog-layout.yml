@@ -1,13 +1,4 @@
-# auto: use GameUI if adapter and supported plugin available; otherwise native.
-# gameui: require GameUI, native fallback disabled.
-# native: use Paper only.
-backend: auto
+# Native dialogue; client controls alignment.
 text:
   width: 300
   top-padding: 2
-text-buttons:
-  width: 300
-gameui:
-  # Image names registered in GameUI. Empty uses a colored rectangle.
-  background-image: ""
-  portrait-image: ""

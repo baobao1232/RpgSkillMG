@@ -25,7 +25,7 @@ public final class NPCDialogManager {
         File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
         if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
         layout=YamlConfiguration.loadConfiguration(f);
-        QuestDialogBackends.start(layout);
+        NPCTextButtonPack.generate();
         org.bukkit.Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener(){
             @org.bukkit.event.EventHandler public void onDialogClick(io.papermc.paper.event.player.PlayerCustomClickEvent e){
                 var key=e.getIdentifier();if(!key.namespace().equals("rpgquest")||!key.value().startsWith("dialog/"))return;
@@ -37,8 +37,8 @@ public final class NPCDialogManager {
         },Main.getPlugin());
         org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());views.keySet().retainAll(sessions.keySet());},200L,200L);
     }
-    public static void shutdown(){QuestDialogBackends.shutdown();sessions.clear();opening.clear();views.clear();}
-    public static void clear(Player p){QuestDialogBackends.close(p);sessions.remove(p.getUniqueId());opening.remove(p.getUniqueId());views.remove(p.getUniqueId());}
+    public static void shutdown(){sessions.clear();opening.clear();views.clear();}
+    public static void clear(Player p){sessions.remove(p.getUniqueId());opening.remove(p.getUniqueId());views.remove(p.getUniqueId());}
     public static boolean configured(int id){return folder!=null&&new File(folder,id+".yml").isFile();}
     public static List<String> npcPages(int id){if(folder==null)return List.of();return YamlConfiguration.loadConfiguration(new File(folder,id+".yml")).getStringList("dialog");}
     private static int character(Player p){var a=PlayerDataManager.getPlayerDataCache().get(p.getUniqueId());return a==null?-1:a.getLastCharacterSelect();}

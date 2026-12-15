@@ -208,35 +208,4 @@
             </plugin>
         </plugins>
     </build>
-    <profiles>
-        <profile>
-            <id>gameui</id>
-            <dependencies>
-                <dependency>
-                    <groupId>dev.hexacore</groupId>
-                    <artifactId>gameui-local</artifactId>
-                    <version>0.0.36</version>
-                    <scope>system</scope>
-                    <systemPath>${project.basedir}/libs/GameUI-0.0.36.jar</systemPath>
-                </dependency>
-            </dependencies>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.codehaus.mojo</groupId>
-                        <artifactId>build-helper-maven-plugin</artifactId>
-                        <version>3.6.1</version>
-                        <executions>
-                            <execution>
-                                <id>gameui-source</id>
-                                <phase>generate-sources</phase>
-                                <goals><goal>add-source</goal></goals>
-                                <configuration><sources><source>src/gameui/java</source></sources></configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-    </profiles>
 </project>
