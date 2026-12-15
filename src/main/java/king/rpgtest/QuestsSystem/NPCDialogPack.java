@@ -34,15 +34,12 @@ public final class NPCDialogPack {
                 try(ZipOutputStream zip=new ZipOutputStream(Files.newOutputStream(tmp))){
                     entry(zip,"pack.mcmeta","{\"pack\":{\"pack_format\":64,\"description\":\"RPG Quest Dialog V2.1\"}}".getBytes(StandardCharsets.UTF_8));
                     StringBuilder json=new StringBuilder("{\"providers\":[");
-                    for(int i=0;i<12;i++){
-                        String name="row_"+i+".png";entry(zip,"assets/rpgquest/textures/font/"+name,png(image.getSubimage(0,i*9,320,9)));
-                        if(i>0)json.append(',');json.append("{\"type\":\"bitmap\",\"file\":\"rpgquest:font/").append(name).append("\",\"height\":9,\"ascent\":7,\"chars\":[\"").append((char)(0xE000+i)).append("\"]}");
-                    }
-                    entry(zip,"assets/rpgquest/textures/font/pixel.png",png(pixel));
-                    json.append(",{\"type\":\"bitmap\",\"file\":\"rpgquest:font/pixel.png\",\"height\":9,\"ascent\":7,\"chars\":[\"").append((char)0xE020).append("\"]}");
-                    json.append(",{\"type\":\"space\",\"advances\":{");
-                    for(int i=-512;i<=512;i++){if(i>-512)json.append(',');json.append('"').append((char)(0xE400+i+512)).append("\":").append(i);}
-                    json.append("}}]}");entry(zip,"assets/rpgquest/font/panel.json",json.toString().getBytes(StandardCharsets.UTF_8));
+                    BufferedImage atlas=new BufferedImage(320,108,BufferedImage.TYPE_INT_ARGB);
+                    Graphics2D a=atlas.createGraphics();try{a.drawImage(image,0,0,null);a.setColor(new Color(37,31,25));for(int y=0;y<108;y+=9)for(int x=0;x<320;x+=16)a.fillRect(x+15,y,1,9);}finally{a.dispose();}
+                    entry(zip,"assets/rpgquest/textures/font/frame.png",png(atlas));
+                    json.append("{\"type\":\"bitmap\",\"file\":\"rpgquest:font/frame.png\",\"height\":9,\"ascent\":7,\"chars\":[");
+                    for(int y=0;y<12;y++){if(y>0)json.append(',');json.append('"');for(int x=0;x<20;x++)json.append((char)(0xE100+y*20+x));json.append('"');}
+                    json.append("]}]}");entry(zip,"assets/rpgquest/font/frame.json",json.toString().getBytes(StandardCharsets.UTF_8));
                 }
                 Files.move(tmp,dir.resolve("quest-dialog-pack.zip"),StandardCopyOption.REPLACE_EXISTING);
             }finally{Files.deleteIfExists(tmp);}

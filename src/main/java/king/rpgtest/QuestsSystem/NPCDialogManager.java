@@ -24,6 +24,15 @@ public final class NPCDialogManager {
         if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
         layout=YamlConfiguration.loadConfiguration(f);
         NPCDialogPack.generate();
+        org.bukkit.Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener(){
+            @org.bukkit.event.EventHandler public void onDialogClick(io.papermc.paper.event.player.PlayerCustomClickEvent e){
+                var key=e.getIdentifier();if(!key.namespace().equals("rpgquest")||!key.value().startsWith("dialog/"))return;
+                if(!(e.getCommonConnection() instanceof io.papermc.paper.connection.PlayerGameConnection connection))return;
+                String[] parts=key.value().split("/",4);if(parts.length<3)return;
+                String action=parts[2]+(parts.length==4?":"+parts[3]:"");
+                Player p=connection.getPlayer();org.bukkit.Bukkit.getScheduler().runTask(Main.getPlugin(),()->{if(p.isOnline())command(p,new String[]{"quest","dialogue",parts[1],action});});
+            }
+        },Main.getPlugin());
         org.bukkit.Bukkit.getScheduler().runTaskTimer(Main.getPlugin(),()->{sessions.entrySet().removeIf(e->e.getValue().expires()<System.currentTimeMillis());portraits.keySet().retainAll(sessions.keySet());},200L,200L);
     }
     public static void shutdown(){sessions.clear();opening.clear();portraits.clear();}
@@ -47,18 +56,11 @@ public final class NPCDialogManager {
     public static void open(Player p,NPC npc){
         if(!valid(p,npc))return;
         clear(p);
-        portraits.put(p.getUniqueId(),NPCPortrait.fallback());
+        // Empty portrait slot until a replacement PNG is supplied.
         // Render immediately. Skin fetching is optional and never gates dialogue.
         render(p,npc,"","menu",0,0);
         Session initial=sessions.get(p.getUniqueId());
         if(initial==null)return;
-        try{NPCPortrait.load(npc).whenComplete((face,error)->{
-            if(error!=null||face==null)return;
-            org.bukkit.Bukkit.getScheduler().runTask(Main.getPlugin(),()->{
-                Session current=sessions.get(p.getUniqueId());
-                if(current!=null&&current.npc==initial.npc&&current.character==initial.character&&p.isOnline())portraits.put(p.getUniqueId(),face);
-            });
-        });}catch(RuntimeException ex){Main.getPlugin().getLogger().fine("NPC portrait unavailable: "+ex.getMessage());}
     }
     private static String mode(Player p,QuestManager.Quest q,int npc){
         String s=QuestManager.status(p,q);
