@@ -53,6 +53,7 @@ public final class DialogPack {
                 for(int i=0;i<16;i++)chars.append((char)(0xE000+i));
                 String json="{\"providers\":[{\"type\":\"bitmap\",\"file\":\"rpgdialog:font/panel.png\",\"ascent\":56,\"height\":64,\"chars\":[\""+chars+"\"]},{\"type\":\"space\",\"advances\":{\"\uE100\":-1}}]}";
                 entry(z,"assets/rpgdialog/font/panel.json",json.getBytes(StandardCharsets.UTF_8));
+                CanvasAssetCompiler.write(z,bg,portrait);
             }
             return Files.move(tmp,folder.resolve("rpg-dialog-assets.zip"),StandardCopyOption.REPLACE_EXISTING);
         }finally{Files.deleteIfExists(tmp);}

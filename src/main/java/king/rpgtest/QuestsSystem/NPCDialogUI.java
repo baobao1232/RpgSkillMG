@@ -15,7 +15,9 @@ public final class NPCDialogUI {
         for(Button b:buttons)choices.add(new QuestLayout.Choice(b.label(),b.action()));
         choices.add(new QuestLayout.Choice("Rời đi","close"));
         DialogLayout layout=QuestLayout.create(npc.getName(),heading,message,choices,config.getInt("canvas.width",360),config.getInt("canvas.top",12));
-        if(config.getBoolean("canvas.experimental-bitmap",false)){
+        if(config.getBoolean("canvas.experimental-panel",false)){
+            CanvasDialogRenderer.show(p,layout,token,width,top);
+        }else if(config.getBoolean("canvas.experimental-bitmap",false)){
             BitmapDialogRenderer.show(p,layout,token,width,top);
         }else{
             NativeDialogRenderer.show(p,layout,token,width,top);

@@ -1,8 +1,9 @@
-# Default uses safe native rendering. Enable only after loading rpg-dialog-assets.zip.
+# Native remains default. The experimental panel requires the generated asset pack.
 text:
   width: 300
-  top-padding: 2
+  top-padding: 0
 canvas:
   width: 360
   top: 12
+  experimental-panel: false
   experimental-bitmap: false
