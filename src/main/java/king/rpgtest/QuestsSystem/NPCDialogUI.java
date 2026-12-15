@@ -21,6 +21,7 @@ public final class NPCDialogUI {
     public record Button(String label,String action){}
     private static int bound(YamlConfiguration y,String path,int fallback,int min,int max){return Math.max(min,Math.min(max,y.getInt(path,fallback)));}
     private static final Key FONT=Key.key("rpgquest:panel");
+    private static final Key TEXT_FONT=Key.key("minecraft:default");
     private static Component glyph(String s){return Component.text(s).font(FONT).color(NamedTextColor.WHITE).decoration(TextDecoration.ITALIC,false);}
     private static Component space(int amount){
         Component c=Component.empty();while(amount!=0){int n=Math.max(-512,Math.min(512,amount));c=c.append(glyph(String.valueOf((char)(0xE400+n+512))));amount-=n;}return c;
@@ -44,7 +45,8 @@ public final class NPCDialogUI {
     private static Component pixelRow(int[] pixels,int y,boolean pack){
         Component row=Component.empty();for(int x=0;x<8;x++){
             TextColor color=TextColor.color(pixels[y*8+x]&0xffffff);
-            row=row.append((pack?glyph("\uE020"):Component.text("█")).color(color));
+            row=row.append((pack?glyph("\uE020"):Component.text("█").font(TEXT_FONT)).color(color));
+            if(pack)row=row.append(space(-1));
         }return row;
     }
     private record Line(String text,NamedTextColor color,String action){}
@@ -64,8 +66,8 @@ public final class NPCDialogUI {
         return lines;
     }
     private static Component content(Line line,String token){
-        Component c=Component.text(line.text(),line.color());
-        if(line.action()!=null)c=c.clickEvent(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+line.action())).hoverEvent(HoverEvent.showText(Component.text("Bấm để chọn",NamedTextColor.YELLOW)));
+        Component c=Component.text(line.text(),line.color()).font(TEXT_FONT).decoration(TextDecoration.ITALIC,false).decoration(TextDecoration.BOLD,false);
+        if(line.action()!=null)c=c.clickEvent(ClickEvent.runCommand("/rpg quest dialogue "+token+" "+line.action())).hoverEvent(HoverEvent.showText(Component.text("Bấm để chọn",NamedTextColor.YELLOW).font(TEXT_FONT)));
         return c;
     }
     private static Component packedPanel(int[] pixels,List<Line> lines,String token){
@@ -73,9 +75,9 @@ public final class NPCDialogUI {
         int rows=Math.max(12,lines.size()+2);
         for(int i=0;i<rows;i++){
             int slice=i==0?0:i==rows-1?11:1+(i-1)%10;
-            Component line=glyph(String.valueOf((char)(0xE000+slice))).append(space(-321));
+            Component line=Component.empty().append(glyph(String.valueOf((char)(0xE000+slice)))).append(space(-321));
             int cursor=0;
-            if(i>=2&&i<10){line=line.append(space(14)).append(pixelRow(pixels,i-2,true));cursor=78;}
+            if(i>=2&&i<10){line=line.append(space(14)).append(pixelRow(pixels,i-2,true));cursor=70;}
             if(i>=1&&i-1<lines.size()){
                 Line row=lines.get(i-1);line=line.append(space(94-cursor)).append(content(row,token));cursor=94+width(row.text());
             }
@@ -86,8 +88,8 @@ public final class NPCDialogUI {
     private static Component plainPanel(int[] pixels,List<Line> lines,String token){
         Component panel=Component.empty();int count=Math.max(8,lines.size());
         for(int i=0;i<count;i++){
-            Component row=i<8?pixelRow(pixels,i,false):Component.text("                ");
-            row=row.append(Component.text("   "));
+            Component row=i<8?pixelRow(pixels,i,false):Component.text("                ").font(TEXT_FONT);
+            row=row.append(Component.text("   ").font(TEXT_FONT));
             if(i<lines.size())row=row.append(content(lines.get(i),token));
             panel=panel.append(row);if(i+1<count)panel=panel.append(Component.newline());
         }
@@ -96,7 +98,7 @@ public final class NPCDialogUI {
     private static void showBody(Player p,Component panel,int width){
         // Dialog list permits zero registered dialogs. All interactive choices live in the body.
         p.showDialog(Dialog.create(d->d.empty()
-            .base(DialogBase.builder(Component.text(" ")).body(List.of(DialogBody.plainMessage(panel,width))).canCloseWithEscape(true).pause(false).afterAction(DialogBase.DialogAfterAction.NONE).build())
+            .base(DialogBase.builder(Component.text(" ").font(TEXT_FONT)).body(List.of(DialogBody.plainMessage(panel,width))).canCloseWithEscape(true).pause(false).afterAction(DialogBase.DialogAfterAction.NONE).build())
             .type(DialogType.dialogList(RegistrySet.valueSet(RegistryKey.DIALOG,List.<Dialog>of()),null,1,100))));
     }
     public static void show(Player p,NPC npc,String heading,String text,String token,List<Button> buttons,YamlConfiguration layout,int[] pixels){

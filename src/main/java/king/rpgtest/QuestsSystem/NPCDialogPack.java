@@ -28,11 +28,11 @@ public final class NPCDialogPack {
                 }finally{g.dispose();}ImageIO.write(image,"png",source.toFile());
             }
             BufferedImage image=ImageIO.read(source.toFile());if(image==null||image.getWidth()!=320||image.getHeight()!=108)throw new IOException("dialog_background.png must be 320x108");
-            BufferedImage pixel=new BufferedImage(7,9,BufferedImage.TYPE_INT_ARGB);Graphics2D g=pixel.createGraphics();g.setColor(Color.WHITE);g.fillRect(0,0,7,9);g.dispose();
+            BufferedImage pixel=new BufferedImage(7,9,BufferedImage.TYPE_INT_ARGB);Graphics2D g=pixel.createGraphics();g.setColor(Color.WHITE);g.fillRect(0,1,7,7);g.dispose();
             Path tmp=Files.createTempFile(dir,"dialog-pack",".tmp");
             try{
                 try(ZipOutputStream zip=new ZipOutputStream(Files.newOutputStream(tmp))){
-                    entry(zip,"pack.mcmeta","{\"pack\":{\"pack_format\":64,\"description\":\"RPG Quest Dialog V2\"}}".getBytes(StandardCharsets.UTF_8));
+                    entry(zip,"pack.mcmeta","{\"pack\":{\"pack_format\":64,\"description\":\"RPG Quest Dialog V2.1\"}}".getBytes(StandardCharsets.UTF_8));
                     StringBuilder json=new StringBuilder("{\"providers\":[");
                     for(int i=0;i<12;i++){
                         String name="row_"+i+".png";entry(zip,"assets/rpgquest/textures/font/"+name,png(image.getSubimage(0,i*9,320,9)));
