@@ -1,4 +1,5 @@
-# Native remains default. The experimental panel requires the generated asset pack.
+# Automatically migrated at startup. Existing valid settings are preserved.
+config-version: 2
 text:
   width: 300
   top-padding: 0

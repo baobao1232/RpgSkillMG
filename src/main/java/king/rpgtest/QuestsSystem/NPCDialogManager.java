@@ -22,9 +22,7 @@ public final class NPCDialogManager {
     private NPCDialogManager(){}
     public static void start(){
         folder=new File(Main.getPlugin().getDataFolder(),"npc-dialogs");folder.mkdirs();
-        File f=new File(Main.getPlugin().getDataFolder(),"dialog-layout.yml");
-        if(!f.exists())Main.getPlugin().saveResource("dialog-layout.yml",false);
-        layout=YamlConfiguration.loadConfiguration(f);
+        layout=king.rpgtest.QuestsSystem.dialogengine.DialogConfig.load(Main.getPlugin());
         try{
             king.rpgtest.QuestsSystem.dialogengine.DialogPack.build(Main.getPlugin().getDataFolder().toPath().resolve("dialog-engine"));
         }catch(java.io.IOException|RuntimeException ex){
